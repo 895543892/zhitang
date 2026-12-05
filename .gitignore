@@ -1,0 +1,92 @@
+# macOS
+.DS_Store
+
+# Gradle / build outputs
+.gradle/
+build/
+*/build/
+
+# CMake / NDK build cache
+.cxx/
+
+# Android local config
+local.properties
+
+# IntelliJ / Android Studio
+.idea/
+
+# Keystores (keep them private)
+*.jks
+*.keystore
+/.local/
+
+# Misc
+*.iml
+
+#libs
+*/jniLibs/
+Common/src/main/jniLibs/
+Common/src/libre3/jniLibs/
+BTautoconnect.patch
+Common/src/mobileSi/jniLibs/
+*/mobileLibre*
+.idea/
+
+.gemini/
+gha-creds-*.json
+c-logs/
+
+lint/intermediates/
+lint/generated/
+
+# Kotlin
+*.kotlin_module
+
+# Compiled JVM artifacts
+*.class
+
+# Local agent scratch reports
+.claude-scratch-*_report.md
+
+# Crash logs
+hs_err_pid*
+replay_pid*
+
+.kotlin/errors
+
+# --- Misc ---
+out/
+tmp/
+Common/printmappingout.txt
+
+# Android Studio "Generate Signed APK" wizard output (Destination Folder)
+/Common/mobileGoogle/
+/Common/mobile/
+/Common/wear/
+/update-manifest.json
+
+__pycache__/
+*.pyc
+
+# Private algorithm replays and local build artifacts
+/.local/
+
+# Local Nightscout preview (URL + token)
+tools/notify-sim/.config.json
+
+# Local recovery scratch
+_replay_edits.py
+_recover_blobs.py
+tools/_recovered/
+*.replay_tmp
+
+
+tools/_jadx/
+tools/_jadx_out*/
+tools/_recovered/
+_replay_edits.py
+_recover_blobs.py
+_gh_*.txt
+_device_code.json
+*.apk
+
