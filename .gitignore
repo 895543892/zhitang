@@ -90,3 +90,7 @@ _gh_*.txt
 _device_code.json
 *.apk
 
+
+_gh_token.txt
+_device*.json
+
