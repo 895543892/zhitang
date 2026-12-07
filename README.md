@@ -22,6 +22,17 @@ gradlew.bat :Common:assembleMobileRelease -PzhitangAbi=arm64-v8a
 
 产物：`Common/build/outputs/apk/mobile/release/知糖-1.0.apk`
 
+## 桌面悬浮窗
+
+Windows 血糖悬浮窗在 `desktop-float/`：从 Nightscout 读取血糖曲线，支持置顶、托盘和游戏防误触。
+
+```bat
+cd desktop-float
+启动.bat
+```
+
+详见 `desktop-float/README.md`。
+
 ## 说明
 
 本仓库从 JugglucoNG 代码线独立出来，作为知糖产品线的主仓库。上游协议与 JNI 约定保持兼容；产品 UI、品牌与安装身份以本仓库为准。
