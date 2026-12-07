@@ -40,6 +40,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.hoverable
@@ -1869,7 +1870,10 @@ fun InteractiveGlucoseChart(
             )
         }
     }
-    val yRangeAnimationSpec = if (isYAxisAdjusting) {
+    // Pan / fling: snap Y to the live range — springs on every frame fight the gesture.
+    val yAxisGestureLive = isUserInteracting ||
+        (System.currentTimeMillis() - lastInteractionTimestamp < 1_200L)
+    val yRangeAnimationSpec = if (isYAxisAdjusting || yAxisGestureLive) {
         tween<Float>(durationMillis = 0)
     } else {
         spring(
@@ -1887,8 +1891,16 @@ fun InteractiveGlucoseChart(
         animationSpec = yRangeAnimationSpec,
         label = "ChartYMaxAutoRange"
     )
-    val renderedYMin = if (isYAxisAdjusting) baselineYMin else displayYMin
-    val renderedYMax = if (isYAxisAdjusting) baselineYMax else displayYMax
+    val renderedYMin = when {
+        isYAxisAdjusting -> baselineYMin
+        yAxisGestureLive -> automaticYRange.min
+        else -> displayYMin
+    }
+    val renderedYMax = when {
+        isYAxisAdjusting -> baselineYMax
+        yAxisGestureLive -> automaticYRange.max
+        else -> displayYMax
+    }
 
     // --- INTERACTION STATE ---
     var selectedPoint by remember { mutableStateOf<GlucosePoint?>(null) }
@@ -2801,13 +2813,10 @@ fun InteractiveGlucoseChart(
                 }
             }
 
+            // No offscreen ModulateAlpha layer: the plot is opaque; an extra
+            // compositing pass was paying GPU every frame for no visual gain.
             Canvas(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        compositingStrategy =
-                            androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
-                    }
+                modifier = Modifier.fillMaxSize()
             ) {
                 android.os.Trace.beginSection("DashboardPlot.draw")
                 try {
@@ -2915,26 +2924,19 @@ fun InteractiveGlucoseChart(
                 val backdropBottomStart = size.height + pickerOverhangPx.floatValue
                 val backdropBottom = backdropBottomStart + backdropBleedPx
                 val backdropGridColor = gridColor.copy(alpha = gridColor.alpha * backdropAlpha)
-                val backdropDateLineColor = gridColor.copy(alpha = 0.8f * backdropAlpha)
-                // A line that marks a moment runs the full height of the plot, and on into
-                // the backdrop above it when that shows, so it comes out from behind the
-                // hero like the grid does instead of starting in mid-air.
+                // Moment / time / date spines stay inside the plot. Extending them into the
+                // vertical backdrop bleed used to paint a hard black line up the left gutter
+                // behind the hero (and down through the stats). Horizontal backdrop grid is
+                // enough to carry the expanded-chart continuity.
+                val edgeGuardPx = 2f * density
                 fun drawMomentLine(
                     color: Color,
                     x: Float,
                     strokeWidth: Float,
                     pathEffect: androidx.compose.ui.graphics.PathEffect? = null
                 ) {
+                    if (x < edgeGuardPx || x > width - edgeGuardPx) return
                     drawLine(color, Offset(x, 0f), Offset(x, chartHeight), strokeWidth, pathEffect = pathEffect)
-                    if (drawBackdrop) {
-                        drawLine(
-                            color.copy(alpha = color.alpha * backdropAlpha),
-                            Offset(x, backdropTop),
-                            Offset(x, 0f),
-                            strokeWidth,
-                            pathEffect = pathEffect
-                        )
-                    }
                 }
 
                 // --- 1. DRAW Y-AXIS GRID ---
@@ -3030,11 +3032,9 @@ fun InteractiveGlucoseChart(
                             val isMidnight = h == 0 && m == 0
                             
                             if (isMidnight) {
-                                // Date Line
-                                drawLine(gridColor.copy(alpha=0.8f), Offset(x, 0f), Offset(x, chartHeight), 3f)
-                                if (drawBackdrop) {
-                                    drawLine(backdropDateLineColor, Offset(x, backdropTop), Offset(x, 0f), 3f)
-                                    drawLine(backdropDateLineColor, Offset(x, backdropBottomStart), Offset(x, backdropBottom), 3f)
+                                // Date line — plot only; no bleed extension (left-edge black line).
+                                if (x >= edgeGuardPx && x <= width - edgeGuardPx) {
+                                    drawLine(gridColor.copy(alpha=0.8f), Offset(x, 0f), Offset(x, chartHeight), 3f)
                                 }
                                 val dateLabel = labelCache.getOrPut(tGrid) {
                                     reusableDate.time = tGrid
@@ -3049,11 +3049,9 @@ fun InteractiveGlucoseChart(
                                 }
                                 xTextPaint.typeface = graphFont
                             } else {
-                                // Time Line
-                                drawLine(gridColor, Offset(x, 0f), Offset(x, chartHeight), 1f)
-                                if (drawBackdrop) {
-                                    drawLine(backdropGridColor, Offset(x, backdropTop), Offset(x, 0f), 1f)
-                                    drawLine(backdropGridColor, Offset(x, backdropBottomStart), Offset(x, backdropBottom), 1f)
+                                // Time line — plot only; no bleed extension.
+                                if (x >= edgeGuardPx && x <= width - edgeGuardPx) {
+                                    drawLine(gridColor, Offset(x, 0f), Offset(x, chartHeight), 1f)
                                 }
                                 val timeLabel = labelCache.getOrPut(tGrid) {
                                     val hh = if (h < 10) "0$h" else h.toString()
@@ -4543,7 +4541,10 @@ fun InteractiveGlucoseChart(
                 val widthPx = chipShownWidths[index]
                 val touchInsetX = ((journalChipTouchPx - widthPx) / 2f).coerceAtLeast(0f)
                 key(marker.entryId) {
-                    LaunchedEffect(spot) { motion.settle() }
+                    // Pan/fling: snap chip lag — springing every frame fights the gesture.
+                    LaunchedEffect(spot, isUserInteracting) {
+                        motion.settle(animated = !isUserInteracting)
+                    }
                     JournalMarkerChip(
                         marker = marker,
                         label = chipShownLabels[index],
@@ -5650,22 +5651,26 @@ fun InteractiveGlucoseChart(
             // Button gaps: always consistent (never conditional on adjacent selection)
             val buttonGap = scaled(baseOuterButtonGap)
 
-            // Connected group colors (inspired by segmented button group)
-            val inactiveChipColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f)
-            val activeChipColor = MaterialTheme.colorScheme.secondaryContainer
+            // Quiet segmented control: selected = ink weight + soft wash, not a filled tray.
+            val inactiveChipColor = Color.Transparent
+            val activeChipColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+            val trayColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                .copy(alpha = 0.92f * safeExpandedProgress)
 
             Row(
                 modifier = Modifier
                     .widthIn(max = maxWidth) // Hard cap: NEVER overflow the container
                     .wrapContentWidth()
                     .background(
-                        // Opaque once it stands on its own, like every other card the chart's
-                        // grid passes behind; the same tone the see-through version showed
-                        // over the background. In the collapsed card it fades into the card.
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f)
-                            .compositeOver(MaterialTheme.colorScheme.background)
-                            .copy(alpha = safeExpandedProgress),
-                        shape = RoundedCornerShape(scaled(16.dp))
+                        color = trayColor,
+                        shape = RoundedCornerShape(scaled(AppRadii.chip))
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = 0.45f * safeExpandedProgress,
+                        ),
+                        shape = RoundedCornerShape(scaled(AppRadii.chip)),
                     )
                     .padding(
                         horizontal = scaled(baseInnerPadding),
@@ -5678,14 +5683,14 @@ fun InteractiveGlucoseChart(
                     modifier = Modifier
                         .requiredSize(width = scaled(baseOuterButtonWidth), height = scaled(baseOuterButtonHeight))
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
                         .clickable { showDatePicker = true },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Symbols.DateRange,
                         contentDescription = stringResource(R.string.chart_jump_to_date),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.requiredSize(scaled(baseOuterIconSize))
                     )
                 }
@@ -5711,7 +5716,11 @@ fun InteractiveGlucoseChart(
                         label = "ButtonContainerColor"
                     )
                     val contentColor by animateColorAsState(
-                        targetValue = if (isSel) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        targetValue = if (isSel) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         animationSpec = colorSpec,
                         label = "ButtonContentColor"
                     )
@@ -5824,7 +5833,7 @@ fun InteractiveGlucoseChart(
                             modifier = Modifier
                                 .requiredSize(width = scaled(baseOuterButtonWidth), height = scaled(baseOuterButtonHeight))
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
                                 .clickable {
                                     performSubtleTick()
                                     markProgrammaticViewportChange()
@@ -5835,7 +5844,7 @@ fun InteractiveGlucoseChart(
                             Icon(
                                 imageVector = if (isScrolledRight) Symbols.FirstPageFilled else Symbols.LastPageFilled,
                                 contentDescription = stringResource(R.string.chart_back_to_now),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.requiredSize(scaled(baseBackIconSize))
                             )
                         }
@@ -5917,13 +5926,18 @@ private class JournalChipMotion(private var spot: JournalChipSpot, private var t
         this.target = target
     }
 
-    suspend fun settle() {
+    suspend fun settle(animated: Boolean = true) {
         if (jump != Offset.Zero) {
             val from = lag.value + jump
             jump = Offset.Zero
             lag.snapTo(from)
         }
-        if (lag.value != Offset.Zero) lag.animateTo(Offset.Zero, ExpressiveMotion.defaultSpatial())
+        if (lag.value == Offset.Zero) return
+        if (animated) {
+            lag.animateTo(Offset.Zero, ExpressiveMotion.defaultSpatial())
+        } else {
+            lag.snapTo(Offset.Zero)
+        }
     }
 }
 
@@ -6018,8 +6032,8 @@ internal fun JournalMarkerChip(
                     .align(Alignment.TopEnd)
                     .offset(x = 6.dp, y = (-6).dp)
                     .clearAndSetSemantics { contentDescription = countDescription },
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                contentColor = MaterialTheme.colorScheme.onSurface
             ) {
                 Text(text = stringResource(R.string.journal_chart_marker_count, stackCount))
             }

@@ -174,6 +174,7 @@ class DashboardViewModel(
          */
         const val CURRENT_SENSOR_TAIL_WINDOW_MS = 6L * 60L * 60L * 1000L
         const val DASHBOARD_HISTORY_COALESCE_MS = 300L
+        private const val DASHBOARD_HISTORY_COALESCE_POWER_SAVE_MS = 900L
         /** The viewport assumed before the chart reports one; TimeRange.H3, the default. */
         const val INITIAL_CHART_VIEWPORT_MS = 3L * 60L * 60L * 1000L
         // Drivers request a data refresh per delivered batch, and dowithglucose
@@ -181,6 +182,7 @@ class DashboardViewModel(
         // arrive far faster than the dashboard can usefully redraw. Matches the
         // 1 s gate GlucoseUpdateBroadcaster already applies to the same signal.
         private const val DASHBOARD_DATA_REFRESH_COALESCE_MS = 1_000L
+        private const val DASHBOARD_DATA_REFRESH_COALESCE_POWER_SAVE_MS = 2_000L
         const val HISTORY_RECOVERY_TOLERANCE_MS = 5L * 60L * 1000L
         const val HISTORY_RECOVERY_TAIL_TOLERANCE_MS = 2L * 60L * 1000L
         const val DASHBOARD_PEER_HISTORY_WINDOW_MS = 72L * 60L * 60L * 1000L
@@ -188,12 +190,10 @@ class DashboardViewModel(
         const val JOURNAL_NAVIGATION_TAB_KEY = "dashboard_journal_navigation_tab_enabled"
         const val SENSOR_SETUP_SKIPPED_KEY = "dashboard_sensor_setup_skipped"
         const val JOURNAL_FOOD_MACROS_KEY = "dashboard_journal_food_macros_enabled"
-        const val JOURNAL_DAILY_CARB_TARGET_KEY = "dashboard_journal_daily_carb_target_grams"
-        const val JOURNAL_DAILY_CARB_TARGET_DEFAULT = 180f
-        const val JOURNAL_DAILY_CARB_TARGET_MIN = 20f
-        const val JOURNAL_DAILY_CARB_TARGET_MAX = 500f
         const val JOURNAL_FOOD_LIBRARY_KEY = "dashboard_journal_food_library_enabled"
         const val JOURNAL_FOOD_ONLINE_KEY = "dashboard_journal_food_online_enabled"
+        const val JOURNAL_MEAL_PHOTO_KEY = "dashboard_journal_meal_photo_enabled"
+        const val JOURNAL_MEAL_PHOTO_ENDPOINT_KEY = "dashboard_journal_meal_photo_endpoint"
         const val JOURNAL_EIOB_DISPLAY_KEY = "dashboard_journal_eiob_display_enabled"
         const val JOURNAL_QUICKADD_ALWAYS_NOW_KEY = "dashboard_journal_quickadd_always_now"
         const val JOURNAL_DASHBOARD_QUICKADD_KEY = "dashboard_journal_quickadd_button"
@@ -486,15 +486,19 @@ class DashboardViewModel(
     private val _journalFoodMacrosEnabled = MutableStateFlow(false)
     val journalFoodMacrosEnabled = _journalFoodMacrosEnabled.asStateFlow()
 
-    private val _journalDailyCarbTargetGrams = MutableStateFlow(JOURNAL_DAILY_CARB_TARGET_DEFAULT)
-    val journalDailyCarbTargetGrams = _journalDailyCarbTargetGrams.asStateFlow()
-
     private val _journalFoodLibraryEnabled = MutableStateFlow(true)
     val journalFoodLibraryEnabled = _journalFoodLibraryEnabled.asStateFlow()
 
     /** Whether the food search offers Open Food Facts and the barcode scanner. */
     private val _journalFoodOnlineEnabled = MutableStateFlow(true)
     val journalFoodOnlineEnabled = _journalFoodOnlineEnabled.asStateFlow()
+
+    /** Meal photo recognition for multi-dish carb logging (demo unless endpoint set). */
+    private val _journalMealPhotoEnabled = MutableStateFlow(true)
+    val journalMealPhotoEnabled = _journalMealPhotoEnabled.asStateFlow()
+
+    private val _journalMealPhotoEndpointUrl = MutableStateFlow("")
+    val journalMealPhotoEndpointUrl = _journalMealPhotoEndpointUrl.asStateFlow()
 
     private val _journalEiobDisplayEnabled = MutableStateFlow(true)
     val journalEiobDisplayEnabled = _journalEiobDisplayEnabled.asStateFlow()
@@ -790,14 +794,15 @@ class DashboardViewModel(
                     UiRefreshBus.Event.DataChanged -> {
                         val now = SystemClock.elapsedRealtime()
                         val sinceLast = now - lastDataRefreshMs
-                        if (sinceLast >= DASHBOARD_DATA_REFRESH_COALESCE_MS) {
+                        val coalesceMs = dataRefreshCoalesceMs()
+                        if (sinceLast >= coalesceMs) {
                             trailingRefresh?.cancel()
                             trailingRefresh = null
                             lastDataRefreshMs = now
                             refreshData()
                         } else if (trailingRefresh?.isActive != true) {
                             trailingRefresh = launch {
-                                delay(DASHBOARD_DATA_REFRESH_COALESCE_MS - sinceLast)
+                                delay(coalesceMs - sinceLast)
                                 lastDataRefreshMs = SystemClock.elapsedRealtime()
                                 refreshData()
                             }
@@ -900,12 +905,10 @@ class DashboardViewModel(
                 StateDoseHintCalculator.HORIZON_MINUTES_MAX
             )
         _journalFoodMacrosEnabled.value = prefs.getBoolean(JOURNAL_FOOD_MACROS_KEY, false)
-        _journalDailyCarbTargetGrams.value = prefs.getFloat(
-            JOURNAL_DAILY_CARB_TARGET_KEY,
-            JOURNAL_DAILY_CARB_TARGET_DEFAULT
-        ).coerceIn(JOURNAL_DAILY_CARB_TARGET_MIN, JOURNAL_DAILY_CARB_TARGET_MAX)
         _journalFoodLibraryEnabled.value = prefs.getBoolean(JOURNAL_FOOD_LIBRARY_KEY, true)
         _journalFoodOnlineEnabled.value = prefs.getBoolean(JOURNAL_FOOD_ONLINE_KEY, true)
+        _journalMealPhotoEnabled.value = prefs.getBoolean(JOURNAL_MEAL_PHOTO_KEY, true)
+        _journalMealPhotoEndpointUrl.value = prefs.getString(JOURNAL_MEAL_PHOTO_ENDPOINT_KEY, "").orEmpty()
         _journalEiobDisplayEnabled.value = prefs.getBoolean(JOURNAL_EIOB_DISPLAY_KEY, true)
         _journalQuickAddAlwaysNow.value = prefs.getBoolean(JOURNAL_QUICKADD_ALWAYS_NOW_KEY, false)
         _journalDashboardQuickAddButton.value = prefs.getBoolean(JOURNAL_DASHBOARD_QUICKADD_KEY, true)
@@ -1229,7 +1232,7 @@ class DashboardViewModel(
                 )
                 hasSeenHistoryEmission = true
                 if (shouldCoalesce) {
-                    delay(DASHBOARD_HISTORY_COALESCE_MS)
+                    delay(historyCoalesceMs())
                 }
                 BatteryTrace.bump(
                     key = "dashboard.history.emission",
@@ -1468,7 +1471,7 @@ class DashboardViewModel(
                     .flowOn(Dispatchers.Default)
                     .collectLatest { rawHistory ->
                         if (hasSeenPeerEmission) {
-                            delay(DASHBOARD_HISTORY_COALESCE_MS)
+                            delay(historyCoalesceMs())
                         }
                         hasSeenPeerEmission = true
                         val converted = withContext(Dispatchers.Default) {
@@ -1877,14 +1880,6 @@ class DashboardViewModel(
         _stateDoseHintHorizonMinutes.value = normalized
     }
 
-    fun setJournalDailyCarbTargetGrams(grams: Float) {
-        val context = tk.glucodata.Applic.app
-        val prefs = context.getSharedPreferences("tk.glucodata_preferences", android.content.Context.MODE_PRIVATE)
-        val normalized = grams.coerceIn(JOURNAL_DAILY_CARB_TARGET_MIN, JOURNAL_DAILY_CARB_TARGET_MAX)
-        prefs.edit().putFloat(JOURNAL_DAILY_CARB_TARGET_KEY, normalized).apply()
-        _journalDailyCarbTargetGrams.value = normalized
-    }
-
     fun setJournalFoodMacrosEnabled(enabled: Boolean) {
         val context = tk.glucodata.Applic.app
         val prefs = context.getSharedPreferences("tk.glucodata_preferences", android.content.Context.MODE_PRIVATE)
@@ -1905,6 +1900,21 @@ class DashboardViewModel(
         val prefs = context.getSharedPreferences("tk.glucodata_preferences", android.content.Context.MODE_PRIVATE)
         prefs.edit().putBoolean(JOURNAL_FOOD_ONLINE_KEY, enabled).apply()
         _journalFoodOnlineEnabled.value = enabled
+    }
+
+    fun setJournalMealPhotoEnabled(enabled: Boolean) {
+        val context = tk.glucodata.Applic.app
+        val prefs = context.getSharedPreferences("tk.glucodata_preferences", android.content.Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(JOURNAL_MEAL_PHOTO_KEY, enabled).apply()
+        _journalMealPhotoEnabled.value = enabled
+    }
+
+    fun setJournalMealPhotoEndpointUrl(url: String) {
+        val context = tk.glucodata.Applic.app
+        val prefs = context.getSharedPreferences("tk.glucodata_preferences", android.content.Context.MODE_PRIVATE)
+        val cleaned = url.trim()
+        prefs.edit().putString(JOURNAL_MEAL_PHOTO_ENDPOINT_KEY, cleaned).apply()
+        _journalMealPhotoEndpointUrl.value = cleaned
     }
 
     fun setJournalEiobDisplayEnabled(enabled: Boolean) {
@@ -2474,4 +2484,22 @@ class DashboardViewModel(
         if (!isFinite() || step <= 0f) return this
         return (this / step).roundToInt() * step
     }
+
+    /** Power-save stretches coalesce windows so Room/history bursts don't thrash Compose. */
+    private fun isPowerSaveMode(): Boolean =
+        runCatching {
+            val pm = Applic.app.getSystemService(android.content.Context.POWER_SERVICE)
+                as? android.os.PowerManager
+            pm?.isPowerSaveMode == true
+        }.getOrDefault(false)
+
+    private fun historyCoalesceMs(): Long =
+        if (isPowerSaveMode()) DASHBOARD_HISTORY_COALESCE_POWER_SAVE_MS else DASHBOARD_HISTORY_COALESCE_MS
+
+    private fun dataRefreshCoalesceMs(): Long =
+        if (isPowerSaveMode()) {
+            DASHBOARD_DATA_REFRESH_COALESCE_POWER_SAVE_MS
+        } else {
+            DASHBOARD_DATA_REFRESH_COALESCE_MS
+        }
 }

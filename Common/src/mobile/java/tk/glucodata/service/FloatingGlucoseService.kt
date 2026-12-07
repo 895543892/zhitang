@@ -105,9 +105,15 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
 
     override fun onCreate() {
         super.onCreate()
+        if (!tk.glucodata.license.FeatureGate.isEntitled()) {
+            // Must promote before stopSelf when started via startForegroundService.
+            startForeground(81431, createForegroundNotification())
+            stopSelf()
+            return
+        }
         savedStateRegistryController.performRestore(null)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
-        
+
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         settingsRepository = FloatingSettingsRepository(this)
         glucoseRepository.refreshSensorSerial()
@@ -116,7 +122,7 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         observeSettings()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-        
+
         // Satisfy Foreground Service requirement immediately
         startForeground(81431, createForegroundNotification())
         // That replaced whatever the glucose notification showed on the shared ID.
@@ -156,6 +162,11 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!tk.glucodata.license.FeatureGate.isEntitled()) {
+            startForeground(81431, createForegroundNotification())
+            stopSelf()
+            return START_NOT_STICKY
+        }
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         // If the system kills the service, recreate it with a null intent
         return START_STICKY

@@ -100,10 +100,18 @@ object AlertRuntimeManager {
     }
 
     fun ensureMonitoring() {
-        synchronized(lock) {
-            bootstrapLastReadingLocked()
-            ensureTaskLocked()
-            evaluateLocked(System.currentTimeMillis())
+        try {
+            synchronized(lock) {
+                bootstrapLastReadingLocked()
+                ensureTaskLocked()
+                evaluateLocked(System.currentTimeMillis())
+            }
+        } catch (t: Throwable) {
+            Log.stack(LOG_ID, "ensureMonitoring", t)
+            // Still try to keep the periodic worker alive after a bad first evaluate.
+            synchronized(lock) { ensureTaskLocked() }
+        } finally {
+            flushPendingExternalReading()
         }
     }
 
@@ -141,46 +149,50 @@ object AlertRuntimeManager {
             Log.stack(LOG_ID, "resolveIncomingReading", t)
             null
         }
-        synchronized(lock) {
-            lastReadingTimeMs = maxOf(lastReadingTimeMs, readingTimeMs)
-            SensorHandoverRuntime.onReading(sensorId)
-            if (snapshot == null || !snapshot.primaryValue.isFinite()) {
-                preLowConfidence.reset()
-                preLowReturnToBaseline.clear()
-                lastGlucoseValue = Float.NaN
-                lastRate = Float.NaN
-                lastDisplaySnapshot = null
+        try {
+            synchronized(lock) {
+                lastReadingTimeMs = maxOf(lastReadingTimeMs, readingTimeMs)
+                SensorHandoverRuntime.onReading(sensorId)
+                if (snapshot == null || !snapshot.primaryValue.isFinite()) {
+                    preLowConfidence.reset()
+                    preLowReturnToBaseline.clear()
+                    lastGlucoseValue = Float.NaN
+                    lastRate = Float.NaN
+                    lastDisplaySnapshot = null
+                    lastDeliveredReadingTimeMs = maxOf(lastDeliveredReadingTimeMs, readingTimeMs)
+                    ensureTaskLocked()
+                    return AlertRuntimeEvaluation()
+                }
+                // Only usable display readings may advance or consume recovery evidence.
+                lastDisplaySnapshot?.let { signalRestoredState.seed(it.sensorId, it.timeMillis) }
+                val recoveryConfig = AlertRepository.loadConfig(AlertType.SIGNAL_RESTORED)
+                val restored = signalRestoredState.onReading(
+                    sensorId, readingTimeMs, System.currentTimeMillis(),
+                    if (recoveryConfig.enabled) tk.glucodata.SuperGlucoseAlarms.waitmmsec() else 0L,
+                    Notify.glucosetimeout
+                )
+                lastGlucoseValue = snapshot.primaryValue
+                lastRate = snapshot.rate
+                lastDisplaySnapshot = snapshot
                 lastDeliveredReadingTimeMs = maxOf(lastDeliveredReadingTimeMs, readingTimeMs)
                 ensureTaskLocked()
-                return AlertRuntimeEvaluation()
+                val evaluation = evaluateLocked(readingTimeMs)
+                if (restored) {
+                    // Each outage starts a new recovery episode. Snooze and time-window
+                    // checks remain in the normal delivery gate; a suppressed edge is
+                    // consumed now, never announced late on an ordinary later reading.
+                    clearRuntimeAlert(AlertType.SIGNAL_RESTORED, "signal-restored-new-episode")
+                    // Notify arbitrates on its delivery looper, after every alert family
+                    // evaluated above, before changing notification/audio/retry ownership.
+                    triggerMessageAlert(
+                        AlertType.SIGNAL_RESTORED,
+                        Applic.app.getString(R.string.alert_signal_restored)
+                    )
+                }
+                return evaluation
             }
-            // Only usable display readings may advance or consume recovery evidence.
-            lastDisplaySnapshot?.let { signalRestoredState.seed(it.sensorId, it.timeMillis) }
-            val recoveryConfig = AlertRepository.loadConfig(AlertType.SIGNAL_RESTORED)
-            val restored = signalRestoredState.onReading(
-                sensorId, readingTimeMs, System.currentTimeMillis(),
-                if (recoveryConfig.enabled) tk.glucodata.SuperGlucoseAlarms.waitmmsec() else 0L,
-                Notify.glucosetimeout
-            )
-            lastGlucoseValue = snapshot.primaryValue
-            lastRate = snapshot.rate
-            lastDisplaySnapshot = snapshot
-            lastDeliveredReadingTimeMs = maxOf(lastDeliveredReadingTimeMs, readingTimeMs)
-            ensureTaskLocked()
-            val evaluation = evaluateLocked(readingTimeMs)
-            if (restored) {
-                // Each outage starts a new recovery episode. Snooze and time-window
-                // checks remain in the normal delivery gate; a suppressed edge is
-                // consumed now, never announced late on an ordinary later reading.
-                clearRuntimeAlert(AlertType.SIGNAL_RESTORED, "signal-restored-new-episode")
-                // Notify arbitrates on its delivery looper, after every alert family
-                // evaluated above, before changing notification/audio/retry ownership.
-                triggerMessageAlert(
-                    AlertType.SIGNAL_RESTORED,
-                    Applic.app.getString(R.string.alert_signal_restored)
-                )
-            }
-            return evaluation
+        } finally {
+            flushPendingExternalReading()
         }
     }
 
@@ -190,8 +202,18 @@ object AlertRuntimeManager {
             val generation = monitorGeneration
             monitorTask = executor.scheduleAtFixedRate(
                 {
-                    synchronized(lock) {
-                        if (generation == monitorGeneration) evaluateLocked(System.currentTimeMillis())
+                    // scheduleAtFixedRate suppresses all later ticks if one throws —
+                    // never let a single evaluate failure kill the monitor.
+                    try {
+                        synchronized(lock) {
+                            if (generation == monitorGeneration) {
+                                evaluateLocked(System.currentTimeMillis())
+                            }
+                        }
+                    } catch (t: Throwable) {
+                        Log.stack(LOG_ID, "monitor tick", t)
+                    } finally {
+                        flushPendingExternalReading()
                     }
                 },
                 CHECK_INTERVAL_MS,
@@ -238,9 +260,23 @@ object AlertRuntimeManager {
         return retired?.awaitTermination(5, TimeUnit.SECONDS) ?: true
     }
 
+    /**
+     * External display readings to fold into the sensor pipeline. Prepared under the
+     * runtime lock, processed only after the lock is released — [SuperGattCallback]
+     * must not run while [lock] is held.
+     */
+    private data class PendingExternalReading(
+        val sensorId: String?,
+        val primaryValue: Float,
+        val rate: Float,
+        val timeMillis: Long,
+        val sensorGen: Int,
+        val source: String,
+    )
+
     private fun evaluateLocked(nowMs: Long): AlertRuntimeEvaluation {
         bootstrapLastReadingLocked()
-        syncCurrentReadingLocked()
+        val pendingExternal = syncCurrentReadingLocked()
 
         val glucoseAlertsBlocked = calibrationReadingBarrier.blocks(lastReadingTimeMs)
         if (!glucoseAlertsBlocked && currentGlucoseValueLocked() != null) {
@@ -262,18 +298,40 @@ object AlertRuntimeManager {
         }
         evaluateSensorExpiryLocked(nowMs)
         SensorHandoverRuntime.evaluate(nowMs)
+        // Stash for the caller that holds [lock]; flushed after unlock.
+        pendingExternalAfterUnlock = pendingExternal
         return standardAlertEvaluation
     }
 
-    private fun syncCurrentReadingLocked() {
+    @Volatile
+    private var pendingExternalAfterUnlock: PendingExternalReading? = null
+
+    private fun flushPendingExternalReading() {
+        val pending = pendingExternalAfterUnlock ?: return
+        pendingExternalAfterUnlock = null
+        try {
+            SuperGattCallback.processExternalCurrentReading(
+                pending.sensorId,
+                tk.glucodata.LiveReadingLanes.resolved(pending.primaryValue),
+                pending.rate,
+                pending.timeMillis,
+                pending.sensorGen
+            )
+            Log.i(LOG_ID, "Processed external reading source=${pending.source} time=${pending.timeMillis}")
+        } catch (t: Throwable) {
+            Log.stack(LOG_ID, "flushPendingExternalReading", t)
+        }
+    }
+
+    private fun syncCurrentReadingLocked(): PendingExternalReading? {
         val latest = try {
             CurrentDisplaySource.resolveCurrent(Notify.glucosetimeout)
         } catch (t: Throwable) {
             null
-        } ?: return
+        } ?: return null
 
         if (latest.timeMillis <= 0L || !latest.primaryValue.isFinite()) {
-            return
+            return null
         }
         if (latest.timeMillis >= lastReadingTimeMs || !lastGlucoseValue.isFinite()) {
             lastReadingTimeMs = latest.timeMillis
@@ -283,26 +341,22 @@ object AlertRuntimeManager {
         }
 
         if (latest.timeMillis <= lastDeliveredReadingTimeMs) {
-            return
+            return null
         }
 
         lastDeliveredReadingTimeMs = latest.timeMillis
         if (latest.source == "callback") {
-            return
+            return null
         }
 
-        try {
-            SuperGattCallback.processExternalCurrentReading(
-                latest.sensorId,
-                tk.glucodata.LiveReadingLanes.resolved(latest.primaryValue),
-                latest.rate,
-                latest.timeMillis,
-                latest.sensorGen
-            )
-            Log.i(LOG_ID, "Processed external reading source=${latest.source} time=${latest.timeMillis}")
-        } catch (t: Throwable) {
-            Log.stack(LOG_ID, "syncCurrentReadingLocked", t)
-        }
+        return PendingExternalReading(
+            sensorId = latest.sensorId,
+            primaryValue = latest.primaryValue,
+            rate = latest.rate,
+            timeMillis = latest.timeMillis,
+            sensorGen = latest.sensorGen,
+            source = latest.source,
+        )
     }
 
     private fun evaluateStandardGlucoseAlertsLocked(): AlertRuntimeEvaluation {
@@ -363,14 +417,24 @@ object AlertRuntimeManager {
             // Keep reminding while the condition stays true: after the first-fire
             // cooldown, with no timed retry session owning the surface, re-queue.
             // Dismissed episodes stay quiet until glucose recovers (resetState).
+            //
+            // Also re-arm when the condition is still active but Notify never
+            // committed (arrowglucosealarm returns true before async delivery;
+            // a silent suppress left isEpisodeActive=false). Without this, only a
+            // process restart cleared the stuck episode — "报警只有重启才弹".
             val canRearm = !SnoozeManager.isSnoozed(type) &&
                 !AlertStateTracker.isDismissed(type) &&
                 !AlertStateTracker.isWaitingForRearmCooldown(type) &&
-                AlertStateTracker.isEpisodeActive(type) &&
-                !Notify.hasActiveRetrySession(type.id)
+                !Notify.hasActiveRetrySession(type.id) &&
+                (AlertStateTracker.isEpisodeActive(type) || standardEpisodes.isActive(type))
             if (canRearm) {
                 standardEpisodes.markPendingDelivery(type)
-                Log.i(LOG_ID, "${type.name}: re-arm pending after cooldown (no active retry session)")
+                Log.i(
+                    LOG_ID,
+                    "${type.name}: re-arm pending after cooldown " +
+                        "(episodeActive=${AlertStateTracker.isEpisodeActive(type)}, " +
+                        "conditionActive=${standardEpisodes.isActive(type)})"
+                )
             } else {
                 return AlertRuntimeEvaluation(standardGlucoseAlertHandled = true)
             }
@@ -394,13 +458,21 @@ object AlertRuntimeManager {
         val message = buildStandardAlertMessage(type, condition, configs[type])
         val triggered = triggerAlert(type, condition.glucoseValue, rate, message)
         if (triggered) {
+            // Notify returns true as soon as delivery is queued. If the async
+            // hand-off is later suppressed, canRearm above (condition still
+            // active, episode never committed) re-queues without a restart.
             standardEpisodes.clearPending(type)
         } else if (AlertStateTracker.isWaitingForRearmCooldown(type)) {
             // A threshold entry during the short rearm cooldown must remain eligible;
             // otherwise the alert is lost until glucose first returns to normal.
             standardEpisodes.markPendingDelivery(type)
-        } else {
+        } else if (AlertStateTracker.isDismissed(type) || SnoozeManager.isSnoozed(type)) {
             standardEpisodes.clearPending(type)
+        } else {
+            // Notify rejected without consuming the episode (delta path already
+            // rearms on failed delivery). Stay eligible while the condition holds.
+            standardEpisodes.markPendingDelivery(type)
+            Log.i(LOG_ID, "${type.name}: trigger rejected; keeping pending for retry")
         }
         return AlertRuntimeEvaluation(
             standardGlucoseAlertHandled = true,
@@ -645,9 +717,7 @@ object AlertRuntimeManager {
         if (type != AlertType.PRE_LOW && type != AlertType.PRE_HIGH) {
             return "$label ${Notify.glucosestr(condition.glucoseValue)}"
         }
-        val horizonMinutes = AlertGlucoseMath.normalizedForecastMinutes(config?.forecastMinutes)
-        val horizon = Applic.app.getString(R.string.minutes_short_format, horizonMinutes)
-        return "$label: ${Notify.glucosestr(condition.evaluatedValue)} ($horizon)"
+        return AlertForecastCopy.message(Applic.app, type, config)
     }
 
     private fun logStandardCondition(
@@ -956,6 +1026,7 @@ object AlertRuntimeManager {
             val triggered = Notify.triggerSupplementalGlucoseAlert(type.id, glucoseValue, rate, message)
             if (triggered) {
                 Log.i(LOG_ID, "Triggered ${type.name}: $message")
+                tk.glucodata.EventLogAccess.recordAlertEvent(type.id, "fired", message)
                 val acknowledgedHighCoverage = try {
                     AlertRepository.loadAcknowledgedHighCoverageEnabled()
                 } catch (t: Throwable) {
@@ -979,6 +1050,7 @@ object AlertRuntimeManager {
             val triggered = Notify.triggerSupplementalMessageAlert(type.id, message)
             if (triggered) {
                 Log.i(LOG_ID, "Triggered ${type.name} without reading: $message")
+                tk.glucodata.EventLogAccess.recordAlertEvent(type.id, "fired", message)
             }
             return triggered
         } catch (t: Throwable) {
@@ -988,8 +1060,15 @@ object AlertRuntimeManager {
     }
 
     private fun clearRuntimeAlert(type: AlertType, reason: String) {
+        // Evaluation ticks call clear on every "not in range" path. Only an episode
+        // that actually fired is worth recording — otherwise the history fills with
+        // routine resets the user never saw as alerts.
+        val hadEpisode = AlertStateTracker.isEpisodeActive(type)
         AlertStateTracker.resetState(type)
         Notify.cancelRetrySession(type.id, reason)
+        if (hadEpisode) {
+            tk.glucodata.EventLogAccess.recordAlertEvent(type.id, "cleared", reason)
+        }
     }
 
     private fun bootstrapLastReadingLocked() {

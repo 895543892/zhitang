@@ -76,6 +76,7 @@ object AlertActions {
             // Only an existing local episode can own an episode-long dismissal.
             if (AlertStateTracker.isEpisodeActive(type)) {
                 AlertStateTracker.onAlertDismissed(type, action.untilMs)
+                tk.glucodata.EventLogAccess.recordAlertEvent(type.id, "dismissed", null)
             }
             SnoozeManager.clearSnooze(type, recordCancellation = false)
         }

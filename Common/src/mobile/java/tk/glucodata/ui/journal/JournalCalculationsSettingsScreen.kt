@@ -79,13 +79,8 @@ fun JournalCalculationsSettingsScreen(
     val doseTargetMgDl by viewModel.predictionDoseTargetMgDl.collectAsStateWithLifecycle()
     val isMmol = GlucoseFormatter.isMmol(unit)
     val journalFoodMacrosEnabled by viewModel.journalFoodMacrosEnabled.collectAsStateWithLifecycle()
-    val journalDailyCarbTargetGrams by viewModel.journalDailyCarbTargetGrams.collectAsStateWithLifecycle()
     val journalEiobDisplayEnabled by viewModel.journalEiobDisplayEnabled.collectAsStateWithLifecycle()
     val journalBodyWeightKg by viewModel.journalBodyWeightKg.collectAsStateWithLifecycle()
-    var showCarbTargetDialog by rememberSaveable { mutableStateOf(false) }
-    var carbTargetText by rememberSaveable(journalDailyCarbTargetGrams) {
-        mutableStateOf(journalDailyCarbTargetGrams.let { String.format(java.util.Locale.US, "%.0f", it) })
-    }
     var showBodyWeightDialog by rememberSaveable { mutableStateOf(false) }
     var bodyWeightText by rememberSaveable(journalBodyWeightKg) {
         mutableStateOf(journalBodyWeightKg?.let { String.format(java.util.Locale.US, "%.1f", it) }.orEmpty())
@@ -109,7 +104,6 @@ fun JournalCalculationsSettingsScreen(
             setOf(
                 SettingsSearchAnchors.forRow(R.string.predictive_dose_target),
                 SettingsSearchAnchors.forRow(R.string.journal_body_weight_title),
-                SettingsSearchAnchors.forRow(R.string.journal_daily_carb_target_title),
                 SettingsSearchAnchors.forRow(R.string.journal_food_macros_title),
                 SettingsSearchAnchors.forRow(R.string.journal_eiob_display_title),
                 SettingsSearchAnchors.forRow(R.string.state_dose_hint_title),
@@ -179,29 +173,6 @@ fun JournalCalculationsSettingsScreen(
                         iconTint = MaterialTheme.colorScheme.tertiary,
                         position = CardPosition.MIDDLE
                     )
-                    SettingsItem(
-                        title = stringResource(R.string.journal_daily_carb_target_title),
-                        searchAnchor = SettingsSearchAnchors.forRow(R.string.journal_daily_carb_target_title),
-                        subtitle = stringResource(
-                            R.string.journal_daily_carb_target_value,
-                            journalDailyCarbTargetGrams
-                        ),
-                        onClick = if (journalEnabled) {
-                            {
-                                carbTargetText = String.format(
-                                    java.util.Locale.US,
-                                    "%.0f",
-                                    journalDailyCarbTargetGrams
-                                )
-                                showCarbTargetDialog = true
-                            }
-                        } else {
-                            null
-                        },
-                        icon = Symbols.Restaurant,
-                        iconTint = MaterialTheme.colorScheme.secondary,
-                        position = CardPosition.MIDDLE
-                    )
                     SettingsSwitchItem(
                         title = stringResource(R.string.journal_food_macros_title),
                         searchAnchor = SettingsSearchAnchors.forRow(R.string.journal_food_macros_title),
@@ -269,48 +240,6 @@ fun JournalCalculationsSettingsScreen(
                 }
             }
         }
-    }
-    if (showCarbTargetDialog) {
-        val parsedTarget = carbTargetText.replace(',', '.').toFloatOrNull()
-        val validTarget = parsedTarget != null &&
-            parsedTarget in 20f..500f
-        AlertDialog(
-            onDismissRequest = { showCarbTargetDialog = false },
-            title = { Text(stringResource(R.string.journal_daily_carb_target_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.journal_daily_carb_target_desc),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    OutlinedTextField(
-                        value = carbTargetText,
-                        onValueChange = { carbTargetText = it },
-                        label = { Text(stringResource(R.string.journal_daily_carb_target_grams)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = validTarget,
-                    onClick = {
-                        parsedTarget?.let(viewModel::setJournalDailyCarbTargetGrams)
-                        showCarbTargetDialog = false
-                    },
-                    shapes = paperButtonShapes(),
-                    contentPadding = ButtonDefaults.TextButtonContentPadding
-                ) {
-                    Text(stringResource(R.string.save))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCarbTargetDialog = false }, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) {
-                    Text(stringResource(R.string.cancel))
-                }
-            }
-        )
     }
     if (showBodyWeightDialog) {
         val parsedWeight = bodyWeightText.replace(',', '.').toFloatOrNull()

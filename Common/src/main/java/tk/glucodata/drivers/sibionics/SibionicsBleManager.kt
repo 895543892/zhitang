@@ -3126,7 +3126,10 @@ class SibionicsBleManager(
         val end = expectedEndMs()
         if (end <= 0L) return -1
         val remaining = end - System.currentTimeMillis()
-        return if (remaining <= 0L) 0 else (remaining / 3_600_000L).toInt()
+        if (remaining <= 0L) {
+            return if (tk.glucodata.SensorExpirySettings.ignoreSensorExpiry(Applic.app)) -1 else 0
+        }
+        return (remaining / 3_600_000L).toInt()
     }
 
     private fun ageHours(): Int =

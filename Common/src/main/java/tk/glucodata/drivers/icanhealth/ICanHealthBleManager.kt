@@ -47,6 +47,7 @@ import tk.glucodata.NightscoutUploadWake
 import tk.glucodata.Notify
 import tk.glucodata.R
 import tk.glucodata.SensorBluetooth
+import tk.glucodata.SensorExpirySettings
 import tk.glucodata.SensorIdentity
 import tk.glucodata.SuperGattCallback
 import tk.glucodata.UiRefreshBus
@@ -935,12 +936,18 @@ class ICanHealthBleManager(
         return start + resolvedProfile().expectedLifetimeMs()
     }
 
+    private fun keepReadingPastExpiry(): Boolean =
+        SensorExpirySettings.ignoreSensorExpiry(Applic.app)
+
     override fun isSensorExpired(): Boolean {
         val nowMs = System.currentTimeMillis()
         if (ICanHealthConstants.isEndedStatusSequenceCap(launcherState, currentSequenceNumber)) {
             return !hasRecentOperationalData(nowMs)
         }
-        return launcherState == ICanHealthConstants.LAUNCHER_STATE_ENDED
+        if (launcherState == ICanHealthConstants.LAUNCHER_STATE_ENDED) {
+            return !(keepReadingPastExpiry() && hasRecentOperationalData(nowMs))
+        }
+        return false
     }
 
     override fun getSensorRemainingHours(): Int {
@@ -4909,7 +4916,11 @@ class ICanHealthBleManager(
      * requested here, at creation — an already-open mapping cannot grow.
      */
     private fun declareNativeLifetime(name: String, startSec: Long) {
-        val days = resolvedProfile().advisoryExpectedDays
+        val days = if (keepReadingPastExpiry()) {
+            maxOf(resolvedProfile().advisoryExpectedDays, 46)
+        } else {
+            resolvedProfile().advisoryExpectedDays
+        }
         if (days <= 0) {
             runCatching { Natives.ensureSensorShell(name, startSec) }
                 .onFailure { Log.stack(TAG, "ensureNativeDataptr(ensureSensorShell)", it) }
@@ -5064,11 +5075,14 @@ class ICanHealthBleManager(
     }
 
     private fun computeReconnectPlan(nowMs: Long): ReconnectPlan {
-        if (canUseHistoryPastEndedStatusCap() && !hasRecentOperationalData(nowMs)) {
+        if ((canUseHistoryPastEndedStatusCap() || keepReadingPastExpiry()) &&
+            launcherState == ICanHealthConstants.LAUNCHER_STATE_ENDED &&
+            !hasRecentOperationalData(nowMs)
+        ) {
             return ReconnectPlan(
                 delayMs = ICAN_LOSS_SIGNAL_SHOWTIME_MS,
                 exactAlarm = false,
-                reason = "iCan reports vendor-ended capped status; probing periodically",
+                reason = "iCan reports vendor-ended status; probing periodically",
                 refreshSessionMetadata = true
             )
         }
@@ -5504,7 +5518,8 @@ class ICanHealthBleManager(
         phase == Phase.STREAMING && !stop && !uiPaused &&
             launcherState != ICanHealthConstants.LAUNCHER_STATE_WARMUP &&
             (launcherState != ICanHealthConstants.LAUNCHER_STATE_ENDED ||
-                (canUseHistoryPastEndedStatusCap() && hasRecentOperationalData())) &&
+                ((canUseHistoryPastEndedStatusCap() || keepReadingPastExpiry()) &&
+                    hasRecentOperationalData())) &&
             hasConfirmedLiveSession()
 
     private fun currentNoDataDeadline(): Long {

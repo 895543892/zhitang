@@ -558,8 +558,19 @@ fun AlertSettingsScreen(
                     subtitle = stringResource(R.string.preemptive_snooze_desc),
                     icon = Symbols.SnoozeFilled,
                     iconTint = MaterialTheme.colorScheme.primary,
-                    position = if (voiceOpen) SettingsItemPosition.TOP else SettingsItemPosition.SINGLE,
+                    position = SettingsItemPosition.TOP,
                     onClick = { showPreemptiveSnooze = true }
+                )
+            }
+
+            item(key = "alert-event-log") {
+                SettingsItem(
+                    title = stringResource(R.string.alert_event_log_title),
+                    subtitle = stringResource(R.string.alert_event_log_desc),
+                    icon = Symbols.History,
+                    iconTint = MaterialTheme.colorScheme.primary,
+                    position = if (voiceOpen) SettingsItemPosition.MIDDLE else SettingsItemPosition.BOTTOM,
+                    onClick = { navController.navigate("settings/alerts/history") }
                 )
             }
 

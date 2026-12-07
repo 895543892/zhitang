@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import tk.glucodata.ui.theme.AppRadii
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -93,7 +95,7 @@ internal fun rememberSensorReach(serial: String, lastReadingMs: Long): SensorRea
         if (snapshot == null ||
             !SensorReachPolicy.holdsOwnLink(snapshot.uiFamily, snapshot.readsOverBluetooth) ||
             !snapshot.isUiEnabled ||
-            snapshot.isSensorExpired ||
+            (snapshot.isSensorExpired && !tk.glucodata.SensorExpirySettings.ignoreSensorExpiry(context)) ||
             SensorOwnershipRuntime.handoffUiState(serial) != SensorHandoffUiState.NONE ||
             !bluetoothOn(context)
         ) {
@@ -135,14 +137,15 @@ internal fun SensorOutOfReachChip(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
-    val content = MaterialTheme.colorScheme.onTertiaryContainer
+    val content = MaterialTheme.colorScheme.onSurface
     val dashboard = host == SensorReachPromptHost.DASHBOARD
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.tertiaryContainer,
+        shape = RoundedCornerShape(AppRadii.chip),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
         contentColor = content,
-        tonalElevation = 1.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        tonalElevation = 0.dp,
     ) {
         Row(
             modifier = Modifier

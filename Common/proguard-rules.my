@@ -116,3 +116,9 @@
 
 # Looked up by name from native code (g.cpp isManagedDirectStreamSensorId); R8 would otherwise rename it.
 -keep class tk.glucodata.SensorIdentity { public static boolean usesNativeDirectStreamShell(java.lang.String); }
+
+# License JNI / native uploader look these up by name.
+-keep class tk.glucodata.license.LicenseNative { *; }
+-keep class tk.glucodata.license.FeatureGate {
+    public static boolean isEntitled();
+}

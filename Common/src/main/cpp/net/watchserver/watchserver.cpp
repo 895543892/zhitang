@@ -738,7 +738,7 @@ static bool authorization(bool hassecret,std::string_view origin,recdata *outdat
       authority.insert(au,expire);
       };
    addstrview(outiter,au);
-   addar(outiter,R"(","sub":"Juggluco","permissionGroups":[["*:*:read"],["*:*:read"]],"iat":)");
+   addar(outiter,R"(","sub":"Zhitang","permissionGroups":[["*:*:read"],["*:*:read"]],"iat":)");
    outiter+=sprintf(outiter,R"(%u,"exp":%u})",now,expire);
    mkjsonheader(start,outiter,false,outdata,origin); 
    return true;
@@ -927,7 +927,7 @@ char * writebucket(char *outiter,const int index,const ScanData *val,const senso
    longlongtype tomsec=mmsec+1000LL*30;
    outiter+=sprintf(outiter,R"({"mean":%d,"last":%d,"mills":%lld,"index":%d,"fromMills":%lld,"toMills":%lld,"sgvs":[{"_id":")",mgdl,mgdl,mmsec,index,frommsec,tomsec);
    addjsonescaped(outiter,fixedsensorview(sensorname));
-   outiter+=sprintf(outiter,R"(#%d","mgdl":%d,"mills":%lld,"device":"Juggluco","direction":")",val->id,mgdl,mmsec);
+   outiter+=sprintf(outiter,R"(#%d","mgdl":%d,"mills":%lld,"device":"Zhitang","direction":")",val->id,mgdl,mmsec);
    addjsonescaped(outiter,changelabel);
    return outiter+sprintf(outiter,R"(","type":"sgv","scaled":%d}]},)",mgdl);
 }
@@ -974,7 +974,7 @@ char *textitem(char *outiter,const ScanData *value,const char sep=9) {
         outiter+=sprintf(outiter,R"("%d-%02d-%02dT%02d:%02d:%02d.000Z")",tmbuf.tm_year+1900,tmbuf.tm_mon+1,tmbuf.tm_mday, tmbuf.tm_hour, tmbuf.tm_min,tmbuf.tm_sec);
    outiter+=sprintf(outiter,R"(%c%lld%c%d%c")",sep,tim*1000LL,sep,mgdL,sep);
    addstrview(outiter,changelabel);
-   outiter+=sprintf(outiter,R"("%c"Juggluco")" "\r\n",sep);
+   outiter+=sprintf(outiter,R"("%c"Zhitang")" "\r\n",sep);
    return outiter;
    }
 
@@ -1209,7 +1209,7 @@ char *getdeltastr(char *start) {
          std::string_view changelabel=getdeltaname(iter->ch);
          outiter+=sprintf(outiter,R"("delta":{"absolute":%d,"elapsedMins":%d,"interpolated":false,"mean5MinsAgo":%d,"times":{"recent":%lld,"previous":%lld},"mgdl":%d,"scaled":%d,"display":"%d","previous":{"mean":%d,"last":%d,"mills":%lld,"sgvs":[{"_id":")",diff,elapsedMins,prevmgdl,nowmmsec,prevmmsec,diff,diff,diff,prevmgdl,prevmgdl,prevmmsec);
          addjsonescaped(outiter,fixedsensorview(shortsensorname));
-         outiter+=sprintf(outiter,R"(#%d","mgdl":%d,"mills":%lld,"device":"Juggluco","direction":")",valueid,prevmgdl,prevmmsec);
+         outiter+=sprintf(outiter,R"(#%d","mgdl":%d,"mills":%lld,"device":"Zhitang","direction":")",valueid,prevmgdl,prevmmsec);
          addjsonescaped(outiter,changelabel);
          return outiter+sprintf(outiter,R"(","type":"sgv","scaled":%d}]}},)",prevmgdl);
 
@@ -1246,7 +1246,7 @@ static char * givebgnow(char *start) {
    const sensorname_t *sensorname= sens->shortsensorname();
    start+=sprintf(start,R"("bgnow":{"mean":%d,"last":%d,"mills":%lld,"sgvs":[{"_id":")",mgdl,mgdl,mmsectime);
    addjsonescaped(start,fixedsensorview(sensorname));
-   start+=sprintf(start,R"(#%d","mgdl":%d,"mills":%lld,"device":"Juggluco","direction":")",valueid,mgdl,mmsectime);
+   start+=sprintf(start,R"(#%d","mgdl":%d,"mills":%lld,"device":"Zhitang","direction":")",valueid,mgdl,mmsectime);
    addjsonescaped(start,changelabel);
    return start+sprintf(start,R"(","type":"sgv","scaled":%d}]},)",mgdl);
    }
@@ -2082,7 +2082,7 @@ sizear(afterstatistics)+
     img {border: 1px dotted #555; object-fit:contain; width:100%; height:auto; mmargin-top:0mm; margin-bottom:0.8mm;} 
     body { margin-left: 1mm; } 
     </style>
-    <title>Juggluco Report</title>)"sv,{buf,wrotelen},darkmode);
+    <title>Zhitang Report</title>)"sv,{buf,wrotelen},darkmode);
     }
 
 extern bool isLargeCurve(Getopts &opts);
@@ -2593,7 +2593,7 @@ char *Sgvinterpret::dontbrief(char *outiter,const sensorname_t *name,const ScanD
    addjsonescaped(outiter,fixedsensorview(name));
    *outiter++='#';
    addjsonint(outiter,iter->id);
-   addar(outiter,R"(","device":"Juggluco","dateString":")");
+   addar(outiter,R"(","device":"Zhitang","dateString":")");
    const char *startdate=outiter;
    int len=gmt?addNightscoutDateStringGMT(outiter,iter->t):addNightscoutDateString(outiter,iter->t);
    std::string_view st= R"(","sysTime":")";
@@ -3232,7 +3232,7 @@ char *writetreatmentv3(char *outiter,const int numbase,const int pos,const Num*n
         struct tm tmbuf;
         gmtime_r(&tim, &tmbuf);
 
-   addar(outiter,R"({"app":"Juggluco","eventType":"<none>","created_at":")");
+   addar(outiter,R"({"app":"Zhitang","eventType":"<none>","created_at":")");
    outiter+=sprintf(outiter,R"(%04d-%02d-%02dT%02d:%02d:%02d.000Z","date":%lu000,)",tmbuf.tm_year+1900,tmbuf.tm_mon+1,tmbuf.tm_mday, tmbuf.tm_hour, tmbuf.tm_min,tmbuf.tm_sec,tim);
    LOGAR("before printvar");
    if(type>=0&&type<settings->varcount()&&settings->data()->Nightnums[type].kind) {

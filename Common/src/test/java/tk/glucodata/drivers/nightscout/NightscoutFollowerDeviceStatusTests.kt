@@ -28,7 +28,7 @@ class NightscoutFollowerDeviceStatusTests {
             ?.let { "\"openaps\":{\"iob\":{\"iob\":2.50,\"timestamp\":\"$it\"}}," }
             .orEmpty()
         return "{\"device\":\"Zhitang\",\"created_at\":\"$createdAt\",$openaps" +
-            "\"jugglucong\":{\"iob\":2.50$eiob$cob}}"
+            "\"zhitang\":{\"iob\":2.50$eiob$cob}}"
     }
 
     @Test
@@ -89,7 +89,7 @@ class NightscoutFollowerDeviceStatusTests {
 
     @Test
     fun valuesTooLargeForFloatAreRejectedOrOmitted() {
-        val invalidIob = "[{\"created_at\":\"$docTime\",\"jugglucong\":{\"iob\":1e100}}]"
+        val invalidIob = "[{\"created_at\":\"$docTime\",\"zhitang\":{\"iob\":1e100}}]"
         assertNull(NightscoutFollowerDeviceStatus.parseNewest(invalidIob))
 
         val oversizedOptional = "[{\"created_at\":\"$docTime\",\"Zhitang\":" +
@@ -104,7 +104,7 @@ class NightscoutFollowerDeviceStatusTests {
         assertNull(NightscoutFollowerDeviceStatus.parseNewest("not json"))
         assertNull(NightscoutFollowerDeviceStatus.parseNewest("{}"))
         assertNull(NightscoutFollowerDeviceStatus.parseNewest("[]"))
-        assertNull(NightscoutFollowerDeviceStatus.parseNewest("[{\"created_at\":\"nonsense\",\"jugglucong\":{\"iob\":1.0}}]"))
+        assertNull(NightscoutFollowerDeviceStatus.parseNewest("[{\"created_at\":\"nonsense\",\"zhitang\":{\"iob\":1.0}}]"))
     }
 
     @Test

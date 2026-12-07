@@ -260,7 +260,7 @@ private static int deleteUrlCode(String urlstring,String secret,boolean retryRej
                     true
             );
             if(auth.isEmpty()) {
-                return ERROR_NO_RESPONSE;
+                return finishUpload("delete", ERROR_NO_RESPONSE, "no Nightscout token");
             }
             urlConnection.setRequestProperty("Authorization", auth);
         }
@@ -284,14 +284,14 @@ private static int deleteUrlCode(String urlstring,String secret,boolean retryRej
             Log.e(LOG_ID,delerror);
             uploadstatus=delerror;
             }
-        return code;
+        return finishUpload("delete", code, res);
         }
     catch(Throwable th) {
         lastPrimaryResponseBody="";
         String error ="deleteUrl error:\n"+stackline(th);
         uploadstatus=error;
         Log.e(LOG_ID,error);
-        return ERROR_NO_RESPONSE;
+        return finishUpload("delete", ERROR_NO_RESPONSE, error);
         }
     finally {
         if(urlConnection!=null)
@@ -613,6 +613,8 @@ static public long getSensorStartTime(String sensorId, long nativeStartTime, int
 @Keep
 static public boolean maybeUploadIobDeviceStatus(String httpurl,String secret) {
     try {
+        if(!tk.glucodata.license.FeatureGate.isEntitled())
+            return true;
         if(!getUploadIob() || !JournalEnabled.isOn(Applic.getContext()))
             return true;
         final long now=System.currentTimeMillis();
@@ -839,14 +841,14 @@ private static int uploadWithTimeouts(
         if(updateVisibleStatus)
             uploadstatus=invalid;
         Log.e(LOG_ID,invalid);
-        return ERROR_INVALID_URL;
+        return finishUpload(requestKind, ERROR_INVALID_URL, invalid);
       }
       if(postdata==null) {
         final String invalid=requestKind+" upload failure: empty payload";
         if(updateVisibleStatus)
             uploadstatus=invalid;
         Log.e(LOG_ID,invalid);
-        return -1;
+        return finishUpload(requestKind, -1, invalid);
       }
 
         if(updateVisibleStatus)
@@ -870,7 +872,8 @@ private static int uploadWithTimeouts(
                     : getAncillaryToken(requestTime);
             if(auth.isEmpty()) {
                 Log.e(LOG_ID,requestKind+" upload skipped: no Nightscout token");
-                return updateVisibleStatus ? -1 : ERROR_NO_TOKEN;
+                final int skip=updateVisibleStatus ? -1 : ERROR_NO_TOKEN;
+                return finishUpload(requestKind, skip, "no Nightscout token");
             }
             urlConnection.setRequestProperty("Authorization", auth);
         }
@@ -912,7 +915,7 @@ private static int uploadWithTimeouts(
                 uploadstatus=success;
             {if(doLog) {Log.i(LOG_ID,resstr);};};
             }
-        return code;
+        return finishUpload(requestKind, code, res);
          }
     catch(Throwable th) {
         final String posterror=requestKind+" upload failure:\n"+stackline(th);
@@ -921,13 +924,22 @@ private static int uploadWithTimeouts(
             uploadstatus=posterror;
             }
         Log.e(LOG_ID,posterror);
-        return -1;
+        return finishUpload(requestKind, -1, posterror);
         }
     finally {
         if(urlConnection!=null)
             urlConnection.disconnect();
         }
      }
+
+/** Persist one Nightscout HTTP attempt for the send-log screen (mobile bridge; no-op elsewhere). */
+private static int finishUpload(String requestKind, int code, String summary) {
+    try {
+        EventLogAccess.recordNightscoutSend(requestKind, code, summary);
+    } catch(Throwable ignored) {
+    }
+    return code;
+    }
 private static    void askclearupload(Context context) {
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         builder.setTitle(" ").setMessage(R.string.resendquestion).

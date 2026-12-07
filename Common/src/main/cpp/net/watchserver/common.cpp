@@ -219,7 +219,7 @@ return len;
 char * writev3entry(char *outin,const ScanData *val, const sensorname_t *sensorname,bool server,
 	const std::string_view &uploadid) {
 	char *outptr=outin;
-	addar(outptr,R"({"app":"Juggluco","device":")");
+	addar(outptr,R"({"app":"Zhitang","device":")");
 	memcpy(outptr,sensorname->data(),sensorname->size());
 	outptr+=sensorname->size();
 	addar(outptr,R"(","date":)");
@@ -362,7 +362,7 @@ char *writetreatment(char *outiter,const int numbase,const int pos,const Num*num
 
 
 	outiter+=sprintf(outiter,R"(","date":%lu)",tim);
-	addar(outiter,R"(000,"eventType":"<none>","enteredBy":"Juggluco","created_at":")");
+	addar(outiter,R"(000,"eventType":"<none>","enteredBy":"Zhitang","created_at":")");
 	outiter+=sprintf(outiter,R"(%04d-%02d-%02dT%02d:%02d:%02d.000Z",)",tmbuf.tm_year+1900,tmbuf.tm_mon+1,tmbuf.tm_mday, tmbuf.tm_hour, tmbuf.tm_min,tmbuf.tm_sec);
 
 	float w=0.0f;

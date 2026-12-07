@@ -77,9 +77,9 @@ fun ZhitangTheme(
         }
     }
 
-    // Paper motion: stock components and ExpressiveMotion use the standard
+    // Quiet motion: stock components and ExpressiveMotion use the standard
     // (no-bounce) scheme. The theme type is still Expressive so chips and
-    // buttons keep the shapes() morph API; the silhouette is paper, not a pill.
+    // buttons keep the shapes() morph API.
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         motionScheme = MotionScheme.standard(),

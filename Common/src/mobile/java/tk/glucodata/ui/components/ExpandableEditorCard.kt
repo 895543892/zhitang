@@ -59,7 +59,7 @@ fun ExpandableEditorCard(
                 IconButtonTooltip(deleteLabel) {
                     IconButton(onClick = onDelete, enabled = enabled, shapes = paperIconButtonShapes(),
                         modifier = Modifier.semantics { contentDescription = deleteLabel }) {
-                        if (deleting) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                        if (deleting) tk.glucodata.ui.util.QuietProgressIndicator(Modifier.size(24.dp))
                         else Icon(Symbols.Delete, null)
                     }
                 }

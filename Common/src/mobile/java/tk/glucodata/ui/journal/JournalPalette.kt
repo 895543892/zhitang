@@ -12,18 +12,14 @@ fun journalTypeColor(type: JournalEntryType): Color = when (type) {
     JournalEntryType.INSULIN, JournalEntryType.TEMP_BASAL -> AppTokens.iob
     JournalEntryType.CARBS -> AppTokens.cob
     JournalEntryType.FINGERSTICK -> AppTokens.high
-    JournalEntryType.ACTIVITY -> Color(0xFFA66D39)
-    JournalEntryType.NOTE -> Color(0xFF79639A)
+    JournalEntryType.ACTIVITY -> Color(0xFF6C6C70)
+    JournalEntryType.NOTE -> Color(0xFF6C6C70)
 }
 
 fun journalTypeWash(type: JournalEntryType, dark: Boolean): Color = when (type) {
-    JournalEntryType.INSULIN, JournalEntryType.TEMP_BASAL ->
-        if (dark) AppTokens.iobWashDark else AppTokens.iobWash
-    JournalEntryType.CARBS ->
-        if (dark) AppTokens.cobWashDark else AppTokens.cobWash
     JournalEntryType.FINGERSTICK ->
         if (dark) AppTokens.alertWashDark else AppTokens.alertWash
-    else -> Color.Transparent
+    else -> if (dark) AppTokens.cardDark else AppTokens.cardLight
 }
 
 fun journalTypeSelectedContainerColor(type: JournalEntryType, surfaceColor: Color): Color {
@@ -46,3 +42,27 @@ fun journalTypeSubtleContainerColor(type: JournalEntryType): Color {
 
 @Composable
 fun journalTypeWash(type: JournalEntryType): Color = journalTypeWash(type, isAppInDarkTheme())
+
+fun journalMetricAccent(dark: Boolean): Color =
+    if (dark) AppTokens.metricAccentDark else AppTokens.metricAccent
+
+fun journalMetricCard(dark: Boolean): Color =
+    if (dark) AppTokens.metricCardDark else AppTokens.metricCard
+
+fun journalMetricWell(dark: Boolean): Color =
+    if (dark) AppTokens.metricWellDark else AppTokens.metricWell
+
+fun journalMetricIcon(dark: Boolean): Color =
+    if (dark) AppTokens.metricIconDark else AppTokens.metricIcon
+
+@Composable
+fun journalMetricAccent(): Color = journalMetricAccent(isAppInDarkTheme())
+
+@Composable
+fun journalMetricCard(): Color = journalMetricCard(isAppInDarkTheme())
+
+@Composable
+fun journalMetricWell(): Color = journalMetricWell(isAppInDarkTheme())
+
+@Composable
+fun journalMetricIcon(): Color = journalMetricIcon(isAppInDarkTheme())

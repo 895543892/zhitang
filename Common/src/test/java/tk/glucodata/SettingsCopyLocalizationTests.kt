@@ -104,7 +104,7 @@ class SettingsCopyLocalizationTests {
     fun technicalHelpRetainsIobFieldNames() {
         for (file in files) {
             val iobHelp = value(file, "nightscout_iob_help")!!
-            for (field in listOf("eIOB", "COB", "jugglucong", "devicestatus")) {
+            for (field in listOf("eIOB", "COB", "zhitang", "devicestatus")) {
                 assertTrue("${file.parentFile.name}: IOB help lost $field", iobHelp.contains(field))
             }
         }

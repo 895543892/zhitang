@@ -41,6 +41,9 @@ public class Specific {
 		JournalAccess.register(tk.glucodata.data.journal.WearJournalBridge.INSTANCE);
 		JournalTreatmentUploadAccess.register(tk.glucodata.data.journal.JournalTreatmentUploader.INSTANCE);
 		NightscoutTreatmentImportAccess.register(tk.glucodata.data.journal.NightscoutJournalFollowerImporter.INSTANCE);
+		tk.glucodata.data.eventlog.EventLogStore.INSTANCE.init(tk.glucodata.Applic.app);
+		EventLogAccess.register(tk.glucodata.data.eventlog.EventLogStore.INSTANCE);
+		tk.glucodata.license.LicenseManager.INSTANCE.init(tk.glucodata.Applic.app);
 		tk.glucodata.ui.ComposeHostAccess.register(tk.glucodata.ui.MobileComposeHost.INSTANCE);
 		JournalSnapshotAccess.register(tk.glucodata.OutboundApiJournalSnapshot.INSTANCE);
 		NotificationPredictionAccess.register(tk.glucodata.NotificationPredictionOverlay.INSTANCE);

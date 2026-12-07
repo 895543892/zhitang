@@ -209,6 +209,10 @@ class AODOverlayService : AccessibilityService(), SensorEventListener {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        if (!tk.glucodata.license.LicenseRuntime.entitled()) {
+            disableSelf()
+            return
+        }
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         createOverlay()
 

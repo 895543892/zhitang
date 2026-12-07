@@ -5,6 +5,7 @@ package tk.glucodata.ui
 import android.view.HapticFeedbackConstants
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.animation.core.Spring
@@ -208,11 +209,22 @@ fun DashboardCombinedHeader(
     // The darker variant is the 40% tone over the screen background, flattened: see-through,
     // it let the chart's grid show through the card once the chart runs behind the header.
     val sensorContainerColor = if (isExpiring) {
-        MaterialTheme.colorScheme.tertiaryContainer
+        // Quiet warn wash — expiry cue without a saturated green tray.
+        tk.glucodata.ui.theme.AppTokens.warnWash.let { wash ->
+            if (tk.glucodata.ui.isAppInDarkTheme()) tk.glucodata.ui.theme.AppTokens.warnWashDark else wash
+        }
     } else {
         MaterialTheme.colorScheme.surfaceContainerLowest
     }
-    val sensorContentColor = if (isExpiring) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
+    val sensorContentColor = if (isExpiring) {
+        if (tk.glucodata.ui.isAppInDarkTheme()) {
+            tk.glucodata.ui.theme.AppTokens.warnDark
+        } else {
+            tk.glucodata.ui.theme.AppTokens.warn
+        }
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
 
     // The arrow and Δ describe the shown value, so they end at its reading. With Fewer
     // readings on the current value, that is the last completed interval's reading, older
@@ -498,7 +510,7 @@ fun DashboardCombinedHeader(
         if (stacked || spotlight) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(if (spotlight) 10.dp else 8.dp)
+                verticalArrangement = Arrangement.spacedBy(if (spotlight) 14.dp else 10.dp)
             ) {
                 heroCard(Modifier.fillMaxWidth())
                 if (showSensorCard) {
@@ -1889,12 +1901,14 @@ fun RecentReadingsCard(
         // replayed missed rows and were removed on the very next recomposition.
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            ),
             // User Request: "readings row card 2 bottom edges 4dp radius"
-            // Top: 16dp (Standard), Bottom: 4dp (Continuity)
+            // Top: card radius, Bottom: 4dp (Continuity)
             shape = RoundedCornerShape(topStart = AppRadii.card, topEnd = AppRadii.card, bottomStart = 4.dp, bottomEnd = 4.dp),
             border = paperEdgeBorder(),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = AppElevation.log)
         ) {
             Column {
                 leadingRows?.invoke()
@@ -1917,13 +1931,13 @@ fun RecentReadingsCard(
                         Icon(
                             imageVector = Symbols.MoreHorizFilled,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = footerLabel,
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -2114,12 +2128,11 @@ fun CalibrationsCard(
         return
     }
     
-    // POPULATED STATE: Card with button at top, switch, list
-    // Sensor card styling: primaryContainer with transparency
+    // POPULATED STATE: Card with button at top, switch, list — same paper plane as the page.
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         ),
         shape = RoundedCornerShape(AppRadii.card),
         border = paperEdgeBorder(),
@@ -2627,8 +2640,13 @@ internal fun QuietWindowHeaderChip(
     val context = androidx.compose.ui.platform.LocalContext.current
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.tertiaryContainer)
+            .clip(RoundedCornerShape(AppRadii.chip))
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                shape = RoundedCornerShape(AppRadii.chip),
+            )
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -2636,7 +2654,7 @@ internal fun QuietWindowHeaderChip(
         Icon(
             imageVector = Symbols.DoNotDisturbOnFilled,
             contentDescription = stringResource(R.string.quiet_window_title),
-            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(4.dp))
@@ -2646,7 +2664,7 @@ internal fun QuietWindowHeaderChip(
                 android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(untilMs))
             ),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1
         )
     }

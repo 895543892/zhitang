@@ -192,7 +192,7 @@ char *writetreatmentV3(char *outiter,const int numbase,const int pos,const Num*n
 	else
 		LOGGER("tochar failed: %s\n",std::make_error_code(ec).message().c_str());
 
-	addar(outiter,R"(000,"eventType":"<none>","app":"Juggluco",)");
+	addar(outiter,R"(000,"eventType":"<none>","app":"Zhitang",)");
   
 
 	float w=0.0f;
@@ -221,4 +221,4 @@ char *writetreatmentV3(char *outiter,const int numbase,const int pos,const Num*n
 		}
 	return outiter;
 	}
-//R"({"timestamp":%u000,"eventType":"<none>","enteredBy":"Juggluco","notes":"Walk 7","carbs":%g,"insulin":%g,"created_at":"2024-01-06T11:31:03Z","_id":"%s"}
+//R"({"timestamp":%u000,"eventType":"<none>","enteredBy":"Zhitang","notes":"Walk 7","carbs":%g,"insulin":%g,"created_at":"2024-01-06T11:31:03Z","_id":"%s"}

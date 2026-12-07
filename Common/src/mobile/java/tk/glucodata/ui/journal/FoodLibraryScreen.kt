@@ -111,7 +111,9 @@ internal class FoodLibraryActions(
     val onCreateFromBarcode: (String) -> Unit = { onCreate() },
     val onDelete: (Set<Long>, (Boolean) -> Unit) -> Unit = { _, done -> done(true) },
     val onArchive: (Set<Long>, Boolean, (Boolean) -> Unit) -> Unit = { _, _, done -> done(true) },
-    val onMove: MoveFoods = { _, _, done -> done(true) }
+    val onMove: MoveFoods = { _, _, done -> done(true) },
+    val onMealPhotoEnabledChange: (Boolean) -> Unit = {},
+    val onMealPhotoEndpointChange: (String) -> Unit = {},
 )
 
 @Composable
@@ -123,6 +125,8 @@ fun JournalFoodLibraryScreen(
     val foodMacrosEnabled by viewModel.journalFoodMacrosEnabled.collectAsStateWithLifecycle()
     val foodLibraryEnabled by viewModel.journalFoodLibraryEnabled.collectAsStateWithLifecycle()
     val foodOnlineEnabled by viewModel.journalFoodOnlineEnabled.collectAsStateWithLifecycle()
+    val mealPhotoEnabled by viewModel.journalMealPhotoEnabled.collectAsStateWithLifecycle()
+    val mealPhotoEndpointUrl by viewModel.journalMealPhotoEndpointUrl.collectAsStateWithLifecycle()
     var editingFood by remember { mutableStateOf<JournalFood?>(null) }
     var creatingFood by remember { mutableStateOf(false) }
     var creatingBarcode by remember { mutableStateOf<String?>(null) }
@@ -198,6 +202,8 @@ fun JournalFoodLibraryScreen(
         onlineEnabled = foodOnlineEnabled,
         snackbar = snackbar,
         entries = journalEntries,
+        mealPhotoEnabled = mealPhotoEnabled,
+        mealPhotoEndpointUrl = mealPhotoEndpointUrl,
         onNavigateBack = { navController.popBackStack() },
         actions = FoodLibraryActions(
             onLibraryEnabledChange = viewModel::setJournalFoodLibraryEnabled,
@@ -220,7 +226,9 @@ fun JournalFoodLibraryScreen(
             onMove = { ids, before, done -> viewModel.moveJournalFoodsBefore(ids, before) {
                 if (!it) showFailure()
                 done(it)
-            } }
+            } },
+            onMealPhotoEnabledChange = viewModel::setJournalMealPhotoEnabled,
+            onMealPhotoEndpointChange = viewModel::setJournalMealPhotoEndpointUrl,
         )
     )
 
@@ -268,6 +276,8 @@ internal fun FoodLibraryLayout(
     actions: FoodLibraryActions,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     entries: List<JournalEntry> = emptyList(),
+    mealPhotoEnabled: Boolean = true,
+    mealPhotoEndpointUrl: String = "",
 ) {
     var showTransfer by remember { mutableStateOf(false) }
     val management = remember { FoodLibraryManagement() }
@@ -306,8 +316,12 @@ internal fun FoodLibraryLayout(
         }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            FoodLibraryContent(foods, macrosEnabled, libraryEnabled, onlineEnabled, actions,
-                management = management, entries = entries)
+            FoodLibraryContent(
+                foods, macrosEnabled, libraryEnabled, onlineEnabled, actions,
+                management = management, entries = entries,
+                mealPhotoEnabled = mealPhotoEnabled,
+                mealPhotoEndpointUrl = mealPhotoEndpointUrl,
+            )
             if (management.selecting) FoodManagementToolbar(foods, management, actions,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp))
         }
@@ -384,6 +398,8 @@ internal fun FoodLibraryContent(
     picker: FoodPickerState = rememberFoodPickerState(foods),
     management: FoodLibraryManagement = remember { FoodLibraryManagement() },
     entries: List<JournalEntry> = emptyList(),
+    mealPhotoEnabled: Boolean = true,
+    mealPhotoEndpointUrl: String = "",
 ) {
     val focusManager = LocalFocusManager.current
     var expandedKey by remember { mutableStateOf<String?>(null) }
@@ -456,6 +472,58 @@ internal fun FoodLibraryContent(
                 enabled = libraryEnabled,
                 position = CardPosition.SINGLE
             )
+        }
+
+        libraryItem(key = "food_meal_photo_enabled") {
+            SettingsSwitchItem(
+                title = stringResource(R.string.meal_photo_settings_title),
+                searchAnchor = SettingsSearchAnchors.forRow(R.string.meal_photo_settings_title),
+                subtitle = stringResource(R.string.meal_photo_settings_desc),
+                checked = mealPhotoEnabled,
+                onCheckedChange = actions.onMealPhotoEnabledChange,
+                icon = Symbols.PhotoCameraFilled,
+                iconTint = MaterialTheme.colorScheme.tertiary,
+                enabled = libraryEnabled,
+                position = CardPosition.SINGLE
+            )
+        }
+
+        if (mealPhotoEnabled && libraryEnabled) {
+            libraryItem(key = "food_meal_photo_endpoint") {
+                var endpointDraft by remember(mealPhotoEndpointUrl) { mutableStateOf(mealPhotoEndpointUrl) }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.meal_photo_endpoint_label),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    androidx.compose.material3.OutlinedTextField(
+                        value = endpointDraft,
+                        onValueChange = { endpointDraft = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text(stringResource(R.string.meal_photo_endpoint_hint)) },
+                    )
+                    Text(
+                        text = stringResource(R.string.meal_photo_endpoint_help),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedButton(
+                        onClick = { actions.onMealPhotoEndpointChange(endpointDraft) },
+                        enabled = endpointDraft.trim() != mealPhotoEndpointUrl.trim(),
+                        modifier = Modifier.fillMaxWidth(),
+                        shapes = paperButtonShapes(),
+                        contentPadding = ButtonDefaults.ContentPadding,
+                    ) {
+                        Text(stringResource(R.string.save))
+                    }
+                }
+            }
         }
 
         libraryItem(key = "food_search") {

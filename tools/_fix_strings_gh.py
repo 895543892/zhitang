@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 
-EN_INSERT = """    <string name="sensor_expiry_soon_banner">%1$s expires in about %2$d day(s). Plan a replacement — this stays on the Sensors tab only.</string>
+EN_INSERT = """    <string name="sensor_expiry_soon_banner">%1$s expires in about %2$d day(s). Plan a replacement.</string>
     <string name="calibration_overdue_hint">No fingerstick calibration in %1$d days. A fresh reading helps keep the curve accurate.</string>
     <string name="calibration_overdue_none_hint">Journal fingersticks are used for calibration — add one when you can.</string>
     <string name="share_glucose_status">Share current reading</string>
@@ -14,7 +14,7 @@ EN_INSERT = """    <string name="sensor_expiry_soon_banner">%1$s expires in abou
 </resources>
 """
 
-ZH_INSERT = """    <string name="sensor_expiry_soon_banner">%1$s 大约还有 %2$d 天到期。提前准备替换——这条只出现在传感器页。</string>
+ZH_INSERT = """    <string name="sensor_expiry_soon_banner">%1$s 大约还有 %2$d 天到期。提前准备替换。</string>
     <string name="calibration_overdue_hint">已有 %1$d 天没有指尖校准。补一次有助于曲线更准。</string>
     <string name="calibration_overdue_none_hint">已用日志指尖做校准——有空时补一笔。</string>
     <string name="share_glucose_status">分享当前读数</string>

@@ -2588,9 +2588,9 @@ fun SensorCard(
                 }
             }
             if (!restricted) {
-            val ottaiSensor = sensor.vendor == SensorVendor.OTTAI
+            val ignoreExpirySupported = tk.glucodata.SensorExpirySettings.supportsVendor(sensor.vendor)
             var ignoreExpiry by remember {
-                mutableStateOf(ottaiSensor && tk.glucodata.SensorExpirySettings.ignoreSensorExpiry(context))
+                mutableStateOf(ignoreExpirySupported && tk.glucodata.SensorExpirySettings.ignoreSensorExpiry(context))
             }
             val wearEndMs = sensor.lifetimeEndMs()
             val pastOfficialWear = sensor.startMs > 0L &&
@@ -2604,7 +2604,7 @@ fun SensorCard(
             } else {
                 Spacer(modifier = Modifier.height(16.dp))
             }
-            if (ottaiSensor && ignoreExpiry && (pastOfficialWear || sensor.isSensorExpired)) {
+            if (ignoreExpirySupported && ignoreExpiry && (pastOfficialWear || sensor.isSensorExpired)) {
                 Text(
                     text = stringResource(R.string.sensor_expiry_overrun_warning),
                     style = MaterialTheme.typography.bodyMediumEmphasized,
@@ -2612,7 +2612,7 @@ fun SensorCard(
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                 )
             }
-            if (ottaiSensor) {
+            if (ignoreExpirySupported) {
             // Title line shares the row with the switch; help expands below so the
             // switch stays vertically centred on the label, not the whole block.
             var expiryHelpOpen by rememberSaveable(sensor.serial) { mutableStateOf(false) }
@@ -2651,6 +2651,7 @@ fun SensorCard(
                         onCheckedChange = {
                             tk.glucodata.SensorExpirySettings.setIgnoreSensorExpiry(context, it)
                             ignoreExpiry = it
+                            UiRefreshBus.requestStatusRefresh()
                         },
                     )
                 }
@@ -2862,7 +2863,7 @@ fun SensorCard(
                             // off after the one-hour card window.
                             DataRow(stringResource(R.string.last_ble_status), sensor.connectionStatus)
                         }
-                        if (sensor.isSensorExpired && !(ottaiSensor && ignoreExpiry)) {
+                        if (sensor.isSensorExpired && !(ignoreExpirySupported && ignoreExpiry)) {
                             run {
                                 Text(stringResource(R.string.status), style = labelStyle)
                                 Text(
@@ -2915,7 +2916,7 @@ fun SensorCard(
                                     }
                                 }
                                 val remainColor = when {
-                                    ottaiSensor && ignoreExpiry && (sensor.isSensorExpired || sensor.sensorRemainingHours <= 0) -> Color(0xFFFFC107)
+                                    ignoreExpirySupported && ignoreExpiry && (sensor.isSensorExpired || sensor.sensorRemainingHours <= 0) -> Color(0xFFFFC107)
                                     sensor.isSensorExpired || sensor.sensorRemainingHours <= 0 -> MaterialTheme.colorScheme.error
                                     sensor.sensorRemainingHours <= 24 -> MaterialTheme.colorScheme.error
                                     sensor.sensorRemainingHours <= 48 -> MaterialTheme.colorScheme.tertiary

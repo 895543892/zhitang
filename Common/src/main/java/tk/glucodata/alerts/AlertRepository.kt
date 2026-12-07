@@ -28,9 +28,27 @@ object AlertRepository {
     private var defaultThresholdMigrationDone = false
     @Volatile
     private var cachedNativeLossWaitMinutes: Int? = null
+
+    // Short-lived config cache: AlertRuntimeManager evaluates every 15s and loads
+    // many types; each loadConfig hits dozens of preference keys. Invalidate on save.
+    private val configCacheLock = Any()
+    private val configCache = HashMap<AlertType, CachedAlertConfig>(16)
+    private const val CONFIG_CACHE_TTL_MS = 5_000L
+
+    private data class CachedAlertConfig(
+        val unit: Int,
+        val expiresAtElapsedMs: Long,
+        val config: AlertConfig,
+    )
     
     private val prefs: SharedPreferences by lazy {
         Applic.app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    }
+
+    private fun invalidateConfigCache(type: AlertType? = null) {
+        synchronized(configCacheLock) {
+            if (type == null) configCache.clear() else configCache.remove(type)
+        }
     }
     
     // Keys for SharedPreferences
@@ -264,10 +282,18 @@ object AlertRepository {
     fun loadConfig(type: AlertType): AlertConfig {
         ensureDefaultThresholdMigration()
         ensureHiddenLegacyAlertCleanup()
-        val isMmol = Applic.unit == 1
+        val unit = Applic.unit
+        val nowElapsed = android.os.SystemClock.elapsedRealtime()
+        synchronized(configCacheLock) {
+            val hit = configCache[type]
+            if (hit != null && hit.unit == unit && hit.expiresAtElapsedMs > nowElapsed) {
+                return hit.config
+            }
+        }
+        val isMmol = unit == 1
         val default = AlertDefaults.defaultConfig(type, isMmol)
 
-        return when (type) {
+        val loaded = when (type) {
             // Legacy types - bridge to Natives
             AlertType.LOW -> loadLegacyConfig(type, default) {
                 copy(
@@ -311,6 +337,14 @@ object AlertRepository {
             // New types - use SharedPreferences
             else -> loadFromPrefs(type, default)
         }
+        synchronized(configCacheLock) {
+            configCache[type] = CachedAlertConfig(
+                unit = unit,
+                expiresAtElapsedMs = nowElapsed + CONFIG_CACHE_TTL_MS,
+                config = loaded,
+            )
+        }
+        return loaded
     }
     
     /**
@@ -474,6 +508,7 @@ object AlertRepository {
      */
     fun saveConfig(config: AlertConfig) {
         ensureHiddenLegacyAlertCleanup()
+        invalidateConfigCache(config.type)
         // FIRST: Save to SharedPreferences
         saveToPrefs(config)
         

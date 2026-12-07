@@ -168,6 +168,7 @@ fun ExpressiveSettingsScreen(
     }
     var aodServiceEnabled by remember { mutableStateOf(isAodAccessibilityEnabled(context)) }
     val insulinPensEnabled by tk.glucodata.InsulinPenManager.enabled.collectAsStateWithLifecycle()
+    val licenseStatus by tk.glucodata.license.LicenseManager.status.collectAsStateWithLifecycle()
     var webServerActive by remember { mutableStateOf(Natives.getusexdripwebserver()) }
     var nightscoutActive by remember { mutableStateOf(isNightscoutActive(context)) }
     var healthConnectEnabled by remember { mutableStateOf(PhoneAppsSettings.healthConnectEnabled()) }
@@ -179,6 +180,7 @@ fun ExpressiveSettingsScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshData()
+                tk.glucodata.license.LicenseManager.refresh(context)
                 floatingOverlayAllowed = android.provider.Settings.canDrawOverlays(context)
                 aodServiceEnabled = isAodAccessibilityEnabled(context)
                 webServerActive = Natives.getusexdripwebserver()
@@ -439,6 +441,29 @@ fun ExpressiveSettingsScreen(
                 )
             }
             return@LazyColumn
+        }
+
+        item(key = "license_status") {
+            val statusSubtitle = when (licenseStatus.message) {
+                "licensed" -> buildString {
+                    append(stringResource(R.string.license_status_licensed))
+                    licenseStatus.plan?.let { append(" · ").append(it) }
+                }
+                "expired" -> stringResource(R.string.license_status_expired)
+                else -> stringResource(R.string.license_status_locked)
+            }
+            SettingsItem(
+                title = stringResource(R.string.license_title),
+                subtitle = statusSubtitle + "\n" + stringResource(R.string.license_settings_desc),
+                icon = Symbols.KeyFilled,
+                iconTint = if (licenseStatus.entitled) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+                position = CardPosition.SINGLE,
+                onClick = { navController.navigate("settings/license") },
+            )
         }
 
         item(key = "core_label") { SectionLabel(stringResource(R.string.settings_section_core)) }

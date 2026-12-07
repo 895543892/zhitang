@@ -19,7 +19,7 @@
             android:id="@+id/notification_glucose"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/inter_var"
             android:includeFontPadding="false"
             android:letterSpacing="-0.03"
             android:maxLines="1"
@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:adjustViewBounds="true"
-            android:contentDescription="Glucose Value"
+            android:contentDescription="@string/notification_value_accessibility"
             android:scaleType="fitCenter"
             android:visibility="gone" />
 
@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:adjustViewBounds="true"
-            android:contentDescription="Trend"
+            android:contentDescription="@string/notification_trend_accessibility"
             android:scaleType="fitCenter"
             android:src="@drawable/novalue" />
 
@@ -74,7 +74,7 @@
             android:id="@+id/notification_chart"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:contentDescription="Glucose History Chart"
+            android:contentDescription="@string/notification_chart_accessibility"
             android:scaleType="fitCenter" />
     </FrameLayout>
 </LinearLayout>

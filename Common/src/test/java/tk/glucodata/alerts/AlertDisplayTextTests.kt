@@ -59,16 +59,14 @@ class AlertDisplayTextTests {
 
     @Test
     fun badgeKeepsForecastMessagesIntact() {
-        // The forecast message carries the projected value AND the horizon
-        // ("(30 Min)"); the digit-stripping meant for "Low 4.0 mmol/L" mangled
-        // it into "Forecast low:  ( min)" - live log, PRE_LOW at reboot.
+        // Forecast copy keeps the possible wording and the approximate arrival.
         assertEquals(
-            "Forecast low: 33 mg/dL (30 min)",
-            AlertDisplayText.notificationBadge(AlertType.PRE_LOW, false, "Forecast low: 33 mg/dL (30 min)")
+            "可能偏低 · 约 20 分钟后",
+            AlertDisplayText.notificationBadge(AlertType.PRE_LOW, false, "可能偏低 · 约 20 分钟后")
         )
         assertEquals(
-            "Forecast high: 12.5 mmol/L (20 min)",
-            AlertDisplayText.notificationBadge(AlertType.PRE_HIGH, false, "Forecast high: 12.5 mmol/L (20 min)")
+            "可能偏高 · 约 15 分钟后",
+            AlertDisplayText.notificationBadge(AlertType.PRE_HIGH, false, "可能偏高 · 约 15 分钟后")
         )
     }
 
@@ -148,13 +146,24 @@ class AlertDisplayTextTests {
     @Test
     fun alarmKeepsForecastHorizon() {
         assertEquals(
-            "Forecast Low: 4.7 (30 min)",
+            "约 20 分钟后",
             AlertDisplayText.alarmSupportingText(
                 parsedValueMessage = "",
-                rawMessage = "Forecast Low: 4.7 (30 min)",
+                rawMessage = "可能偏低 · 约 20 分钟后",
                 rawValue = "5.6",
                 parsedValueRaw = "5.6",
-                alertLabel = "Forecast Low",
+                alertLabel = "可能偏低",
+                unitLabels = units
+            )
+        )
+        assertEquals(
+            "约 15 分钟后",
+            AlertDisplayText.alarmSupportingText(
+                parsedValueMessage = "",
+                rawMessage = "可能偏高 · 约 15 分钟后",
+                rawValue = "12.5",
+                parsedValueRaw = "12.5",
+                alertLabel = "可能偏高",
                 unitLabels = units
             )
         )

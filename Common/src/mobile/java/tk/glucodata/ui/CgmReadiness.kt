@@ -286,8 +286,12 @@ fun DashboardCgmReadinessBanner(
     // Collapse in-place so a parent LazyColumn item does not keep spacedBy gaps around an empty slot.
     AnimatedVisibility(
         visible = items.isNotEmpty() && dismissedSignature != snapshot.criticalSignature,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+        enter = tk.glucodata.ui.util.PremiumTransitions.fadeScaleIn() + expandVertically(
+            animationSpec = tk.glucodata.ui.util.ExpressiveMotion.defaultSpatial(),
+        ),
+        exit = tk.glucodata.ui.util.PremiumTransitions.fadeScaleOut() + shrinkVertically(
+            animationSpec = tk.glucodata.ui.util.ExpressiveMotion.fastSpatial(),
+        ),
         modifier = modifier
     ) {
         Column(Modifier.padding(top = 8.dp)) {
