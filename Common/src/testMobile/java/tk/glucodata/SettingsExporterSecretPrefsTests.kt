@@ -25,7 +25,6 @@ class SettingsExporterSecretPrefsTests {
 
     @Test
     fun vendorCredentialPreferencesAreNeverExported() {
-        assertTrue(SettingsExporter.isSecretPreferenceFile("lumiflex_cloud"))
         assertTrue(SettingsExporter.isSecretPreferenceFile("ican_cloud"))
         assertTrue(SettingsExporter.isSecretPreferenceFile("dexcom_share"))
         assertTrue(SettingsExporter.isSecretPreferenceFile(tk.glucodata.RestrictedMode.PREFS_NAME))
@@ -35,15 +34,15 @@ class SettingsExporterSecretPrefsTests {
     @Test
     fun legacyBackupCannotRestoreSecretPreferences() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        context.getSharedPreferences("lumiflex_cloud", Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences("ican_cloud", Context.MODE_PRIVATE).edit().clear().commit()
         context.getSharedPreferences("tk.glucodata_preferences", Context.MODE_PRIVATE).edit().clear().commit()
 
         val payload = JSONObject()
             .put(
-                "lumiflex_cloud",
+                "ican_cloud",
                 JSONObject().put(
                     "values",
-                    JSONObject().put("lumiflex_cloud_token", stringEntry("s3cret")),
+                    JSONObject().put("ican_cloud_token", stringEntry("s3cret")),
                 ),
             )
             .put(
@@ -57,8 +56,8 @@ class SettingsExporterSecretPrefsTests {
         SettingsExporter.importSharedPreferences(context, payload)
 
         assertFalse(
-            context.getSharedPreferences("lumiflex_cloud", Context.MODE_PRIVATE)
-                .contains("lumiflex_cloud_token"),
+            context.getSharedPreferences("ican_cloud", Context.MODE_PRIVATE)
+                .contains("ican_cloud_token"),
         )
         assertEquals(
             "keep",

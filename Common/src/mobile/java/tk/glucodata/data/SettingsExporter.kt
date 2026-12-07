@@ -33,7 +33,7 @@ object SettingsExporter {
      * therefore never restored by an import either.
      */
     internal val SECRET_PREFERENCE_FILES = setOf(
-        "lumiflex_cloud", "ican_cloud", "dexcom_share", tk.glucodata.RestrictedMode.PREFS_NAME,
+        "ican_cloud", "dexcom_share", tk.glucodata.RestrictedMode.PREFS_NAME,
     )
 
     internal fun isSecretPreferenceFile(name: String): Boolean =

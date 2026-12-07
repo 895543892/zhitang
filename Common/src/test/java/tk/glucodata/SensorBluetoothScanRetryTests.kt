@@ -24,7 +24,6 @@ import java.util.concurrent.TimeUnit
 import tk.glucodata.drivers.api.ApiGlucoseSourceManager
 import tk.glucodata.drivers.mq.MQFollowerManager
 import tk.glucodata.drivers.nightscout.NightscoutFollowerManager
-import tk.glucodata.share.lumiflex.LumiflexFollowerManager
 
 /**
  * The managed scan's timeout stops the scan and schedules a retry. That retry has to stay
@@ -160,7 +159,6 @@ class SensorBluetoothScanRetryTests {
         for (type in listOf(
             NightscoutFollowerManager::class.java,
             MQFollowerManager::class.java,
-            LumiflexFollowerManager::class.java,
             ApiGlucoseSourceManager::class.java,
         )) {
             assertSame(type.simpleName, type, type.getMethod("usesBluetoothDiscovery").declaringClass)

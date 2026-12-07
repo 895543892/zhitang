@@ -113,8 +113,8 @@ internal enum class SettingsSearchCondition {
     /** "Use the current time" only shows while the dashboard + button does. */
     JOURNAL_QUICK_ADD,
 
-    /** Lumiflex cloud is offered in Russian only, as its Settings row is. */
-    LUMIFLEX,
+    /** Patched LibreLink broadcast and Libre 2 identity spoof in Phone Apps. */
+    PHONE_BROADCAST_ADVANCED,
 
     /** The notification's chart options, shown while either chart is on. */
     NOTIFICATION_CHART,
@@ -577,6 +577,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry(R.string.settings_patched_libre_title, PHONE_APPS, Symbols.Share, T,
             route("settings/phone-apps"), keywords = listOf(R.string.settings_patched_libre_desc),
             terms = listOf("xDrip", "patched Libre", "LibreLink", "broadcast"),
+            condition = SettingsSearchCondition.PHONE_BROADCAST_ADVANCED,
             anchor = SettingsSearchAnchors.PATCHED_LIBRE),
         SettingsSearchEntry(R.string.settings_xdrip_broadcast_title, PHONE_APPS, Symbols.Radio, T,
             route("settings/phone-apps"), terms = listOf("AAPS", "AndroidAPS"), anchor = SettingsSearchAnchors.XDRIP),
@@ -639,8 +640,6 @@ internal object SettingsSearchIndex {
             anchor = SettingsSearchAnchors.LIBREVIEW_OFFICIAL_END),
         SettingsSearchEntry(R.string.dexcom_share_title, SHARING, Symbols.CloudUpload, T, route("settings/dexcom-share"),
             keywords = listOf(R.string.dexcom_share_desc), condition = SettingsSearchCondition.DEXCOM_SHARE),
-        SettingsSearchEntry(R.string.lumiflex_cloud_title, SHARING, Symbols.CloudUpload, T, route("settings/lumiflex"),
-            keywords = listOf(R.string.lumiflex_cloud_subtitle), condition = SettingsSearchCondition.LUMIFLEX),
         SettingsSearchEntry(R.string.mq_account_title, SHARING, Symbols.AccountCircleFilled, T, route("settings/mq-account"),
             keywords = listOf(R.string.settings_mq_account_desc), terms = listOf("Glutec"),
             condition = SettingsSearchCondition.MQ_ACCOUNT),
