@@ -3,7 +3,9 @@ package tk.glucodata.data.food
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
 import java.io.ByteArrayOutputStream
 import kotlin.math.max
 
@@ -14,14 +16,7 @@ object MealPhotoImage {
     private const val MAX_BYTES = 800 * 1024
 
     fun compress(context: Context, uri: Uri): ByteArray? = runCatching {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            ?: return null
-        val sample = sampleSize(bounds.outWidth, bounds.outHeight)
-        val options = BitmapFactory.Options().apply { inSampleSize = sample }
-        val bitmap = context.contentResolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, options)
-        } ?: return null
+        val bitmap = decode(context, uri) ?: return null
         try {
             encode(bitmap)
         } finally {
@@ -36,6 +31,41 @@ object MealPhotoImage {
         } finally {
             if (scaled !== bitmap) scaled.recycle()
         }
+    }
+
+    private fun decode(context: Context, uri: Uri): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            // Bounds-only decode always returns a null bitmap; that is expected.
+            BitmapFactory.decodeStream(input, null, bounds)
+        }
+        if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+            val options = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight)
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            val bitmap = context.contentResolver.openInputStream(uri)?.use { input ->
+                BitmapFactory.decodeStream(input, null, options)
+            }
+            if (bitmap != null) return bitmap
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return runCatching {
+                val source = ImageDecoder.createSource(context.contentResolver, uri)
+                ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                    decoder.isMutableRequired = false
+                    val longest = max(info.size.width, info.size.height)
+                    if (longest > MAX_EDGE_PX * 2) {
+                        val scale = (MAX_EDGE_PX * 2f) / longest
+                        decoder.setTargetSize(
+                            (info.size.width * scale).toInt().coerceAtLeast(1),
+                            (info.size.height * scale).toInt().coerceAtLeast(1),
+                        )
+                    }
+                }.copy(Bitmap.Config.ARGB_8888, false)
+            }.getOrNull()
+        }
+        return null
     }
 
     private fun sampleSize(width: Int, height: Int): Int {
