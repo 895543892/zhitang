@@ -207,10 +207,6 @@ fun CgmReadinessScreen(navController: NavController) {
                 CgmReadinessHero(snapshot = snapshot)
             }
 
-            item(key = "overnight-wake") {
-                OvernightWakeSection(refreshTick)
-            }
-
             items(snapshot.items, key = { it.id }) { item ->
                 CgmReadinessDetailRow(
                     item = item,

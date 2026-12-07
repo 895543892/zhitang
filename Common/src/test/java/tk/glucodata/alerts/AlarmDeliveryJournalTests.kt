@@ -103,23 +103,4 @@ class AlarmDeliveryJournalTests {
         assertFalse(AlarmDeliveryAnalysis.shouldShowMorningReport(morning, 0, false, zone))
     }
 
-    @Test
-    fun wakeCheckFailsWhenAChannelIsBlockedOrTheLastNightWasMissed() {
-        val ready = AlarmWakeCheck(
-            notificationsEnabled = true,
-            alarmChannelsBlocked = false,
-            dndBlockingAlarms = false,
-            fullScreenAllowed = true,
-            exactAlarmsAllowed = true,
-            batteryUnrestricted = true,
-            recentlyKilled = false,
-            lastReadingAgeMs = 60_000L,
-            lastNightFailed = false,
-            consecutiveFailedNights = 0,
-        )
-        assertTrue(ready.canWakeTonight)
-        assertFalse(ready.copy(alarmChannelsBlocked = true).canWakeTonight)
-        assertFalse(ready.copy(consecutiveFailedNights = 1).canWakeTonight)
-        assertFalse(ready.copy(lastReadingAgeMs = AlarmDeliveryAnalysis.STALE_READING_WARN_MS).canWakeTonight)
-    }
 }
