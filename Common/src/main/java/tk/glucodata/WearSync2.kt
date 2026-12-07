@@ -365,6 +365,7 @@ object WearSync2 {
             },
             valuesPrecalibrated = false,
             hideInitialWhenCalibrated = CalibrationAccess.shouldHideInitialWhenCalibrated(),
+            hideChartSourceWhenCalibrated = CalibrationAccess.shouldHideChartSourceWhenCalibrated(),
             overwriteSensorValues = CalibrationAccess.shouldOverwriteSensorValues(),
             // A managed driver that folds the calibration into its own algorithm
             // (Sibionics STOCK_CALIBRATED) already shipped a corrected value in

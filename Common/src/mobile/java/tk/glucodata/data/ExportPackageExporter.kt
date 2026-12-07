@@ -755,6 +755,7 @@ object ExportPackageExporter {
                 }
             )
             .put("hideInitialWhenCalibrated", CalibrationManager.hideInitialWhenCalibrated.value)
+            .put("hideChartSourceWhenCalibrated", CalibrationManager.hideChartSourceWhenCalibrated.value)
             .put("applyToPast", CalibrationManager.applyToPast.value)
             .put("lockPastHistory", CalibrationManager.lockPastHistory.value)
             .put("keepDisabledHistory", CalibrationManager.keepDisabledHistory.value)
@@ -992,6 +993,15 @@ object ExportPackageExporter {
             calibrations.optBoolean(
                 "hideInitialWhenCalibrated",
                 CalibrationManager.hideInitialWhenCalibrated.value
+            )
+        )
+        CalibrationManager.setHideChartSourceWhenCalibrated(
+            calibrations.optBoolean(
+                "hideChartSourceWhenCalibrated",
+                calibrations.optBoolean(
+                    "hideInitialWhenCalibrated",
+                    CalibrationManager.hideChartSourceWhenCalibrated.value
+                )
             )
         )
         CalibrationManager.setApplyToPast(

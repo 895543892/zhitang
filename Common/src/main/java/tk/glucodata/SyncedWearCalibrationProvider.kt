@@ -259,6 +259,11 @@ object SyncedWearCalibrationProvider : CalibrationProvider {
         return payloads.values.any { it.hideInitialWhenCalibrated }
     }
 
+    override fun shouldHideChartSourceWhenCalibrated(): Boolean {
+        restoreLocked()
+        return payloads.values.any { it.hideChartSourceWhenCalibrated }
+    }
+
     override fun getActiveCalibrationAnchors(sensorId: String?, isRawMode: Boolean): DoubleArray {
         val current = matchingPayload(sensorId) ?: return DoubleArray(0)
         // Canonical mg/dL, exactly like CalibrationManager on the phone: the

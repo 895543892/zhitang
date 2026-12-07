@@ -42,6 +42,7 @@ class WearCalibrationPayloadTests {
         assertEquals(payload.revision, decoded.revision)
         assertTrue(decoded.valuesPrecalibrated)
         assertTrue(decoded.hideInitialWhenCalibrated)
+        assertTrue(decoded.hideChartSourceWhenCalibrated)
         assertEquals(payload.sourceUnitMgdlPerUnit, decoded.sourceUnitMgdlPerUnit, 0.0)
         assertEquals(payload.rawTuning, decoded.rawTuning)
         assertArrayEquals(payload.auto.anchorsMgdl, decoded.auto.anchorsMgdl, 0.0)
@@ -300,9 +301,47 @@ class WearCalibrationPayloadTests {
 
         assertTrue(decoded.valuesPrecalibrated)
         assertTrue(decoded.hideInitialWhenCalibrated)
+        assertTrue(decoded.hideChartSourceWhenCalibrated)
         assertTrue(decoded.overwriteSensorValues)
         assertTrue(decoded.autoIntegratedByDriver)
         assertTrue(decoded.rawIntegratedByDriver)
+    }
+
+    @Test
+    fun chartSourceHideCanDifferFromTheNumericSourceHide() {
+        val payload = WearCalibrationPayload(
+            sensorId = "sensor",
+            revision = 7L,
+            valuesPrecalibrated = false,
+            hideInitialWhenCalibrated = false,
+            hideChartSourceWhenCalibrated = true,
+            auto = WearCalibrationMode(DoubleArray(0)),
+            raw = WearCalibrationMode(DoubleArray(0)),
+        )
+        val decoded = requireNotNull(WearCalibrationPayload.decode(WearCalibrationPayload.encode(payload)))
+        assertFalse(decoded.hideInitialWhenCalibrated)
+        assertTrue(decoded.hideChartSourceWhenCalibrated)
+    }
+
+    @Test
+    fun aPayloadWithoutTheChartSwitchFollowsTheNumericSourceHide() {
+        val encoded = WearCalibrationPayload.encode(
+            WearCalibrationPayload(
+                sensorId = "sensor",
+                revision = 1L,
+                valuesPrecalibrated = false,
+                hideInitialWhenCalibrated = true,
+                hideChartSourceWhenCalibrated = false,
+                auto = WearCalibrationMode(DoubleArray(0)),
+                raw = WearCalibrationMode(DoubleArray(0)),
+            ),
+        )
+        // Flags live in the second byte. Clearing the chart bits recreates a
+        // payload from a phone that never knew about the chart switch.
+        encoded[1] = (encoded[1].toInt() and 0xFF and (1 shl 5).inv() and (1 shl 6).inv()).toByte()
+        val decoded = requireNotNull(WearCalibrationPayload.decode(encoded))
+        assertTrue(decoded.hideInitialWhenCalibrated)
+        assertTrue(decoded.hideChartSourceWhenCalibrated)
     }
 
     @Test

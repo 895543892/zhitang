@@ -125,6 +125,12 @@ object CalibrationAccess {
             .getOrNull() ?: false
 
     @JvmStatic
+    fun shouldHideChartSourceWhenCalibrated(): Boolean =
+        runCatching { provider?.shouldHideChartSourceWhenCalibrated() }
+            .onFailure { Log.stack(TAG, "shouldHideChartSourceWhenCalibrated failed", it) }
+            .getOrNull() ?: false
+
+    @JvmStatic
     fun notifyExternalCalibrationPipelineChanged() {
         runCatching { provider?.notifyExternalCalibrationPipelineChanged() }
             .onFailure { Log.stack(TAG, "notifyExternalCalibrationPipelineChanged failed", it) }

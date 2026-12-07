@@ -133,7 +133,7 @@ internal fun buildPredictionSeriesForChart(
     val isRawMode = viewMode == 1 || viewMode == 3
     val hasCalibration = hasAnyActiveCalibrationForPrediction(predictionHistory, isRawMode)
     val hideInitialWhenCalibrated = hasCalibration &&
-        tk.glucodata.data.calibration.CalibrationManager.shouldHideInitialWhenCalibrated()
+        tk.glucodata.data.calibration.CalibrationManager.shouldHideChartSourceWhenCalibrated()
     val drawRaw = !(hideInitialWhenCalibrated && isRawMode) && (viewMode == 1 || viewMode == 2 || viewMode == 3)
     val drawAuto = !(hideInitialWhenCalibrated && !isRawMode) && (viewMode == 0 || viewMode == 2 || viewMode == 3)
 

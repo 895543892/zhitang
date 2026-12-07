@@ -1569,9 +1569,13 @@
     <string name="report_avg_duration_h">平均持续时间（小时）</string>
     <string name="report_daily_glucose_profiles">每日血糖曲线</string>
     <string name="calibration_hide_initial_values">隐藏初始/源值</string>
-    <string name="calibration_hide_initial_values_subtitle">启用校准时仅显示校准值。</string>
+    <string name="calibration_hide_initial_values_subtitle">启用校准时，当前读数只显示校准值。</string>
     <string name="calibration_initial_hidden_status">初始值隐藏</string>
     <string name="calibration_initial_shown_status">显示初始值</string>
+    <string name="calibration_hide_chart_source_values">隐藏曲线原值</string>
+    <string name="calibration_hide_chart_source_values_subtitle">启用校准时，曲线只画校准后的数值。</string>
+    <string name="calibration_chart_source_hidden_status">曲线原值隐藏</string>
+    <string name="calibration_chart_source_shown_status">曲线显示原值</string>
     <string name="calibration_lock_past_history_title">锁定历史数据</string>
     <string name="calibration_lock_past_history_subtitle">每条读数仅使用该时间点及之前的校准点。</string>
     <string name="calibration_from_journal_title">用血糖记录校准</string>

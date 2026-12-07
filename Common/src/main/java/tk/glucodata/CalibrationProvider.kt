@@ -31,6 +31,9 @@ interface CalibrationProvider {
 
     fun shouldHideInitialWhenCalibrated(): Boolean = false
 
+    /** Hide the uncalibrated source lane on charts. Defaults to the numeric setting. */
+    fun shouldHideChartSourceWhenCalibrated(): Boolean = shouldHideInitialWhenCalibrated()
+
     fun getActiveCalibrationAnchors(sensorId: String?, isRawMode: Boolean): DoubleArray =
         DoubleArray(0)
 

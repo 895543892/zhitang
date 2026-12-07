@@ -1993,9 +1993,13 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="report_avg_duration_h">Avg duration (h)</string>
     <string name="report_daily_glucose_profiles">Daily glucose profiles</string>
     <string name="calibration_hide_initial_values">Hide source values</string>
-    <string name="calibration_hide_initial_values_subtitle">Show only calibrated values when calibration is enabled.</string>
+    <string name="calibration_hide_initial_values_subtitle">Show only the calibrated reading when calibration is enabled.</string>
     <string name="calibration_initial_hidden_status">Calibrated only</string>
     <string name="calibration_initial_shown_status">Source + calibrated</string>
+    <string name="calibration_hide_chart_source_values">Hide chart source values</string>
+    <string name="calibration_hide_chart_source_values_subtitle">Draw only the calibrated curve when calibration is enabled.</string>
+    <string name="calibration_chart_source_hidden_status">Chart shows calibrated only</string>
+    <string name="calibration_chart_source_shown_status">Chart shows source curve</string>
     <string name="calibration_lock_past_history_title">Lock past history</string>
     <string name="calibration_lock_past_history_subtitle">Use only calibration points at or before each reading time.</string>
     <string name="calibration_apply_past_subtitle">When off, calibration starts near the first calibration point and extends forward.</string>

@@ -1234,8 +1234,8 @@ fun InteractiveGlucoseChart(
     }
     // The preference applies to every calibrated series, including peers when
     // the current primary has no calibration of its own.
-    val hideInitialWhenCalibrated =
-        tk.glucodata.data.calibration.CalibrationManager.shouldHideInitialWhenCalibrated()
+    val hideInitialWhenCalibrated by
+        tk.glucodata.data.calibration.CalibrationManager.hideChartSourceWhenCalibrated.collectAsStateWithLifecycle()
 
     // The resolved chart. Every decision — the value each point draws, who is
     // main at each minute, which lanes exist, where runs break — is made here,

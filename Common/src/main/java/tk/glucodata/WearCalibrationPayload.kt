@@ -11,6 +11,8 @@ data class WearCalibrationPayload(
     val revision: Long,
     val valuesPrecalibrated: Boolean,
     val hideInitialWhenCalibrated: Boolean,
+    /** Hide the source lane on the watch chart. Older phones omit this and the watch follows [hideInitialWhenCalibrated]. */
+    val hideChartSourceWhenCalibrated: Boolean = hideInitialWhenCalibrated,
     val auto: WearCalibrationMode,
     val raw: WearCalibrationMode,
     /** The phone overwrites sensor values itself; the watch must not correct twice. */
@@ -62,6 +64,10 @@ data class WearCalibrationPayload(
         private const val FLAG_RAW_INTEGRATED = 1 shl 4
         private const val FLAG_VALUES_PRECALIBRATED = 1
         private const val FLAG_HIDE_INITIAL = 1 shl 1
+        private const val FLAG_HIDE_CHART_SOURCE = 1 shl 5
+        // New phones always set this so a watch can tell "show the source
+        // curve" from "this payload predates the chart switch".
+        private const val FLAG_HIDE_CHART_SOURCE_SET = 1 shl 6
         private const val MAX_SERIAL_BYTES = 255
         private const val MAX_ANCHORS_PER_MODE = 32
         private const val BYTES_PER_ANCHOR = 24
@@ -85,6 +91,8 @@ data class WearCalibrationPayload(
             val flags =
                 (if (payload.valuesPrecalibrated) FLAG_VALUES_PRECALIBRATED else 0) or
                     (if (payload.hideInitialWhenCalibrated) FLAG_HIDE_INITIAL else 0) or
+                    FLAG_HIDE_CHART_SOURCE_SET or
+                    (if (payload.hideChartSourceWhenCalibrated) FLAG_HIDE_CHART_SOURCE else 0) or
                     (if (payload.overwriteSensorValues) FLAG_OVERWRITE_SENSOR_VALUES else 0) or
                     (if (payload.autoIntegratedByDriver) FLAG_AUTO_INTEGRATED else 0) or
                     (if (payload.rawIntegratedByDriver) FLAG_RAW_INTEGRATED else 0)
@@ -158,6 +166,11 @@ data class WearCalibrationPayload(
                 revision = revision,
                 valuesPrecalibrated = flags and FLAG_VALUES_PRECALIBRATED != 0,
                 hideInitialWhenCalibrated = flags and FLAG_HIDE_INITIAL != 0,
+                hideChartSourceWhenCalibrated = if (flags and FLAG_HIDE_CHART_SOURCE_SET != 0) {
+                    flags and FLAG_HIDE_CHART_SOURCE != 0
+                } else {
+                    flags and FLAG_HIDE_INITIAL != 0
+                },
                 overwriteSensorValues = flags and FLAG_OVERWRITE_SENSOR_VALUES != 0,
                 autoIntegratedByDriver = flags and FLAG_AUTO_INTEGRATED != 0,
                 rawIntegratedByDriver = flags and FLAG_RAW_INTEGRATED != 0,

@@ -127,6 +127,7 @@ fun CalibrationListScreen(
     val diagnosticsForAuto by CalibrationManager.diagnosticsForAuto.collectAsStateWithLifecycle()
     val diagnostics = if (isRawMode) diagnosticsForRaw else diagnosticsForAuto
     val hideInitialWhenCalibrated by CalibrationManager.hideInitialWhenCalibrated.collectAsStateWithLifecycle()
+    val hideChartSourceWhenCalibrated by CalibrationManager.hideChartSourceWhenCalibrated.collectAsStateWithLifecycle()
     val applyToPast by CalibrationManager.applyToPast.collectAsStateWithLifecycle()
     val lockPastHistory by CalibrationManager.lockPastHistory.collectAsStateWithLifecycle()
     val keepDisabledHistory by CalibrationManager.keepDisabledHistory.collectAsStateWithLifecycle()
@@ -313,6 +314,7 @@ fun CalibrationListScreen(
                             },
                             isEnabled = isCalibrationEnabled,
                             hideInitialWhenCalibrated = hideInitialWhenCalibrated,
+                            hideChartSourceWhenCalibrated = hideChartSourceWhenCalibrated,
                             applyToPast = applyToPast,
                             lockPastHistory = lockPastHistory,
                             keepDisabledHistory = keepDisabledHistory,
@@ -326,6 +328,9 @@ fun CalibrationListScreen(
                             },
                             onToggleHideInitial = { enabled ->
                                 CalibrationManager.setHideInitialWhenCalibrated(enabled)
+                            },
+                            onToggleHideChartSource = { enabled ->
+                                CalibrationManager.setHideChartSourceWhenCalibrated(enabled)
                             },
                             onToggleApplyToPast = { enabled ->
                                 CalibrationManager.setApplyToPast(enabled)
@@ -577,6 +582,7 @@ private fun MasterCalibrationCard(
     onInitialExpansionShown: () -> Unit,
     isEnabled: Boolean,
     hideInitialWhenCalibrated: Boolean,
+    hideChartSourceWhenCalibrated: Boolean,
     applyToPast: Boolean,
     lockPastHistory: Boolean,
     keepDisabledHistory: Boolean,
@@ -587,6 +593,7 @@ private fun MasterCalibrationCard(
     showCalibrationOverdueHint: Boolean,
     onToggle: (Boolean) -> Unit,
     onToggleHideInitial: (Boolean) -> Unit,
+    onToggleHideChartSource: (Boolean) -> Unit,
     onToggleApplyToPast: (Boolean) -> Unit,
     onToggleLockPastHistory: (Boolean) -> Unit,
     onToggleKeepDisabledHistory: (Boolean) -> Unit,
@@ -697,6 +704,18 @@ private fun MasterCalibrationCard(
                         checked = hideInitialWhenCalibrated,
                         enabled = isEnabled,
                         onToggle = onToggleHideInitial
+                    )
+                    HorizontalDivider(color = rowDividerColor)
+                    MasterToggleRow(
+                        title = stringResource(R.string.calibration_hide_chart_source_values),
+                        subtitle = if (hideChartSourceWhenCalibrated) {
+                            stringResource(R.string.calibration_chart_source_hidden_status)
+                        } else {
+                            stringResource(R.string.calibration_hide_chart_source_values_subtitle)
+                        },
+                        checked = hideChartSourceWhenCalibrated,
+                        enabled = isEnabled,
+                        onToggle = onToggleHideChartSource
                     )
                     HorizontalDivider(color = rowDividerColor)
                     MasterToggleRow(
