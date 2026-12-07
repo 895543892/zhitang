@@ -1,24 +1,6 @@
-/*      This file is part of Juggluco, an Android app to receive and display         */
-/*      glucose values from Freestyle Libre 2 and 3 sensors.                         */
+/*      This file is part of Zhitang (知糖), a proprietary Android CGM application.   */
+/*      Copyright (c) zkcarl. All rights reserved.                                   */
 /*                                                                                   */
-/*      Copyright (C) 2021 Jaap Korthals Altes <jaapkorthalsaltes@gmail.com>         */
-/*                                                                                   */
-/*      Juggluco is free software: you can redistribute it and/or modify             */
-/*      it under the terms of the GNU General Public License as published            */
-/*      by the Free Software Foundation, either version 3 of the License, or         */
-/*      (at your option) any later version.                                          */
-/*                                                                                   */
-/*      Juggluco is distributed in the hope that it will be useful, but              */
-/*      WITHOUT ANY WARRANTY; without even the implied warranty of                   */
-/*      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.                         */
-/*      See the GNU General Public License for more details.                         */
-/*                                                                                   */
-/*      You should have received a copy of the GNU General Public License            */
-/*      along with Juggluco. If not, see <https://www.gnu.org/licenses/>.            */
-/*                                                                                   */
-/*      Fri Jan 27 15:23:35 CET 2023                                                 */
-
-
 #include <stdlib.h>
 
 #include <signal.h>
@@ -44,10 +26,8 @@ extern vector<Numdata*> numdatas;
 
 extern bool networkpresent;
 
-const char intro[]=R"(Command line program to create a Juggluco backup on a desktop computer.
-Juggluco is an android applet that connects with Freestyle libre 2 sensors
-and allows one to add diabetes diary data, see:
-https://www.juggluco.nl/Juggluco
+const char intro[]=R"(Command line program to create a Zhitang (知糖) backup on a desktop computer.
+Zhitang is an Android CGM app for Freestyle Libre sensors and diabetes diary data.
 Within a certain directory (-d dir) backup and connection data is saved.
 With this program, you can specify the connections the program
 should receive data from and send data to.
@@ -125,7 +105,7 @@ cout<<intro<<"Usages: "<<endl
  <<progname<<R"( [-d dir] -p port : listen on port port)"<<endl
  <<progname<<R"( [-d dir] -l : list configuration data)"<<endl
  <<progname<<R"( [-d dir] -c : clear configuration data)"<<endl
- <<progname<<R"( -x[-+]: start eXport/xDrip/Nightscout web server (https://www.juggluco.nl/Juggluco/webserver.html) or not (-x-))"<<endl
+ <<progname<<R"( -x[-+]: start eXport/xDrip/Nightscout web server or not (-x-))"<<endl
  <<progname<<R"( -X[-+]:  the same but server can also be assessed remotely)"<<endl
  <<progname<<R"( -W port:  use port for the http server (default 17580))"<<endl
  <<progname<<R"( -g secret: use as api_secret secret

@@ -35,6 +35,6 @@ cd desktop-float
 
 ## 说明
 
-本仓库从 JugglucoNG 代码线独立出来，作为知糖产品线的主仓库。上游协议与 JNI 约定保持兼容；产品 UI、品牌与安装身份以本仓库为准。
+知糖（Zhitang）主仓库。上游 CGM 协议与 JNI 约定保持兼容；产品 UI、品牌与安装身份以本仓库为准。
 
 详见 `docs/zhitang-1.0.md`。

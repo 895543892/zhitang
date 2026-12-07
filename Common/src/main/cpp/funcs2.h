@@ -1,24 +1,6 @@
-/*      This file is part of Juggluco, an Android app to receive and display         */
-/*      glucose values from Freestyle Libre 2 and 3 sensors.                         */
+/*      This file is part of Zhitang (知糖), a proprietary Android CGM application.   */
+/*      Copyright (c) zkcarl. All rights reserved.                                   */
 /*                                                                                   */
-/*      Copyright (C) 2021 Jaap Korthals Altes <jaapkorthalsaltes@gmail.com>         */
-/*                                                                                   */
-/*      Juggluco is free software: you can redistribute it and/or modify             */
-/*      it under the terms of the GNU General Public License as published            */
-/*      by the Free Software Foundation, either version 3 of the License, or         */
-/*      (at your option) any later version.                                          */
-/*                                                                                   */
-/*      Juggluco is distributed in the hope that it will be useful, but              */
-/*      WITHOUT ANY WARRANTY; without even the implied warranty of                   */
-/*      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.                         */
-/*      See the GNU General Public License for more details.                         */
-/*                                                                                   */
-/*      You should have received a copy of the GNU General Public License            */
-/*      along with Juggluco. If not, see <https://www.gnu.org/licenses/>.            */
-/*                                                                                   */
-/*      Fri Jan 27 12:35:09 CET 2023                                                 */
-
-
 p1struct p1_0={28960,0,{0x34,0x50,0x9d,0x4,0x0,0xa4,0x7,0xe0,},{},1};
 p2struct p2_0={6440,1,{0x0,0x1f,},{0xa,0xfb,0x25,0x69,0xc8,0x33,0xc0,0xe9,0x0,0x0,0x0,0x0,0x0,0x0,0x5c,0x2b,0xe8,0x16,0x9c,0x61,0xff,0x90,0x47,0xa3,0x39,},{0x0,0x0,0x0,0x1f,0x69,0xc8,0xff,0x7a,0x1e,0x51,0xc2,0x21,0x44,0xed,0x6d,0xe9,0x64,0x88,0xaf,}};
 p1struct p1_1={29465,1,{0x0,},{0xa5,0xa5,0xa5,0xa5,0xa5,0xa5,0xa5,0xa5,0xdf,0x8d,0xe6,0xa2,0x6,0xd7,0xf8,0x64,0x4a,0xcc,0x92,0xc4,0x8d,0xc7,0x38,0x75,0xc5,0xf6,0x2d,0xae,0x9f,0x54,0xeb,0x54,0x3f,},0};

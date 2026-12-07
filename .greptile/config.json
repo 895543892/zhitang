@@ -5,7 +5,7 @@
     "syntax"
   ],
   "ignorePatterns": "Common/src/main/cpp/libjuice/**\nCommon/src/main/cpp/LibAscon/**\nCommon/src/main/cpp/bcrypt/**\nCommon/src/main/cpp/curve/nanovg/**\nCommon/schemas/**\ntools/**\ndocs/test-coverage-map.md\n**/*.so\n**/*.png\n**/*.webp\n**/*.bak",
-  "instructions": "JugglucoNG is an Android CGM app (Java, Kotlin, and C++ over JNI) with a phone and a Wear OS flavour. People dose insulin and react to alarms from its numbers, so report concrete defects the PR introduces or makes reachable: wrong, stale or doubly calibrated readings, dropped or withheld readings, lost history, driver loops and stalls, crashes, broken builds and security problems. Do not comment on formatting, naming, logging style or missing tests on their own. The finding criteria, repository background and known false positives are in .greptile/rules.md.",
+  "instructions": "Zhitang (知糖) is an Android CGM app (Java, Kotlin, and C++ over JNI) with phone and Wear OS flavours. People dose insulin and react to alarms from its numbers, so report concrete defects the PR introduces or makes reachable: wrong, stale or doubly calibrated readings, dropped or withheld readings, lost history, driver loops and stalls, crashes, broken builds and security problems. Do not comment on formatting, naming, logging style or missing tests on their own. The finding criteria, repository background and known false positives are in .greptile/rules.md.",
   "rules": [
     {
       "id": "calibrate-exactly-once",
@@ -111,7 +111,7 @@
     },
     {
       "id": "strings-every-locale",
-      "rule": "A new or reworded user-visible string in a values/strings.xml must also be added, translated, to every values-* locale file beside it in the same source set (Common/src/main has 14 locales, src/wear has 7, src/mobile has values-de). Flag a missing locale entry or a copy left in English; do not review translation quality. User-visible text in UI code comes from string resources, not literals.",
+      "rule": "A new or reworded user-visible string in a values/strings.xml must also be added to values-zh for the same source set when that set ships Chinese (main and mobile). Flag a missing zh entry or a copy left in English; do not review translation quality. User-visible text in UI code comes from string resources, not literals.",
       "scope": [
         "Common/src/**/res/values*/strings.xml",
         "Common/src/mobile/java/tk/glucodata/ui/**",

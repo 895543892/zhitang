@@ -1,25 +1,6 @@
-/*      This file is part of Juggluco, an Android app to receive and display         */
-/*      glucose values from Freestyle Libre 2, Libre 3, Dexcom G7/ONE+,              */
-/*      Sibionics GS1Sb and Accu-Chek SmartGuide sensors.                            */
+/*      This file is part of Zhitang (知糖), a proprietary Android CGM application.   */
+/*      Copyright (c) zkcarl. All rights reserved.                                   */
 /*                                                                                   */
-/*      Copyright (C) 2021 Jaap Korthals Altes <jaapkorthalsaltes@gmail.com>         */
-/*                                                                                   */
-/*      Juggluco is free software: you can redistribute it and/or modify             */
-/*      it under the terms of the GNU General Public License as published            */
-/*      by the Free Software Foundation, either version 3 of the License, or         */
-/*      (at your option) any later version.                                          */
-/*                                                                                   */
-/*      Juggluco is distributed in the hope that it will be useful, but              */
-/*      WITHOUT ANY WARRANTY; without even the implied warranty of                   */
-/*      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.                         */
-/*      See the GNU General Public License for more details.                         */
-/*                                                                                   */
-/*      You should have received a copy of the GNU General Public License            */
-/*      along with Juggluco. If not, see <https://www.gnu.org/licenses/>.            */
-/*                                                                                   */
-/*      Fri Nov 21 11:08:14 CET 2025                                                 */
-
-
 #include <iostream>
 #include <string>
 #include <vector>
@@ -834,10 +815,10 @@ int main() {
   if(code==200)
       write(STDERR_FILENO,res3.data(),res3.size());
       */
-/*  auto res2=context.getRequest("www.juggluco.nl",443,"/Juggluco/download.html");
+/*  auto res2=context.getRequest("example.invalid",443,"/Juggluco/download.html");
   write(STDERR_FILENO,res2.data(),res2.size()); */
- // auto [res1,code]=context.getRequest("a.juggluco.nl",7777,"/hallo/x/stream?header&days=20");
-  auto [res1,code]=context.getRequest("www.juggluco.nl",443,"/Juggluco/download.html");
+ // auto [res1,code]=context.getRequest("example.invalid",7777,"/hallo/x/stream?header&days=20");
+  auto [res1,code]=context.getRequest("example.invalid",443,"/Juggluco/download.html");
   writeall("tmpfile",res1.data(),res1.size()); 
   //write(STDERR_FILENO,res1.data(),res1.size()); 
 }

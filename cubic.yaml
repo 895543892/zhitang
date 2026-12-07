@@ -14,7 +14,7 @@ reviews:
   ultrareview: automatic
 
   custom_instructions: |
-    JugglucoNG is an Android continuous glucose monitoring app,
+    Zhitang (知糖) is an Android continuous glucose monitoring app,
     written in Java, Kotlin and C++/JNI, with phone and Wear OS
     variants. Users may act on its glucose values and alarms.
 
@@ -226,8 +226,8 @@ reviews:
           secrets to untrusted PR code, widen signing authority,
           execute unpinned inputs or bypass APK verification.
         - Newly added/reworded strings in strings.xml must
-          have corresponding translations in the locale
-          files for that source set.
+          have corresponding values-zh translations when the
+          source set ships Chinese (main/mobile).
         - UI text must use string resources. Do not flag
           subjective translation quality or legacy omissions.
 

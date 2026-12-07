@@ -46,7 +46,7 @@ class StatsLanguageLayoutTests {
     private val originalLocale = Locale.getDefault()
     @After fun restoreLocale() { Locale.setDefault(originalLocale) }
 
-    private val tags = listOf("en", "be", "de", "fr", "hu", "it", "mn", "nl", "pl", "pt", "ru", "so", "sv", "tr", "uk", "zh")
+    private val tags = listOf("en", "zh")
     private val percentages = listOf(0.7f, 1.9f, 75.2f, 8.2f, 14.6f)
     private val labels = listOf(R.string.very_high, R.string.high_range, R.string.in_range, R.string.low_range, R.string.very_low)
     private val range = StatsDateRange(
@@ -112,7 +112,7 @@ class StatsLanguageLayoutTests {
                 }
             }
         }
-        for (tag in tags) for (w in if (tag in listOf("en", "ru")) listOf(328, 416) else listOf(328))
+        for (tag in tags) for (w in if (tag == "en") listOf(328, 416) else listOf(328))
             for (scale in listOf(1f, 1.3f)) for (u in GlucoseUnit.entries) {
             compose.runOnIdle {
                 Locale.setDefault(Locale.forLanguageTag(tag)); language = tag; fontScale = scale; unit = u; width = w
