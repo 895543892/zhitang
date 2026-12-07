@@ -5,9 +5,6 @@ package tk.glucodata.ui
 import android.app.Activity
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -80,10 +77,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.navigation.NavBackStackEntry
+import tk.glucodata.ui.util.ExpressiveMotion
 import tk.glucodata.InsulinPenManager
 import tk.glucodata.RestrictedMode
 import tk.glucodata.ui.restricted.LocalRequestFullMode
@@ -204,9 +205,10 @@ private fun HistoryRoute(
     val journalEnabled by dashboardViewModel.journalEnabled.collectAsStateWithLifecycle()
     val journalDoseCalculatorEnabled by dashboardViewModel.journalDoseCalculatorEnabled.collectAsStateWithLifecycle()
     val journalFoodMacrosEnabled by dashboardViewModel.journalFoodMacrosEnabled.collectAsStateWithLifecycle()
-    val journalDailyCarbTargetGrams by dashboardViewModel.journalDailyCarbTargetGrams.collectAsStateWithLifecycle()
     val journalFoodLibraryEnabled by dashboardViewModel.journalFoodLibraryEnabled.collectAsStateWithLifecycle()
     val journalFoodOnlineEnabled by dashboardViewModel.journalFoodOnlineEnabled.collectAsStateWithLifecycle()
+    val journalMealPhotoEnabled by dashboardViewModel.journalMealPhotoEnabled.collectAsStateWithLifecycle()
+    val journalMealPhotoEndpointUrl by dashboardViewModel.journalMealPhotoEndpointUrl.collectAsStateWithLifecycle()
     val journalEntries by dashboardViewModel.journalEntries.collectAsStateWithLifecycle()
     val journalInsulinPresets by dashboardViewModel.journalInsulinPresets.collectAsStateWithLifecycle()
     val journalFoods by dashboardViewModel.journalFoods.collectAsStateWithLifecycle()
@@ -320,6 +322,8 @@ private fun HistoryRoute(
             foods = journalFoods,
             foodLibraryEnabled = journalFoodLibraryEnabled,
             foodOnlineEnabled = journalFoodOnlineEnabled,
+            mealPhotoEnabled = journalMealPhotoEnabled,
+            mealPhotoEndpointUrl = journalMealPhotoEndpointUrl.ifBlank { null },
             foodMacrosEnabled = journalFoodMacrosEnabled,
             doseJournalEntries = scopedJournalEntries,
             doseProfile = JournalDoseProfile(
@@ -396,9 +400,10 @@ private fun JournalRoute(
     val journalEnabled by dashboardViewModel.journalEnabled.collectAsStateWithLifecycle()
     val journalDoseCalculatorEnabled by dashboardViewModel.journalDoseCalculatorEnabled.collectAsStateWithLifecycle()
     val journalFoodMacrosEnabled by dashboardViewModel.journalFoodMacrosEnabled.collectAsStateWithLifecycle()
-    val journalDailyCarbTargetGrams by dashboardViewModel.journalDailyCarbTargetGrams.collectAsStateWithLifecycle()
     val journalFoodLibraryEnabled by dashboardViewModel.journalFoodLibraryEnabled.collectAsStateWithLifecycle()
     val journalFoodOnlineEnabled by dashboardViewModel.journalFoodOnlineEnabled.collectAsStateWithLifecycle()
+    val journalMealPhotoEnabled by dashboardViewModel.journalMealPhotoEnabled.collectAsStateWithLifecycle()
+    val journalMealPhotoEndpointUrl by dashboardViewModel.journalMealPhotoEndpointUrl.collectAsStateWithLifecycle()
     val journalEntries by dashboardViewModel.journalEntries.collectAsStateWithLifecycle()
     val journalInsulinPresets by dashboardViewModel.journalInsulinPresets.collectAsStateWithLifecycle()
     val journalFoods by dashboardViewModel.journalFoods.collectAsStateWithLifecycle()
@@ -482,7 +487,6 @@ private fun JournalRoute(
                 presetDurationMinutes = 200
             )
         },
-        dailyCarbTargetGrams = journalDailyCarbTargetGrams,
         onOpenFoodLibrary = { navController.navigate("settings/journal/foods") },
         onOpenInsulinLibrary = { navController.navigate("settings/journal/insulin") },
         modifier = modifier,
@@ -510,6 +514,8 @@ private fun JournalRoute(
             foods = journalFoods,
             foodLibraryEnabled = journalFoodLibraryEnabled,
             foodOnlineEnabled = journalFoodOnlineEnabled,
+            mealPhotoEnabled = journalMealPhotoEnabled,
+            mealPhotoEndpointUrl = journalMealPhotoEndpointUrl.ifBlank { null },
             foodMacrosEnabled = journalFoodMacrosEnabled,
             doseJournalEntries = journalEntries,
             doseProfile = JournalDoseProfile(
@@ -783,15 +789,24 @@ private val NavigationLabelGutter = 6.dp
 
 @Composable
 private fun TabSelectionMark(selected: Boolean) {
+    val width by animateDpAsState(
+        targetValue = if (selected) 14.dp else 0.dp,
+        animationSpec = ExpressiveMotion.fastSpatial(),
+        label = "TabSelectionWidth",
+    )
+    val alpha by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = ExpressiveMotion.fastEffects(),
+        label = "TabSelectionAlpha",
+    )
     Box(
         modifier = Modifier
             .padding(top = 2.dp)
-            .width(14.dp)
             .height(2.dp)
+            .width(width)
+            .graphicsLayer { this.alpha = alpha }
             .clip(RoundedCornerShape(1.dp))
-            .background(
-                if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
-            )
+            .background(MaterialTheme.colorScheme.primary)
     )
 }
 
@@ -829,6 +844,23 @@ internal fun AdaptiveNavigationLabel(text: String, fontSize: TextUnit) {
 @Composable
 fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
     PackageMigrationNotice()
+    val licenseContext = LocalContext.current
+    val licenseStatus by tk.glucodata.license.LicenseManager.status.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        while (true) {
+            tk.glucodata.license.LicenseManager.refresh(licenseContext)
+            kotlinx.coroutines.delay(20_000)
+        }
+    }
+    if (!licenseStatus.entitled) {
+        LicenseLockScreen()
+    } else {
+        MainAppContent(themeMode = themeMode, onThemeChanged = onThemeChanged)
+    }
+}
+
+@Composable
+private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
     val navController = rememberNavController()
     val dashboardViewModel: DashboardViewModel = viewModel()
 
@@ -1092,13 +1124,11 @@ fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
                         modifier = Modifier.height(56.dp),
                         arrangement = ShortNavigationBarArrangement.EqualWeight,
                         // Same plane as the page — no raised tray competing with content.
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ) {
-                        // Unselected must clear ~4.5:1 — crushing alpha on onSurfaceVariant fails AA
-                        // (HIG accessibility.md › Vision). Soft indicator marks selection without a tray.
                         val tabColors = ShortNavigationBarItemDefaults.colors(
-                            selectedIndicatorColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                            selectedIconColor = MaterialTheme.colorScheme.onSurface,
+                            selectedIndicatorColor = MaterialTheme.colorScheme.primary,
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
                             selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
                             selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1159,8 +1189,8 @@ fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
                                 WideNavigationRailItem(
                                     railExpanded = false,
                                     colors = ShortNavigationBarItemDefaults.colors(
-                                        selectedIndicatorColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                                        selectedIconColor = MaterialTheme.colorScheme.onSurface,
+                                        selectedIndicatorColor = MaterialTheme.colorScheme.primary,
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
                                         selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
                                         selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1208,12 +1238,12 @@ fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
                         .weight(1f)
                         .padding(innerPadding)
                         .consumeWindowInsets(innerPadding),
-                    // A short fade between destinations. NavHost's own default is a 700ms
-                    // crossfade; landscape used to have none at all and portrait this one.
-                    enterTransition = { fadeIn(animationSpec = tween(200)) },
-                    exitTransition = { fadeOut(animationSpec = tween(200)) },
-                    popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-                    popExitTransition = { fadeOut(animationSpec = tween(200)) }
+                    // Quiet page crossfade — short enough to feel responsive, soft enough
+                    // to avoid the stock 700ms Material theatre.
+                    enterTransition = { tk.glucodata.ui.util.PremiumTransitions.pageFadeIn() },
+                    exitTransition = { tk.glucodata.ui.util.PremiumTransitions.pageFadeOut() },
+                    popEnterTransition = { tk.glucodata.ui.util.PremiumTransitions.pageFadeIn() },
+                    popExitTransition = { tk.glucodata.ui.util.PremiumTransitions.pageFadeOut() }
                 ) {
                     appDestinations(
                         navController = navController,
@@ -1325,6 +1355,8 @@ private fun NavGraphBuilder.appDestinations(
     gatedComposable("settings/restricted-mode") { RestrictedModeSettingsScreen(navController) }
     gatedComposable("settings/restricted-mode/pin") { RestrictedPinSetupScreen(navController) }
     gatedComposable("settings/nightscout") { NightscoutSettingsScreen(navController) }
+    gatedComposable("settings/nightscout/send-log") { NightscoutSendLogScreen(navController) }
+    gatedComposable("settings/license") { LicenseSettingsScreen(navController) }
     gatedComposable("settings/libreview") { LibreViewSettingsScreen(navController) }
     gatedComposable("settings/mq-account") { MQAccountSettingsScreen(navController) }
     gatedComposable("settings/mq-follower") { MQFollowerSettingsScreen(navController) }
@@ -1379,6 +1411,7 @@ private fun NavGraphBuilder.appDestinations(
     gatedComposable("settings/cgm-readiness") { CgmReadinessScreen(navController) }
     gatedComposable("settings/app-updates") { AppUpdatesScreen(navController) }
     gatedComposable("settings/alerts") { tk.glucodata.ui.alerts.AlertSettingsScreen(navController) }
+    gatedComposable("settings/alerts/history") { AlertEventLogScreen(navController) }
     gatedComposable("settings/alerts/talker") { tk.glucodata.ui.alerts.TalkerSettingsScreen(navController) }
     gatedComposable("settings/journal") { JournalSettingsScreen(navController, dashboardViewModel) }
     gatedComposable("settings/journal/calculations") { JournalCalculationsSettingsScreen(navController, dashboardViewModel) }

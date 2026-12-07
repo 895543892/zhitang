@@ -593,11 +593,6 @@ internal fun DayByDayCard(
                         text = stringResource(R.string.stats_day_by_day),
                         style = MaterialTheme.typography.headlineSmallEmphasized
                     )
-                    Text(
-                        text = stringResource(R.string.stats_day_by_day_hint),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f)
-                    )
                     focusSteps?.takeIf { it > 0L }?.let { steps ->
                         Text(
                             text = stringResource(R.string.stats_day_steps_summary, steps),

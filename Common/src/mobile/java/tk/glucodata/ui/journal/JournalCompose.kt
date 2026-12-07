@@ -391,6 +391,9 @@ fun JournalEntrySheet(
     foodLibraryEnabled: Boolean = true,
     /** Whether Open Food Facts search and the barcode scanner are offered. */
     foodOnlineEnabled: Boolean = true,
+    /** Meal photo recognition (demo or cloud) for multi-dish logging. */
+    mealPhotoEnabled: Boolean = false,
+    mealPhotoEndpointUrl: String? = null,
     foodMacrosEnabled: Boolean = false,
     doseJournalEntries: List<JournalEntry> = emptyList(),
     doseProfile: JournalDoseProfile? = null,
@@ -478,6 +481,7 @@ fun JournalEntrySheet(
     }
     var showDatePicker by remember(existingEntry?.id, initialType, selectedTimestamp) { mutableStateOf(false) }
     var showTimePicker by remember(existingEntry?.id, initialType, selectedTimestamp) { mutableStateOf(false) }
+    var showMealPhoto by remember { mutableStateOf(false) }
     var noteFieldFocused by remember(existingEntry?.id) { mutableStateOf(false) }
     val selectedInsulinPreset = draft.insulinPresetId?.let(presetsById::get)
     val mealReviewIsMmol = GlucoseFormatter.isMmol(unit)
@@ -843,6 +847,8 @@ fun JournalEntrySheet(
                             items = draft.foodItems,
                             macrosEnabled = foodMacrosEnabled,
                             onlineEnabled = foodOnlineEnabled,
+                            mealPhotoEnabled = mealPhotoEnabled && existingEntry == null,
+                            onMealPhoto = { showMealPhoto = true },
                             onItemsChange = { draft = draft.withFoodItems(it, foodMacrosEnabled) },
                             onAddFood = { food ->
                                 foodPicker.openItem = draft.foodItems.size
@@ -1171,6 +1177,19 @@ fun JournalEntrySheet(
                     }
                 }
             }
+        )
+    }
+
+    if (showMealPhoto) {
+        MealPhotoSheet(
+            library = activeFoods,
+            endpointUrl = mealPhotoEndpointUrl,
+            onDismiss = { showMealPhoto = false },
+            onConfirm = { foods ->
+                foodPicker.openItem = draft.foodItems.size
+                draft = draft.withFoodItems(draft.foodItems + foods, foodMacrosEnabled)
+                showMealPhoto = false
+            },
         )
     }
 }

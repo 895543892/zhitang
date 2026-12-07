@@ -10,10 +10,20 @@ import androidx.compose.material3.IconButtonDefaults
 import android.view.HapticFeedbackConstants
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,7 +69,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import tk.glucodata.ui.util.ExpressiveMotion
 import tk.glucodata.ui.util.GlucoseFormatter
+import tk.glucodata.ui.util.prefersReducedMotion
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -140,7 +152,6 @@ fun JournalScreen(
     onJournalEntryClick: ((JournalEntry) -> Unit)?,
     onAddJournalEntry: (Long, JournalEntryType?, Float?, Float?) -> Unit,
     onAddHighFatMeal: (() -> Unit)? = null,
-    dailyCarbTargetGrams: Float = 180f,
     onOpenFoodLibrary: () -> Unit,
     onOpenInsulinLibrary: () -> Unit,
     modifier: Modifier = Modifier,
@@ -246,8 +257,23 @@ fun JournalScreen(
                     entries = journalEntries,
                     presetsById = presetsById,
                     showEiob = showEiob,
+                    isMmol = GlucoseFormatter.isMmol(unit),
+                    onAddType = { type ->
+                        onAddJournalEntry(
+                            journalQuickAddTimestamp(
+                                selectedPointTimestamp,
+                                System.currentTimeMillis(),
+                                quickAddAlwaysNow
+                            ),
+                            type,
+                            selectedDisplayGlucose.takeIf {
+                                type == JournalEntryType.FINGERSTICK && !quickAddAlwaysNow
+                            },
+                            null
+                        )
+                    },
+                    onEntryClick = onJournalEntryClick,
                     onOpenFoodLibrary = onOpenFoodLibrary,
-                    dailyCarbTargetGrams = dailyCarbTargetGrams
                 )
             }
 
@@ -590,8 +616,8 @@ internal fun JournalMetricsPanel(
     hiddenChartTypes: Set<JournalEntryType> = emptySet(),
     onToggleChartType: ((JournalEntryType) -> Unit)? = null,
     onAddType: ((JournalEntryType) -> Unit)? = null,
+    onEntryClick: ((JournalEntry) -> Unit)? = null,
     glucoseHistory: List<GlucosePoint> = emptyList(),
-    dailyCarbTargetGrams: Float = 180f
 ) {
     // Tick the clock so IOB/eIOB keep decaying while the screen stays open
     // (mirrors the dashboard's journalNow ticker).
@@ -660,14 +686,33 @@ internal fun JournalMetricsPanel(
     val activityMinutesToday = todaysEntries
         .filter { it.type == JournalEntryType.ACTIVITY }
         .sumOf { (it.durationMinutes ?: 0).toInt() }
-    val lastFingerstick = remember(todaysEntries, entries) {
-        todaysEntries.filter { it.type == JournalEntryType.FINGERSTICK }.maxByOrNull { it.timestamp }
+    val todaysFingersticks = remember(todaysEntries) {
+        todaysEntries.filter { it.type == JournalEntryType.FINGERSTICK }
+            .sortedByDescending { it.timestamp }
+    }
+    val todaysInsulin = remember(todaysEntries) {
+        todaysEntries.filter { it.type == JournalEntryType.INSULIN }
+            .sortedByDescending { it.timestamp }
+    }
+    val todaysFoods = remember(todaysEntries) {
+        todaysEntries.filter { it.type == JournalEntryType.CARBS }
+            .sortedByDescending { it.timestamp }
+    }
+    val lastFingerstick = remember(todaysFingersticks, entries) {
+        todaysFingersticks.firstOrNull()
             ?: entries.filter { it.type == JournalEntryType.FINGERSTICK }.maxByOrNull { it.timestamp }
     }
     val fingerstickValue = lastFingerstick?.glucoseValueMgDl?.let { mgdl ->
         GlucoseFormatter.formatFromMgDl(mgdl, isMmol)
     } ?: "—"
     val fingerstickTime = lastFingerstick?.let { entry ->
+        activeUntilFormatter.format(Date(entry.timestamp))
+    }.orEmpty()
+    val lastMeal = remember(todaysEntries, entries) {
+        todaysEntries.filter { it.type == JournalEntryType.CARBS }.maxByOrNull { it.timestamp }
+            ?: entries.filter { it.type == JournalEntryType.CARBS }.maxByOrNull { it.timestamp }
+    }
+    val mealTime = lastMeal?.let { entry ->
         activeUntilFormatter.format(Date(entry.timestamp))
     }.orEmpty()
     val view = LocalView.current
@@ -709,8 +754,26 @@ internal fun JournalMetricsPanel(
             null
         }
 
-    var iobDetailsExpanded by rememberSaveable { mutableStateOf(false) }
-    var foodProgressExpanded by rememberSaveable { mutableStateOf(false) }
+    var expandedPanelName by rememberSaveable { mutableStateOf<String?>(null) }
+    val expandedPanel = expandedPanelName?.let { name ->
+        runCatching { JournalMetricPanel.valueOf(name) }.getOrNull()
+    }
+    fun toggleMetricPanel(panel: JournalMetricPanel) {
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        expandedPanelName = if (expandedPanelName == panel.name) null else panel.name
+    }
+    val shownPanel = when {
+        expandedPanel == JournalMetricPanel.IOB && activeInsulin == null -> null
+        else -> expandedPanel
+    }
+    var retainedPanel by remember { mutableStateOf(JournalMetricPanel.FOOD) }
+    if (shownPanel != null) retainedPanel = shownPanel
+    val dropdownColor = journalTypeSelectedContainerColor(
+        JournalEntryType.INSULIN,
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    ).copy(alpha = 0.68f)
+    val reduceMotion = prefersReducedMotion()
+    val glucoseUnit = stringResource(if (isMmol) R.string.mmolL else R.string.mgdL)
     val cobGrams = rememberJournalCob(nowMillis, entries)
     val tileCompact = compact || auxiliaryStrip
     val stripGap = if (auxiliaryStrip) 8.dp else AppSpace.cardGap
@@ -723,22 +786,23 @@ internal fun JournalMetricsPanel(
                 stringResource(R.string.unit_insulin_value, formatJournalIob(iobUnits))
             },
             detail = if (tileCompact) "" else activeInsulinDetail,
-            secondaryTitle = if (tileCompact && showEiob) {
-                stringResource(R.string.journal_metric_eiob_short)
+            // Same single-column + icon layout as food / fingerstick; eIOB sits as trailing meta.
+            trailingMeta = if (tileCompact && showEiob) {
+                stringResource(
+                    R.string.journal_metric_eiob_trailing,
+                    formatJournalIob(eiobUnits)
+                )
             } else {
                 ""
             },
-            secondaryValue = if (tileCompact && showEiob) formatJournalIob(eiobUnits) else "",
             icon = Symbols.VaccinesFilled,
             type = JournalEntryType.INSULIN,
             compact = tileCompact,
             quiet = auxiliaryStrip,
             modifier = Modifier.weight(1f),
+            expanded = shownPanel == JournalMetricPanel.IOB,
             onClick = if (activeInsulin != null) {
-                {
-                    iobDetailsExpanded = !iobDetailsExpanded
-                    if (iobDetailsExpanded) foodProgressExpanded = false
-                }
+                { toggleMetricPanel(JournalMetricPanel.IOB) }
             } else {
                 null
             }
@@ -747,19 +811,19 @@ internal fun JournalMetricsPanel(
     val foodCard: @Composable RowScope.() -> Unit = {
         JournalMetricCard(
             title = stringResource(R.string.journal_type_food),
-            value = stringResource(
-                R.string.unit_carbs_value,
+            // Compact strip: bare grams number + last-meal clock, matching fingerstick.
+            value = if (tileCompact) {
                 formatJournalMetric(foodToday, wholeNumber = true)
-            ),
-            // Home strip: carbs total only — progress lives in the expand panel.
+            } else {
+                stringResource(
+                    R.string.unit_carbs_value,
+                    formatJournalMetric(foodToday, wholeNumber = true)
+                )
+            },
             detail = if (tileCompact) {
                 ""
             } else {
                 listOfNotNull(
-                    stringResource(
-                        R.string.journal_daily_carb_target_today,
-                        formatJournalMetric(dailyCarbTargetGrams, wholeNumber = true)
-                    ),
                     lastMealReview?.signedDelta(isMmol)?.let { delta ->
                         stringResource(R.string.meal_review_delta, delta)
                     } ?: lastMealReview?.let {
@@ -775,6 +839,7 @@ internal fun JournalMetricsPanel(
                     )
                 ).joinToString(" · ")
             },
+            trailingMeta = if (tileCompact) mealTime else "",
             icon = Symbols.RestaurantFilled,
             type = JournalEntryType.CARBS,
             compact = tileCompact,
@@ -782,11 +847,8 @@ internal fun JournalMetricsPanel(
             modifier = Modifier.weight(1f),
             chartVisible = JournalEntryType.CARBS !in hiddenChartTypes,
             showChartToggle = toggleChartType != null && !auxiliaryStrip,
-            onClick = {
-                foodProgressExpanded = !foodProgressExpanded
-                if (foodProgressExpanded) iobDetailsExpanded = false
-            },
-            onIconClick = onOpenFoodLibrary,
+            expanded = shownPanel == JournalMetricPanel.FOOD,
+            onClick = { toggleMetricPanel(JournalMetricPanel.FOOD) },
             onLongClick = tileLongClick(JournalEntryType.CARBS)
                 ?: tileClick(JournalEntryType.CARBS, onOpenFoodLibrary)
         )
@@ -811,7 +873,8 @@ internal fun JournalMetricsPanel(
             modifier = Modifier.weight(1f),
             chartVisible = JournalEntryType.FINGERSTICK !in hiddenChartTypes,
             showChartToggle = toggleChartType != null && !auxiliaryStrip,
-            onClick = tileClick(JournalEntryType.FINGERSTICK),
+            expanded = shownPanel == JournalMetricPanel.FINGERSTICK,
+            onClick = { toggleMetricPanel(JournalMetricPanel.FINGERSTICK) },
             onLongClick = tileLongClick(JournalEntryType.FINGERSTICK)
         )
     }
@@ -827,7 +890,8 @@ internal fun JournalMetricsPanel(
             modifier = Modifier.weight(1f),
             chartVisible = JournalEntryType.INSULIN !in hiddenChartTypes,
             showChartToggle = toggleChartType != null && !auxiliaryStrip,
-            onClick = tileClick(JournalEntryType.INSULIN),
+            expanded = shownPanel == JournalMetricPanel.INSULIN,
+            onClick = { toggleMetricPanel(JournalMetricPanel.INSULIN) },
             onLongClick = tileLongClick(JournalEntryType.INSULIN)
         )
     }
@@ -873,141 +937,229 @@ internal fun JournalMetricsPanel(
                 }
             }
         }
-        AnimatedVisibility(visible = iobDetailsExpanded && activeInsulin != null) {
-            activeInsulin?.let { summary ->
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(AppRadii.card),
-                    color = journalTypeSelectedContainerColor(
-                        JournalEntryType.INSULIN,
-                        MaterialTheme.colorScheme.surfaceContainerHighest
-                    ).copy(alpha = 0.68f)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = buildString {
-                                append(
-                                    stringResource(
-                                        R.string.journal_iob_expanded,
-                                        formatJournalIob(summary.iobUnits.coerceAtLeast(0f))
-                                    )
-                                )
-                                if (showEiob) {
-                                    append(" · ")
-                                    append(
-                                        stringResource(
-                                            R.string.journal_eiob_expanded,
-                                            formatJournalIob(summary.eiobUnits.coerceAtLeast(0f))
-                                        )
-                                    )
-                                }
-                            },
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                        Text(
-                            text = stringResource(
-                                R.string.journal_active_insulin_summary,
-                                summary.activeEntryCount,
-                                formatJournalDose(summary.totalUnits),
-                                summary.weightedActivityPercent
-                            ),
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                        summary.activeUntil?.let { endingAt ->
-                            Text(
-                                text = stringResource(
-                                    R.string.journal_active_insulin_until,
-                                    activeUntilFormatter.format(Date(endingAt))
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        if (activeInsulinFromRemote) {
-                            Text(
-                                text = stringResource(R.string.journal_iob_source_remote),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        AnimatedVisibility(visible = foodProgressExpanded) {
-            val remaining = dailyCarbTargetGrams - foodToday
+        AnimatedVisibility(
+            visible = shownPanel != null,
+            enter = if (reduceMotion) {
+                fadeIn()
+            } else {
+                expandVertically(
+                    animationSpec = ExpressiveMotion.defaultSpatial(),
+                    expandFrom = Alignment.Top,
+                ) + fadeIn(ExpressiveMotion.defaultEffects())
+            },
+            exit = if (reduceMotion) {
+                fadeOut()
+            } else {
+                shrinkVertically(
+                    animationSpec = ExpressiveMotion.defaultSpatial(),
+                    shrinkTowards = Alignment.Top,
+                ) + fadeOut(ExpressiveMotion.defaultEffects())
+            },
+        ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(AppRadii.card),
-                color = journalTypeSelectedContainerColor(
-                    JournalEntryType.CARBS,
-                    MaterialTheme.colorScheme.surfaceContainerHighest
-                ).copy(alpha = 0.68f)
+                color = dropdownColor
             ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.journal_carb_progress_today,
-                            formatJournalMetric(foodToday, wholeNumber = true),
-                            formatJournalMetric(dailyCarbTargetGrams, wholeNumber = true)
-                        ),
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    Text(
-                        text = if (remaining >= 0f) {
-                            stringResource(
-                                R.string.journal_carb_remaining,
-                                formatJournalMetric(remaining, wholeNumber = true)
-                            )
-                        } else {
-                            stringResource(
-                                R.string.journal_carb_over,
-                                formatJournalMetric(-remaining, wholeNumber = true)
-                            )
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    cobGrams?.let { cob ->
-                        Text(
-                            text = stringResource(
-                                R.string.dashboard_cob_full,
-                                formatJournalMetric(cob, wholeNumber = false)
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        androidx.compose.material3.TextButton(
-                            onClick = {
-                                foodProgressExpanded = false
-                                if (onAddType != null) {
-                                    addType(JournalEntryType.CARBS)
-                                } else {
-                                    onOpenFoodLibrary?.invoke()
+                Crossfade(
+                    targetState = retainedPanel,
+                    animationSpec = if (reduceMotion) snap() else ExpressiveMotion.defaultEffects(),
+                    modifier = Modifier.animateContentSize(
+                        animationSpec = if (reduceMotion) snap() else ExpressiveMotion.defaultSpatial()
+                    ),
+                    label = "journalMetricPanel",
+                ) { panel ->
+                    when (panel) {
+                        JournalMetricPanel.IOB -> {
+                            activeInsulin?.let { summary ->
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = buildString {
+                                            append(
+                                                stringResource(
+                                                    R.string.journal_iob_expanded,
+                                                    formatJournalIob(summary.iobUnits.coerceAtLeast(0f))
+                                                )
+                                            )
+                                            if (showEiob) {
+                                                append(" · ")
+                                                append(
+                                                    stringResource(
+                                                        R.string.journal_eiob_expanded,
+                                                        formatJournalIob(summary.eiobUnits.coerceAtLeast(0f))
+                                                    )
+                                                )
+                                            }
+                                        },
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.journal_active_insulin_summary,
+                                            summary.activeEntryCount,
+                                            formatJournalDose(summary.totalUnits),
+                                            summary.weightedActivityPercent
+                                        ),
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                    summary.activeUntil?.let { endingAt ->
+                                        Text(
+                                            text = stringResource(
+                                                R.string.journal_active_insulin_until,
+                                                activeUntilFormatter.format(Date(endingAt))
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    if (activeInsulinFromRemote) {
+                                        Text(
+                                            text = stringResource(R.string.journal_iob_source_remote),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
-                            },
-                            shapes = paperButtonShapes(),
-                            contentPadding = androidx.compose.material3.ButtonDefaults.TextButtonContentPadding
-                        ) {
-                            Text(stringResource(R.string.journal_carb_log_action))
+                            }
                         }
-                        androidx.compose.material3.TextButton(
-                            onClick = {
-                                foodProgressExpanded = false
-                                onOpenFoodLibrary?.invoke()
-                            },
-                            shapes = paperButtonShapes(),
-                            contentPadding = androidx.compose.material3.ButtonDefaults.TextButtonContentPadding
-                        ) {
-                            Text(stringResource(R.string.journal_food_library))
+                        JournalMetricPanel.FOOD -> {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.journal_carb_today_amount,
+                                        formatJournalMetric(foodToday, wholeNumber = true)
+                                    ),
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                cobGrams?.let { cob ->
+                                    Text(
+                                        text = stringResource(
+                                            R.string.dashboard_cob_full,
+                                            formatJournalMetric(cob, wholeNumber = false)
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                lastMealReview?.signedDelta(isMmol)?.let { delta ->
+                                    Text(
+                                        text = stringResource(R.string.meal_review_delta, delta),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                JournalTodayMetricRows(
+                                    rows = todaysFoods.map { entry ->
+                                        JournalTodayMetricRow(
+                                            time = activeUntilFormatter.format(Date(entry.timestamp)),
+                                            primary = stringResource(
+                                                R.string.unit_carbs_value,
+                                                formatJournalMetric(entry.amount ?: 0f, wholeNumber = true)
+                                            ),
+                                            secondary = entry.title.ifBlank {
+                                                entry.note?.takeIf { it.isNotBlank() }.orEmpty()
+                                            },
+                                            entry = entry,
+                                        )
+                                    },
+                                    onEntryClick = onEntryClick,
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    androidx.compose.material3.TextButton(
+                                        onClick = {
+                                            expandedPanelName = null
+                                            if (onAddType != null) {
+                                                addType(JournalEntryType.CARBS)
+                                            } else {
+                                                onOpenFoodLibrary?.invoke()
+                                            }
+                                        },
+                                        shapes = paperButtonShapes(),
+                                        contentPadding = androidx.compose.material3.ButtonDefaults.TextButtonContentPadding
+                                    ) {
+                                        Text(stringResource(R.string.journal_carb_log_action))
+                                    }
+                                    androidx.compose.material3.TextButton(
+                                        onClick = {
+                                            expandedPanelName = null
+                                            onOpenFoodLibrary?.invoke()
+                                        },
+                                        shapes = paperButtonShapes(),
+                                        contentPadding = androidx.compose.material3.ButtonDefaults.TextButtonContentPadding
+                                    ) {
+                                        Text(stringResource(R.string.journal_food_library))
+                                    }
+                                }
+                            }
+                        }
+                        JournalMetricPanel.FINGERSTICK -> {
+                            JournalTodayMetricDropdown(
+                                color = Color.Transparent,
+                                summary = stringResource(
+                                    R.string.journal_events_today,
+                                    todaysFingersticks.size
+                                ),
+                                emptyText = stringResource(R.string.journal_fingerstick_today_none),
+                                rows = todaysFingersticks.map { entry ->
+                                    val value = entry.glucoseValueMgDl?.let { mgdl ->
+                                        stringResource(
+                                            R.string.journal_glucose_with_unit,
+                                            GlucoseFormatter.formatFromMgDl(mgdl, isMmol),
+                                            glucoseUnit
+                                        )
+                                    } ?: "—"
+                                    JournalTodayMetricRow(
+                                        time = activeUntilFormatter.format(Date(entry.timestamp)),
+                                        primary = value,
+                                        secondary = entry.note?.takeIf { it.isNotBlank() }.orEmpty(),
+                                        entry = entry,
+                                    )
+                                },
+                                onEntryClick = onEntryClick,
+                                onLog = onAddType?.let {
+                                    {
+                                        expandedPanelName = null
+                                        addType(JournalEntryType.FINGERSTICK)
+                                    }
+                                }
+                            )
+                        }
+                        JournalMetricPanel.INSULIN -> {
+                            JournalTodayMetricDropdown(
+                                color = Color.Transparent,
+                                summary = stringResource(
+                                    R.string.journal_insulin_today_amount,
+                                    formatJournalDose(insulinToday)
+                                ),
+                                emptyText = stringResource(R.string.journal_insulin_today_none),
+                                rows = todaysInsulin.map { entry ->
+                                    val name = presetsById[entry.insulinPresetId]?.displayName
+                                        ?.takeIf { it.isNotBlank() }
+                                        ?: entry.title.ifBlank { stringResource(R.string.journal_type_insulin) }
+                                    JournalTodayMetricRow(
+                                        time = activeUntilFormatter.format(Date(entry.timestamp)),
+                                        primary = stringResource(
+                                            R.string.unit_insulin_value,
+                                            formatJournalDose(entry.amount ?: 0f)
+                                        ),
+                                        secondary = name,
+                                        entry = entry,
+                                    )
+                                },
+                                onEntryClick = onEntryClick,
+                                onLog = onAddType?.let {
+                                    {
+                                        expandedPanelName = null
+                                        addType(JournalEntryType.INSULIN)
+                                    }
+                                }
+                            )
                         }
                     }
                 }
@@ -1033,6 +1185,116 @@ internal fun JournalMetricsPanel(
     }
 }
 
+private enum class JournalMetricPanel { IOB, FOOD, FINGERSTICK, INSULIN }
+
+private data class JournalTodayMetricRow(
+    val time: String,
+    val primary: String,
+    val secondary: String = "",
+    val entry: JournalEntry? = null,
+)
+
+@Composable
+private fun JournalTodayMetricRows(
+    rows: List<JournalTodayMetricRow>,
+    onEntryClick: ((JournalEntry) -> Unit)?,
+) {
+    if (rows.isEmpty()) return
+    val scroll = rememberScrollState()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 168.dp)
+            .verticalScroll(scroll),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        rows.forEach { row ->
+            val entry = row.entry
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(AppRadii.chip))
+                    .then(
+                        if (onEntryClick != null && entry != null) {
+                            Modifier.clickable { onEntryClick(entry) }
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = row.time,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = row.primary,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (row.secondary.isNotBlank()) {
+                    Text(
+                        text = row.secondary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun JournalTodayMetricDropdown(
+    color: Color,
+    summary: String,
+    emptyText: String,
+    rows: List<JournalTodayMetricRow>,
+    onEntryClick: ((JournalEntry) -> Unit)? = null,
+    onLog: (() -> Unit)?,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(AppRadii.card),
+        color = color
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.titleSmall
+            )
+            if (rows.isEmpty()) {
+                Text(
+                    text = emptyText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                JournalTodayMetricRows(rows = rows, onEntryClick = onEntryClick)
+            }
+            if (onLog != null) {
+                androidx.compose.material3.TextButton(
+                    onClick = onLog,
+                    shapes = paperButtonShapes(),
+                    contentPadding = androidx.compose.material3.ButtonDefaults.TextButtonContentPadding
+                ) {
+                    Text(stringResource(R.string.journal_carb_log_action))
+                }
+            }
+        }
+    }
+}
+
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun JournalMetricCard(
@@ -1051,18 +1313,34 @@ private fun JournalMetricCard(
     quiet: Boolean = false,
     chartVisible: Boolean = true,
     showChartToggle: Boolean = false,
+    expanded: Boolean = false,
     onClick: (() -> Unit)? = null,
-    onIconClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null
 ) {
     val tint = journalTypeColor(type)
     val wash = journalTypeWash(type)
     val cardView = LocalView.current
+    val reduceMotion = prefersReducedMotion()
     val container = when {
         quiet -> MaterialTheme.colorScheme.surfaceContainerLow
         wash == Color.Transparent -> MaterialTheme.colorScheme.surfaceContainerLowest
         else -> wash
     }
+    val selectedContainer = journalTypeSelectedContainerColor(type, container)
+    val containerColor by animateColorAsState(
+        targetValue = if (expanded) selectedContainer else container,
+        animationSpec = if (reduceMotion) snap() else ExpressiveMotion.defaultEffects(),
+        label = "journalMetricCardWash",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            expanded -> tint.copy(alpha = 0.78f)
+            quiet -> MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+            else -> tint.copy(alpha = 0.45f)
+        },
+        animationSpec = if (reduceMotion) snap() else ExpressiveMotion.defaultEffects(),
+        label = "journalMetricCardBorder",
+    )
     // Quiet strip keeps the old equal tile height so the 2×2 still reads as the
     // home grid — only the wash/chrome is demoted.
     val tileHeight = when {
@@ -1084,12 +1362,8 @@ private fun JournalMetricCard(
                 }
             ),
         shape = RoundedCornerShape(AppRadii.tile),
-        color = container,
-        border = BorderStroke(
-            AppSpace.stroke,
-            if (quiet) MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-            else tint.copy(alpha = 0.45f)
-        ),
+        color = containerColor,
+        border = BorderStroke(AppSpace.stroke, borderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1126,15 +1400,7 @@ private fun JournalMetricCard(
                 }
                 if (!dualCompact) {
                     Surface(
-                        modifier = Modifier
-                            .size(if (compact || quiet) 24.dp else 36.dp)
-                            .then(
-                                if (onIconClick != null) {
-                                    Modifier.clickable { onIconClick() }
-                                } else {
-                                    Modifier
-                                }
-                            ),
+                        modifier = Modifier.size(if (compact || quiet) 24.dp else 36.dp),
                         shape = RoundedCornerShape(AppRadii.icon),
                         color = if (quiet) {
                             MaterialTheme.colorScheme.surfaceContainerHighest
@@ -1145,11 +1411,7 @@ private fun JournalMetricCard(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = icon,
-                                contentDescription = if (onIconClick != null) {
-                                    stringResource(R.string.journal_food_library)
-                                } else {
-                                    null
-                                },
+                                contentDescription = null,
                                 tint = when {
                                     quiet -> MaterialTheme.colorScheme.onSurfaceVariant
                                     chartVisible -> tint

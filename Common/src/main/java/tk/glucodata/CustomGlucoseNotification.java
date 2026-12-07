@@ -91,7 +91,7 @@ final class CustomGlucoseNotification {
             } else {
                 int widthDp = expanded
                         ? Math.max(200, context.getResources().getConfiguration().screenWidthDp - 32)
-                        : 120;
+                        : 168;
                 int width = Math.round(widthDp * metrics.density);
                 Bitmap bitmap = NotificationValueBitmap.drawStatus(context, status, statusColor, statusPixels, width);
                 views.setViewVisibility(R.id.notification_status, View.GONE);

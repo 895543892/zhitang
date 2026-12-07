@@ -17,10 +17,13 @@ import tk.glucodata.ui.theme.AppElevation
 import tk.glucodata.ui.theme.AppRadii
 import tk.glucodata.ui.theme.AppSpace
 
-/** Hairline that separates paper modules from the page. */
+/** Quiet hairline — separates modules from the page without a hard Material outline. */
 @Composable
 fun paperEdgeBorder(): BorderStroke =
-    BorderStroke(AppSpace.stroke, MaterialTheme.colorScheme.outlineVariant)
+    BorderStroke(
+        AppSpace.stroke,
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f),
+    )
 
 /** Visual weight for paper modules — hierarchy without stacking identical boxes. */
 enum class PaperWeight {
@@ -35,7 +38,8 @@ enum class PaperWeight {
 }
 
 /**
- * Paper module: near-white card, hairline edge, quiet elevation.
+ * Paper module: near-white card, soft edge, quiet elevation.
+ * Metric/Log drop the border so secondary tiles don't stack into a grid of boxes.
  */
 @Composable
 fun PaperSurface(
@@ -46,13 +50,14 @@ fun PaperSurface(
     contentPadding: Dp = weight.defaultPadding(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val bordered = weight == PaperWeight.Hero || weight == PaperWeight.Trend
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         ),
-        border = paperEdgeBorder(),
+        border = if (bordered) paperEdgeBorder() else null,
         elevation = CardDefaults.cardElevation(defaultElevation = elevation),
     ) {
         Column(Modifier.padding(contentPadding), content = content)

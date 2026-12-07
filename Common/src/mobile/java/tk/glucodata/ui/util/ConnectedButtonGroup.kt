@@ -81,7 +81,7 @@ fun <T> ConnectedButtonGroup(
     spacing: Dp = ButtonGroupDefaults.ConnectedSpaceBetween,
     selectedContainerColor: Color = MaterialTheme.colorScheme.primary,
     selectedContentColor: Color = MaterialTheme.colorScheme.onPrimary,
-    unselectedContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh, // Slightly darker than surface for contrast
+    unselectedContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurface,
     selectedContainerColorFor: ((T) -> Color)? = null,
     selectedContentColorFor: ((T) -> Color)? = null,

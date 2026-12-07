@@ -85,6 +85,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 import tk.glucodata.alerts.AlertDisplayText;
+import tk.glucodata.alerts.AlertForecastCopy;
 import tk.glucodata.alerts.AlertTestSample;
 import tk.glucodata.alerts.AlertType;
 import tk.glucodata.alerts.SnoozeManager;
@@ -694,7 +695,8 @@ public class Notify {
 
             String description = context.getString(R.string.numalarm_description);
             int importance = NotificationManager.IMPORTANCE_HIGH;
-            NotificationChannel channel = new NotificationChannel(NUMALARM, NUMALARM, importance);
+            NotificationChannel channel = new NotificationChannel(NUMALARM,
+                    context.getString(R.string.channel_reminders_name), importance);
             channel.setSound(null, null);
             channel.setDescription(description);
             channel.setShowBadge(true); // Default behavior
@@ -703,7 +705,8 @@ public class Notify {
 
             description = context.getString(R.string.alarm_description);
             importance = NotificationManager.IMPORTANCE_HIGH;
-            channel = new NotificationChannel(GLUCOSEALARM, GLUCOSEALARM, importance);
+            channel = new NotificationChannel(GLUCOSEALARM,
+                    context.getString(R.string.channel_glucose_alarm_name), importance);
             channel.setSound(null, null);
             channel.setDescription(description);
             channel.setShowBadge(true);
@@ -714,7 +717,8 @@ public class Notify {
             importance = NotificationManager.IMPORTANCE_HIGH; // Default High
 
             // Standard Channel
-            channel = new NotificationChannel(GLUCOSENOTIFICATION, GLUCOSENOTIFICATION, importance);
+            channel = new NotificationChannel(GLUCOSENOTIFICATION,
+                    context.getString(R.string.glucosestatusbar), importance);
             channel.setSound(null, null);
             channel.setDescription(description);
             channel.setShowBadge(true);
@@ -723,25 +727,28 @@ public class Notify {
             notificationManager.createNotificationChannel(channel);
 
             // === NEW CHANNELS (Phase 4) ===
-            NotificationChannel channelLow = new NotificationChannel(CHANNEL_LOW, "Low Glucose",
+            NotificationChannel channelLow = new NotificationChannel(CHANNEL_LOW,
+                    context.getString(R.string.channel_low_name),
                     NotificationManager.IMPORTANCE_HIGH);
-            channelLow.setDescription("Alerts when glucose is below target");
+            channelLow.setDescription(context.getString(R.string.channel_low_description));
             channelLow.setSound(null, null); // App plays sound manually
             channelLow.setShowBadge(false);
             channelLow.setLockscreenVisibility(VISIBILITY_PUBLIC);
             notificationManager.createNotificationChannel(channelLow);
 
-            NotificationChannel channelHigh = new NotificationChannel(CHANNEL_HIGH, "High Glucose",
+            NotificationChannel channelHigh = new NotificationChannel(CHANNEL_HIGH,
+                    context.getString(R.string.channel_high_name),
                     NotificationManager.IMPORTANCE_HIGH);
-            channelHigh.setDescription("Alerts when glucose is above target");
+            channelHigh.setDescription(context.getString(R.string.channel_high_description));
             channelHigh.setSound(null, null);
             channelHigh.setShowBadge(false);
             channelHigh.setLockscreenVisibility(VISIBILITY_PUBLIC);
             notificationManager.createNotificationChannel(channelHigh);
 
-            NotificationChannel channelLoss = new NotificationChannel(CHANNEL_LOSS, "Signal Loss",
+            NotificationChannel channelLoss = new NotificationChannel(CHANNEL_LOSS,
+                    context.getString(R.string.channel_signal_loss_name),
                     NotificationManager.IMPORTANCE_HIGH);
-            channelLoss.setDescription("Alerts when sensor signal is lost");
+            channelLoss.setDescription(context.getString(R.string.loss_description));
             channelLoss.setSound(null, null);
             channelLoss.setShowBadge(false);
             channelLoss.setLockscreenVisibility(VISIBILITY_PUBLIC);
@@ -803,14 +810,14 @@ public class Notify {
     }
 
     boolean prehighglucose(notGlucose strgl, float gl, float rate, boolean alarm) {
-        String msg = Applic.getContext().getString(R.string.alert_forecast_high) + " "
-                + format(usedlocale, glucoseformat, gl);
+        String msg = AlertForecastCopy.message(Applic.getContext(), AlertType.PRE_HIGH,
+                AlertRepository.INSTANCE.loadConfig(AlertType.PRE_HIGH));
         return arrowglucosealarm(8, gl, msg, strgl, alertChannelForKind(8), alarm);
     }
 
     boolean prelowglucose(notGlucose strgl, float gl, float rate, boolean alarm) {
-        String msg = Applic.getContext().getString(R.string.alert_forecast_low) + " "
-                + format(usedlocale, glucoseformat, gl);
+        String msg = AlertForecastCopy.message(Applic.getContext(), AlertType.PRE_LOW,
+                AlertRepository.INSTANCE.loadConfig(AlertType.PRE_LOW));
         return arrowglucosealarm(7, gl, msg, strgl, alertChannelForKind(7), alarm);
     }
 
@@ -2070,9 +2077,11 @@ public class Notify {
 
     public static void cancelRetrySession(int kind, String reason) {
         synchronized (retrySessionLock) {
-            // A first delivery may be queued before its retry session exists.
-            initialDeliveryGenerations.merge(kind, 1L, Long::sum);
+            // Only bump when this kind owns the live session. Unconditional bumps from
+            // routine clearRuntimeAlert paths raced queued first deliveries and dropped them.
+            // AlertStateTracker.resetState already gates shouldTrigger for no-session clears.
             if (activeRetrySession != null && activeRetrySession.kind == kind) {
+                initialDeliveryGenerations.merge(kind, 1L, Long::sum);
                 cancelRetrySessionLocked(reason);
             }
         }
@@ -3242,6 +3251,8 @@ public class Notify {
                     : "Test Alert";
             final String message = alertType == AlertType.LOSS || alertType == AlertType.SIGNAL_RESTORED
                     ? label
+                    : AlertForecastCopy.isForecast(alertType)
+                    ? AlertForecastCopy.message(Applic.app, alertType, config)
                     : label + " " + glucosestr(dummyValue);
 
             if (onenot != null) {
@@ -3549,7 +3560,17 @@ public class Notify {
         final boolean directStartIsReliable = shouldTryDirectAlarmActivity();
         final boolean directStarted = AlarmLaunchStrategy.shouldAttemptDirectStart()
                 && showpopupalarm(glucoseValue, alarmMessage, rate, alertTypeId, customAlertId, deliveryMode);
-        if (!AlarmLaunchStrategy.shouldQueueBackup(directStartIsReliable)) {
+        // Even when the app looks focused, OEM / Android 10+ rules can drop
+        // startActivity without throwing. Skipping AlarmManager then left
+        // SYSTEM_ALARM with neither a window nor (when skipBanner) a usable
+        // Snooze/Stop until the process restarted and cleared a stuck episode.
+        final boolean modeWantsWindow = AlertDeliveryPolicy.shouldAttemptAlarmWindow(
+                normalizeDeliveryMode(deliveryMode));
+        if (!AlarmLaunchStrategy.shouldQueueBackup(directStartIsReliable) && !modeWantsWindow) {
+            return new AlarmLaunchResult(directStarted, false);
+        }
+        if (!AlarmLaunchStrategy.shouldQueueBackup(directStartIsReliable) && directStarted && alarmUiVisible) {
+            // Window already confirmed on-screen; no need for a second launch.
             return new AlarmLaunchResult(directStarted, false);
         }
         final boolean queued = queueAlarmActivityLaunch(glucoseValue, alarmMessage, rate, alertTypeId,
@@ -4121,7 +4142,7 @@ public class Notify {
                         AlertType.Companion.fromId(alertTypeId),
                         customAlertId != null && !customAlertId.isEmpty(),
                         message);
-                final String alertMeta = timef.format(glucose.time);
+                final String alertMeta = NotificationReadingAge.format(Applic.app, glucose.time);
                 final String plainValueText = valueText.toString();
 
                 GluNotBuilder.setVisibility(VISIBILITY_PUBLIC);
@@ -4145,7 +4166,7 @@ public class Notify {
                 // Initialize ssb first!!
                 android.text.SpannableStringBuilder ssb = new android.text.SpannableStringBuilder(valueText);
 
-                String family = (fontWeight >= 500) ? "google-sans-medium" : "google-sans";
+                String family = (fontWeight >= 500) ? "sans-serif-medium" : "sans-serif";
                 ssb.setSpan(new android.text.style.TypefaceSpan(family), 0, ssb.length(),
                         android.text.Spanned.SPAN_INCLUSIVE_INCLUSIVE);
                 if (fontSize != 1.0f)
@@ -4689,10 +4710,12 @@ public class Notify {
         }
 
         String sensorStatusText = resolveNotificationStatusText(activeSensorSerial, statusText);
+        final long readingMillisForAge = fallbackDisplay != null ? fallbackDisplay.getTimeMillis() : 0L;
+        final String readingAge = NotificationReadingAge.format(Applic.app, readingMillisForAge);
 
-        // The status line carries the journal IOB/eIOB/COB (when enabled) and
-        // the sensor status (gated by its own pref). IOB goes first — the
-        // status view ellipsizes and must not swallow it.
+        // The status line carries relative reading age, journal IOB/eIOB/COB
+        // (when enabled) and the sensor status (gated by its own pref). Age
+        // goes first so a truncated line still says how fresh the reading is.
         if (!showStatus)
             sensorStatusText = "";
         CharSequence newStatusText = sensorStatusText;
@@ -4715,6 +4738,7 @@ public class Notify {
                     ? deltaText
                     : new android.text.SpannableStringBuilder(deltaText).append(" · ").append(newStatusText);
         }
+        newStatusText = NotificationReadingAge.join(readingAge, newStatusText);
 
         // Create Safe Context with System Density (Fix for Low DPI/Large Text modes
         // where Applic.app is stale)
@@ -4763,6 +4787,9 @@ public class Notify {
                         .add(isMmol).add(newStatusText).add(shadeNight).add(displayGlucoseValue)
                         .add(glucose.sensorgen2).add((long) voiceAction)
                         .add(fallbackDisplay != null ? fallbackDisplay.getTimeMillis() : 0L)
+                        .add(NotificationReadingAge.minuteBucket(
+                                fallbackDisplay != null ? fallbackDisplay.getTimeMillis() : 0L,
+                                System.currentTimeMillis()))
                         .add((long) Applic.app.getResources().getConfiguration().hashCode())
                         .addPresentationPrefs(prefs)
                         .add(showChartCollapsed).add(showChart).add(hasCalibration).add((long) viewMode);
@@ -5001,6 +5028,9 @@ public class Notify {
                         .add(glucose.sensorgen2)
                         .add((long) voiceAction)
                         .add(fallbackDisplay != null ? fallbackDisplay.getTimeMillis() : 0L)
+                        .add(NotificationReadingAge.minuteBucket(
+                                fallbackDisplay != null ? fallbackDisplay.getTimeMillis() : 0L,
+                                System.currentTimeMillis()))
                         .add((long) Applic.app.getResources().getConfiguration().hashCode())
                         .addPresentationPrefs(prefs)
                         .add(showChartCollapsed ? chartBitmapCollapsed : null)
@@ -5492,14 +5522,16 @@ public class Notify {
     static String signalLossStatus(long lastReadingMillis) {
         final String loss = Applic.getContext().getString(R.string.lossofsignal);
         if (lastReadingMillis <= 0L) return loss;
-        return loss + " (" + Applic.getContext().getString(R.string.nonewvalue)
-                + timef.format(lastReadingMillis) + ")";
+        return loss + " · " + NotificationReadingAge.format(Applic.getContext(), lastReadingMillis);
     }
 
     /** "No new value since 14:32": what the lock-screen overlay and widgets show in
      * place of a reading older than {@link #glucosetimeout}. */
     public static String staleReadingStatus(long lastReadingMillis) {
-        return Applic.getContext().getString(R.string.nonewvalue) + timef.format(lastReadingMillis);
+        final String age = NotificationReadingAge.format(Applic.getContext(), lastReadingMillis);
+        return age.isEmpty()
+                ? Applic.getContext().getString(R.string.nonewdata)
+                : age;
     }
 
     @SuppressWarnings("deprecation")
@@ -5886,8 +5918,19 @@ public class Notify {
     }
 
     private String staleMessage(long actualMillis) {
-        return Applic.getContext().getString(R.string.nonewvalue)
-                + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, usedlocale).format(actualMillis);
+        // Keep this helper compilable against the startup-restore harness stubs:
+        // no Android Context helpers beyond Applic.getContext().getString(int).
+        if (actualMillis <= 0L) {
+            return Applic.getContext().getString(R.string.nonewdata);
+        }
+        final long ageMinutes = Math.max(0L, System.currentTimeMillis() - actualMillis) / 60000L;
+        if (ageMinutes < 1L) {
+            return Applic.getContext().getString(R.string.notification_reading_just_now);
+        }
+        if (ageMinutes < 60L) {
+            return ageMinutes + " " + Applic.getContext().getString(R.string.notification_reading_minutes_ago_plain);
+        }
+        return (ageMinutes / 60L) + " " + Applic.getContext().getString(R.string.notification_reading_hours_ago_plain);
     }
 
     /** Visual-only status publication under the gate; never alerts or mirrors. */
@@ -5990,6 +6033,9 @@ public class Notify {
 
     public void arrowglucosenotification(int kind, float glvalue, String message, notGlucose glucose, String type,
             boolean once) {
+        if (!tk.glucodata.license.LicenseRuntime.entitled()) {
+            return;
+        }
         {
             if (doLog) {
                 Log.i(LOG_ID, "notify " + message);

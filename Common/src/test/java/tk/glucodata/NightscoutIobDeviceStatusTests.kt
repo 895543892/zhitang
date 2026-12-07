@@ -29,10 +29,10 @@ class NightscoutIobDeviceStatusTests {
     }
 
     @Test
-    fun `eiob and cob travel in the jugglucong namespace not the standard field`() {
+    fun `eiob and cob travel in the zhitang namespace not the standard field`() {
         val doc = NightscoutIobDeviceStatus.buildDocument(now, 1.8f, 1.5f, 24f)!!
         val entry = JSONArray(doc).getJSONObject(0)
-        val own = entry.getJSONObject("jugglucong")
+        val own = entry.getJSONObject("zhitang")
         assertEquals(1.8, own.getDouble("iob"), 1e-9)
         assertEquals(1.5, own.getDouble("eiob"), 1e-9)
         assertEquals(24.0, own.getDouble("cob"), 1e-9)
@@ -53,7 +53,7 @@ class NightscoutIobDeviceStatusTests {
     @Test
     fun `values without data of that kind are omitted`() {
         val doc = NightscoutIobDeviceStatus.buildDocument(now, 1.8f, Float.NaN, Float.NaN)!!
-        val own = JSONArray(doc).getJSONObject(0).getJSONObject("jugglucong")
+        val own = JSONArray(doc).getJSONObject(0).getJSONObject("zhitang")
         assertFalse(own.has("eiob"))
         assertFalse(own.has("cob"))
     }
@@ -73,7 +73,7 @@ class NightscoutIobDeviceStatusTests {
                 Float.POSITIVE_INFINITY,
                 Float.NEGATIVE_INFINITY,
             )!!
-        ).getJSONObject(0).getJSONObject("jugglucong")
+        ).getJSONObject(0).getJSONObject("zhitang")
         assertFalse(own.has("eiob"))
         assertFalse(own.has("cob"))
     }
@@ -117,7 +117,7 @@ class NightscoutIobDeviceStatusTests {
         assertEquals("Zhitang", entry.getString("app"))
         assertEquals(now, entry.getLong("date"))
         assertEquals(1.8, entry.getJSONObject("openaps").getJSONObject("iob").getDouble("iob"), 1e-9)
-        assertEquals(24.0, entry.getJSONObject("jugglucong").getDouble("cob"), 1e-9)
+        assertEquals(24.0, entry.getJSONObject("zhitang").getDouble("cob"), 1e-9)
     }
 
     @Test
@@ -133,7 +133,7 @@ class NightscoutIobDeviceStatusTests {
     fun `both versions carry the same payload`() {
         val v1 = JSONArray(NightscoutIobDeviceStatus.buildDocument(now, 1.8f, 1.5f, 24f, false)!!).getJSONObject(0)
         val v3 = JSONObject(NightscoutIobDeviceStatus.buildDocument(now, 1.8f, 1.5f, 24f, true)!!)
-        assertEquals(v1.getJSONObject("jugglucong").toString(), v3.getJSONObject("jugglucong").toString())
+        assertEquals(v1.getJSONObject("zhitang").toString(), v3.getJSONObject("zhitang").toString())
         assertEquals(v1.getJSONObject("openaps").toString(), v3.getJSONObject("openaps").toString())
         assertEquals(v1.getString("created_at"), v3.getString("created_at"))
     }

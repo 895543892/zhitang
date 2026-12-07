@@ -90,8 +90,8 @@ internal fun DexcomBluetoothSlotSelector(
             icon = { dexcomSlotIcon(it) },
             modifier = Modifier.fillMaxWidth(),
             itemHeight = 48.dp,
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedContentColor = MaterialTheme.colorScheme.onPrimary,
             unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )

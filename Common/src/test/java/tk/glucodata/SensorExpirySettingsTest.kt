@@ -16,4 +16,14 @@ class SensorExpirySettingsTest {
         assertFalse(SensorExpirySettings.dropLocallyExpiredSample(pastLocalEnd = true, ignoreSensorExpiry = true))
         assertFalse(SensorExpirySettings.dropLocallyExpiredSample(pastLocalEnd = false, ignoreSensorExpiry = true))
     }
+
+    @Test
+    fun ignoreExpiryCoversOttaiAndTheRequestedChineseCgMs() {
+        assertTrue(SensorExpirySettings.supportsVendor(SensorVendor.OTTAI))
+        assertTrue(SensorExpirySettings.supportsVendor(SensorVendor.SINOCARE))
+        assertTrue(SensorExpirySettings.supportsVendor(SensorVendor.SIBIONICS))
+        assertTrue(SensorExpirySettings.supportsVendor(SensorVendor.YUWELL))
+        assertFalse(SensorExpirySettings.supportsVendor(SensorVendor.ABBOTT))
+        assertFalse(SensorExpirySettings.supportsVendor(SensorVendor.DEXCOM))
+    }
 }

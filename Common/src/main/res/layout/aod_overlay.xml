@@ -33,7 +33,7 @@
                 android:layout_height="wrap_content"
                 android:adjustViewBounds="true"
                 android:scaleType="fitCenter"
-                android:contentDescription="Glucose Value" />
+                android:contentDescription="@string/notification_value_accessibility" />
 
             <ImageView
                 android:id="@+id/notification_arrow"
@@ -42,7 +42,7 @@
                 android:layout_marginStart="8dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/novalue"
-                android:contentDescription="Trend" />
+                android:contentDescription="@string/notification_trend_accessibility" />
         </LinearLayout>
 
         <ImageView
@@ -75,6 +75,6 @@
         android:adjustViewBounds="true"
         android:scaleType="fitCenter"
         android:src="@android:color/transparent"
-        android:contentDescription="Glucose History Chart" />
+        android:contentDescription="@string/notification_chart_accessibility" />
 
 </LinearLayout>

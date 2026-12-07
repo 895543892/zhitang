@@ -94,3 +94,6 @@ _device_code.json
 _gh_token.txt
 _device*.json
 
+# Offline license signing secret (keep local)
+tools/license_sign.py
+

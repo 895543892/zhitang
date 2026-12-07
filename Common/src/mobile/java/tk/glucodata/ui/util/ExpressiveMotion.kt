@@ -5,30 +5,28 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 
 /**
- * Paper motion: the standard (no-bounce) scheme, as plain springs.
+ * Quiet premium motion: critically damped springs — settle cleanly, no bounce theatre.
  *
- * Spatial and effects are both critically damped. The old Expressive under-damped
- * spatial channel is what made cards and buttons overshoot like a toy. Name kept so
- * call sites stay stable; values follow `MotionScheme.standard()`, which the theme
- * installs for stock components.
+ * Fast channel = press / toggle / chip select.
+ * Default = sheet chrome, tab cross-fade, value swap.
+ * Slow = page enter, loading reveal.
  */
 object ExpressiveMotion {
-    // Slightly stiffer than stock: motion settles before the eye treats it as theatre.
     fun <T> fastSpatial(): SpringSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1600f)
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1400f)
 
     fun <T> defaultSpatial(): SpringSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 900f)
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 720f)
 
     fun <T> slowSpatial(): SpringSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 420f)
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 380f)
 
     fun <T> fastEffects(): SpringSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 4200f)
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 3600f)
 
     fun <T> defaultEffects(): SpringSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 2000f)
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1600f)
 
     fun <T> slowEffects(): SpringSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1000f)
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 900f)
 }

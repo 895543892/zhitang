@@ -9,9 +9,9 @@ package tk.glucodata.alerts
 object AlertDisplayText {
 
     // These alerts embed a duration/lead time in their message ("Sensor expires
-    // in 12 hours", "Missed reading - 30 min", "Forecast low: 33 mg/dL (30 min)");
+    // in 12 hours", "Missed reading - 30 min", "可能偏低 · 约 20 分钟后");
     // the numbers ARE the payload. The forecast horizon is a number too -
-    // stripping digits turned the title into "Forecast low:  ( min)".
+    // stripping digits would hide the approximate arrival.
     private fun carriesDurationNumbers(type: AlertType?): Boolean =
         type == AlertType.SENSOR_EXPIRY ||
             type == AlertType.MISSED_READING ||
@@ -20,7 +20,7 @@ object AlertDisplayText {
 
     /**
      * Badge/title of the separate alert notification. Glucose-carrying messages
-     * ("Forecast Low 4.0 mmol/L") lose the value because the notification shows
+     * ("低 4.0 mmol/L") lose the value because the notification shows
      * it in its own row; duration-carrying messages keep their numbers -
      * stripping them produced "Sensor expires in hours".
      */
@@ -69,12 +69,11 @@ object AlertDisplayText {
         alertLabel: String,
         unitLabels: List<String>
     ): String {
-        val withoutValues = unitLabels
-            .fold(rawMessage.replace(Regex("[0-9.,:()]+"), " ")) { acc, unit ->
-                if (unit.isEmpty()) acc else acc.replace(unit, " ", ignoreCase = true)
-            }
-            .replace(Regex("\\s+"), " ")
-            .trim()
+        val extra = remainderAfterLabel(rawMessage, alertLabel)
+        if (extra != null && rawMessage.contains(" · ") && hasNonValueText(extra, unitLabels)) {
+            return extra
+        }
+        val withoutValues = stripValues(rawMessage, unitLabels)
         val fromMessage = rawMessage.takeIf {
             it.isNotBlank() &&
                 !it.equals(alertLabel, ignoreCase = true) &&
@@ -99,4 +98,25 @@ object AlertDisplayText {
 
         return rawValue.takeIf { it.isNotBlank() && it != parsedValueRaw } ?: ""
     }
+
+    private fun remainderAfterLabel(rawMessage: String, alertLabel: String): String? {
+        if (rawMessage.isBlank() || alertLabel.isBlank()) return null
+        if (!rawMessage.startsWith(alertLabel)) return null
+        return rawMessage.substring(alertLabel.length)
+            .trim()
+            .trimStart('·', ':', '：', '-', ' ')
+            .trim()
+            .takeIf { it.isNotEmpty() }
+    }
+
+    private fun stripValues(text: String, unitLabels: List<String>): String =
+        unitLabels
+            .fold(text.replace(Regex("[0-9.,:()]+"), " ")) { acc, unit ->
+                if (unit.isEmpty()) acc else acc.replace(unit, " ", ignoreCase = true)
+            }
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    private fun hasNonValueText(text: String, unitLabels: List<String>): Boolean =
+        stripValues(text, unitLabels).isNotEmpty()
 }

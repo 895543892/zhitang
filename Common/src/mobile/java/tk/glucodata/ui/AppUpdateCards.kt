@@ -113,7 +113,7 @@ fun DashboardAppUpdateBanner(
         modifier = modifier
     ) {
         AppUpdateCard(
-            accent = MaterialTheme.colorScheme.primary,
+            accent = MaterialTheme.colorScheme.onSurfaceVariant,
             title = stringResource(R.string.app_updates_intro_title),
             body = stringResource(R.string.app_updates_intro_body),
             icon = Symbols.UpdateFilled,
@@ -127,7 +127,7 @@ fun DashboardAppUpdateBanner(
             )
             AppUpdateFilledAction(
                 label = stringResource(R.string.app_updates_intro_enable),
-                accent = MaterialTheme.colorScheme.primary,
+                accent = MaterialTheme.colorScheme.onSurface,
                 onClick = { AppUpdateController.answerIntro(context, true) }
             )
         }

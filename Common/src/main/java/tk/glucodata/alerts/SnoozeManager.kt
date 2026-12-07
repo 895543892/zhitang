@@ -62,6 +62,8 @@ object SnoozeManager {
         scheduleSnoozeExpirySafely(alertType, snoozeUntil)
         
         Log.i(LOG_ID, "Snoozed ${alertType.name} until $snoozeUntil (preemptive=$preemptive)")
+        val detail = if (preemptive) "preemptive until $snoozeUntil" else "until $snoozeUntil"
+        tk.glucodata.EventLogAccess.recordAlertEvent(alertType.id, "snoozed", detail)
     }
     
     /**

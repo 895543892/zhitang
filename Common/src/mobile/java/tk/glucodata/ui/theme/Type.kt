@@ -67,17 +67,17 @@ const val DisplaySmall_Space  = 0.0
 // Headline Large
 const val HeadlineLarge_Weight = 500
 const val HeadlineLarge_Width  = WidthStandard
-const val HeadlineLarge_Space  = 0.0
+const val HeadlineLarge_Space  = (-0.2)
 
 // Headline Medium
-const val HeadlineMedium_Weight = 400
+const val HeadlineMedium_Weight = 500
 const val HeadlineMedium_Width  = WidthStandard
-const val HeadlineMedium_Space  = 0.0
+const val HeadlineMedium_Space  = (-0.15)
 
 // Headline Small
 const val HeadlineSmall_Weight = 500
 const val HeadlineSmall_Width  = WidthStandard
-const val HeadlineSmall_Space  = 0.0
+const val HeadlineSmall_Space  = (-0.1)
 
 // ----------------------------------------------------------------------------
 //  3. TITLE STYLES (Card titles, Dialog titles, Lists)
@@ -311,10 +311,10 @@ val Typography.displayLargeExpressive: TextStyle
 /** Current glucose — primary visual (tight, instrument-like). */
 val Typography.glucoseValue: TextStyle
     get() = displaySmall.copy(
-        fontSize = 42.sp,
-        lineHeight = 46.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = (-0.45).sp,
+        fontSize = 44.sp,
+        lineHeight = 48.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.6).sp,
         // Tabular lining figures: decimal columns align like a precision instrument.
         fontFeatureSettings = "tnum, lnum"
     )
@@ -323,28 +323,28 @@ val Typography.glucoseValue: TextStyle
 val Typography.trendCaption: TextStyle
     get() = labelLarge.copy(
         fontWeight = FontWeight.Medium,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
-        letterSpacing = 0.1.sp
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.15.sp
     )
 
 /** IOB, COB, carbs — secondary figures. */
 val Typography.metricValue: TextStyle
     get() = displaySmall.copy(
-        fontSize = 20.sp,
+        fontSize = 19.sp,
         lineHeight = 24.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = (-0.15).sp,
+        letterSpacing = (-0.2).sp,
         fontFeatureSettings = "tnum, lnum"
     )
 
-/** Section eyebrow / meta under a card title — secondary hierarchy without thin weight. */
+/** Section eyebrow / meta under a card title — quieter so titles carry the hierarchy. */
 val Typography.sectionMeta: TextStyle
     get() = labelMedium.copy(
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.2.sp
+        letterSpacing = 0.15.sp
     )
 
 // Status Indicators

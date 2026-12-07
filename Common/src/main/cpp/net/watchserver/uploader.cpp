@@ -188,8 +188,33 @@ static void makeuploadsecret(JNIEnv *env) {
 //left holding a freed global ref.
 static std::mutex inituploadermutex;
 
+static bool licenseAllowsUpload(JNIEnv *env) {
+    if(env==nullptr)
+        return false;
+    const jclass gate=env->FindClass("tk/glucodata/license/FeatureGate");
+    if(!gate) {
+        env->ExceptionClear();
+        return true;
+        }
+    const jmethodID mid=env->GetStaticMethodID(gate,"isEntitled","()Z");
+    if(!mid) {
+        env->ExceptionClear();
+        env->DeleteLocalRef(gate);
+        return true;
+        }
+    const jboolean ok=env->CallStaticBooleanMethod(gate,mid);
+    env->DeleteLocalRef(gate);
+    if(env->ExceptionCheck()) {
+        env->ExceptionClear();
+        return false;
+        }
+    return ok==JNI_TRUE;
+    }
+
 bool inituploader(JNIEnv *env) {
     std::lock_guard<std::mutex> initlock(inituploadermutex);
+    if(!licenseAllowsUpload(env))
+        return false;
     if(!settings->data()->nightuploadon)
         return false;
     if(!ensureNightscoutBaseUrl()) {
@@ -519,12 +544,12 @@ static bool uploadDeviceStatus() {
     //own and refuses one without "app" ("Bad or missing app field"), where v1 takes an array
     //and ignores the field.
     if(v3) {
-        addar(ptr,R"({"app":"JugglucoNG","device":"JugglucoNG","date":)");
+        addar(ptr,R"({"app":"Zhitang","device":"Zhitang","date":)");
         addjsonint(ptr,(long long)nu*1000LL);
         addar(ptr,R"(,"utcOffset":0,"created_at":")");
         }
     else {
-        addar(ptr,R"([{"device":"JugglucoNG","created_at":")");
+        addar(ptr,R"([{"device":"Zhitang","created_at":")");
         }
     addNightscoutDateStringGMT(ptr,time(nullptr));
     addar(ptr,R"(","uploader":{"battery":)");
@@ -659,7 +684,7 @@ static void uploadSensorStarts(const bool useV3) {
         addNightscoutDateStringGMT(ptr,start);
         addar(ptr,R"(","date":)");
         addjsonint(ptr,(long long)start*1000LL);
-        addar(ptr,R"(,"enteredBy":"JugglucoNG","app":"JugglucoNG","notes":")");
+        addar(ptr,R"(,"enteredBy":"Zhitang","app":"Zhitang","notes":")");
         addjsonescaped(ptr,label);
         *ptr++=' ';
         addjsonescaped(ptr,serial);
@@ -1231,6 +1256,10 @@ static void uploaderthread() {
        prctl(PR_SET_NAME, view, 0, 0, 0);
 
     while(true) {
+          if(!licenseAllowsUpload(getenv())) {
+                waitmin=15;
+                lastNightUploadWaitMinutes = waitmin;
+                }
 
           if(!networkpresent||!uploadercondition.dobackup) {
             if(!networkpresent) {

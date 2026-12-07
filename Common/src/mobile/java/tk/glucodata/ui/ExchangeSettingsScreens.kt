@@ -414,8 +414,8 @@ private fun WatchForwardingPickerDialog(
 @Composable
 fun WearOsConfigScreen(navController: NavController) {
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
+    var showHelp by rememberSaveable { mutableStateOf(false) }
 
     var nodes by remember { mutableStateOf<List<WatchInterop.WearNodeInfo>>(emptyList()) }
     var selectedNodeId by rememberSaveable { mutableStateOf("") }
@@ -861,7 +861,7 @@ fun WearOsConfigScreen(navController: NavController) {
                         Text(stringResource(R.string.watch_send_defaults))
                     }
                     TextButton(
-                        onClick = { uriHandler.openUri("https://www.juggluco.nl/JugglucoWearOS/intro/index.html") },
+                        onClick = { showHelp = true },
                         modifier = Modifier.fillMaxWidth(),
                         shapes = paperButtonShapes(),
                         contentPadding = ButtonDefaults.TextButtonContentPadding,
@@ -872,14 +872,25 @@ fun WearOsConfigScreen(navController: NavController) {
             }
         }
     }
+    if (showHelp) {
+        InAppHelpDialog(
+            title = stringResource(R.string.helpname),
+            lines = listOf(
+                stringResource(R.string.watch_help_wearos),
+                stringResource(R.string.watch_help_config),
+                stringResource(R.string.watch_help_forwarding)
+            ),
+            onDismiss = { showHelp = false }
+        )
+    }
 }
 
 @Composable
 fun GarminStatusScreen(navController: NavController) {
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
     var snapshot by remember { mutableStateOf(WatchInterop.getGarminSnapshot()) }
     var kerfstokDark by rememberSaveable { mutableStateOf(WatchInterop.isKerfstokDarkMode()) }
+    var showHelp by rememberSaveable { mutableStateOf(false) }
 
     fun refreshSnapshot() {
         snapshot = WatchInterop.getGarminSnapshot()
@@ -1043,7 +1054,7 @@ fun GarminStatusScreen(navController: NavController) {
                         Text(stringResource(R.string.getkerfstok))
                     }
                     OutlinedButton(
-                        onClick = { uriHandler.openUri("https://www.juggluco.nl/Jugglucohelp/garminconfig.html") },
+                        onClick = { showHelp = true },
                         modifier = Modifier.fillMaxWidth(),
                         shapes = paperButtonShapes(),
                         contentPadding = ButtonDefaults.ContentPadding
@@ -1055,6 +1066,13 @@ fun GarminStatusScreen(navController: NavController) {
                 }
             }
         }
+    }
+    if (showHelp) {
+        InAppHelpDialog(
+            title = stringResource(R.string.helpname),
+            lines = listOf(stringResource(R.string.watch_help_garmin)),
+            onDismiss = { showHelp = false }
+        )
     }
 }
 
@@ -1876,11 +1894,7 @@ fun WebServerSettingsScreen(navController: NavController) {
                     Text(stringResource(R.string.close))
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { uriHandler.openUri("https://www.juggluco.nl/Juggluco/webserver.html") }, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) {
-                    Text(stringResource(R.string.helpname))
-                }
-            }
+            dismissButton = null
         )
     }
 }

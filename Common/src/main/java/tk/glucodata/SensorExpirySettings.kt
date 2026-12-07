@@ -23,6 +23,14 @@ object SensorExpirySettings {
     fun dropLocallyExpiredSample(pastLocalEnd: Boolean, ignoreSensorExpiry: Boolean): Boolean =
         pastLocalEnd && !ignoreSensorExpiry
 
+    fun supportsVendor(vendor: SensorVendor): Boolean = when (vendor) {
+        SensorVendor.OTTAI,
+        SensorVendor.SINOCARE,
+        SensorVendor.SIBIONICS,
+        SensorVendor.YUWELL -> true
+        else -> false
+    }
+
     fun ignoreSensorExpiry(context: Context?): Boolean {
         if (context == null) return false
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

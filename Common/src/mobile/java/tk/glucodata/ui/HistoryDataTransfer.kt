@@ -1152,8 +1152,8 @@ private fun <T> ExportChoiceGroup(
         label = {},
         labelText = labelText,
         modifier = Modifier.fillMaxWidth(),
-        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        selectedContainerColor = MaterialTheme.colorScheme.primary,
+        selectedContentColor = MaterialTheme.colorScheme.onPrimary
     )
 }
 

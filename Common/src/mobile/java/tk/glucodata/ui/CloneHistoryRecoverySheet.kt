@@ -359,8 +359,8 @@ private fun CloneHistoryRecoveryOptions(
             label = {},
             labelText = { pull -> if (pull) pullLabel else sendLabel },
             modifier = Modifier.fillMaxWidth(),
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedContentColor = MaterialTheme.colorScheme.onPrimary,
         )
     }
     SectionLabel(

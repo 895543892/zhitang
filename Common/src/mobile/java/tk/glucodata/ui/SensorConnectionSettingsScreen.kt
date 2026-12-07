@@ -121,6 +121,7 @@ fun SensorConnectionSettingsScreen(navController: NavController) {
                     onCheckedChange = {
                         tk.glucodata.SensorExpirySettings.setIgnoreSensorExpiry(context, it)
                         ignoreExpiry = it
+                        tk.glucodata.UiRefreshBus.requestStatusRefresh()
                     }
                 )
             }

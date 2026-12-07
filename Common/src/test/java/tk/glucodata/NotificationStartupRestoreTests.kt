@@ -357,8 +357,8 @@ class NotificationStartupRestoreTests {
         assertEquals(2, serviceCalls(svc).size)
         val status = lastServiceNotification(svc)
         val title = titleOf(status)
-        assertTrue("status carries actual time: $title", title!!.startsWith("No new value since "))
-        assertTrue(title.length > "No new value since ".length + 3)
+        assertTrue("status carries relative age: $title", title!!.contains("min ago") || title == "Just now")
+        assertTrue(title.isNotBlank())
         assertTrue(boolOf(status, "showWhen"))
         assertEquals(now - 400_000L, whenOf(status))
     }
@@ -372,7 +372,8 @@ class NotificationStartupRestoreTests {
         foregroundno(h, svc)
         assertTrue(drainOne(h))
         assertEquals(0, get(h, "renderCalls") as Int)
-        assertTrue(titleOf(lastServiceNotification(svc))!!.startsWith("No new value since "))
+        val staleTitle = titleOf(lastServiceNotification(svc))
+        assertTrue("stale title=$staleTitle", staleTitle!!.contains("min ago") || staleTitle == "Just now")
     }
 
     @Test fun nullSnapshotWithFreshHistoryWaitsWithoutInventedValue() {
@@ -758,7 +759,8 @@ class NotificationStartupRestoreTests {
         assertTrue(drainOne(h))
         val manager = get(h, "notificationManager")!!
         val stale = getNested(manager, "last")!!
-        assertTrue((getNested(stale, "title") as String).startsWith("No new value"))
+        val staleTitle = getNested(stale, "title") as String
+        assertTrue("stale title=$staleTitle", staleTitle.contains("min ago") || staleTitle == "Just now")
         assertEquals(getNested(snapshot, "time"), getNested(stale, "when"))
         assertEquals(0, get(h, "broadcastSends"))
         assertEquals(0, call(h, "queuedCount"))
@@ -940,6 +942,10 @@ class NotificationStartupRestoreTests {
                             static final int loading_data = 1;
                             static final int no_sensors_connected = 2;
                             static final int nonewvalue = 3;
+                            static final int nonewdata = 4;
+                            static final int notification_reading_just_now = 5;
+                            static final int notification_reading_minutes_ago_plain = 6;
+                            static final int notification_reading_hours_ago_plain = 7;
                         }
                         static class drawable { static final int novalue = 10; }
                     }
@@ -951,6 +957,10 @@ class NotificationStartupRestoreTests {
                         String getString(int id) {
                             if (id == R.string.loading_data) return "Loading...";
                             if (id == R.string.no_sensors_connected) return "No sensors connected";
+                            if (id == R.string.nonewdata) return "No new data";
+                            if (id == R.string.notification_reading_just_now) return "Just now";
+                            if (id == R.string.notification_reading_minutes_ago_plain) return "min ago";
+                            if (id == R.string.notification_reading_hours_ago_plain) return "h ago";
                             return "No new value since ";
                         }
                     }

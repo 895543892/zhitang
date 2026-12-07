@@ -89,6 +89,7 @@ import tk.glucodata.ui.components.AppTopBar
 import tk.glucodata.ui.components.scrollsUnderTopBar
 import tk.glucodata.ui.components.CardPosition
 import tk.glucodata.ui.components.MasterSwitchCard
+import tk.glucodata.ui.components.SettingsItem
 import tk.glucodata.ui.components.SettingsSwitchItem
 import tk.glucodata.ui.components.SettingsChoice
 import tk.glucodata.ui.components.SettingsControlsCard
@@ -535,6 +536,17 @@ fun NightscoutSettingsScreen(navController: NavController) {
                     subtitle = masterSubtitle,
                     checked = isActive,
                     onCheckedChange = { enabled ->
+                        if (enabled &&
+                            mode == NightscoutModePreference.Mode.UPLOAD &&
+                            !tk.glucodata.license.FeatureGate.allowNightscoutUpload()
+                        ) {
+                            android.widget.Toast.makeText(
+                                context,
+                                context.getString(R.string.license_required_feature),
+                                android.widget.Toast.LENGTH_LONG,
+                            ).show()
+                            return@MasterSwitchCard
+                        }
                         isActive = enabled
                         persistSettings(connectFollower = enabled && mode == NightscoutModePreference.Mode.FOLLOW)
                     },
@@ -567,8 +579,8 @@ fun NightscoutSettingsScreen(navController: NavController) {
                     },
                     modifier = Modifier.fillMaxWidth(),
                     itemHeight = 48.dp,
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedContentColor = MaterialTheme.colorScheme.onPrimary,
                     unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -868,6 +880,17 @@ fun NightscoutSettingsScreen(navController: NavController) {
                             }
                         }
                     }
+                }
+
+                item("nightscout_send_log") {
+                    SettingsItem(
+                        title = stringResource(R.string.nightscout_send_log_title),
+                        subtitle = stringResource(R.string.nightscout_send_log_desc),
+                        icon = Symbols.History,
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        position = CardPosition.SINGLE,
+                        onClick = { navController.navigate("settings/nightscout/send-log") },
+                    )
                 }
 
                 item("nightscout_options_group") {

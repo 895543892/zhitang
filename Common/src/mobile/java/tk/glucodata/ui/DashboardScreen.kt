@@ -343,7 +343,6 @@ fun DashboardScreen(
     val evaluationCollapseMinutes = tk.glucodata.DataSmoothing.localCollapseMinutes(chartSmoothingMinutes, dataSmoothingTargets)
     val previewWindowMode by viewModel.previewWindowMode.collectAsStateWithLifecycle()
     val journalEnabled by viewModel.journalEnabled.collectAsStateWithLifecycle()
-    val journalDailyCarbTargetGrams by viewModel.journalDailyCarbTargetGrams.collectAsStateWithLifecycle()
     val journalEiobDisplayEnabled by viewModel.journalEiobDisplayEnabled.collectAsStateWithLifecycle()
     val journalQuickAddAlwaysNow by viewModel.journalQuickAddAlwaysNow.collectAsStateWithLifecycle()
     val journalDashboardQuickAdd by viewModel.journalDashboardQuickAddButton.collectAsStateWithLifecycle()
@@ -368,6 +367,8 @@ fun DashboardScreen(
     val predictionModelProfileSaved by viewModel.predictionModelProfileSaved.collectAsStateWithLifecycle()
     val journalFoodMacrosEnabled by viewModel.journalFoodMacrosEnabled.collectAsStateWithLifecycle()
     val journalFoodLibraryEnabled by viewModel.journalFoodLibraryEnabled.collectAsStateWithLifecycle()
+    val journalMealPhotoEnabled by viewModel.journalMealPhotoEnabled.collectAsStateWithLifecycle()
+    val journalMealPhotoEndpointUrl by viewModel.journalMealPhotoEndpointUrl.collectAsStateWithLifecycle()
     val journalFoodOnlineEnabled by viewModel.journalFoodOnlineEnabled.collectAsStateWithLifecycle()
     val predictiveSimulationEnabled by viewModel.predictiveSimulationEnabled.collectAsStateWithLifecycle()
     val predictionTrendMomentumEnabled by viewModel.predictionTrendMomentumEnabled.collectAsStateWithLifecycle()
@@ -988,6 +989,8 @@ fun DashboardScreen(
             foods = journalFoods,
             foodLibraryEnabled = journalFoodLibraryEnabled,
             foodOnlineEnabled = journalFoodOnlineEnabled,
+            mealPhotoEnabled = journalMealPhotoEnabled,
+            mealPhotoEndpointUrl = journalMealPhotoEndpointUrl.ifBlank { null },
             foodMacrosEnabled = journalFoodMacrosEnabled,
             doseJournalEntries = scopedJournalEntries,
             doseProfile = JournalDoseProfile(
@@ -1142,10 +1145,11 @@ fun DashboardScreen(
                 }
             }
 
+            // Same gutter as Tab screens (AppSpace.page) — one horizontal rhythm.
             val contentHorizontalPadding = when (adaptiveMetrics.layoutDensity) {
-                AdaptiveLayoutDensity.Compact -> 18.dp
-                AdaptiveLayoutDensity.Regular -> 20.dp
-                AdaptiveLayoutDensity.Comfortable -> 22.dp
+                AdaptiveLayoutDensity.Compact -> AppSpace.page
+                AdaptiveLayoutDensity.Regular -> AppSpace.page
+                AdaptiveLayoutDensity.Comfortable -> AppSpace.page + 4.dp
             }
             val contentGap = contentHorizontalPadding
             // Spotlight glucose only — metrics sit below the chart, so collapse
@@ -1153,7 +1157,8 @@ fun DashboardScreen(
             val heroFallbackHeight = 84.dp
             val dashboardListTopPadding = 12.dp
             // Tight gap under the spotlight hero so the chart sits closer.
-            val dashboardItemSpacing = 8.dp
+            // Extra breath under the spotlight hero so glucose → chart reads as two planes.
+            val dashboardItemSpacing = 14.dp
             val voiceReadingsStatus = rememberVoiceReadingsStatus()
             val readingsTopSpacing = 0.dp
             val collapsedChartHorizontalPadding = contentHorizontalPadding
@@ -1626,7 +1631,7 @@ fun DashboardScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp)
                 ) {
-                     item {
+                     item(key = "landscape-hero") {
                         FontScaleCap {
                             DashboardCombinedHeader(
                                 currentGlucose = currentGlucose,
@@ -1700,7 +1705,6 @@ fun DashboardScreen(
                                 presetsById = journalPresetsById,
                                 showEiob = journalEiobDisplayEnabled,
                                 isMmol = isMmolUnit,
-                                dailyCarbTargetGrams = journalDailyCarbTargetGrams,
                                 hiddenChartTypes = journalDashboardHiddenTypes,
                                 onToggleChartType = { type ->
                                     viewModel.setJournalTypeShownOnDashboard(
@@ -1709,6 +1713,18 @@ fun DashboardScreen(
                                     )
                                 },
                                 onAddType = openJournalQuickAdd,
+                                onEntryClick = if (!journalEditable) {
+                                    null
+                                } else {
+                                    { entry ->
+                                        lastJournalType = entry.type
+                                        journalEditorRequest = JournalEditorRequest(
+                                            entry.type,
+                                            entry.timestamp,
+                                            entry
+                                        )
+                                    }
+                                },
                                 glucoseHistory = glucoseHistory,
                                 onOpenFoodLibrary = onNavigateToFoodLibrary
                             )
@@ -1721,7 +1737,7 @@ fun DashboardScreen(
                                 state = sensorReach,
                                 host = SensorReachPromptHost.DASHBOARD,
                                 onClick = onNavigateToSensors,
-                                modifier = Modifier.fillMaxWidth().animateItem(),
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
@@ -1729,7 +1745,7 @@ fun DashboardScreen(
                     // Pinned metrics live in the narrow left column here, two rows of
                     // two, rather than four cells squeezed across it.
                     if (showPinnedStats) {
-                        item {
+                        item(key = "pinned-stats") {
                             FontScaleCap {
                                 tk.glucodata.ui.stats.PinnedStatsStrip(
                                     rows = 2,
@@ -1740,18 +1756,18 @@ fun DashboardScreen(
                     }
 
 
-                    item {
+                    item(key = "cgm-readiness") {
                         DashboardCgmReadinessBanner(onOpenReadiness = onNavigateToReadiness)
                     }
 
                     if (appUpdateBannerVisible) {
-                        item {
+                        item(key = "app-update-banner") {
                             DashboardAppUpdateBanner(onOpenAppUpdates = onNavigateToAppUpdates)
                         }
                     }
 
                     if (stateDoseHintProfileNoticeDue) {
-                        item {
+                        item(key = "state-dose-hint-banner") {
                             StateDoseHintProfileBanner(
                                 onAcknowledge = { viewModel.acknowledgeStateDoseHintProfileNotice() },
                                 onOpenModelProfile = onNavigateToPredictionModelProfile
@@ -1759,7 +1775,7 @@ fun DashboardScreen(
                         }
                     }
 
-                    item {
+                    item(key = "recent-readings") {
                         RecentReadingsCard(
                             recentReadings = recentReadings,
                             unit = unit,
@@ -2082,7 +2098,6 @@ fun DashboardScreen(
                             host = SensorReachPromptHost.DASHBOARD,
                             onClick = onNavigateToSensors,
                             modifier = Modifier
-                                .animateItem()
                                 .padding(horizontal = contentHorizontalPadding)
                                 .fillMaxWidth(),
                         )
@@ -2090,7 +2105,7 @@ fun DashboardScreen(
                 }
 
                 if (appUpdateBannerVisible) {
-                    item {
+                    item(key = "app-update-banner") {
                         DashboardAppUpdateBanner(
                             modifier = Modifier.padding(horizontal = contentHorizontalPadding),
                             onOpenAppUpdates = onNavigateToAppUpdates
@@ -2098,7 +2113,7 @@ fun DashboardScreen(
                     }
                 }
 
-                item {
+                item(key = "dashboard-chart") {
                     // Every scroll-driven value is read here rather than in the screen
                     // body, so a scroll invalidates this item and nothing else.
                     val collapseFraction = collapseFractionState.value
@@ -2106,34 +2121,42 @@ fun DashboardScreen(
                     val chartHeightBoostDp = with(density) {
                         (chartBoostProgress * maxChartBoostPx).toDp()
                     }
-                    // The card's inset and its colour used to be animated by two springs
-                    // of different stiffness. Mid-transition the chart was already inset
-                    // while still painted the screen background — the stray patch of
-                    // shade during expand and collapse. One spring drives both now, so
-                    // the shape and the colour can no longer disagree.
+                    // While the list is moving, springs fight the finger — snap collapse /
+                    // height to the scroll fraction. Springs only settle after the fling.
+                    val scrolling = listState.isScrollInProgress
                     val animatedCollapse by animateFloatAsState(
                         targetValue = collapseFraction,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMediumLow
-                        ),
+                        animationSpec = if (scrolling) {
+                            tween(durationMillis = 0)
+                        } else {
+                            spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMediumLow
+                            )
+                        },
                         label = "DashboardChartCollapse"
                     )
-                    val expandedProgress = (1f - animatedCollapse).coerceIn(0f, 1f)
+                    val collapseForLayout = if (scrolling) collapseFraction else animatedCollapse
+                    val expandedProgress = (1f - collapseForLayout).coerceIn(0f, 1f)
 
                     // Portrait chart sizing is anchored to explicit visible-row budgets:
                     // top state shows ~3-4 rows, middle shows ~1-2, fullscreen hides the list.
                     val chartItemHeightTarget = (boundedCollapsedChartItemHeight + chartHeightBoostDp)
                         .coerceIn(boundedCollapsedChartItemHeight, boundedFullscreenChartItemHeight)
-                    val animatedChartHorizontalPadding = collapsedChartHorizontalPadding * animatedCollapse
+                    val animatedChartHorizontalPadding = collapsedChartHorizontalPadding * collapseForLayout
                     val animatedChartItemHeight by animateDpAsState(
-                                targetValue = chartItemHeightTarget,
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioNoBouncy,
-                                    stiffness = Spring.StiffnessLow
-                        ),
+                        targetValue = chartItemHeightTarget,
+                        animationSpec = if (scrolling) {
+                            tween(durationMillis = 0)
+                        } else {
+                            spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessLow
+                            )
+                        },
                         label = "DashboardChartItemHeight"
-                                )
+                    )
+                    val chartItemHeight = if (scrolling) chartItemHeightTarget else animatedChartItemHeight
                     Box(
                         modifier = Modifier
                             // Under every other item: expanded, the chart's grid carries on
@@ -2145,7 +2168,7 @@ fun DashboardScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(animatedChartItemHeight)
+                                .height(chartItemHeight)
                         ) {
                             // Sensor role changes keep the existing viewport and plot state.
                             key(Unit) {
@@ -2279,7 +2302,6 @@ fun DashboardScreen(
                                 compact = true,
                                 auxiliaryStrip = true,
                                 isMmol = isMmolUnit,
-                                dailyCarbTargetGrams = journalDailyCarbTargetGrams,
                                 hiddenChartTypes = journalDashboardHiddenTypes,
                                 onToggleChartType = { type ->
                                     viewModel.setJournalTypeShownOnDashboard(
@@ -2288,6 +2310,18 @@ fun DashboardScreen(
                                     )
                                 },
                                 onAddType = openJournalQuickAdd,
+                                onEntryClick = if (!journalEditable) {
+                                    null
+                                } else {
+                                    { entry ->
+                                        lastJournalType = entry.type
+                                        journalEditorRequest = JournalEditorRequest(
+                                            entry.type,
+                                            entry.timestamp,
+                                            entry
+                                        )
+                                    }
+                                },
                                 glucoseHistory = glucoseHistory,
                                 onOpenFoodLibrary = onNavigateToFoodLibrary,
                             )
@@ -2295,7 +2329,7 @@ fun DashboardScreen(
                     }
                 }
 
-                item {
+                item(key = "recent-readings") {
                     Column(modifier = Modifier.fillMaxWidth()) {
                     Box(
                         modifier = Modifier

@@ -28,7 +28,7 @@ import java.util.TimeZone;
 // openaps field carries classic IOB: consumers (AAPS followers, caregivers,
 // loops) read it as insulin still on board, and eIOB is systematically
 // smaller, so publishing eIOB there would understate active insulin. eIOB and
-// COB travel in a separate "jugglucong" object instead; Nightscout stores
+// COB travel in a separate "zhitang" object instead; Nightscout stores
 // unknown devicestatus fields and serves them back over its API.
 // openaps.iob.activity is deliberately absent: OpenAPS defines it as insulin
 // activity per minute, which is not a value the journal computes.
@@ -120,7 +120,7 @@ public class NightscoutIobDeviceStatus {
         out
                 .append("\",\"openaps\":{\"iob\":{\"iob\":").append(formatUnits(iob))
                 .append(",\"timestamp\":\"").append(timestamp)
-                .append("\"}},\"jugglucong\":{\"iob\":").append(formatUnits(iob));
+                .append("\"}},\"zhitang\":{\"iob\":").append(formatUnits(iob));
         if (Float.isFinite(eiob))
             out.append(",\"eiob\":").append(formatUnits(eiob));
         if (Float.isFinite(cob))

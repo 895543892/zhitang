@@ -539,6 +539,8 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
             LegacyScreensAccess.get().openMenus(this);
 
         initComposeUI();
+        // Pin peak refresh as soon as the window exists (HyperOS / high-Hz panels).
+        SmoothDisplay.applyPreferredHighRefreshRate(this);
 
         // var gestureListener= new Layout.ScrollListener(); mGestureDetector = new
         // GestureDetector(this, gestureListener);
@@ -834,6 +836,13 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
         ;
         super.onResume();
         thisone = this;
+        tk.glucodata.license.LicenseManager.refresh(this);
+        if (tk.glucodata.license.LicenseRuntime.entitled() && Applic.nativesLoaded()
+                && Natives.getusebluetooth()) {
+            Applic.possiblybluetooth(this);
+        }
+        // HyperOS / high-Hz panels: stay on the peak refresh mode while foreground.
+        SmoothDisplay.applyPreferredHighRefreshRate(this);
         // Bluetooth was turned on while no Activity could show the permission
         // dialog (companion message, handoff, restart). Now there is one.
         if (Applic.scanPermissionPending && Applic.Nativesloaded && Natives.getusebluetooth()) {

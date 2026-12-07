@@ -289,6 +289,8 @@ internal fun LazyListScope.journalFoodRows(
     items: List<JournalDraftFoodItem>,
     macrosEnabled: Boolean,
     onlineEnabled: Boolean,
+    mealPhotoEnabled: Boolean = false,
+    onMealPhoto: (() -> Unit)? = null,
     onItemsChange: (List<JournalDraftFoodItem>) -> Unit,
     onAddFood: (FoodItem) -> Unit
 ) {
@@ -331,6 +333,30 @@ internal fun LazyListScope.journalFoodRows(
             },
             onSearch = if (onlineEnabled) state::searchOnline else null
         )
+    }
+
+    if (mealPhotoEnabled && onMealPhoto != null && !state.scanning) {
+        row("food_meal_photo") {
+            FilledTonalButton(
+                onClick = {
+                    state.close()
+                    onMealPhoto()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                shapes = paperButtonShapes(),
+                contentPadding = ButtonDefaults.ContentPadding,
+            ) {
+                Icon(
+                    imageVector = Symbols.PhotoCameraFilled,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = stringResource(R.string.meal_photo_action))
+            }
+        }
     }
 
     if (state.scanning) {

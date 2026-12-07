@@ -94,6 +94,10 @@ public class Applic extends Application implements androidx.work.Configuration.P
     static final float mgdLmult = 18.0f;
     // public static tk.glucodata.MessageSender messagesender=null;
     static boolean Nativesloaded = false;
+
+    public static boolean nativesLoaded() {
+        return Nativesloaded;
+    }
     public static boolean hour24 = true;
     static public final int TargetSDK = BuildConfig.targetSDK;
     static public final boolean isWearable = BuildConfig.isWear == 1;
@@ -543,6 +547,9 @@ public class Applic extends Application implements androidx.work.Configuration.P
     }
 
     void initbluetooth(boolean usebluetooth, Context context, boolean frommain) {
+        if (!tk.glucodata.license.LicenseRuntime.entitled()) {
+            usebluetooth = false;
+        }
         usingbluetooth = usebluetooth;
         if (doLog) {
             Log.i(LOG_ID, "initbluetooth " + usebluetooth);
@@ -579,7 +586,7 @@ public class Applic extends Application implements androidx.work.Configuration.P
         }
     }
 
-    static boolean possiblybluetooth(Context context) {
+    public static boolean possiblybluetooth(Context context) {
         {
             if (doLog) {
                 Log.i(LOG_ID, "possiblybluetooth");
@@ -1071,13 +1078,8 @@ public class Applic extends Application implements androidx.work.Configuration.P
                 MessageSender.sendnetinfo();
             }
             VariantBootstrapAccess.create().start(this);
-            SensorOwnershipRuntime.start();
-            if (!isWearable) {
-                // Widgets keep their last picture across a process death, but the expiry
-                // alarm does not survive it. Redraw them from the saved reading: a fresh
-                // one re-arms its expiry, an expired one becomes "No new value since …".
-                GlucoseUpdateBroadcaster.send(this);
-            }
+            tk.glucodata.license.LicenseManager.refresh(this);
+            tk.glucodata.license.LicenseRuntime.startLicensedPipeline(this);
             if (isWearable) {
                 var refresh = GlucoseValueRefreshAccess.get();
                 if (refresh != null) refresh.updateAll();
@@ -1301,6 +1303,9 @@ public class Applic extends Application implements androidx.work.Configuration.P
     @Keep
     static void doglucose(String SerialNumber, int mgdl, float gl, float rate, int alarm, long timmsec,
             boolean wasblueoff, long sensorstartmsec, long sensorptr, int sensorgen) {
+        if (!tk.glucodata.license.LicenseRuntime.entitled()) {
+            return;
+        }
         if (doLog) {
             Log.i(LOG_ID,
                     "doglucose " + SerialNumber + " " + mgdl + " " + gl + " " + rate + " " + alarm + " " + timmsec + " "

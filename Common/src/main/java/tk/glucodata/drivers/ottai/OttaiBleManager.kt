@@ -1339,7 +1339,6 @@ class OttaiBleManager(
 
     override var viewMode: Int = 0
 
-    /** Ottai-only. Other drivers do not read this switch. */
     private fun keepReadingPastExpiry(): Boolean =
         SensorExpirySettings.ignoreSensorExpiry(Applic.app)
 

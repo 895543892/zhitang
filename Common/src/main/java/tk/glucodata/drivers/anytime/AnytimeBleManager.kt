@@ -4907,8 +4907,14 @@ class AnytimeBleManager(
      * point; this changes storage capacity only, not the displayed expectation
      * and never creates readings.
      */
-    private fun nativeCapacityLifetimeDays(): Int =
-        if (isCt5()) maxOf(effectiveLifetimeDays(), 32) else effectiveLifetimeDays()
+    private fun nativeCapacityLifetimeDays(): Int {
+        val rated = if (isCt5()) maxOf(effectiveLifetimeDays(), 32) else effectiveLifetimeDays()
+        return if (tk.glucodata.SensorExpirySettings.ignoreSensorExpiry(Applic.app)) {
+            maxOf(rated, 46)
+        } else {
+            rated
+        }
+    }
 
     private fun declareNativeLifetime(name: String, startSec: Long) {
         val days = nativeCapacityLifetimeDays()
@@ -5843,7 +5849,9 @@ class AnytimeBleManager(
         val ms = end - System.currentTimeMillis()
         // Past CT5's rated horizon the real end is unknown. Do not call a live
         // transmitter expired or imply that zero hours remain.
-        if (ms <= 0L) return if (isCt5()) -1 else 0
+        if (ms <= 0L) {
+            return if (isCt5() || tk.glucodata.SensorExpirySettings.ignoreSensorExpiry(Applic.app)) -1 else 0
+        }
         return (ms / 3_600_000L).toInt()
     }
     override fun getSensorAgeHours(): Int {

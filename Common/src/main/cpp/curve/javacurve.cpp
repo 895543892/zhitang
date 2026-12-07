@@ -185,6 +185,8 @@ void showlimits() {
 }
 #endif
 
+extern "C" bool registerLicenseNatives(JNIEnv *env);
+
 JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
   vmptr = vm;
   JNIEnv *env = nullptr;
@@ -569,6 +571,8 @@ return JNI_ERR;
 #ifdef WEAROS_MESSAGES
   jinitmessages(env);
 #endif
+
+  registerLicenseNatives(env);
 
   LOGAR("end JNI_OnLoad");
   return JNI_VERSION_1_6;

@@ -30,10 +30,10 @@ object TabScreenDefaults {
     val Gutter: Dp = AppSpace.page
 
     /** Clearance under the last item, so it can scroll clear of the screen edge. */
-    val BottomPadding: Dp = 32.dp
+    val BottomPadding: Dp = 40.dp
 
     /** Bottom clearance on a tab with a FAB: the 56dp FAB, its 16dp margin, then [BottomPadding]. */
-    val BottomPaddingWithFab: Dp = 104.dp
+    val BottomPaddingWithFab: Dp = 112.dp
 
     fun contentPadding(hasFab: Boolean = false) = PaddingValues(
         start = Gutter,
@@ -61,7 +61,7 @@ fun TabScreenHeader(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val compact = rememberAdaptiveWindowMetrics().isCompact
-    val bottom = bottomSpacing ?: if (compact) 12.dp else 20.dp
+    val bottom = bottomSpacing ?: if (compact) 16.dp else 24.dp
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -75,8 +75,9 @@ fun TabScreenHeader(
                 style = if (compact) {
                     MaterialTheme.typography.headlineSmall
                 } else {
-                    MaterialTheme.typography.headlineLarge
+                    MaterialTheme.typography.headlineMedium
                 },
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = titleModifier.semantics { heading() },
             )
         }

@@ -14,43 +14,42 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 val AppShapes = Shapes(
-    // Locked: chip 10 / card 16 / sheet 20 — one radius ladder, no mixed 12/16/24.
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(20.dp),
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 object AppRadii {
-    val icon = 10.dp
-    val chip = 10.dp
-    val tile = 16.dp
-    val card = 16.dp
-    val hero = 16.dp
-    val sheet = 20.dp
-    val module = 16.dp
-    val capsule = 20.dp
+    val icon = 12.dp
+    val chip = 14.dp
+    val tile = 18.dp
+    val card = 22.dp
+    val hero = 22.dp
+    val sheet = 26.dp
+    val module = 22.dp
+    val capsule = 28.dp
 }
 
 /**
- * 8 pt grid (HIG layout.md › Visual hierarchy). Page gutter matches tab headers;
- * cardGap > cardPad so modules read as separate groups.
+ * 8 pt grid with extra breath: page gutter + section gaps pull modules apart so
+ * hierarchy reads before decoration does.
  */
 object AppSpace {
     val grid = 8.dp
-    val page = 16.dp
-    val cardGap = 12.dp
-    val cardPad = 16.dp
-    val metricPad = 12.dp
-    val sectionGap = 24.dp
+    val page = 20.dp
+    val cardGap = 16.dp
+    val cardPad = 18.dp
+    val metricPad = 14.dp
+    val sectionGap = 28.dp
     val stroke = 1.dp
     /** Minimum comfortable tap spacing between bezelless controls. */
-    val controlGap = 12.dp
+    val controlGap = 14.dp
 }
 
-val AppButtonShape = RoundedCornerShape(10.dp)
-val AppButtonPressedShape = RoundedCornerShape(10.dp)
+val AppButtonShape = RoundedCornerShape(12.dp)
+val AppButtonPressedShape = RoundedCornerShape(14.dp)
 
 @Composable
 fun paperButtonShapes(
@@ -71,13 +70,13 @@ fun paperFilterChipShapes() = FilterChipDefaults.shapes(
     selectedShape = AppButtonShape,
 )
 
-/** Shared FilterChip colours — selected uses primary; unselected stays readable (AA). */
+/** Shared FilterChip colours — selected is a dark pill, unselected a light gray well. */
 @Composable
 fun paperFilterChipColors() = FilterChipDefaults.filterChipColors(
-    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    labelColor = MaterialTheme.colorScheme.onSurface,
+    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
     iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-    selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    selectedContainerColor = MaterialTheme.colorScheme.primary,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
 )

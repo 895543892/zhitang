@@ -1,7 +1,7 @@
 #include "cmdline/version.h"
 const char statusformat[]=R"({
   "status": "ok",
-  "name": "juggluco",
+  "name": "zhitang",
   "version": ")" APPVERSION R"(",
   "serverTime": "%d-%02d-%02dT%02d:%02d:%02d.%03dZ",
   "serverTimeEpoch": %lld,
@@ -13,7 +13,7 @@ const char statusformat[]=R"({
     "timeFormat": 24,
     "editMode": false,
     "showRawbg": "never",
-    "customTitle": "Juggluco",
+    "customTitle": "Zhitang",
     "theme": "default",
     "alarmUrgentHigh": false,
     "alarmUrgentHighMins": [

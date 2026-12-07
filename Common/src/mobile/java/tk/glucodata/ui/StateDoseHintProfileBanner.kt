@@ -28,7 +28,7 @@ fun StateDoseHintProfileBanner(
     onOpenModelProfile: () -> Unit
 ) {
     AppUpdateCard(
-        accent = MaterialTheme.colorScheme.tertiary,
+        accent = MaterialTheme.colorScheme.onSurfaceVariant,
         title = stringResource(R.string.state_dose_hint_profile_notice_title),
         body = stringResource(R.string.state_dose_hint_profile_notice_body),
         modifier = modifier,
@@ -38,7 +38,7 @@ fun StateDoseHintProfileBanner(
     ) {
         AppUpdateFilledAction(
             label = stringResource(R.string.state_dose_hint_profile_notice_open),
-            accent = MaterialTheme.colorScheme.tertiary,
+            accent = MaterialTheme.colorScheme.onSurface,
             onClick = {
                 onAcknowledge()
                 onOpenModelProfile()

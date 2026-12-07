@@ -79,6 +79,12 @@ static PowerManager.WakeLock wakeLock =null;
  @Override
   public int onStartCommand(Intent intent, int flags, int startId) {
        {if(doLog) {Log.i(LOG_ID,"onStartCommand flags="+flags+" startId="+startId+" started="+started);};};
+       if (!tk.glucodata.license.LicenseRuntime.entitled()) {
+                Notify.foregroundnot(this);
+                started = false;
+                stopSelf();
+                return Service.START_NOT_STICKY;
+                }
        if(started&&theservice==this) {
                 logLifecycleState("onStartCommand-already-started",intent);
                 return Service.START_STICKY;//NODIG?
