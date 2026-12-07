@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.jugglucong.speechfocustest">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zkcarl.zhitang.speechfocustest">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
     <application android:label="Speech focus test" android:debuggable="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">

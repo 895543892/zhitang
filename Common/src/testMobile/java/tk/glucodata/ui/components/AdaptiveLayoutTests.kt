@@ -240,25 +240,7 @@ class AdaptiveLayoutTests {
             }
         }
         // Every shipping locale, both states of the translated filter.
-        for (tag in
-            listOf(
-                "en",
-                "be",
-                "de",
-                "fr",
-                "hu",
-                "it",
-                "mn",
-                "nl",
-                "pl",
-                "pt",
-                "ru",
-                "so",
-                "sv",
-                "tr",
-                "uk",
-                "zh",
-            )) {
+        for (tag in listOf("en", "zh")) {
             val resources =
                 base
                     .createConfigurationContext(

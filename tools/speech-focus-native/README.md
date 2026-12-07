@@ -16,7 +16,7 @@ JAVA_HOME=/path/to/jdk-21 ANDROID_HOME=/path/to/sdk \
 
 Use the Device-panel tools to select/open the requested phone, then the returned
 `agent-device` command to install `speech-focus-test.apk`, open
-`org.jugglucong.speechfocustest` and press **Run playback tests**. Device actions
+`com.zkcarl.zhitang.speechfocustest` and press **Run playback tests**. Device actions
 must follow the current agent/device instructions. Phone installation approval
 and an initialized TTS engine are required.
 
@@ -27,7 +27,7 @@ regain focus after speech completes. Source players have quiet per-player gain;
 no system stream volume is changed. Test focus requests are temporary and are
 abandoned during cleanup. The app displays PASS/FAIL and writes
 `files/audio-focus-result.txt`; it can be read with the project's allowed test/log
-tools or `adb -s <selected-phone> shell run-as org.jugglucong.speechfocustest cat
+tools or `adb -s <selected-phone> shell run-as com.zkcarl.zhitang.speechfocustest cat
 files/audio-focus-result.txt`.
 
 This does not establish behavior of every third-party media app, earbud routing,

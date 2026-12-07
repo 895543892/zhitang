@@ -1664,22 +1664,7 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
     val languages = listOf(
         "System" to null,
         "English" to "en",
-        "Belarusian" to "be",
         "Chinese" to "zh",
-        "German" to "de",
-        "French" to "fr",
-        "Hungarian" to "hu",
-        "Italian" to "it",
-        "Dutch" to "nl",
-        "Polish" to "pl",
-        "Portuguese" to "pt",
-        "Russian" to "ru",
-        "Swedish" to "sv",
-        "Somali" to "so",
-        stringResource(R.string.spanish) to "es",
-        "Turkish" to "tr",
-        "Ukrainian" to "uk",
-        "Mongolian" to "mn",
     )
     BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(

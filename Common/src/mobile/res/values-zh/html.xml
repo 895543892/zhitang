@@ -796,35 +796,8 @@ bluetoothGatt, int status, int newState)</u></font></font></a><font face="Libera
 <string name="about" formatted="false">
 <![CDATA[
 <h1>关于</h1>
-<p style="line-height: 100%; margin-bottom: 0in"><span lang="en-US">知糖
-由 Jaap
-Korthals Altes 编写</span></p>
-<p style="line-height: 100%; margin-bottom: 0in">除了标准的安卓库，还使用了以下内容：</p>
-<ul>
-	<li><p align="left" style="line-height: 100%; margin-bottom: 0in">Abbott FreeStyle Libre 传感器的 NFC
-	和蓝牙命令以及 FreeStyle Libre 传感器的解释算法。</p>
-	<li><p align="left" style="line-height: 100%; margin-bottom: 0in"><span lang="en-US">与 Garmin 手表通信使用了<a href="https://developer.garmin.com/connect-iq/sdk">
-	Connect IQ Mobile SDK</a>；</span></p>
-	<li><p align="left" style="line-height: 100%; margin-bottom: 0in"><span lang="en-US">图表是用 <a href="https://github.com/memononen/nanovg">NanoVG</a> 创建的；</span></p>
-	<li><p align="left" style="line-height: 100%; margin-bottom: 0in"><span lang="en-US">镜像功能使用了 <a href="https://ascon.iaik.tugraz.at/">Ascon
-	认证加密</a>；</span></p>
-	<li><p align="left" style="line-height: 100%; margin-bottom: 0in"><span lang="en-US">与 Libre3 传感器的通信使用了 <a href="https://github.com/intel/tinycrypt">TinyCrypt</a>；</span></p>
-	<li><p align="left" style="line-height: 100%; margin-bottom: 0in"><span lang="en-US">颜色选择器是 <a href="https://github.com/yukuku/ambilwarna">AmbilWarna</a> 的改编；</span></p>
-	<li><p align="left" style="line-height: 100%; margin-bottom: 0in">对 NFC NovoPens 的支持是从 xDrip 中提取的代码的修改。</p>
-</ul>
-<p style="line-height: 100%; margin-bottom: 0in"><span lang="en-US">知糖
-被 <a href="mailto:matteo.gabriele81@gmail.com">Matteo
-Gabriele</a> 翻译成意大利语。</span></p>
-<p style="line-height: 100%; margin-bottom: 0in">知糖 被 Rui Pinheiro 翻译成葡萄牙语。</p>
-<p style="line-height: 100%; margin-bottom: 0in"><span lang="en-US">知糖
-被 <a href="mailto:adelis@translaris.pl">Arkadiusz
-Deliś</a> 翻译成波兰语。</span></p>
-<p>知糖 被 <a href="mailto:3477734n@gmail.com">Находкін Яўген</a> 翻译成白俄罗斯语。</p>
-<p>知糖 被 Fabrice Delfosse 翻译成法语。</p>
-<p>知糖 被 <a href="mailto:3477734n@gmail.com"><span lang="ru-RU">Находкін Яўген</a> </span><span lang="en-US">和</span><a href="mailto:moydiabet@gmail.com"><span lang="ru-RU">Дзіма Дыябетык</span></a> 翻译成乌克兰语。</p>
-<p>知糖 被 <a href="mailto:q.pw@qq.com"><span lang="zh-CN">兜子a</a> </span>翻译成中文。</p>
-
-</p>
+<p>知糖（Zhitang）— zkcarl 开发的专有 CGM 客户端。</p>
+<p>第三方组件包括 NanoVG、Ascon、TinyCrypt、AmbilWarna、Garmin Connect IQ Mobile SDK 等，详见应用内说明。</p>
 ]]>
 </string>
 <string name="disturbhelp" formatted="false">

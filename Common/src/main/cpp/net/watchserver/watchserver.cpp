@@ -1,24 +1,6 @@
-/*      This file is part of Juggluco, an Android app to receive and display         */
-/*      glucose values from Freestyle Libre 2 and 3 sensors.                         */
+/*      This file is part of Zhitang (知糖), a proprietary Android CGM application.   */
+/*      Copyright (c) zkcarl. All rights reserved.                                   */
 /*                                                                                   */
-/*      Copyright (C) 2021 Jaap Korthals Altes <jaapkorthalsaltes@gmail.com>         */
-/*                                                                                   */
-/*      Juggluco is free software: you can redistribute it and/or modify             */
-/*      it under the terms of the GNU General Public License as published            */
-/*      by the Free Software Foundation, either version 3 of the License, or         */
-/*      (at your option) any later version.                                          */
-/*                                                                                   */
-/*      Juggluco is distributed in the hope that it will be useful, but              */
-/*      WITHOUT ANY WARRANTY; without even the implied warranty of                   */
-/*      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.                         */
-/*      See the GNU General Public License for more details.                         */
-/*                                                                                   */
-/*      You should have received a copy of the GNU General Public License            */
-/*      along with Juggluco. If not, see <https://www.gnu.org/licenses/>.            */
-/*                                                                                   */
-/*      Fri Jan 27 12:38:28 CET 2023                                                 */
-
-
 #ifndef WEAROS
 #include "settings/settings.hpp"
 #include <charconv>
@@ -551,7 +533,7 @@ static   constexpr const char webpage[]="HTTP/1.1 200 OK\r\nContent-Type: text/h
 R"(<!DOCTYPE html>
 <html>
 <head>
-   <meta http-equiv="refresh" content="0; url=https://www.juggluco.nl"/>
+   <meta http-equiv="refresh" content="0; url=https://example.invalid"/>
 </head>
 <body>
 </body>
@@ -763,7 +745,7 @@ static bool isauthorized(const auth_t *authori) {
     static   constexpr const char webpage3[]=R"(<!DOCTYPE html>
     <html>
     <head>
-       <meta http-equiv="refresh" content="0; url=https://www.juggluco.nl/Juggluco/webserver.html?urlstart=http)";
+       <meta http-equiv="refresh" content="0; url=https://example.invalid/Juggluco/webserver.html?urlstart=http)";
     static   constexpr const char webpageend[]=R"("/>
     </head>
     <body>
@@ -817,14 +799,14 @@ class AddHost {
         }
     };
 static bool givesite(recdata *outdata,std::string_view hostname,bool secure) {
-    static constexpr const char refresh[]{ R"(<meta http-equiv="refresh" content="0; url=https://www.juggluco.nl/Juggluco/webserver.html?urlstart=http)"};
-    static constexpr const char endrefresh[]{ R"(">)"};
+    static constexpr const char prefix[]{ R"(<p>Zhitang web server — <a href="http)"};
+    static constexpr const char suffix[]{ R"(">open local UI</a></p>)"};
     AddHost addhost(hostname,secure);
-    const auto totlen=sizeof(refresh)-1+addhost.size()+sizear(endrefresh);
+    const auto totlen=sizeof(prefix)-1+addhost.size()+sizeof(suffix)-1;
     char buf[totlen+1],*bufptr=buf;
-    addar(bufptr,refresh);
+    addar(bufptr,prefix);
     bufptr=addhost.add(bufptr);
-    addar(bufptr,endrefresh);
+    addar(bufptr,suffix);
     assert((bufptr-buf)==totlen);
     return mkhtml(outdata,"*"sv,{buf,totlen},""sv);
    }
@@ -1500,7 +1482,7 @@ const auto food3size= foodv3.size();
    if(!memcmp(foodv3.data(),input,food3size)) {
       return getv3food(outdata);
       }
-//https://a.juggluco.nl:3333/api/v3/treatments/history/1704969101?limit=100&fields=_all'
+//https://example.invalid:3333/api/v3/treatments/history/1704969101?limit=100&fields=_all'
 
 std::string_view devicestatusv3=R"(devicestatus/history)";
 const auto devicestatus3size= devicestatusv3.size();

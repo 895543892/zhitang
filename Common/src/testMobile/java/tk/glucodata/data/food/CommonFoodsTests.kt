@@ -22,7 +22,7 @@ class CommonFoodsTests {
     fun everyAppLanguageHasEveryFood() {
         val lines = asset.readLines()
         val header = lines.first().split('\t')
-        assertTrue("app languages $appLanguages", appLanguages.size >= 15)
+        assertEquals(setOf("zh"), appLanguages.toSet())
         (appLanguages + "en").forEach { language ->
             assertTrue("no column for $language", language in header)
         }
@@ -50,20 +50,13 @@ class CommonFoodsTests {
 
     @Test
     fun aFoodIsFoundInTheLanguageOfTheApp() {
-        val russian = load("ru")
-        val buckwheat = russian.search("греч", 5).first()
-        assertEquals("Гречка сухая", buckwheat.name)
-        assertEquals("common:buckwheat_dry", buckwheat.key)
-        assertEquals("Apfel", load("de").search("apf", 5).first().name)
-        assertEquals("Manzana", load("es").search("manzana", 5).first().name)
         assertEquals("苹果", load("zh").search("苹果", 5).first().name)
+        assertEquals("Apple", load("en").search("apple", 5).first().name)
     }
 
     @Test
     fun englishStillFindsAFoodInAnotherLanguage() {
-        val found = load("ru").search("buckwheat", 5)
-        assertTrue(found.isNotEmpty())
-        assertTrue(found.all { it.name.startsWith("Гречка") })
+        assertTrue(load("zh").search("buckwheat", 5).isNotEmpty())
     }
 
     @Test

@@ -1,6 +1,6 @@
-# JugglucoNG review guidance
+# Zhitang review guidance
 
-JugglucoNG reads CGM sensors over BLE, calibrates and displays glucose, raises
+Zhitang (知糖) reads CGM sensors over BLE, calibrates and displays glucose, raises
 alarms, and passes readings to other apps. People dose insulin and react to
 alarms from these numbers. The scoped rules in `config.json` list specific
 contracts; this file says what counts as a finding and gives the background a
