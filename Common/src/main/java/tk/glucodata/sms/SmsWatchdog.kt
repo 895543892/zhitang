@@ -180,6 +180,10 @@ object SmsWatchdog {
                 .putString(KEY_BUDGET, budget.record(now, sent).encode())
                 .putLong(relayKey(destination.id), now)
                 .apply()
+            plan.messages.forEach { message ->
+                val alertId = message.episodeKey.removePrefix(SmsEscalation.EPISODE_ALARM_PREFIX).toIntOrNull()
+                if (alertId != null) tk.glucodata.alerts.AlarmDeliveryJournal.noteSmsSent(alertId, now)
+            }
             Log.i(LOG_ID, "Sent $sent SMS for destination ${destination.id}")
         }
         pruneAlarms(context, now)

@@ -82,7 +82,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
@@ -208,6 +207,10 @@ fun CgmReadinessScreen(navController: NavController) {
                 CgmReadinessHero(snapshot = snapshot)
             }
 
+            item(key = "overnight-wake") {
+                OvernightWakeSection(refreshTick)
+            }
+
             items(snapshot.items, key = { it.id }) { item ->
                 CgmReadinessDetailRow(
                     item = item,
@@ -284,6 +287,8 @@ fun DashboardCgmReadinessBanner(
     )
 
     // Collapse in-place so a parent LazyColumn item does not keep spacedBy gaps around an empty slot.
+    OvernightAlarmMorningBanner(onOpenReadiness = onOpenReadiness)
+
     AnimatedVisibility(
         visible = items.isNotEmpty() && dismissedSignature != snapshot.criticalSignature,
         enter = tk.glucodata.ui.util.PremiumTransitions.fadeScaleIn() + expandVertically(
@@ -730,7 +735,7 @@ private fun rememberCgmReadinessActionHandler(onChanged: () -> Unit): (CgmReadin
 }
 
 @Composable
-private fun RefreshReadinessOnResume(onResume: () -> Unit) {
+internal fun RefreshReadinessOnResume(onResume: () -> Unit) {
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, onResume) {
         val observer = LifecycleEventObserver { _, event ->

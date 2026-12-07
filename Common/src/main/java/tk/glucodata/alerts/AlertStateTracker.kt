@@ -103,6 +103,7 @@ object AlertStateTracker {
         lastTriggerTime[type] = System.currentTimeMillis()
         cooldownUntilTime[type] = lastTriggerTime.getValue(type) + effectiveRearmCooldownMs(config)
         SmsWatchdog.onAlertFired(type.id)
+        AlarmDeliveryJournal.noteTriggered(type.id, deliveryMode = config?.deliveryMode?.name)
         return true
     }
 
@@ -126,6 +127,7 @@ object AlertStateTracker {
         cooldownUntilTime[type] = maxOf(cooldownUntilTime[type] ?: 0L, cooldownUntilMs)
         lastFiringAcknowledged.replace(type, true)
         SmsWatchdog.onAlertAcknowledged(type.id)
+        AlarmDeliveryJournal.noteAcknowledged(type.id)
         // Acknowledged: a quiet window's silenced episode must not break through now.
         QuietWindow.clearSilencedEpisode(type.id)
         Log.i(LOG_ID, "Dismissed ${type.name} for current episode")
@@ -174,6 +176,7 @@ object AlertStateTracker {
     internal fun onAlertSnoozed(type: AlertType) {
         if (!manualTests.isActive(type)) {
             lastFiringAcknowledged.replace(type, true)
+            AlarmDeliveryJournal.noteAcknowledged(type.id)
         }
     }
 

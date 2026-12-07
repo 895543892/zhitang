@@ -43,6 +43,7 @@ public class Specific {
 		NightscoutTreatmentImportAccess.register(tk.glucodata.data.journal.NightscoutJournalFollowerImporter.INSTANCE);
 		tk.glucodata.data.eventlog.EventLogStore.INSTANCE.init(tk.glucodata.Applic.app);
 		EventLogAccess.register(tk.glucodata.data.eventlog.EventLogStore.INSTANCE);
+		tk.glucodata.alerts.AlarmDeliveryJournal.noteProcessStart();
 		tk.glucodata.license.LicenseManager.INSTANCE.init(tk.glucodata.Applic.app);
 		tk.glucodata.ui.ComposeHostAccess.register(tk.glucodata.ui.MobileComposeHost.INSTANCE);
 		JournalSnapshotAccess.register(tk.glucodata.OutboundApiJournalSnapshot.INSTANCE);
