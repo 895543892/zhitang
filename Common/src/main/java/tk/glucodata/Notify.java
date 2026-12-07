@@ -4289,7 +4289,7 @@ public class Notify {
 
                 Notification notif = GluNotBuilder.build();
                 notif.when = glucose.time;
-                notificationManager.notify(glucosealarmid, notif);
+                tk.glucodata.alerts.AlarmDeliveryJournal.noteNotificationPosted(alertTypeId, currentDeliveryMode, customAlertId); notificationManager.notify(glucosealarmid, notif);
                 // Lets a periodic update due for the same reading stand down; the alarm
                 // itself is already out.
                 PeriodicGlucoseUpdates.noteAlertNotificationPosted(glucose.time);
@@ -5383,7 +5383,7 @@ public class Notify {
         if (isWearable) {
             var ongoing = OngoingNotificationAccess.get();
             if (ongoing != null) ongoing.updateStatus(Applic.app, glucosenotificationid);
-            notificationManager.notify(glucosealarmid, notif);
+            tk.glucodata.alerts.AlarmDeliveryJournal.noteNotificationPosted(-1, null, null); notificationManager.notify(glucosealarmid, notif);
         } else {
             synchronized (foregroundPublicationLock) {
                 publishPhoneForegroundLocked(notif);

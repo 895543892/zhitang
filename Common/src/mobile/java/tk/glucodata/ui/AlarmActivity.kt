@@ -45,6 +45,10 @@ class AlarmActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         turnScreenOnAndKeyguard()
         showAlarmContent()
+        tk.glucodata.alerts.AlarmDeliveryJournal.noteFullScreenShown(
+            intent.getIntExtra(EXTRA_ALERT_TYPE_ID, -1),
+            intent.getStringExtra(Notify.EXTRA_CUSTOM_ALERT_ID),
+        )
     }
 
     override fun onNewIntent(intent: Intent) {

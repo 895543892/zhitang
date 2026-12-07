@@ -30,15 +30,18 @@ class AlarmActionReceiver : BroadcastReceiver() {
         val fallbackAlertTypeId = intent.getIntExtra(EXTRA_ALERT_TYPE_ID, -1)
 
         when (intent.action) {
-            ACTION_DISMISS -> tk.glucodata.alerts.AlertActions.handle(
-                fallbackAlertTypeId.takeIf { it >= 0 } ?: Notify.resolveAlertKind(-1), customAlertId
-            )
+            ACTION_DISMISS -> {
+                val kind = fallbackAlertTypeId.takeIf { it >= 0 } ?: Notify.resolveAlertKind(-1)
+                tk.glucodata.alerts.AlarmDeliveryJournal.noteAcknowledged(kind, customAlertId)
+                tk.glucodata.alerts.AlertActions.handle(kind, customAlertId)
+            }
 
             ACTION_SNOOZE -> {
                 val kind = fallbackAlertTypeId.takeIf { it >= 0 } ?: Notify.resolveAlertKind(-1)
                 val minutes = if (intent.hasExtra(EXTRA_SNOOZE_MINUTES)) {
                     intent.getIntExtra(EXTRA_SNOOZE_MINUTES, 15)
                 } else tk.glucodata.alerts.AlertActions.defaultSnoozeMinutes(kind, customAlertId)
+                tk.glucodata.alerts.AlarmDeliveryJournal.noteAcknowledged(kind, customAlertId)
                 tk.glucodata.alerts.AlertActions.handle(kind, customAlertId, minutes)
             }
 

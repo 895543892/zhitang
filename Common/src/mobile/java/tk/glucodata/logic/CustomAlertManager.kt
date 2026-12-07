@@ -184,6 +184,7 @@ object CustomAlertManager {
                 clearActiveSessionLocked("dismiss:$alertId")
             }
         }
+        noteCustomAcknowledged(alertId)
         Log.i(TAG, "Dismissed custom alert: $alertId")
     }
 
@@ -200,7 +201,14 @@ object CustomAlertManager {
                 clearActiveSessionLocked("snooze:$alertId")
             }
         }
+        noteCustomAcknowledged(alertId)
         Log.i(TAG, "Snoozed custom alert $alertId for $snoozeMinutes minutes")
+    }
+
+    private fun noteCustomAcknowledged(alertId: String) {
+        val config = CustomAlertRepository.getAll().firstOrNull { it.id == alertId }
+        val typeId = if (config?.type == CustomAlertType.HIGH) 1 else 0
+        tk.glucodata.alerts.AlarmDeliveryJournal.noteAcknowledged(typeId, alertId)
     }
 
     fun ignoreAlert(alertId: String?) {
@@ -216,6 +224,11 @@ object CustomAlertManager {
     private fun triggerAlert(context: Context, config: CustomAlertConfig, glucose: Float, rate: Float) {
         Log.i(TAG, "Triggering Custom Alert: ${config.name} (Threshold: ${config.threshold}, Glucose: $glucose)")
 
+        tk.glucodata.alerts.AlarmDeliveryJournal.noteTriggered(
+            alertTypeId = if (config.type == tk.glucodata.alerts.CustomAlertType.HIGH) 1 else 0,
+            customAlertId = config.id,
+            deliveryMode = config.style,
+        )
         Notify.triggerCustomAlert(
             config.soundUri,
             config.sound,
