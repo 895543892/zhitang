@@ -165,6 +165,30 @@ class SibionicsProtocolExtraTests {
     }
 
     @Test
+    fun parseV120HandshakeMapsEveryKnownResponse() {
+        SibionicsProtocol.ResponseType.entries.forEach { type ->
+            val result = SibionicsProtocol.parseV120(handshake(type.code))
+            assertEquals(SibionicsProtocol.ParseResult.Handshake(type), result)
+        }
+    }
+
+    @Test
+    fun parseV120RejectsShortUnknownAndTruncatedDataFrames() {
+        val shortUnknown = SibionicsProtocol.encrypt(finish(byteArrayOf(3, 0x10, 0x20, 0)))
+        assertTrue(SibionicsProtocol.parseV120(shortUnknown) is SibionicsProtocol.ParseResult.Unknown)
+
+        val truncated = v120Data(count = 2, baseIndex = 5, baseSeconds = 1_700_000_000L, glucose = 75, temp = 325, flags = 0)
+        val plain = SibionicsProtocol.decrypt(truncated)
+        val cut = SibionicsProtocol.encrypt(plain.copyOf(plain.size - 4))
+        val cutResult = SibionicsProtocol.parseV120(cut)
+        assertTrue(
+            "truncated V120 frame must not decode as data",
+            cutResult is SibionicsProtocol.ParseResult.ChecksumError ||
+                cutResult is SibionicsProtocol.ParseResult.Unknown,
+        )
+    }
+
+    @Test
     fun parseV120ReportsChecksumError() {
         val p = SibionicsProtocol.decrypt(handshake(0x01))
         p[1] = (p[1] + 1).toByte()

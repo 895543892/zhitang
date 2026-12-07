@@ -40,6 +40,8 @@ jobs:
           submodules: recursive
       - name: Test distribution security and request validation
         run: python3 -m unittest discover -s scripts/dist/tests -v
+      - name: Check APK name, applicationId and versionCode contract
+        run: python3 scripts/dist/release-contract.py
       - name: Test Clone with only TURN routes and one rejected relay
         run: python3 tools/test-clone-turn.py --streams
       - name: Test TURN TLS verification, stream framing and cancellation
@@ -186,3 +188,6 @@ jobs:
             echo "::error::Common/schemas changed — commit the regenerated JSON"
             exit 1
           fi
+
+      - name: Built APKs keep 知糖- names, applicationId and versionCode
+        run: python3 scripts/dist/release-contract.py --apk-dir Common/build/outputs/apk
