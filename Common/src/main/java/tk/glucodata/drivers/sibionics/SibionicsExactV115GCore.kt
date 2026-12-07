@@ -7,6 +7,7 @@ import java.io.DataOutputStream
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.pow
+import tk.glucodata.drivers.sibionics.v115gclip.ExactV115GClip
 
 /**
  * Managed port of the recovered Sibionics v1.1.5G conversion pipeline.

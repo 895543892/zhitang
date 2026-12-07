@@ -44,7 +44,7 @@ class ArchitectureGateTests {
                 .toList()
         }
 
-    private fun relativePath(file: File): String = file.relativeTo(moduleRoot).path
+    private fun relativePath(file: File): String = file.relativeTo(moduleRoot).invariantSeparatorsPath
 
     /**
      * A shrink-only gate: [violating] must be a subset of the allow-list, and the allow-list
@@ -161,6 +161,26 @@ class ArchitectureGateTests {
             "calibration-projection-callers.txt",
             "getCalibratedValue call sites outside the allow-list",
         )
+    }
+
+    /**
+     * Notify.java and MainActivity.java are the heaviest legacy surfaces. New screens such as
+     * post-meal review and AGP stay in Compose; these two files may shrink, never grow.
+     */
+    @Test
+    fun legacyViewHostsDoNotGrow() {
+        val notify = File(moduleRoot, "src/main/java/tk/glucodata/Notify.java").readLines().size
+        val activity = File(moduleRoot, "src/main/java/tk/glucodata/MainActivity.java").readLines().size
+        assertTrue("Notify.java grew to $notify lines; put new UI in Compose instead", notify <= 6144)
+        assertTrue("MainActivity.java grew to $activity lines; put new UI in Compose instead", activity <= 2450)
+    }
+
+    @Test
+    fun postMealAndAgpSurfacesStayCompose() {
+        val meal = File(moduleRoot, "src/mobile/java/tk/glucodata/ui/journal/JournalCompose.kt").readText()
+        val stats = File(moduleRoot, "src/mobile/java/tk/glucodata/ui/stats/StatsScreen.kt").readText()
+        assertTrue("post-meal review left Compose", meal.contains("MealHorizonReviewCard") && meal.contains("@Composable"))
+        assertTrue("AGP left Compose", stats.contains("PatternTab.AGP") && stats.contains("@Composable"))
     }
 
     @Test
