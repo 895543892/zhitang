@@ -27,6 +27,7 @@ class CalibrationProviderDefaultsTest {
     fun anAbsentEngineLeavesEveryReadAtItsNeutralDefault() {
         val engine = AbsentEngine
         assertFalse(engine.shouldHideInitialWhenCalibrated())
+        assertFalse(engine.shouldHideChartSourceWhenCalibrated())
         assertEquals(0, engine.getActiveCalibrationAnchors("sensor", false).size)
         assertFalse(engine.shouldOverwriteSensorValues())
         assertEquals(0L, engine.getRevision())

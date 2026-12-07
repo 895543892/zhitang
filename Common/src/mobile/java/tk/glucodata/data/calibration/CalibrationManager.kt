@@ -38,6 +38,7 @@ object CalibrationManager {
     private const val KEY_ALGORITHM_RAW = "calibration_algorithm_raw"
     private const val KEY_ALGORITHM_AUTO = "calibration_algorithm_auto"
     private const val KEY_HIDE_INITIAL_WHEN_CALIBRATED = "hide_initial_when_calibrated"
+    private const val KEY_HIDE_CHART_SOURCE_WHEN_CALIBRATED = "hide_chart_source_when_calibrated"
     private const val KEY_APPLY_TO_PAST = "calibration_apply_to_past"
     private const val KEY_LOCK_PAST_HISTORY = "calibration_lock_past_history"
     private const val KEY_OVERWRITE_SENSOR_VALUES = "calibration_overwrite_sensor_values"
@@ -213,6 +214,9 @@ object CalibrationManager {
     private val _hideInitialWhenCalibrated = MutableStateFlow(true)
     val hideInitialWhenCalibrated: StateFlow<Boolean> = _hideInitialWhenCalibrated
 
+    private val _hideChartSourceWhenCalibrated = MutableStateFlow(true)
+    val hideChartSourceWhenCalibrated: StateFlow<Boolean> = _hideChartSourceWhenCalibrated
+
     private val _applyToPast = MutableStateFlow(false)
     val applyToPast: StateFlow<Boolean> = _applyToPast
 
@@ -310,6 +314,15 @@ object CalibrationManager {
         _disabledRawSensorIds.value = readSensorIdSet(KEY_DISABLED_RAW_SENSOR_IDS)
         _disabledAutoSensorIds.value = readSensorIdSet(KEY_DISABLED_AUTO_SENSOR_IDS)
         _hideInitialWhenCalibrated.value = prefs.getBoolean(KEY_HIDE_INITIAL_WHEN_CALIBRATED, true)
+        // Until the user touches the new switch, the chart keeps following the
+        // old combined "hide source values" setting.
+        _hideChartSourceWhenCalibrated.value = if (prefs.contains(KEY_HIDE_CHART_SOURCE_WHEN_CALIBRATED)) {
+            prefs.getBoolean(KEY_HIDE_CHART_SOURCE_WHEN_CALIBRATED, true)
+        } else {
+            _hideInitialWhenCalibrated.value.also { inherited ->
+                prefs.edit().putBoolean(KEY_HIDE_CHART_SOURCE_WHEN_CALIBRATED, inherited).apply()
+            }
+        }
         _applyToPast.value = prefs.getBoolean(KEY_APPLY_TO_PAST, false)
         _lockPastHistory.value = prefs.getBoolean(KEY_LOCK_PAST_HISTORY, false)
         _keepDisabledHistory.value = prefs.getBoolean(KEY_KEEP_DISABLED_HISTORY, false)
@@ -951,6 +964,27 @@ object CalibrationManager {
         return _hideInitialWhenCalibrated.value
     }
 
+    fun setHideChartSourceWhenCalibrated(enabled: Boolean) {
+        if (_hideChartSourceWhenCalibrated.value == enabled &&
+            ::prefs.isInitialized &&
+            prefs.contains(KEY_HIDE_CHART_SOURCE_WHEN_CALIBRATED)
+        ) {
+            return
+        }
+        _hideChartSourceWhenCalibrated.value = enabled
+        if (::prefs.isInitialized) {
+            prefs.edit().putBoolean(KEY_HIDE_CHART_SOURCE_WHEN_CALIBRATED, enabled).apply()
+        }
+        requestUiRefreshAfterCalibrationChange()
+        requestMirrorCalibrationSyncForCurrentOrKnownSensors()
+        Log.i(TAG, "Hide chart source when calibrated: $enabled")
+    }
+
+    fun shouldHideChartSourceWhenCalibrated(): Boolean {
+        ensureInitialized()
+        return _hideChartSourceWhenCalibrated.value
+    }
+
     fun setApplyToPast(enabled: Boolean) {
         if (_applyToPast.value == enabled) return
         _applyToPast.value = enabled
@@ -1297,6 +1331,7 @@ object CalibrationManager {
         root.put("rawEnabled", isEnabledForMode(isRawMode = true, sensorIdOverride = normalizedSensorId))
         root.put("autoEnabled", isEnabledForMode(isRawMode = false, sensorIdOverride = normalizedSensorId))
         root.put("hideInitialWhenCalibrated", _hideInitialWhenCalibrated.value)
+        root.put("hideChartSourceWhenCalibrated", _hideChartSourceWhenCalibrated.value)
         root.put("applyToPast", _applyToPast.value)
         root.put("lockPastHistory", _lockPastHistory.value)
         root.put("keepDisabledHistory", _keepDisabledHistory.value)
@@ -1355,6 +1390,10 @@ object CalibrationManager {
         val hideInitialWhenCalibrated = root.optBoolean(
             "hideInitialWhenCalibrated",
             _hideInitialWhenCalibrated.value
+        )
+        val hideChartSourceWhenCalibrated = root.optBoolean(
+            "hideChartSourceWhenCalibrated",
+            hideInitialWhenCalibrated
         )
         val applyToPast = root.optBoolean("applyToPast", _applyToPast.value)
         val lockPastHistory = root.optBoolean("lockPastHistory", _lockPastHistory.value)
@@ -1453,6 +1492,7 @@ object CalibrationManager {
         setEnabledForMode(isRawMode = true, enabled = rawEnabled, sensorIdOverride = targetSensorId)
         setEnabledForMode(isRawMode = false, enabled = autoEnabled, sensorIdOverride = targetSensorId)
         setHideInitialWhenCalibrated(hideInitialWhenCalibrated)
+        setHideChartSourceWhenCalibrated(hideChartSourceWhenCalibrated)
         setApplyToPast(applyToPast)
         setLockPastHistory(lockPastHistory)
         setKeepDisabledHistory(keepDisabledHistory)

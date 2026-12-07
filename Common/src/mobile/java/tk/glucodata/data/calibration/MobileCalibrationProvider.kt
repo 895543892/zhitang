@@ -27,6 +27,9 @@ object MobileCalibrationProvider : CalibrationProvider {
     override fun shouldHideInitialWhenCalibrated(): Boolean =
         CalibrationManager.shouldHideInitialWhenCalibrated()
 
+    override fun shouldHideChartSourceWhenCalibrated(): Boolean =
+        CalibrationManager.shouldHideChartSourceWhenCalibrated()
+
     override fun getActiveCalibrationAnchors(sensorId: String?, isRawMode: Boolean): DoubleArray =
         CalibrationManager.getActiveCalibrationAnchors(sensorId, isRawMode)
 

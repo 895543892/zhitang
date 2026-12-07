@@ -2040,7 +2040,7 @@ public class NotificationChartDrawer {
         }
 
         boolean hideInitialWhenCalibrated = hasCalibration &&
-                CalibrationAccess.shouldHideInitialWhenCalibrated();
+                CalibrationAccess.shouldHideChartSourceWhenCalibrated();
         boolean isRawModeForCal = (viewMode == 1 || viewMode == 3);
         // Determine which lines to show
         boolean hideRawSource = hideInitialWhenCalibrated && isRawModeForCal;

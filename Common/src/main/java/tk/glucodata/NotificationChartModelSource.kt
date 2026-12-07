@@ -84,7 +84,7 @@ object NotificationChartModelSource {
             ownership,
             calibration,
             hasCalibration = hasCalibration,
-            hideInitialWhenCalibrated = CalibrationAccess.shouldHideInitialWhenCalibrated(),
+            hideInitialWhenCalibrated = CalibrationAccess.shouldHideChartSourceWhenCalibrated(),
         )
     }
 }

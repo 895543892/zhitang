@@ -374,6 +374,8 @@ internal object SettingsSearchIndex {
             route("settings/calibrations"), inner = true),
         SettingsSearchEntry(R.string.calibration_hide_initial_values, CALIBRATION, Symbols.WaterDrop, P,
             route("settings/calibrations"), inner = true),
+        SettingsSearchEntry(R.string.calibration_hide_chart_source_values, CALIBRATION, Symbols.WaterDrop, P,
+            route("settings/calibrations"), inner = true),
         SettingsSearchEntry(R.string.calibration_lock_past_history_title, CALIBRATION, Symbols.WaterDrop, P,
             route("settings/calibrations"), inner = true),
         SettingsSearchEntry(R.string.calibration_keep_disabled_history_title, CALIBRATION, Symbols.WaterDrop, P,
