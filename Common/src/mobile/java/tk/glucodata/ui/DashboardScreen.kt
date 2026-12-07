@@ -177,9 +177,11 @@ import androidx.compose.ui.res.stringResource
 import java.util.Locale
 import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import androidx.compose.animation.core.animate
 import java.io.File
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.LifecycleEventObserver
@@ -1246,8 +1248,54 @@ fun DashboardScreen(
 
             val chartBoostState = rememberSaveable { mutableFloatStateOf(0f) }
             val chartExpansionGestureGate = remember { DashboardChartExpansionGestureGate() }
+            // Settle animation for release / off-top collapse. Hard snaps here made the
+            // chart jump shorter the moment the finger lifted after a pull.
+            var chartBoostSettleJob by remember { mutableStateOf<Job?>(null) }
 
             val scope = rememberCoroutineScope()
+
+            fun cancelChartBoostSettle() {
+                chartBoostSettleJob?.cancel()
+                chartBoostSettleJob = null
+            }
+
+            fun animateChartBoostTo(targetPx: Float) {
+                if (maxChartBoostPx <= 0f) {
+                    cancelChartBoostSettle()
+                    chartBoostState.floatValue = 0f
+                    return
+                }
+                val clampedTarget = targetPx.coerceIn(0f, maxChartBoostPx)
+                val currentBoostPx = chartBoostState.floatValue * maxChartBoostPx
+                if (abs(clampedTarget - currentBoostPx) <= 1f) {
+                    chartBoostState.floatValue = (clampedTarget / maxChartBoostPx).coerceIn(0f, 1f)
+                    return
+                }
+                cancelChartBoostSettle()
+                val isCollapsing = clampedTarget < currentBoostPx
+                val job = scope.launch {
+                    animate(
+                        initialValue = currentBoostPx,
+                        targetValue = clampedTarget,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = if (isCollapsing) {
+                                Spring.StiffnessMedium
+                            } else {
+                                Spring.StiffnessMediumLow
+                            },
+                        ),
+                    ) { value, _ ->
+                        chartBoostState.floatValue = (value / maxChartBoostPx).coerceIn(0f, 1f)
+                    }
+                }
+                chartBoostSettleJob = job
+                job.invokeOnCompletion {
+                    if (chartBoostSettleJob === job) {
+                        chartBoostSettleJob = null
+                    }
+                }
+            }
 
             val nestedScrollConnection = remember(maxChartBoostPx, middleChartBoostPx, listState) {
                 object : NestedScrollConnection {
@@ -1260,6 +1308,7 @@ fun DashboardScreen(
                         // Once boost hits 0, remainders pass to the list for uninterrupted scrolling.
                         val currentBoostPx = chartBoostState.floatValue * maxChartBoostPx
                         if (available.y < 0 && currentBoostPx > 0f && maxChartBoostPx > 0f) {
+                            cancelChartBoostSettle()
                             val newBoost = (currentBoostPx + available.y).coerceAtLeast(0f)
                             val consumed = newBoost - currentBoostPx
                             chartBoostState.floatValue = (newBoost / maxChartBoostPx).coerceIn(0f, 1f)
@@ -1285,6 +1334,7 @@ fun DashboardScreen(
                             listState.firstVisibleItemIndex == 0 &&
                             listState.firstVisibleItemScrollOffset == 0
                         ) {
+                            cancelChartBoostSettle()
                             val newBoost = (currentBoostPx + available.y).coerceAtMost(maxChartBoostPx)
                             val consumedY = newBoost - currentBoostPx
                             chartBoostState.floatValue = (newBoost / maxChartBoostPx).coerceIn(0f, 1f)
@@ -1327,19 +1377,7 @@ fun DashboardScreen(
                             }
 
                             val isCollapsing = target < currentBoostPx
-                            scope.launch {
-                                androidx.compose.animation.core.animate(
-                                    initialValue = currentBoostPx,
-                                    targetValue = target,
-                                    animationSpec = androidx.compose.animation.core.spring(
-                                        dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
-                                        stiffness = if (isCollapsing) androidx.compose.animation.core.Spring.StiffnessMedium
-                                                    else androidx.compose.animation.core.Spring.StiffnessMediumLow
-                                    )
-                                ) { value, _ ->
-                                    chartBoostState.floatValue = (value / maxChartBoostPx).coerceIn(0f, 1f)
-                                }
-                            }
+                            animateChartBoostTo(target)
 
                             return if (target == 0f && isCollapsing) androidx.compose.ui.unit.Velocity.Zero else available
                         }
@@ -1350,6 +1388,7 @@ fun DashboardScreen(
 
             LaunchedEffect(maxChartBoostPx) {
                 if (maxChartBoostPx <= 0f) {
+                    cancelChartBoostSettle()
                     chartBoostState.floatValue = 0f
                 } else {
                     chartBoostState.floatValue = chartBoostState.floatValue.coerceIn(0f, 1f)
@@ -1368,7 +1407,11 @@ fun DashboardScreen(
                         boost = chartBoostState.floatValue
                     )
                 }.collect { input ->
-                    if (maxChartBoostPx <= 0f || input.scrolling) return@collect
+                    // Leave an in-flight release spring alone — snapping here is what
+                    // made a pull-down collapse jump instead of easing.
+                    if (maxChartBoostPx <= 0f || input.scrolling || chartBoostSettleJob != null) {
+                        return@collect
+                    }
 
                     val currentBoostPx = input.boost * maxChartBoostPx
                     if (currentBoostPx <= 1f) {
@@ -1389,8 +1432,7 @@ fun DashboardScreen(
                     }
 
                     if (abs(targetAnchorPx - currentBoostPx) > 1f) {
-                        chartBoostState.floatValue =
-                            (targetAnchorPx / maxChartBoostPx).coerceIn(0f, 1f)
+                        animateChartBoostTo(targetAnchorPx)
                     }
                 }
             }
@@ -2121,12 +2163,14 @@ fun DashboardScreen(
                     val chartHeightBoostDp = with(density) {
                         (chartBoostProgress * maxChartBoostPx).toDp()
                     }
-                    // While the list is moving, springs fight the finger — snap collapse /
-                    // height to the scroll fraction. Springs only settle after the fling.
+                    // While the list is moving or boost is settling, springs fight the
+                    // finger / settle spring — follow the live values 1:1 instead.
                     val scrolling = listState.isScrollInProgress
+                    val boostSettling = chartBoostSettleJob != null
+                    val followLiveChartMotion = scrolling || boostSettling
                     val animatedCollapse by animateFloatAsState(
                         targetValue = collapseFraction,
-                        animationSpec = if (scrolling) {
+                        animationSpec = if (followLiveChartMotion) {
                             tween(durationMillis = 0)
                         } else {
                             spring(
@@ -2136,7 +2180,7 @@ fun DashboardScreen(
                         },
                         label = "DashboardChartCollapse"
                     )
-                    val collapseForLayout = if (scrolling) collapseFraction else animatedCollapse
+                    val collapseForLayout = if (followLiveChartMotion) collapseFraction else animatedCollapse
                     val expandedProgress = (1f - collapseForLayout).coerceIn(0f, 1f)
 
                     // Portrait chart sizing is anchored to explicit visible-row budgets:
@@ -2146,7 +2190,7 @@ fun DashboardScreen(
                     val animatedChartHorizontalPadding = collapsedChartHorizontalPadding * collapseForLayout
                     val animatedChartItemHeight by animateDpAsState(
                         targetValue = chartItemHeightTarget,
-                        animationSpec = if (scrolling) {
+                        animationSpec = if (followLiveChartMotion) {
                             tween(durationMillis = 0)
                         } else {
                             spring(
@@ -2156,7 +2200,7 @@ fun DashboardScreen(
                         },
                         label = "DashboardChartItemHeight"
                     )
-                    val chartItemHeight = if (scrolling) chartItemHeightTarget else animatedChartItemHeight
+                    val chartItemHeight = if (followLiveChartMotion) chartItemHeightTarget else animatedChartItemHeight
                     Box(
                         modifier = Modifier
                             // Under every other item: expanded, the chart's grid carries on
