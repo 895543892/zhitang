@@ -24,6 +24,29 @@ class ChartViewportMotionTests {
         assertEquals(now + 60_000L, chartTimeAtProgress(now, now + 60_000L, 1.2f))
     }
 
+    @Test fun rangeSwitchMovesBothWindowEdgesOnTheSameProgress() {
+        val fromCenter = now
+        val fromDuration = 3L * 60L * 60L * 1000L
+        val toDuration = 12L * 60L * 60L * 1000L
+        val toCenter = now + 90L * 60L * 1000L
+        val start = chartViewportAtProgress(fromCenter, fromDuration, toCenter, toDuration, 0f)
+        val mid = chartViewportAtProgress(fromCenter, fromDuration, toCenter, toDuration, 0.5f)
+        val end = chartViewportAtProgress(fromCenter, fromDuration, toCenter, toDuration, 1f)
+        assertEquals(fromCenter, start.centerTime)
+        assertEquals(fromDuration, start.duration)
+        assertEquals(toCenter, end.centerTime)
+        assertEquals(toDuration, end.duration)
+        val midStart = mid.centerTime - mid.duration / 2L
+        val midEnd = mid.centerTime + mid.duration / 2L
+        val fromStart = fromCenter - fromDuration / 2L
+        val fromEnd = fromCenter + fromDuration / 2L
+        val toStart = toCenter - toDuration / 2L
+        val toEnd = toCenter + toDuration / 2L
+        assertEquals(fromStart + (toStart - fromStart) / 2L, midStart)
+        assertEquals(fromEnd + (toEnd - fromEnd) / 2L, midEnd)
+        assertTrue(mid.duration in fromDuration..toDuration)
+    }
+
     @Test fun roleHandoffDoesNotRecenterForOldOrEmptyPredictionFrames() {
         val state = ChartAutoFollowState()
         assertTrue(state.observe("A", now))

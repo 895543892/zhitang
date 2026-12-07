@@ -26,6 +26,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -1446,6 +1447,10 @@ fun InteractiveGlucoseChart(
     var lastAutoScrolledTimestamp by rememberSaveable { mutableLongStateOf(0L) }
     // Jitter fix: Track the auto-scroll job to cancel it on user interaction
     var autoScrollJob by remember { mutableStateOf<Job?>(null) }
+    // Destination range stays highlighted while the window morphs, so the chips
+    // do not blank out between the old duration and the new one.
+    var rangeMorphTargetDuration by remember { mutableStateOf<Long?>(null) }
+    val coroutineScope = rememberCoroutineScope()
 
     // FIX: Single source of truth for duration, initialized from range but independent thereafter.
     // Explicit key "visibleDuration" ensures it's saved/restored correctly across recompositions and navigations.
@@ -1547,17 +1552,41 @@ fun InteractiveGlucoseChart(
         } else {
             centerTime
         }.coerceAtMost(maxAllowedCenterTime(durationMillis))
+        val fromCenter = centerTime
+        val fromDuration = visibleDuration
+        if (fromCenter == targetCenter && fromDuration == durationMillis) return
 
-        visibleDuration = durationMillis
-        centerTime = targetCenter
-        previewCenterTime = if (keepLiveEdge) {
-            previewCenterTimeForWindowEnd(targetCenter + durationMillis / 2L)
-        } else {
-            previewCenterTimeContainingViewport(
-                previewCenterTime = previewCenterTime,
-                viewportCenterTime = targetCenter,
-                visibleDuration = durationMillis
-            )
+        autoScrollJob?.cancel()
+        autoScrollJob = null
+        rangeMorphTargetDuration = durationMillis
+        val job = coroutineScope.launch {
+            animateChartViewport(
+                fromCenter = fromCenter,
+                fromDuration = fromDuration,
+                toCenter = targetCenter,
+                toDuration = durationMillis,
+            ) { frame ->
+                centerTime = frame.centerTime
+                visibleDuration = frame.duration
+            }
+            centerTime = targetCenter
+            visibleDuration = durationMillis
+            previewCenterTime = if (keepLiveEdge) {
+                previewCenterTimeForWindowEnd(targetCenter + durationMillis / 2L)
+            } else {
+                previewCenterTimeContainingViewport(
+                    previewCenterTime = previewCenterTime,
+                    viewportCenterTime = targetCenter,
+                    visibleDuration = durationMillis
+                )
+            }
+        }
+        autoScrollJob = job
+        job.invokeOnCompletion {
+            if (autoScrollJob === job) {
+                autoScrollJob = null
+                rangeMorphTargetDuration = null
+            }
         }
     }
 
@@ -1603,7 +1632,10 @@ fun InteractiveGlucoseChart(
         if (selectedTimeRange != null && selectedTimeRange.name != lastAppliedRangeName) {
             lastAppliedRangeName = selectedTimeRange.name
             val target = selectedTimeRange.hours * 60 * 60 * 1000L
-            applyTimeRangeDuration(target)
+            // The chip already started this morph. Applying it again restarts the spring.
+            if (rangeMorphTargetDuration != target) {
+                applyTimeRangeDuration(target)
+            }
         }
     }
 
@@ -1620,8 +1652,8 @@ fun InteractiveGlucoseChart(
         }
     }
 
-    LaunchedEffect(predictionEndTimestamp, latestDataTimestamp, visibleDuration) {
-        if (!allowAutomaticFollow || safeData.isEmpty() || latestDataTimestamp <= 0L || !hasPredictionOverlay || isUserInteracting) {
+    LaunchedEffect(predictionEndTimestamp, latestDataTimestamp, visibleDuration, autoScrollJob) {
+        if (!allowAutomaticFollow || safeData.isEmpty() || latestDataTimestamp <= 0L || !hasPredictionOverlay || isUserInteracting || autoScrollJob != null) {
             return@LaunchedEffect
         }
         val currentEnd = centerTime + visibleDuration / 2
@@ -1739,13 +1771,30 @@ fun InteractiveGlucoseChart(
         return tk.glucodata.chart.PredictionBand(first.value, first.confidence, interval, first.timestamp)
     }
 
+    // Zoom is drawn from this animated window. The Y range has to follow the
+    // same window, or a range switch snaps the scale before the curve moves.
+    val animatedVisibleDuration by animateFloatAsState(
+        targetValue = visibleDuration.toFloat(),
+        // A range morph already interpolates the window. Snapping the drawn
+        // duration keeps that window and the later zoom spring on one value,
+        // so the curve does not jump when the morph hands back to the spring.
+        animationSpec = if (autoScrollJob != null) {
+            snap()
+        } else {
+            spring<Float>(stiffness = Spring.StiffnessMedium)
+        },
+        label = "ChartZoomAnimation"
+    )
+    val plotVisibleDuration = animatedVisibleDuration
+    val rangeViewportDuration = plotVisibleDuration.toLong().coerceAtLeast(minDuration)
+
     val visibleValueRange = remember(
         renderData,
         peerChartSeries,
         resolvedPredictionSeries,
         peerPredictionSeries,
         centerTime,
-        visibleDuration,
+        rangeViewportDuration,
         renderViewMode,
         hasCalibration,
         hideInitialWhenCalibrated,
@@ -1753,8 +1802,8 @@ fun InteractiveGlucoseChart(
         uncertaintyRibbonEnabled,
         isMmol
     ) {
-        val viewportStart = centerTime - visibleDuration / 2L
-        val viewportEnd = centerTime + visibleDuration / 2L
+        val viewportStart = centerTime - rangeViewportDuration / 2L
+        val viewportEnd = centerTime + rangeViewportDuration / 2L
         var visibleMin = Float.POSITIVE_INFINITY
         var visibleMax = Float.NEGATIVE_INFINITY
 
@@ -1875,6 +1924,13 @@ fun InteractiveGlucoseChart(
         (System.currentTimeMillis() - lastInteractionTimestamp < 1_200L)
     val yRangeAnimationSpec = if (isYAxisAdjusting || yAxisGestureLive) {
         tween<Float>(durationMillis = 0)
+    } else if (autoScrollJob != null) {
+        // Range morph and jump-to-now already move the window; keep the scale on
+        // the same spring so the curve does not rescale after it has arrived.
+        spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium
+        )
     } else {
         spring(
             dampingRatio = Spring.DampingRatioNoBouncy,
@@ -1928,13 +1984,13 @@ fun InteractiveGlucoseChart(
     }
 
     // Physics / Animation
-    val coroutineScope = rememberCoroutineScope()
     val velocityTracker = remember { VelocityTracker() }
     val inertiaAnim = remember { Animatable(0f) }
 
     fun cancelAutoScroll() {
         autoScrollJob?.cancel()
         autoScrollJob = null
+        rangeMorphTargetDuration = null
     }
 
     fun startAutoScrollTo(targetTime: Long) {
@@ -1947,7 +2003,7 @@ fun InteractiveGlucoseChart(
                 startScroll = targetTime - (if (diff > 0) maxScroll else -maxScroll)
                 centerTime = startScroll
             }
-            animateChartTime(startScroll, targetTime) { centerTime = it }
+            animateChartTime(startScroll, targetTime, stiffness = Spring.StiffnessMedium) { centerTime = it }
         }
         autoScrollJob = job
         job.invokeOnCompletion {
@@ -2680,12 +2736,8 @@ fun InteractiveGlucoseChart(
                 }
         ) {
             android.os.Trace.beginSection("DashboardPlot.compose")
-            // Smooth zoom animation (DO NOT TOUCH)
-            val animatedVisibleDuration by animateFloatAsState(
-                targetValue = visibleDuration.toFloat(),
-                animationSpec = spring<Float>(stiffness = Spring.StiffnessMedium),
-                label = "ChartZoomAnimation"
-            )
+            // Zoom animation is owned by the chart viewport above, so the Y
+            // range and the curve share one window.
             // The zoom the journal's marks are laid out for. It follows the chart's own 350 ms
             // after a zoom settles, so a pinch doesn't relayout them on every frame.
             var journalChipLayoutZoom by remember { mutableLongStateOf(visibleDuration) }
@@ -2830,7 +2882,7 @@ fun InteractiveGlucoseChart(
 
                 // Viewport Logic (STABLE)
                 // Use animated duration for smooth zoom, but ensure logic matches
-                val animDur = animatedVisibleDuration.coerceAtLeast(minDuration.toFloat())
+                val animDur = plotVisibleDuration.coerceAtLeast(minDuration.toFloat())
                 val currentDur = animDur.toLong()
                 
                 // Calculate Viewport
@@ -4042,7 +4094,7 @@ fun InteractiveGlucoseChart(
                 16f * density * safeExpandedProgress
             }
             val overlayDataWidthPx = (constraints.maxWidth.toFloat() - overlayRightPaddingPx).coerceAtLeast(1f)
-            val overlayDuration = animatedVisibleDuration.coerceAtLeast(minDuration.toFloat())
+            val overlayDuration = plotVisibleDuration.coerceAtLeast(minDuration.toFloat())
             val overlayDurationMillis = overlayDuration.toLong()
             val overlayViewportStart = centerTime - overlayDurationMillis / 2
             val overlayViewportEnd = centerTime + overlayDurationMillis / 2
@@ -5510,7 +5562,7 @@ fun InteractiveGlucoseChart(
                                 startScroll = targetTime - (if (diff > 0) maxScroll else -maxScroll)
                                 centerTime = startScroll
                             }
-                            animateChartTime(startScroll, targetTime) { centerTime = it }
+                            animateChartTime(startScroll, targetTime, stiffness = Spring.StiffnessMedium) { centerTime = it }
                             previewCenterTime = previewCenterTimeForWindowEnd(targetTime + visibleDuration / 2L)
                         }
                     },
@@ -5706,7 +5758,8 @@ fun InteractiveGlucoseChart(
                     }
 
                     val rangeDur = range.hours * 60 * 60 * 1000L
-                    val isSel = abs(visibleDuration - rangeDur) < 1000
+                    val isSel = rangeMorphTargetDuration == rangeDur ||
+                        abs(visibleDuration - rangeDur) < 1000
 
                     val colorSpec = spring<Color>(stiffness = Spring.StiffnessMediumLow)
 
