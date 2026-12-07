@@ -36,6 +36,7 @@ private const val PREFS = "tk.glucodata_preferences"
 const val LAB_IGNORE_SENSOR_EXPIRY = tk.glucodata.SensorExpirySettings.PREF_IGNORE_SENSOR_EXPIRY
 const val LAB_BIPHASIC_MEAL_ASSIST = "lab_biphasic_meal_assist"
 const val LAB_CALIBRATION_ADVISOR = "lab_calibration_advisor"
+const val LAB_PHONE_BROADCAST_ADVANCED = "lab_phone_broadcast_advanced"
 
 fun labFlag(context: Context, key: String, default: Boolean = false): Boolean =
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(key, default)
@@ -55,6 +56,7 @@ fun LabSwitchesScreen(onBack: () -> Unit) {
     var ignoreExpiry by remember { mutableStateOf(labFlag(context, LAB_IGNORE_SENSOR_EXPIRY)) }
     var biphasic by remember { mutableStateOf(labFlag(context, LAB_BIPHASIC_MEAL_ASSIST, true)) }
     var calibAdvisor by remember { mutableStateOf(labFlag(context, LAB_CALIBRATION_ADVISOR, true)) }
+    var phoneBroadcastAdvanced by remember { mutableStateOf(labFlag(context, LAB_PHONE_BROADCAST_ADVANCED)) }
 
     Scaffold(
         topBar = {
@@ -106,6 +108,15 @@ fun LabSwitchesScreen(onBack: () -> Unit) {
                 onCheckedChange = {
                     calibAdvisor = it
                     setLabFlag(context, LAB_CALIBRATION_ADVISOR, it)
+                },
+            )
+            LabSwitchCard(
+                title = "手机广播高级（Libre 伪装）",
+                risk = "patched LibreLink 广播与“伪装为 Libre 2”仅供实验；误用可能导致第三方 App 识别错误。",
+                checked = phoneBroadcastAdvanced,
+                onCheckedChange = {
+                    phoneBroadcastAdvanced = it
+                    setLabFlag(context, LAB_PHONE_BROADCAST_ADVANCED, it)
                 },
             )
         }

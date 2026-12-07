@@ -72,8 +72,9 @@ import tk.glucodata.R
 import tk.glucodata.SensorBluetooth
 import tk.glucodata.SensorSourceResolver
 import tk.glucodata.share.DexcomShareSettings
-import tk.glucodata.share.lumiflex.LumiflexCloudSettings
 import tk.glucodata.alerts.SensorHandoverRuntime
+import tk.glucodata.ui.settings.LAB_PHONE_BROADCAST_ADVANCED
+import tk.glucodata.ui.settings.labFlag
 import tk.glucodata.data.calibration.CalibrationManager
 import tk.glucodata.data.ScheduledBackupSettings
 import tk.glucodata.data.ScheduledBackupWorker
@@ -113,22 +114,16 @@ fun ExpressiveSettingsScreen(
     val showMqAccount = remember(context, sensorStatusRevision) {
         tk.glucodata.drivers.mq.MQRegistry.persistedRecords(context).isNotEmpty()
     }
-    // LibreView is relevant whenever the account is already set up *or* a Libre-family
-    // sensor is active — the account no longer has to be configured in the setup wizard first.
-    val showLibreView = remember {
-        runCatching { Natives.getuselibreview() }.getOrDefault(false) ||
-            runCatching { Natives.getlibreAccountIDnumber() }.getOrDefault(0L) > 0L ||
-            hasActiveLibreSensorForLibreView()
+    val showLibreView = remember(context, sensorStatusRevision) {
+        hasActiveLibreSensorForLibreView() ||
+            runCatching { Natives.getuselibreview() }.getOrDefault(false) ||
+            runCatching { Natives.getlibreAccountIDnumber() }.getOrDefault(0L) > 0L
     }
-    // Dexcom Share follows the same rule as LibreView: shown once it is set up, or while a
-    // Dexcom sensor is active.
-    val showDexcomShare = remember {
+    val showDexcomShare = remember(context, sensorStatusRevision) {
         runCatching { DexcomShareSettings.isSetUp(context) }.getOrDefault(false) ||
             hasActiveDexcomSensor()
     }
-    val isRussianLanguage = LocalConfiguration.current.locales[0]?.language == "ru"
-    // A cloud follower has no local AiDex sensor to make this entry visible.
-    val showLumiflex = isRussianLanguage
+    var phoneBroadcastAdvanced by remember { mutableStateOf(labFlag(context, LAB_PHONE_BROADCAST_ADVANCED)) }
     val showOttaiSettings = remember {
         SensorBluetooth.mygatts().any { callback ->
             (callback as? tk.glucodata.drivers.ottai.OttaiDriver)?.isUiEnabled() == true
@@ -187,6 +182,7 @@ fun ExpressiveSettingsScreen(
                 nightscoutActive = isNightscoutActive(context)
                 healthConnectEnabled = PhoneAppsSettings.healthConnectEnabled()
                 otherTrendConsumer = PhoneAppsSettings.hasOtherTrendConsumer()
+                phoneBroadcastAdvanced = labFlag(context, LAB_PHONE_BROADCAST_ADVANCED)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -217,7 +213,8 @@ fun ExpressiveSettingsScreen(
     val searching = searchQuery.isNotBlank()
     val focusManager = LocalFocusManager.current
     val searchLocales = LocalConfiguration.current.locales
-    val showLibre2Identity = PhoneAppsSettings.showsLibre2Identity(xdripEnabled, xdripReportAsLibre2)
+    val showLibre2Identity = phoneBroadcastAdvanced &&
+        PhoneAppsSettings.showsLibre2Identity(xdripEnabled, xdripReportAsLibre2)
     val showAppTrend = PhoneAppsSettings.showsAppTrend(
         xdripEnabled, patchedLibreEnabled, glucodataBroadcastEnabled, broadcastComputedTrend, otherTrendConsumer
     )
@@ -238,13 +235,14 @@ fun ExpressiveSettingsScreen(
     val doseHints by viewModel.stateDoseHintEnabled.collectAsStateWithLifecycle()
     val searchCandidates = remember(
         context, searchLocales, showLibreView, showDexcomShare, showMqAccount, showOttaiSettings,
-        showLibre2Identity, showAppTrend, nightscoutUploadMode, journalEnabled, journalQuickAddButton, showLumiflex,
-        notificationChartEnabled, doseHints
+        showLibre2Identity, showAppTrend, nightscoutUploadMode, journalEnabled, journalQuickAddButton,
+        phoneBroadcastAdvanced, notificationChartEnabled, doseHints
     ) {
         SettingsSearchIndex.resolve(context) { condition ->
             when (condition) {
                 SettingsSearchCondition.LIBREVIEW -> showLibreView
                 SettingsSearchCondition.DEXCOM_SHARE -> showDexcomShare
+                SettingsSearchCondition.PHONE_BROADCAST_ADVANCED -> phoneBroadcastAdvanced
                 SettingsSearchCondition.MQ_ACCOUNT -> showMqAccount
                 SettingsSearchCondition.OTTAI -> showOttaiSettings
                 SettingsSearchCondition.HEALTH_CONNECT -> PhoneAppsSettings.healthConnectSupported
@@ -260,7 +258,6 @@ fun ExpressiveSettingsScreen(
                     hiddenRows.nightscoutFollowSendsTreatments
                 }
                 SettingsSearchCondition.JOURNAL_QUICK_ADD -> journalEnabled && journalQuickAddButton
-                SettingsSearchCondition.LUMIFLEX -> showLumiflex
                 SettingsSearchCondition.NOTIFICATION_CHART -> notificationChartEnabled || notificationRows.collapsedChart
                 SettingsSearchCondition.NOTIFICATION_IOB_COB -> notificationRows.iobOrCob
                 SettingsSearchCondition.NOTIFICATION_RISK -> notificationRows.iobOrCob && notificationRows.riskColored
@@ -313,7 +310,9 @@ fun ExpressiveSettingsScreen(
     val phoneAppsLabel = buildList {
         if (xdripEnabled) add(stringResource(R.string.settings_app_name_xdrip))
         if (xdripFollowerEnabled) add(stringResource(R.string.xdrip_follower_title))
-        if (patchedLibreEnabled) add(stringResource(R.string.settings_app_name_patched_libre))
+        if (phoneBroadcastAdvanced && patchedLibreEnabled) {
+            add(stringResource(R.string.settings_app_name_patched_libre))
+        }
         if (glucodataBroadcastEnabled) add(stringResource(R.string.settings_app_name_glucodata))
         if (healthConnectEnabled) {
             add(stringResource(R.string.health_connect_title))
@@ -656,16 +655,6 @@ fun ExpressiveSettingsScreen(
                         iconTint = sharingColor,
                         position = CardPosition.MIDDLE,
                         onClick = { navController.navigate("settings/dexcom-share") }
-                    )
-                }
-                if (showLumiflex) {
-                    SettingsItem(
-                        title = stringResource(R.string.lumiflex_cloud_title),
-                        subtitle = stringResource(R.string.lumiflex_cloud_subtitle),
-                        icon = Symbols.CloudUpload,
-                        iconTint = sharingColor,
-                        position = CardPosition.MIDDLE,
-                        onClick = { navController.navigate("settings/lumiflex") }
                     )
                 }
                 if (showMqAccount) {
@@ -1784,9 +1773,3 @@ private val importMimeTypes = arrayOf(
     "*/*"
 )
 
-private fun hasActiveAiDexSensor(): Boolean = runCatching {
-    Natives.activeSensors()?.filterNotNull().orEmpty().any { sensorId ->
-        SensorSourceResolver.resolveSensorKind(sensorId, SensorSourceResolver.SENSOR_KIND_UNKNOWN) ==
-            SensorSourceResolver.SENSOR_KIND_AIDEX
-    }
-}.getOrDefault(false)

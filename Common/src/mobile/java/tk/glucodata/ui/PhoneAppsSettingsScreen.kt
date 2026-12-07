@@ -31,6 +31,8 @@ import tk.glucodata.ui.components.SettingsSwitchItem
 import tk.glucodata.ui.util.findActivity
 import tk.glucodata.ui.viewmodel.DashboardViewModel
 import tk.glucodata.ui.symbols.Symbols
+import tk.glucodata.ui.settings.LAB_PHONE_BROADCAST_ADVANCED
+import tk.glucodata.ui.settings.labFlag
 
 /**
  * Everything that hands readings to another app on the same phone: the broadcast
@@ -52,7 +54,9 @@ fun PhoneAppsSettingsScreen(
     var healthConnectEnabled by rememberSaveable { mutableStateOf(PhoneAppsSettings.healthConnectEnabled()) }
     val healthConnectSupported = PhoneAppsSettings.healthConnectSupported
 
-    val showLibre2Identity = PhoneAppsSettings.showsLibre2Identity(xdripEnabled, xdripReportAsLibre2)
+    val broadcastAdvanced = labFlag(context, LAB_PHONE_BROADCAST_ADVANCED)
+    val showLibre2Identity = broadcastAdvanced &&
+        PhoneAppsSettings.showsLibre2Identity(xdripEnabled, xdripReportAsLibre2)
     val showAppTrend = PhoneAppsSettings.showsAppTrend(
         xdripEnabled, patchedLibreEnabled, glucodataBroadcastEnabled, broadcastComputedTrend
     )
@@ -69,13 +73,12 @@ fun PhoneAppsSettingsScreen(
         }
     ) { padding ->
         val listState = rememberLazyListState().scrollsUnderTopBar()
-        // With large text the options group can start below the built rows; only page for
-        // the options this screen currently shows, as search does.
         RevealSettingsSearchAnchor(
             listState,
             setOfNotNull(
                 SettingsSearchAnchors.XDRIP, SettingsSearchAnchors.XDRIP_FOLLOWER,
-                SettingsSearchAnchors.PATCHED_LIBRE, SettingsSearchAnchors.GLUCODATA,
+                SettingsSearchAnchors.PATCHED_LIBRE.takeIf { broadcastAdvanced },
+                SettingsSearchAnchors.GLUCODATA,
                 SettingsSearchAnchors.HEALTH_CONNECT.takeIf { healthConnectSupported },
                 SettingsSearchAnchors.LIBRE2_IDENTITY.takeIf { showLibre2Identity },
                 SettingsSearchAnchors.APP_TREND.takeIf { showAppTrend },
@@ -90,23 +93,25 @@ fun PhoneAppsSettingsScreen(
         ) {
             item(key = "apps") {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    SettingsSwitchItem(
-                        title = stringResource(R.string.settings_patched_libre_title),
-                        subtitle = stringResource(R.string.settings_patched_libre_desc),
-                        checked = patchedLibreEnabled,
-                        icon = Symbols.Share,
-                        iconTint = appColor,
-                        position = CardPosition.TOP,
-                        searchAnchor = SettingsSearchAnchors.PATCHED_LIBRE,
-                        onCheckedChange = { viewModel.togglePatchedLibreBroadcast(it) }
-                    )
+                    if (broadcastAdvanced) {
+                        SettingsSwitchItem(
+                            title = stringResource(R.string.settings_patched_libre_title),
+                            subtitle = stringResource(R.string.settings_patched_libre_desc),
+                            checked = patchedLibreEnabled,
+                            icon = Symbols.Share,
+                            iconTint = appColor,
+                            position = CardPosition.TOP,
+                            searchAnchor = SettingsSearchAnchors.PATCHED_LIBRE,
+                            onCheckedChange = { viewModel.togglePatchedLibreBroadcast(it) }
+                        )
+                    }
                     SettingsSwitchItem(
                         title = stringResource(R.string.settings_xdrip_broadcast_title),
                         subtitle = stringResource(R.string.settings_xdrip_broadcast_desc),
                         checked = xdripEnabled,
                         icon = Symbols.Radio,
                         iconTint = appColor,
-                        position = CardPosition.MIDDLE,
+                        position = if (broadcastAdvanced) CardPosition.MIDDLE else CardPosition.TOP,
                         searchAnchor = SettingsSearchAnchors.XDRIP,
                         onCheckedChange = { viewModel.toggleXDripBroadcast(it) }
                     )
