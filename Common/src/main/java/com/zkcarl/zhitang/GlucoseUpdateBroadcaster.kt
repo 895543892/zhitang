@@ -30,10 +30,19 @@ object GlucoseUpdateBroadcaster {
     // settings change) must not swallow the one redraw that retires the number, and that
     // redraw must not hold back a fresh reading arriving right after it.
     private val freshnessDeadline = AlarmManager.OnAlarmListener {
-        synchronized(lock) { pendingDeadlineMillis = 0L }
+        val lastReading: Long
+        synchronized(lock) {
+            pendingDeadlineMillis = 0L
+            lastReading = pendingDeadlineReadingMillis
+            pendingDeadlineReadingMillis = 0L
+        }
+        if (lastReading > 0L) {
+            DegradedStateBus.publishReadingStale(lastReading)
+        }
         deliver(null, throttled = false)
     }
     private var pendingDeadlineMillis = 0L
+    private var pendingDeadlineReadingMillis = 0L
     private val widgetTick = AlarmManager.OnAlarmListener {
         deliver(null, throttled = false)
     }
@@ -68,8 +77,10 @@ object GlucoseUpdateBroadcaster {
                     null
                 )
                 pendingDeadlineMillis = deadline
+                pendingDeadlineReadingMillis = readingTimeMillis
             } catch (th: Throwable) {
                 Log.stack(LOG_ID, "armFreshnessDeadline", th)
+                DegradedStateBus.publishDriverError(null, "armFreshnessDeadline failed")
             }
         }
     }
