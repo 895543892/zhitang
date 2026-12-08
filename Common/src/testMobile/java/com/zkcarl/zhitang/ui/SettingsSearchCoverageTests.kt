@@ -51,7 +51,7 @@ class SettingsSearchCoverageTests {
         because(
             "an action or a way into a sub-list, found through the screen that holds it",
             "api_source_settings_title",
-            "mq_follower_settings_title", "sensor_handover_old_action_title",
+            "sensor_handover_old_action_title",
         )
         because(
             "a Statistics filter, not a setting: the overview card's custom time-of-day window",
@@ -65,6 +65,10 @@ class SettingsSearchCoverageTests {
             "opacity_label", "size_label",
             "status_bar_icon_size_label", "text_size_label",
             "offset",
+        )
+        because(
+            "tab labels on the share-and-follow hub, not standalone settings",
+            "share_and_follow_outbound_tab", "share_and_follow_follow_tab",
         )
         because(
             "part of a control that is indexed itself (times of the voice schedule, colours of the range card, …)",

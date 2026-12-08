@@ -161,7 +161,6 @@ fun ExpressiveSettingsScreen(
     var aodServiceEnabled by remember { mutableStateOf(isAodAccessibilityEnabled(context)) }
     val insulinPensEnabled by com.zkcarl.zhitang.InsulinPenManager.enabled.collectAsStateWithLifecycle()
     val licenseStatus by com.zkcarl.zhitang.license.LicenseManager.status.collectAsStateWithLifecycle()
-    var webServerActive by remember { mutableStateOf(Natives.getusexdripwebserver()) }
     var nightscoutActive by remember { mutableStateOf(isNightscoutActive(context)) }
     var healthConnectEnabled by remember { mutableStateOf(PhoneAppsSettings.healthConnectEnabled()) }
     var otherTrendConsumer by remember { mutableStateOf(PhoneAppsSettings.hasOtherTrendConsumer()) }
@@ -175,7 +174,6 @@ fun ExpressiveSettingsScreen(
                 com.zkcarl.zhitang.license.LicenseManager.refresh(context)
                 floatingOverlayAllowed = android.provider.Settings.canDrawOverlays(context)
                 aodServiceEnabled = isAodAccessibilityEnabled(context)
-                webServerActive = Natives.getusexdripwebserver()
                 nightscoutActive = isNightscoutActive(context)
                 healthConnectEnabled = PhoneAppsSettings.healthConnectEnabled()
                 otherTrendConsumer = PhoneAppsSettings.hasOtherTrendConsumer()
@@ -506,19 +504,6 @@ fun ExpressiveSettingsScreen(
                     onClick = { navController.navigate("settings/data-smoothing") },
                     icon = Symbols.TrendingUp,
                     iconTint = everydayColor,
-                    position = CardPosition.MIDDLE
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.nightscout_settings_title),
-                    subtitle = stringResource(R.string.nightscout_desc),
-                    checked = nightscoutActive,
-                    onCheckedChange = {
-                        setNightscoutActive(context, it)
-                        nightscoutActive = it
-                    },
-                    onClick = { navController.navigate("settings/nightscout") },
-                    icon = Symbols.CloudUpload,
-                    iconTint = everydayColor,
                     position = CardPosition.BOTTOM
                 )
             }
@@ -619,67 +604,24 @@ fun ExpressiveSettingsScreen(
                     position = CardPosition.TOP,
                     onClick = { navController.navigate("settings/phone-apps") }
                 )
-                if (showLibreView) {
-                    SettingsItem(
-                        title = stringResource(R.string.libreview_config),
-                        subtitle = stringResource(R.string.libreview_desc),
-                        icon = Symbols.Cloud,
-                        iconTint = sharingColor,
-                        position = CardPosition.MIDDLE,
-                        onClick = { navController.navigate("settings/libreview") }
-                    )
-                }
-                if (showDexcomShare) {
-                    SettingsItem(
-                        title = stringResource(R.string.dexcom_share_title),
-                        subtitle = stringResource(R.string.dexcom_share_desc),
-                        icon = Symbols.CloudUpload,
-                        iconTint = sharingColor,
-                        position = CardPosition.MIDDLE,
-                        onClick = { navController.navigate("settings/dexcom-share") }
-                    )
-                }
-                if (showMqAccount) {
-                    SettingsItem(
-                        title = stringResource(R.string.mq_account_title),
-                        subtitle = stringResource(R.string.settings_mq_account_desc),
-                        icon = Symbols.AccountCircleFilled,
-                        iconTint = sharingColor,
-                        position = CardPosition.MIDDLE,
-                        onClick = { navController.navigate("settings/mq-account") }
-                    )
-                }
+                SettingsItem(
+                    title = stringResource(R.string.share_and_follow_title),
+                    subtitle = stringResource(R.string.share_and_follow_desc),
+                    icon = Symbols.HubFilled,
+                    iconTint = sharingColor,
+                    position = if (showOttaiSettings) CardPosition.MIDDLE else CardPosition.BOTTOM,
+                    onClick = { navController.navigate("settings/share-and-follow") }
+                )
                 if (showOttaiSettings) {
                     SettingsItem(
                         title = stringResource(R.string.ottai_setup_title),
                         subtitle = stringResource(R.string.settings_ottai_desc),
                         icon = Symbols.SensorsFilled,
                         iconTint = sharingColor,
-                        position = CardPosition.MIDDLE,
+                        position = CardPosition.BOTTOM,
                         onClick = { navController.navigate("settings/ottai") }
                     )
                 }
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.webserver),
-                    subtitle = stringResource(R.string.settings_webserver_desc),
-                    checked = webServerActive,
-                    onCheckedChange = {
-                        Natives.setusexdripwebserver(it)
-                        webServerActive = it
-                    },
-                    onClick = { navController.navigate("settings/webserver") },
-                    icon = Symbols.Dns,
-                    iconTint = sharingColor,
-                    position = CardPosition.MIDDLE
-                )
-                SettingsItem(
-                    title = stringResource(R.string.outbound_api_title),
-                    subtitle = stringResource(R.string.outbound_api_desc),
-                    icon = Symbols.WebhookFilled,
-                    iconTint = sharingColor,
-                    position = CardPosition.BOTTOM,
-                    onClick = { navController.navigate("settings/outbound-api") }
-                )
             }
         }
 
@@ -759,19 +701,11 @@ fun ExpressiveSettingsScreen(
             val restrictedMode by com.zkcarl.zhitang.RestrictedMode.state.collectAsStateWithLifecycle()
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 SettingsItem(
-                    title = stringResource(R.string.mirror),
-                    subtitle = stringResource(R.string.settings_mirror_desc),
-                    icon = Symbols.Devices,
-                    iconTint = advancedColor,
-                    position = CardPosition.TOP,
-                    onClick = { navController.navigate("settings/mirror") }
-                )
-                SettingsItem(
                     title = stringResource(R.string.debug_logs),
                     subtitle = stringResource(R.string.debug_logs_desc),
                     icon = Symbols.BugReport,
                     iconTint = advancedColor,
-                    position = CardPosition.MIDDLE,
+                    position = CardPosition.TOP,
                     onClick = { navController.navigate("settings/debug") }
                 )
                 SettingsItem(
@@ -1724,7 +1658,7 @@ private fun ConfirmActionDialog(
  * LIBRE2/LIBRE3 kind and additionally drop any sensor claimed by a managed
  * Kotlin BLE driver.
  */
-private fun hasActiveLibreSensorForLibreView(): Boolean = runCatching {
+internal fun hasActiveLibreSensorForLibreView(): Boolean = runCatching {
     Natives.activeSensors()?.filterNotNull().orEmpty().any { sensorId ->
         // Owned by a Kotlin BLE driver (Ottai, MQ, iCan, AiDex, Anytime, Sibionics) -> not Libre.
         val managed = runCatching { ManagedSensorRuntime.resolveDriver(sensorId) }.getOrNull()
@@ -1737,7 +1671,7 @@ private fun hasActiveLibreSensorForLibreView(): Boolean = runCatching {
 }.getOrDefault(false)
 
 /** True when a currently active sensor is a Dexcom. */
-private fun hasActiveDexcomSensor(): Boolean = runCatching {
+internal fun hasActiveDexcomSensor(): Boolean = runCatching {
     Natives.activeSensors()?.filterNotNull().orEmpty().any { sensorId ->
         SensorSourceResolver.resolveSensorKind(sensorId, SensorSourceResolver.SENSOR_KIND_UNKNOWN) ==
             SensorSourceResolver.SENSOR_KIND_DEXCOM

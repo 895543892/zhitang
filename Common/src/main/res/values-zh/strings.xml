@@ -259,7 +259,7 @@
 <string name="invalidport">" 无效端口号"</string>
 <string name="newsecret">"新 api_secret: "</string>
 <string name="newport">"新端口 ="</string>
-<string name="webserver">网络服务器</string>
+<string name="webserver">知糖本地 API</string>
 <string name="treatments">同步记录条目</string>
 <string name="android13">安卓</string>
     <string name="wentwrong">出了些问题</string>
@@ -3187,9 +3187,9 @@
     <string name="webserver_endpoint_current">当前</string>
     <string name="webserver_endpoint_entries">条目</string>
     <string name="webserver_endpoint_report">报告</string>
-    <string name="webserver_help_endpoints">兼容 Nightscout 的端点直接由此手机提供。</string>
+    <string name="webserver_help_endpoints">为知糖客户端（手表、小组件、自有应用）提供的 Pebble 风格血糖端点。不用于 xDrip+ 或第三方 Nightscout 客户端。</string>
     <string name="webserver_help_paths">基础 URL 提供 api/v1/entries/current、api/v1/entries 和 x/report 路径。</string>
-    <string name="webserver_help_local">“仅本地”仅用于同一设备上的回环测试；局域网使用时请关闭。</string>
+    <string name="webserver_help_local">建议默认保持「仅本地」。需要局域网访问时再关闭，并设置 API 密钥；超出回环访问时优先使用 HTTPS。</string>
     <string name="webserver_help_ssl">启用 SSL 后应用会生成自己的证书；如有 CA 颁发的证书，请改为导入。</string>
     <string name="qr_code">二维码</string>
     <string name="chart_jump_to_date">跳转到日期</string>
@@ -3305,9 +3305,18 @@
     <string name="settings_phone_apps_none">未发送给任何应用</string>
     <string name="settings_app_name_patched_libre">修改版 Libre</string>
     <string name="settings_mirror_desc">在你的设备之间发送或接收读数</string>
-    <string name="settings_webserver_desc">本机上的 Nightscout API</string>
+    <string name="settings_webserver_desc">供知糖客户端（手表、配套应用）使用的本机血糖 API。对局域网或非本机访问请先设置 API 密钥。</string>
+    <string name="share_and_follow_title">共享与跟随</string>
+    <string name="share_and_follow_desc">外发上传、本地 API 与跟随来源</string>
+    <string name="share_and_follow_outbound_tab">外发</string>
+    <string name="share_and_follow_follow_tab">跟随</string>
+    <string name="libreview_hub_desc">与 Abbott LibreView 同步上传</string>
+    <string name="settings_sensor_policy_section">传感器</string>
+    <string name="webserver_expose_insecure_warning">已在网络上暴露且未启用 HTTPS。请开启 SSL 或保持「仅本地」。</string>
+    <string name="webserver_localonly_forced_no_secret">未设置 API 密钥前将保持「仅本地」。</string>
+    <string name="webserver_localonly_blocked_no_secret">允许局域网访问前请先设置 API 密钥。</string>
     <string name="settings_sensor_connection_title">连接与切换</string>
-    <string name="settings_sensor_connection_desc">传感器切换、蓝牙优先级和自动连接</string>
+    <string name="settings_sensor_connection_desc">传感器策略与蓝牙连接（切换、优先级、自动连接）</string>
     <string name="settings_mq_account_desc">MQ 传感器的账号、服务器和同步</string>
     <string name="settings_ottai_desc">账号访问与传感器设置</string>
     <string name="settings_export_title">导出</string>

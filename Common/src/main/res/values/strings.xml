@@ -273,7 +273,7 @@
 <string name="invalidport">" invalid port number"</string>
 <string name="newsecret">"new api_secret: "</string>
 <string name="newport">"new port ="</string>
-<string name="webserver">Web server</string>
+<string name="webserver">Zhitang local API</string>
 <string name="treatments">Give Amounts</string>
 <string name="android13">Android</string>
     <string name="wentwrong">Something went wrong</string>
@@ -3462,9 +3462,9 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="webserver_endpoint_current">Current</string>
     <string name="webserver_endpoint_entries">Entries</string>
     <string name="webserver_endpoint_report">Report</string>
-    <string name="webserver_help_endpoints">Nightscout-compatible endpoints are served directly from this phone.</string>
+    <string name="webserver_help_endpoints">Pebble-style glucose endpoints for Zhitang clients (watch, widgets, your own apps). Not for xDrip+ or third-party Nightscout clients.</string>
     <string name="webserver_help_paths">Base URL exposes api/v1/entries/current, api/v1/entries, and x/report paths.</string>
-    <string name="webserver_help_local">Use Local only for same-device loopback testing. Disable it for LAN.</string>
+    <string name="webserver_help_local">Keep Local only unless you intend LAN access. With Local off, set an API secret; prefer HTTPS when exposing beyond loopback.</string>
     <string name="webserver_help_ssl">With Use SSL on, the app writes its own certificate. Import one instead if you have a CA-issued certificate.</string>
     <string name="qr_code">QR code</string>
     <string name="chart_jump_to_date">Jump to date</string>
@@ -3556,9 +3556,18 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="settings_phone_apps_none">Not sending to any app</string>
     <string name="settings_app_name_patched_libre">Patched Libre</string>
     <string name="settings_mirror_desc">Send or receive readings between your devices</string>
-    <string name="settings_webserver_desc">Nightscout API on this phone</string>
+    <string name="settings_webserver_desc">Local glucose API for Zhitang clients (watch and companion apps). Set an API secret before exposing beyond this device.</string>
+    <string name="share_and_follow_title">Share and follow</string>
+    <string name="share_and_follow_desc">Outbound uploads, local API, and follower sources</string>
+    <string name="share_and_follow_outbound_tab">Outbound</string>
+    <string name="share_and_follow_follow_tab">Follow</string>
+    <string name="libreview_hub_desc">Upload and sync with Abbott LibreView</string>
+    <string name="settings_sensor_policy_section">Sensor</string>
+    <string name="webserver_expose_insecure_warning">Exposed on the network without HTTPS. Enable SSL or keep Local only.</string>
+    <string name="webserver_localonly_forced_no_secret">Local only is required until you set an API secret.</string>
+    <string name="webserver_localonly_blocked_no_secret">Set an API secret before allowing LAN access.</string>
     <string name="settings_sensor_connection_title">Connection and handover</string>
-    <string name="settings_sensor_connection_desc">Sensor handover, Bluetooth priority and auto-connect</string>
+    <string name="settings_sensor_connection_desc">Sensor policy and Bluetooth link (handover, priority, auto-connect)</string>
     <string name="settings_mq_account_desc">Account, server and sync for MQ sensors</string>
     <string name="settings_ottai_desc">Account access and sensor setup</string>
     <string name="settings_export_title">Export</string>

@@ -32,9 +32,8 @@ import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 /**
- * How the phone holds on to a sensor: handing over to the next one when the current one
- * ends, and two Bluetooth tweaks. All three are worth having but rarely touched, so they
- * live one level below the Settings tab rather than on it.
+ * Two modules on one screen: sensor policy (handover, ignore expiry) and the BLE link
+ * (turbo scan priority, auto-connect). Both are advanced and rarely changed.
  */
 @Composable
 fun SensorConnectionSettingsScreen(navController: NavController) {
@@ -73,6 +72,9 @@ fun SensorConnectionSettingsScreen(navController: NavController) {
                 .padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp)
         ) {
+            item(key = "sensor_policy_label") {
+                SectionLabel(stringResource(R.string.settings_sensor_policy_section))
+            }
             item(key = "handover") {
                 val handoverColor = MaterialTheme.colorScheme.primary
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

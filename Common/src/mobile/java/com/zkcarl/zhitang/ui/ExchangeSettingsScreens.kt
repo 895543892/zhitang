@@ -1361,9 +1361,21 @@ fun WebServerSettingsScreen(navController: NavController) {
                     title = stringResource(R.string.active),
                     subtitle = if (active) stringResource(R.string.webserver_running) else stringResource(R.string.webserver_paused),
                     checked = active,
-                    onCheckedChange = {
-                        active = it
-                        Natives.setusexdripwebserver(it)
+                    onCheckedChange = { enabling ->
+                        if (enabling) {
+                            val secretBlank = apiSecret.trim().isEmpty()
+                            if (secretBlank && !localOnly) {
+                                localOnly = true
+                                Natives.setXdripServerLocal(true)
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.webserver_localonly_forced_no_secret),
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        }
+                        active = enabling
+                        Natives.setusexdripwebserver(enabling)
                     },
                     icon = Symbols.Language
                 )
@@ -1412,18 +1424,31 @@ fun WebServerSettingsScreen(navController: NavController) {
                         .alpha(childAlpha),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
+                    val localOnlySubtitle = when {
+                        childEnabled && !localOnly && !sslEnabled ->
+                            stringResource(R.string.webserver_expose_insecure_warning)
+                        else -> stringResource(R.string.webserver_local_only_desc)
+                    }
                     SettingsSwitchItem(
                         title = stringResource(R.string.localonly),
                         searchAnchor = SettingsSearchAnchors.forRow(R.string.localonly),
-                        subtitle = stringResource(R.string.webserver_local_only_desc),
+                        subtitle = localOnlySubtitle,
                         checked = localOnly,
                         icon = Symbols.Devices,
                         iconTint = MaterialTheme.colorScheme.secondary,
                         position = CardPosition.TOP,
                         enabled = childEnabled,
-                        onCheckedChange = {
-                            localOnly = it
-                            Natives.setXdripServerLocal(it)
+                        onCheckedChange = { wantLocalOnly ->
+                            if (!wantLocalOnly && apiSecret.trim().isEmpty()) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.webserver_localonly_blocked_no_secret),
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                                return@SettingsSwitchItem
+                            }
+                            localOnly = wantLocalOnly
+                            Natives.setXdripServerLocal(wantLocalOnly)
                         }
                     )
 

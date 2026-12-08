@@ -1371,6 +1371,7 @@ private fun NavGraphBuilder.appDestinations(
     gatedComposable("settings/weartransport") { WatchSettingsScreen(navController) }
     gatedComposable("settings/watch/wearos-config") { WearOsConfigScreen(navController) }
     gatedComposable("settings/watch/garmin-status") { GarminStatusScreen(navController) }
+    gatedComposable("settings/share-and-follow") { ShareAndFollowSettingsScreen(navController) }
     gatedComposable("settings/webserver") { WebServerSettingsScreen(navController) }
     gatedComposable("settings/notification-display") {
         NotificationSettingsScreen(navController, dashboardViewModel)

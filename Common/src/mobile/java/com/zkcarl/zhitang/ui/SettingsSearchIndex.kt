@@ -280,12 +280,13 @@ internal object SettingsSearchIndex {
     private val FLOATING = DISPLAY + R.string.floatglucose
     private val LOCK_SCREEN = DISPLAY + R.string.settings_lock_screen_title
     private val SHARING = listOf(R.string.settings_section_sharing)
+    private val SHARE_AND_FOLLOW = SHARING + R.string.share_and_follow_title
     private val PHONE_APPS = SHARING + R.string.settings_phone_apps_title
-    private val NIGHTSCOUT = SHARING + R.string.nightscout_settings_title
-    private val LIBREVIEW = SHARING + R.string.libreview_config
-    private val MIRROR = SHARING + R.string.mirror
+    private val NIGHTSCOUT = SHARE_AND_FOLLOW + R.string.nightscout_settings_title
+    private val LIBREVIEW = SHARE_AND_FOLLOW + R.string.libreview_config
+    private val MIRROR = SHARE_AND_FOLLOW + R.string.mirror
     private val CLONE_NETWORK = MIRROR + R.string.clone_network_settings
-    private val WEB_SERVER = SHARING + R.string.webserver
+    private val WEB_SERVER = SHARE_AND_FOLLOW + R.string.webserver
     private val DEVICES = listOf(R.string.settings_section_devices)
     private val WATCH = DEVICES + R.string.watches
     private val BACKUP = listOf(R.string.settings_section_backup)
@@ -584,7 +585,9 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry(R.string.settings_app_trend_title, PHONE_APPS, Symbols.TrendingUp, T,
             route("settings/phone-apps"), keywords = listOf(R.string.settings_app_trend_desc),
             condition = SettingsSearchCondition.APP_TREND, anchor = SettingsSearchAnchors.APP_TREND),
-        SettingsSearchEntry(R.string.nightscout_settings_title, listOf(R.string.settings_section_core), Symbols.CloudUpload, T, route("settings/nightscout"),
+        SettingsSearchEntry(R.string.share_and_follow_title, SHARING, Symbols.HubFilled, T, route("settings/share-and-follow"),
+            keywords = listOf(R.string.share_and_follow_desc), terms = listOf("Nightscout", "mirror", "follower", "upload")),
+        SettingsSearchEntry(R.string.nightscout_settings_title, SHARE_AND_FOLLOW, Symbols.CloudUpload, T, route("settings/nightscout"),
             keywords = listOf(R.string.nightscout_desc)),
         SettingsSearchEntry(R.string.nightscout_send_log_title, NIGHTSCOUT, Symbols.History, T,
             route("settings/nightscout/send-log"), keywords = listOf(R.string.nightscout_send_log_desc),
@@ -613,8 +616,8 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry(R.string.nightscout_use_v3_api, NIGHTSCOUT, Symbols.ApiFilled, T,
             route("settings/nightscout"), terms = listOf("API", "JWT"), condition = SettingsSearchCondition.NIGHTSCOUT_UPLOAD,
             anchor = SettingsSearchAnchors.NIGHTSCOUT_V3),
-        SettingsSearchEntry(R.string.libreview_config, SHARING, Symbols.Cloud, T, route("settings/libreview"),
-            keywords = listOf(R.string.libreview_desc), terms = listOf("Abbott"),
+        SettingsSearchEntry(R.string.libreview_config, SHARE_AND_FOLLOW, Symbols.Cloud, T, route("settings/libreview"),
+            keywords = listOf(R.string.libreview_desc, R.string.libreview_hub_desc), terms = listOf("Abbott"),
             condition = SettingsSearchCondition.LIBREVIEW),
         SettingsSearchEntry(R.string.libreview_russia, LIBREVIEW, Symbols.PublicFilled, T, route("settings/libreview"),
             condition = SettingsSearchCondition.LIBREVIEW, anchor = row(R.string.libreview_russia)),
@@ -627,14 +630,16 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry(R.string.libreview_official_end, SHARING + R.string.libreview_config, Symbols.EventBusyFilled, T,
             route("settings/libreview"), condition = SettingsSearchCondition.LIBREVIEW,
             anchor = SettingsSearchAnchors.LIBREVIEW_OFFICIAL_END),
-        SettingsSearchEntry(R.string.dexcom_share_title, SHARING, Symbols.CloudUpload, T, route("settings/dexcom-share"),
+        SettingsSearchEntry(R.string.dexcom_share_title, SHARE_AND_FOLLOW, Symbols.CloudUpload, T, route("settings/dexcom-share"),
             keywords = listOf(R.string.dexcom_share_desc), condition = SettingsSearchCondition.DEXCOM_SHARE),
-        SettingsSearchEntry(R.string.mq_account_title, SHARING, Symbols.AccountCircleFilled, T, route("settings/mq-account"),
+        SettingsSearchEntry(R.string.mq_account_title, SHARE_AND_FOLLOW, Symbols.AccountCircleFilled, T, route("settings/mq-account"),
             keywords = listOf(R.string.settings_mq_account_desc), terms = listOf("Glutec"),
             condition = SettingsSearchCondition.MQ_ACCOUNT),
+        SettingsSearchEntry(R.string.mq_follower_settings_title, SHARE_AND_FOLLOW, Symbols.PersonAddFilled, T,
+            route("settings/mq-follower"), keywords = listOf(R.string.mq_follower_settings_subtitle), terms = listOf("Glutec", "follower")),
         SettingsSearchEntry(R.string.ottai_setup_title, SHARING, Symbols.SensorsFilled, T, route("settings/ottai"),
             keywords = listOf(R.string.settings_ottai_desc), condition = SettingsSearchCondition.OTTAI),
-        SettingsSearchEntry(R.string.mirror, SHARING, Symbols.Devices, T, route("settings/mirror"),
+        SettingsSearchEntry(R.string.mirror, SHARE_AND_FOLLOW, Symbols.Devices, T, route("settings/mirror"),
             keywords = listOf(R.string.settings_mirror_desc, R.string.mirror_send_data, R.string.mirror_receive_data),
             terms = listOf("clone", "follower", "QR")),
         SettingsSearchEntry(R.string.mirror_background_liveness, MIRROR, Symbols.BatterySaverFilled, T,
@@ -658,15 +663,15 @@ internal object SettingsSearchIndex {
             anchor = row(R.string.verify_rendezvous_certificate), otherwise = row(R.string.use_custom_rendezvous_server)),
         SettingsSearchEntry(R.string.use_custom_turn_server, CLONE_NETWORK, Symbols.CloudQueueFilled, T,
             route("settings/turnserver"), terms = listOf("TURN"), anchor = row(R.string.use_custom_turn_server)),
-        SettingsSearchEntry(R.string.webserver, SHARING, Symbols.Dns, T, route("settings/webserver"),
-            keywords = listOf(R.string.settings_webserver_desc), terms = listOf("HTTP", "HTTPS", "17580")),
+        SettingsSearchEntry(R.string.webserver, SHARE_AND_FOLLOW, Symbols.Dns, T, route("settings/webserver"),
+            keywords = listOf(R.string.settings_webserver_desc), terms = listOf("HTTP", "HTTPS", "17580", "local API")),
         SettingsSearchEntry(R.string.localonly, WEB_SERVER, Symbols.Devices, T, route("settings/webserver"),
             anchor = row(R.string.localonly)),
         SettingsSearchEntry(R.string.port, WEB_SERVER, Symbols.SettingsEthernetFilled, T, route("settings/webserver"),
             terms = listOf("17580"), anchor = row(R.string.port)),
         SettingsSearchEntry(R.string.usessl, WEB_SERVER, Symbols.Lock, T, route("settings/webserver"),
             terms = listOf("HTTPS", "TLS", "certificate"), anchor = row(R.string.usessl)),
-        SettingsSearchEntry(R.string.outbound_api_title, SHARING, Symbols.WebhookFilled, T, route("settings/outbound-api"),
+        SettingsSearchEntry(R.string.outbound_api_title, SHARE_AND_FOLLOW, Symbols.WebhookFilled, T, route("settings/outbound-api"),
             keywords = listOf(R.string.outbound_api_desc), terms = listOf("Telegram", "Slack", "webhook", "SMS")),
 
         // Devices

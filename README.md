@@ -46,6 +46,17 @@ scripts/gen-dev-keystore.sh
 
 产物：`Common/build/outputs/apk/mobile/release/知糖-<version>.apk`
 
+## 本地 API（Web 服务）
+
+设置中的 **知糖本地 API** 在本机提供 Pebble 风格血糖 HTTP 端点，供手表、小组件或自有客户端拉取读数；**不是** xDrip+ 或通用 Nightscout 互通。
+
+| 建议 | 说明 |
+|---|---|
+| 默认「仅本地」 | 仅 `127.0.0.1` / 本机回环；最安全，适合同设备客户端。 |
+| 局域网访问 | 关闭「仅本地」前请设置 **API 密钥**（URL 路径前缀）；未设密钥时应用会强制保持仅本地。 |
+| HTTPS | 暴露到局域网或更广网络时优先开启 SSL；可自签或导入 `privkey.pem` / `fullchain.pem`。 |
+| 明文 HTTP | 应用全局禁止随意明文（`network_security_config`）；仅 `localhost` / `127.0.0.1` 等显式例外。Nightscout / 外发 URL 请用 **HTTPS**；`http://` 局域网地址将无法连接。 |
+
 ## 桌面悬浮窗
 
 见 `desktop-float/README.md`。
