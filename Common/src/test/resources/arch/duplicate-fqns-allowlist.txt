@@ -50,8 +50,7 @@
 #   ProGuard keep rule is involved any more since the Class.forName lookup went in #443.
 #   Known gap, not addressed here: nothing checks a manifest's android:name against the
 #   source sets, so a one-sided rename would compile and fail only at runtime. A real gate
-#   needs the variant's authoritative source-set list (build.gradle adds src/dex,
-#   src/libre3, src/mobileSi and others) rather than a hardcoded one; a naive check already
+#   needs the variant's authoritative source-set list rather than a hardcoded one; a naive check already
 #   reports false positives for UnifiedScanActivity and the wear Chart*DataSourceServices.
 #   com.zkcarl.zhitang.glucosecomplication.ColorConfig (category S): the phone copy was a
 #   five-line shell and the only shared caller is the complications button, which is
@@ -93,6 +92,15 @@
 #   ui.AlarmActivity stays.
 #   Pinned by SpecificCompositionRootTests.theShimDeclaresOnlyRegisterBridges, because
 #   BridgeRegistrationTest covers what the shim registers and not what the class declares.
+#   com.zkcarl.zhitang.GlucoseDraw, PhotoScan, QRmake, StatusIcon: already compiled as
+#   phone/watch pairs (phone copy in src/mobileSi or src/mobileSiGoogle, watch copy in
+#   src/wear or src/wearSi). NoDuplicateFqnTest only walks src/mobile and src/wear, so
+#   the pairs stayed invisible until those files moved into the flavour trees. Package
+#   names stay as they are.
+com.zkcarl.zhitang.GlucoseDraw
 com.zkcarl.zhitang.Meal
+com.zkcarl.zhitang.PhotoScan
+com.zkcarl.zhitang.QRmake
 com.zkcarl.zhitang.Specific
+com.zkcarl.zhitang.StatusIcon
 com.zkcarl.zhitang.ui.AlarmActivity

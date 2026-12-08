@@ -1,0 +1,1 @@
+# Pure chart / glucose model types — keep public API for the app module.

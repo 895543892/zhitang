@@ -1,8 +1,10 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.chart.ChartPointModel
+import com.zkcarl.zhitang.chart.firstIndexAfter
+import com.zkcarl.zhitang.chart.firstIndexAtOrAfter
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.zkcarl.zhitang.chart.ChartPointModel
 
 /**
  * The draw path walks only the stretch of a run under the viewport. These pin

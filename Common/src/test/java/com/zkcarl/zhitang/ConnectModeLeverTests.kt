@@ -125,7 +125,7 @@ class ConnectModeLeverTests {
         // can reach the sensor; only a timed-out attempt that never connected does.
         val text = File(
             repoRoot(),
-            "Common/src/libre3/java/com/zkcarl/zhitang/Libre3GattCallback.java",
+            "Common/src/main/java/com/zkcarl/zhitang/Libre3GattCallback.java",
         ).readText().replace(Regex("\\s+"), " ")
         assertTrue(
             "the Libre 3 override must start from the application-wide setting",

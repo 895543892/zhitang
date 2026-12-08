@@ -7,7 +7,7 @@ import subprocess, tempfile
 
 root = Path(__file__).resolve().parents[1]
 source = (root / 'Common/src/main/java/com/zkcarl/zhitang/SuperGattCallback.java').read_text()
-libre = (root / 'Common/src/libre3/java/com/zkcarl/zhitang/Libre3GattCallback.java').read_text()
+libre = (root / 'Common/src/main/java/com/zkcarl/zhitang/Libre3GattCallback.java').read_text()
 ng = 'closeGattTransport()' in source
 assert 'watchConnectionAttempt(bluetoothGatt);\n        bluetoothGatt.connect();' in libre, 'existing-GATT reconnect must rearm the deadline'
 

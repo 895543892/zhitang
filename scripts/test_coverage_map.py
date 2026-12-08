@@ -15,16 +15,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_ROOTS = [
     "Common/src/main/java",
     "Common/src/mobile/java",
-    "Common/src/mobileSi/java",
     "Common/src/mobileNosi/java",
-    "Common/src/mobileSiGoogle/java",
     "Common/src/mobileSiNogoogle/java",
     "Common/src/nosi/java",
-    "Common/src/dex/java",
-    "Common/src/libre3/java",
     "Common/src/libreOld/java",
     "Common/src/wear/java",
-    "Common/src/wearSi/java",
 ]
 
 TEST_ROOTS = ["Common/src/test/java", "Common/src/testMobile/java"]

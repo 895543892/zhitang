@@ -1,5 +1,8 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.chart.coerceChartYToDrawableRange
+import com.zkcarl.zhitang.chart.previewCenterTimeContainingViewport
+import com.zkcarl.zhitang.chart.previewCenterTimeForWindowEnd
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

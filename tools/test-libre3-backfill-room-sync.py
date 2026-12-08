@@ -7,7 +7,7 @@ from pathlib import Path
 import re, subprocess, tempfile
 
 root = Path(__file__).resolve().parents[1]
-libre = (root / 'Common/src/libre3/java/com/zkcarl/zhitang/Libre3GattCallback.java').read_text()
+libre = (root / 'Common/src/main/java/com/zkcarl/zhitang/Libre3GattCallback.java').read_text()
 
 def method(text, signature):
     start = text.index(signature)
