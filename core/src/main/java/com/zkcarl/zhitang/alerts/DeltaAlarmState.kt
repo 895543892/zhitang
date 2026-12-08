@@ -37,7 +37,7 @@ import com.zkcarl.zhitang.GlucoseDelta
  * calibration-only display changes cannot inflate the counter. It fires once per steep run and
  * re-arms only when the run breaks; repeat nagging is left to the shared snooze / retry machinery.
  */
-internal class DeltaAlarmState(private val falling: Boolean) {
+class DeltaAlarmState(private val falling: Boolean) {
     private companion object {
         // Sentinel for "no reading ingested yet"; real reading timestamps are positive epoch millis.
         const val NO_READING = -1L

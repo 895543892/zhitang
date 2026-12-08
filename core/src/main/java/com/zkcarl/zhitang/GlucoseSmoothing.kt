@@ -2,38 +2,14 @@ package com.zkcarl.zhitang
 
 /**
  * The chart smoothing pipeline, shared by the phone and the watch.
- *
- * This lived in the phone's chart file, so the watch drew whatever the store
- * held and the user's smoothing setting simply did not exist there — the same
- * sensor produced a smooth curve on the phone and a noisy one on the wrist.
- *
- * Three steps, in order, matching what [DataSmoothing]'s settings describe:
- *  1. split the series wherever the data has a real hole or changes sensor, so
- *     nothing is averaged across a gap;
- *  2. run a centred mean in complete windows and a local linear fit where a
- *     segment boundary clips the window, both lanes independently;
- *  3. optionally collapse each segment into one reading per interval.
- *
- * It is generic over the point type because the phone's chart carries a richer
- * one (a formatted time, a sensor serial) than the watch's, and neither wants
- * to allocate a conversion of the whole horizon to call this.
  */
 object GlucoseSmoothing {
 
-    /** Below this many points a window cannot say anything useful. */
     private const val MIN_POINTS = 3
-
-    /** A value at or under this is a hole, not a reading, and never averaged. */
     private const val MIN_VALID_VALUE = 0.1f
+    private const val MAX_CHUNK_INTERVAL_MINUTES = 5
+    private val allowedSmoothingMinutes = intArrayOf(0, 2, 3, 4, 5, 7, 10, 13)
 
-    /**
-     * Smooths [points] (ascending by timestamp) per [DataSmoothing]'s settings.
-     *
-     * @param withValues rebuilds a point carrying new auto and raw values.
-     * @param nowMillis  the boundary for the still-open collapse bucket, which
-     *                   is left uncollapsed so the newest reading keeps its own
-     *                   timestamp instead of jumping to a bucket edge.
-     */
     fun <T> smooth(
         points: List<T>,
         smoothingMinutes: Int,
@@ -42,6 +18,7 @@ object GlucoseSmoothing {
         value: (T) -> Float,
         rawValue: (T) -> Float,
         sensorSerial: (T) -> String? = { null },
+        sameSensor: (String?, String?) -> Boolean = { a, b -> a.equals(b, ignoreCase = false) },
         withValues: (T, Float, Float) -> T,
         nowMillis: Long = System.currentTimeMillis(),
         gapThresholdMs: Long = GlucoseChartGap.THRESHOLD_MS,
@@ -49,15 +26,11 @@ object GlucoseSmoothing {
         if (smoothingMinutes <= 0 || points.size < MIN_POINTS) return points
         return smooth(
             points, smoothingMinutes,
-            if (collapseIntoChunks) DataSmoothing.collapseIntervalMinutes(smoothingMinutes) else 0,
-            timestamp, value, rawValue, sensorSerial, withValues, nowMillis, gapThresholdMs
+            if (collapseIntoChunks) collapseIntervalMinutes(smoothingMinutes) else 0,
+            timestamp, value, rawValue, sensorSerial, sameSensor, withValues, nowMillis, gapThresholdMs
         )
     }
 
-    /**
-     * As above with the two steps apart: [smoothingMinutes] 0 leaves the values as measured,
-     * [collapseMinutes] 0 keeps every reading, and either works without the other.
-     */
     fun <T> smooth(
         points: List<T>,
         smoothingMinutes: Int,
@@ -66,6 +39,7 @@ object GlucoseSmoothing {
         value: (T) -> Float,
         rawValue: (T) -> Float,
         sensorSerial: (T) -> String? = { null },
+        sameSensor: (String?, String?) -> Boolean = { a, b -> a.equals(b, ignoreCase = false) },
         withValues: (T, Float, Float) -> T,
         nowMillis: Long = System.currentTimeMillis(),
         gapThresholdMs: Long = GlucoseChartGap.THRESHOLD_MS,
@@ -76,7 +50,7 @@ object GlucoseSmoothing {
 
         val result = ArrayList<T>(points.size)
 
-        splitSegments(points, timestamp, sensorSerial, gapThresholdMs).forEach { segment ->
+        splitSegments(points, timestamp, sensorSerial, sameSensor, gapThresholdMs).forEach { segment ->
             val smoothed = if (halfWindowMs <= 0L || segment.size < MIN_POINTS) {
                 segment
             } else {
@@ -95,14 +69,11 @@ object GlucoseSmoothing {
         return result
     }
 
-    /**
-     * Breaks a series wherever a real hole or a sensor change means the points
-     * on either side do not describe one continuous trace.
-     */
     fun <T> splitSegments(
         points: List<T>,
         timestamp: (T) -> Long,
         sensorSerial: (T) -> String? = { null },
+        sameSensor: (String?, String?) -> Boolean = { a, b -> a.equals(b, ignoreCase = false) },
         gapThresholdMs: Long = GlucoseChartGap.THRESHOLD_MS,
     ): List<List<T>> {
         if (points.isEmpty()) return emptyList()
@@ -113,7 +84,7 @@ object GlucoseSmoothing {
 
         points.forEach { point ->
             val serial = sensorSerial(point)
-            val sensorChanged = current.isNotEmpty() && sensorChanged(lastSerial, serial)
+            val sensorChanged = current.isNotEmpty() && sensorsDiffer(lastSerial, serial, sameSensor)
             val gapExceeded = current.isNotEmpty() &&
                 lastTimestamp != Long.MIN_VALUE &&
                 (timestamp(point) - lastTimestamp) > gapThresholdMs
@@ -129,16 +100,7 @@ object GlucoseSmoothing {
         return segments
     }
 
-    /**
-     * Time-window smoother shared with [DataSmoothing]. Complete interior
-     * windows keep the centred mean. At a segment boundary, where that window
-     * is necessarily one-sided, a degree-1 local regression is evaluated at
-     * the point's own timestamp so linear movement is not shifted in time.
-     *
-     * Invalid samples do not contribute and an invalid point stays invalid.
-     * Degenerate timestamps fall back to the same mean used by the old filter.
-     */
-    internal fun <T> smoothLane(
+    fun <T> smoothLane(
         points: List<T>,
         halfWindowMs: Long,
         timestamp: (T) -> Long,
@@ -196,18 +158,6 @@ object GlucoseSmoothing {
         return result
     }
 
-    /**
-     * Two distinct timestamps are intentionally sufficient. A 5-minute sensor
-     * often has only two samples at the edge of a 10/13-minute window; using
-     * their mean would reintroduce the phase lag this estimator removes. With
-     * only two samples the fit leaves the endpoint unchanged, while larger
-     * boundary windows still provide denoising.
-     *
-     * Clamping is deliberately conservative: an exact linear trace evaluated
-     * at an observed timestamp already lands on that sample. A fit outside the
-     * window's measured range therefore reflects noise or curvature, and must
-     * not invent a new glucose extreme.
-     */
     private fun <T> boundaryLinearEstimate(
         points: List<T>,
         windowStart: Int,
@@ -253,17 +203,6 @@ object GlucoseSmoothing {
         }
     }
 
-    /**
-     * Keeps the last reading of each completed interval. The bucket [nowMillis]
-     * falls in is still filling, so it is left alone rather than represented by
-     * a reading that will be superseded a minute later.
-     *
-     * A lane need not be present on every reading -- Libre's History lane is one
-     * value per 15 minutes -- so when the last reading lacks a lane, the bucket's
-     * newest reading that has it is kept too, at its own time. Moving the value
-     * onto the last reading instead would shift it by up to a bucket and could
-     * stretch two neighbouring History values past the chart's gap limit.
-     */
     private fun <T> collapse(
         points: List<T>,
         intervalMinutes: Int,
@@ -312,11 +251,22 @@ object GlucoseSmoothing {
 
     private fun isValid(value: Float): Boolean = value.isFinite() && value >= MIN_VALID_VALUE
 
-    private fun sensorChanged(previous: String?, current: String?): Boolean {
+    /** Matches [DataSmoothing.collapseIntervalMinutes] without an Android dependency. */
+    private fun collapseIntervalMinutes(smoothingMinutes: Int): Int {
+        val sanitized = if (allowedSmoothingMinutes.contains(smoothingMinutes)) smoothingMinutes else 0
+        if (sanitized <= 0) return 0
+        return minOf(sanitized, MAX_CHUNK_INTERVAL_MINUTES)
+    }
+
+    private fun sensorsDiffer(
+        previous: String?,
+        current: String?,
+        sameSensor: (String?, String?) -> Boolean,
+    ): Boolean {
         val a = previous?.trim()?.takeIf { it.isNotEmpty() }
         val b = current?.trim()?.takeIf { it.isNotEmpty() }
         if (a == null && b == null) return false
         if (a == null || b == null) return true
-        return !SensorIdentity.matches(a, b)
+        return !sameSensor(a, b)
     }
 }

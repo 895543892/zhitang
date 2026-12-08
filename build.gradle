@@ -5,7 +5,12 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose' version '2.4.10' apply false
 }
 
-
+// Shared by :Common / :core / :drivers / :ui. Compose 1.13 needs API 37.1.
+ext {
+    COMPILESDK = 37
+    COMPILESDK_MINOR = 1
+    TARGETSDK = 36
+}
 
 tasks.register('clean', Delete) {
     delete rootProject.layout.buildDirectory

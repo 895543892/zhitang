@@ -20,6 +20,7 @@ object NotificationChartModelSource {
             points, minutes, collapseMinutes,
             timestamp = { it.timestamp }, value = { it.value }, rawValue = { it.rawValue },
             sensorSerial = { it.sensorSerial },
+            sameSensor = SensorIdentity::matches,
             withValues = { source, auto, raw ->
                 GlucosePoint(source.timestamp, auto, raw).also {
                     it.sensorSerial = source.sensorSerial

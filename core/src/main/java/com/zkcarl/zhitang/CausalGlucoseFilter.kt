@@ -40,7 +40,7 @@ object CausalGlucoseFilter {
     private const val MIN_GLUCOSE_VARIANCE = 0.1
     private const val MIN_RATE_VARIANCE = 0.001
 
-    internal data class Params(
+    data class Params(
         /** Glucose process noise, mg/dL² per five minutes. */
         val qGlucose: Double = 1.0,
         /** Rate process noise, (mg/dL/min)² per five minutes. */
@@ -58,7 +58,7 @@ object CausalGlucoseFilter {
         val initialRateVariance: Double = 4.0,
     )
 
-    internal val DEFAULT = Params()
+    val DEFAULT = Params()
 
     internal data class Estimate(val mgdl: Double, val rateMgdlPerMin: Double)
 
@@ -144,7 +144,7 @@ object CausalGlucoseFilter {
      * [sameSource] ends one filtered stretch and starts a new one: state is not carried across a
      * change of sensor, so an imported stretch cannot pull the selected sensor's estimate.
      */
-    internal fun <T> filterLane(
+    fun <T> filterLane(
         points: List<T>,
         timestamp: (T) -> Long,
         selector: (T) -> Float,
