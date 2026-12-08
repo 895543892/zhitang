@@ -28,7 +28,7 @@ static bool ensureexportvalueclass(JNIEnv *env) {
         exportvalueclass=JNINightscoutCalibration;
         return true;
         }
-    constexpr const char calibrationclassstr[]="tk/glucodata/NightscoutCalibration";
+    constexpr const char calibrationclassstr[]="com/zkcarl/zhitang/NightscoutCalibration";
     if(jclass cl=env->FindClass(calibrationclassstr)) {
         exportvalueclass=(jclass)env->NewGlobalRef(cl);
         env->DeleteLocalRef(cl);
@@ -304,7 +304,7 @@ int mkid(char *outiter,int base,int pos) {
 	}
 
 int mkidid(char *outiter,int base,int pos) {
-	int len=sprintf(outiter,"%u%07u%016" PRIx64  ,base,pos,settings->data()->jugglucoID);
+	int len=sprintf(outiter,"%u%07u%016" PRIx64  ,base,pos,settings->data()->deviceId);
 	return len;
 	}
 
@@ -316,7 +316,7 @@ int mkididV3(char *input,int base,int pos) {
 		LOGGER("tochar failed: %s\n",std::make_error_code(ec).message().c_str());
 		}
 	outiter+=4;
-	uint16_t *id=reinterpret_cast<uint16_t *>(&settings->data()->jugglucoID);
+	uint16_t *id=reinterpret_cast<uint16_t *>(&settings->data()->deviceId);
 	outiter+=sprintf(outiter,"%04x-%04x-%04x-%04x-",id[0],id[1],id[2],id[3]);
 	memcpy(outiter,temp,sizeof(temp)-1);
 	if(auto [ptr,ec]=std::to_chars(outiter,outiter+10,pos);ec != std::errc()) {

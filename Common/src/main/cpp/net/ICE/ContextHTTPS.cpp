@@ -815,10 +815,10 @@ int main() {
   if(code==200)
       write(STDERR_FILENO,res3.data(),res3.size());
       */
-/*  auto res2=context.getRequest("example.invalid",443,"/Juggluco/download.html");
+/*  auto res2=context.getRequest("example.invalid",443,"/Zhitang/download.html");
   write(STDERR_FILENO,res2.data(),res2.size()); */
  // auto [res1,code]=context.getRequest("example.invalid",7777,"/hallo/x/stream?header&days=20");
-  auto [res1,code]=context.getRequest("example.invalid",443,"/Juggluco/download.html");
+  auto [res1,code]=context.getRequest("example.invalid",443,"/Zhitang/download.html");
   writeall("tmpfile",res1.data(),res1.size()); 
   //write(STDERR_FILENO,res1.data(),res1.size()); 
 }

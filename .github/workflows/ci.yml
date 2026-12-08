@@ -110,7 +110,7 @@ jobs:
             :Common:testWearDebugUnitTest \
             --stacktrace
 
-      # T0.3 (plan §2.3): the hard gate is the JUnit tests in Common/src/test/java/tk/glucodata/
+      # T0.3 (plan §2.3): the hard gate is the JUnit tests in Common/src/test/java/com/zkcarl/zhitang/
       # arch/ArchitectureGateTests.kt, already run above as part of the unit suites. This step is
       # report-only -- continue-on-error so a script bug can never turn a real gate red, since
       # nothing here is a real gate.

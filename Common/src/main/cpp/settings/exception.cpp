@@ -5,7 +5,7 @@
 #include "logs.hpp"
 void thrownull(JNIEnv * env,const char *message) {
 	LOGGER("nullptr %s\n",message);
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 	jclass newExcCls = env->FindClass("java/lang/NullPointerException");
 	if(newExcCls == NULL) {
 		return;

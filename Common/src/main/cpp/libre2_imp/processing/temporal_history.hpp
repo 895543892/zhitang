@@ -23,7 +23,7 @@ inline std::array<TemporalSample,31> project_reported_history(const TemporalSamp
 // Cached entries are reused by timestamp, including nonzero quality codes.
 // ffff is missing: scans may fill every slot, streams only the newest.
 // The 32-point raw window can move before completed timestamps advance.
-// JugglucoNG: until plausible_until (the end of the warm-up) a point counts only when its value
+// Zhitang: until plausible_until (the end of the warm-up) a point counts only when its value
 // before clipping lies in [minimum,maximum], as for the current reading.
 struct HistoryReportLimits {bool enabled{};std::int64_t first_elapsed{};std::uint16_t warmup{},wear=65535,plausible_until{};};
 inline std::array<PersistedHistory,31> merge_reported_history(
@@ -41,7 +41,7 @@ inline std::array<PersistedHistory,31> merge_reported_history(
         if(reused)continue;
         out[i]={0,0xffff,minute,0.f};
         if(!is_scan&&i+1<output_count)continue;
-        // JugglucoNG: the native slots are positional. In the first two minutes of a quarter hour
+        // Zhitang: the native slots are positional. In the first two minutes of a quarter hour
         // the raw window has moved on and the reported one has not, so that gave a point the
         // sample of 15 minutes later. Take the sample of the point's own minute; the oldest point
         // has then left the raw window and stays missing.
@@ -49,7 +49,7 @@ inline std::array<PersistedHistory,31> merge_reported_history(
         const auto&r=projected[index-raw_first_index];
         const auto elapsed=limits.first_elapsed+15*i;
         if(limits.enabled&&(elapsed<limits.warmup||elapsed>limits.wear)){out[i].quality=r.status|0x8000;continue;}
-        // JugglucoNG: project_reported_history raises a negative result to 0, which would be
+        // Zhitang: project_reported_history raises a negative result to 0, which would be
         // stored as a clipped low; it is no reading.
         if(!r.status&&!(r.glucose>0.f)){out[i].quality=0x8000;continue;}
         if(limits.enabled&&elapsed<limits.plausible_until&&!r.status&&

@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-import tk.glucodata.Applic;
+import com.zkcarl.zhitang.Applic;
 
 public final class BlecommLoader {
     private static final String TAG = "BlecommLoader";

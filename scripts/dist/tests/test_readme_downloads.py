@@ -15,8 +15,8 @@ spec.loader.exec_module(helper)
 
 def release(tag='1.2.4-Alpha', **changes):
     value = {'tag_name': tag, 'draft': False, 'prerelease': False, 'published_at': '2026-10-14T00:00:00Z',
-             'assets': [{'name': f'JugglucoNG-{tag}{suffix}.apk', 'size': 100, 'state': 'uploaded',
-                         'browser_download_url': f'https://github.com/{helper.REPO}/releases/download/{tag}/JugglucoNG-{tag}{suffix}.apk'}
+             'assets': [{'name': f'知糖-{tag}{suffix}.apk', 'size': 100, 'state': 'uploaded',
+                         'browser_download_url': f'https://github.com/{helper.REPO}/releases/download/{tag}/知糖-{tag}{suffix}.apk'}
                         for suffix in ['', '-dub', '-wear', '-wear-dub']]}
     return dict(value, **changes)
 
@@ -58,9 +58,9 @@ class Downloads(unittest.TestCase):
             self.assertNotIn('held back', text)
             self.assertNotIn('Auto-update channel', text)
             self.assertNotIn('download-update-channel', text)
-            self.assertIn('Download JugglucoNG 1.2.4-Alpha for Android', text)
+            self.assertIn('Download 知糖 1.2.4-Alpha for Android', text)
             self.assertIn('[![Nightly builds]', text)
-        phone = '[download-phone]: https://github.com/ctqvva/JugglucoNG/releases/download/1.2.4-Alpha/JugglucoNG-1.2.4-Alpha.apk'
+        phone = '[download-phone]: https://github.com/895543892/zhitang/releases/download/1.2.4-Alpha/知糖-1.2.4-Alpha.apk'
         self.assertIn(phone, before)
         self.assertIn(phone, after)
         self.assertEqual(before, after)
@@ -69,9 +69,9 @@ class Downloads(unittest.TestCase):
 
     def test_links_select_standard_phone_and_each_other_variant(self):
         links = helper.links(PREVIEW)
-        self.assertIn('[download-phone]: https://github.com/ctqvva/JugglucoNG/releases/download/1.2.4-Alpha/JugglucoNG-1.2.4-Alpha.apk\n', links)
+        self.assertIn('[download-phone]: https://github.com/895543892/zhitang/releases/download/1.2.4-Alpha/知糖-1.2.4-Alpha.apk\n', links)
         for key, suffix in [('wear', '-wear'), ('phone-dub', '-dub'), ('wear-dub', '-wear-dub')]:
-            self.assertIn(f'[download-{key}]: https://github.com/{helper.REPO}/releases/download/1.2.4-Alpha/JugglucoNG-1.2.4-Alpha{suffix}.apk', links)
+            self.assertIn(f'[download-{key}]: https://github.com/{helper.REPO}/releases/download/1.2.4-Alpha/知糖-1.2.4-Alpha{suffix}.apk', links)
         self.assertNotIn('download-update-channel', links)
 
     def test_draft_nightly_and_unpublished_never_generate_default_downloads(self):
@@ -156,9 +156,9 @@ class Downloads(unittest.TestCase):
                  patch.object(helper, 'ROOT', root), patch.object(helper, 'api', return_value=[[OLDER_RELEASE, newer]]):
                 helper.update(local=True)
             text = (root / 'README.md').read_text()
-            self.assertIn('Download JugglucoNG 1.2.5-Alpha for Android', text)
+            self.assertIn('Download 知糖 1.2.5-Alpha for Android', text)
             self.assertIn('download-android.svg?version=1.2.5-Alpha', text)
-            self.assertIn('/1.2.5-Alpha/JugglucoNG-1.2.5-Alpha.apk', text)
+            self.assertIn('/1.2.5-Alpha/知糖-1.2.5-Alpha.apk', text)
             version = ET.parse(root / helper.BUTTON_PATH).find('.//{http://www.w3.org/2000/svg}text[@id="download-version"]')
             self.assertEqual(version.text, 'Download 1.2.5-Alpha')
 

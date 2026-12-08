@@ -22,12 +22,42 @@ from shutil import which
 
 ROOT = Path(__file__).resolve().parents[2]
 GRADLE = ROOT / 'Common' / 'build.gradle'
-LICENSE_INTEGRITY = ROOT / 'Common' / 'src' / 'main' / 'java' / 'tk' / 'glucodata' / 'license' / 'LicenseIntegrity.kt'
+LICENSE_INTEGRITY = ROOT / 'Common' / 'src' / 'main' / 'java' / 'com' / 'zkcarl' / 'zhitang' / 'license' / 'LicenseIntegrity.kt'
 DEFAULT_KEYSTORE = ROOT / 'Common' / 'everyone.keystore'
-LAST_PUBLISHED_NAME = '1.0'
-LAST_PUBLISHED_CODE = 1033
+LAST_PUBLISHED_NAME = '1.1'
+LAST_PUBLISHED_CODE = 1034
 APP_ID = 'com.zkcarl.zhitang'
 APK_PREFIX = '知糖-'
+# Strings that must not appear in product source (de-Juggluco C-layer).
+FORBIDDEN_IDENTITY = (
+    'Juggluco',
+    'juggluco.nl',
+    'tk.glucodata',
+    'tk/glucodata',
+    'glucodata.Minute',
+    'MirrorJuggluco',
+)
+FORBIDDEN_SCAN_ROOTS = (
+    ROOT / 'Common' / 'src' / 'main',
+    ROOT / 'Common' / 'src' / 'mobile',
+    ROOT / 'Common' / 'src' / 'wear',
+)
+# Lines containing these may still mention Juggluco* for one-release import/migrate.
+FORBIDDEN_LINE_ALLOW = (
+    'JugglucoNG',
+    'Juggluco_AutoBackup_',
+    'Juggluco)_AutoBackup_',
+    'jugglucong',
+    'legacy(dirfiles,"juggluco")',
+    'dirfiles,"juggluco"',
+    'startsWith("juggluco-',
+    'startsWith("juggluco_")',
+    'startsWith("Juggluco_")',
+    'removePrefix("juggluco_")',
+    '"Juggluco"',  # bundled alert sound preference stem mapping
+    'legacy Juggluco',
+    'no juggluco.nl',
+)
 
 
 def gradle_text() -> str:
@@ -91,14 +121,47 @@ def check_signing_pin() -> None:
         )
 
 
+def check_forbidden_identity() -> None:
+    """Fail if product source still carries Juggluco/glucodata wire identity."""
+    exts = {'.java', '.kt', '.cpp', '.h', '.hpp', '.c', '.xml'}
+    hits: list[str] = []
+    for root in FORBIDDEN_SCAN_ROOTS:
+        if not root.is_dir():
+            continue
+        for path in root.rglob('*'):
+            if not path.is_file() or path.suffix.lower() not in exts:
+                continue
+            try:
+                text = path.read_text(encoding='utf-8')
+            except OSError:
+                continue
+            for lineno, line in enumerate(text.splitlines(), 1):
+                if any(allow in line for allow in FORBIDDEN_LINE_ALLOW):
+                    continue
+                for needle in FORBIDDEN_IDENTITY:
+                    if needle in line:
+                        rel = path.relative_to(ROOT)
+                        hits.append(f'{rel}:{lineno}: {needle}')
+                        break
+            if len(hits) >= 40:
+                break
+        if len(hits) >= 40:
+            break
+    if hits:
+        preview = '\n  '.join(hits[:20])
+        raise ValueError(f'forbidden identity strings still present:\n  {preview}')
+
+
 def check_source() -> None:
     source = gradle_text()
     if f'"{APP_ID}"' not in source and f"'{APP_ID}'" not in source:
         raise ValueError(f'applicationId must default to {APP_ID}')
-    if 'applicationId = project.hasProperty(\'legacyPackage\') ? "tk.glucodata.ng" : "com.zkcarl.zhitang"' not in source:
-        raise ValueError('default applicationId line changed; keep com.zkcarl.zhitang unless -PlegacyPackage')
+    if 'applicationId = "com.zkcarl.zhitang"' not in source:
+        raise ValueError('applicationId must be com.zkcarl.zhitang')
     if 'outputFileName.set("知糖-${appVersionName}${suffix}.apk")' not in source:
         raise ValueError('APK outputFileName must start with 知糖-')
+    if 'namespace = "com.zkcarl.zhitang"' not in source:
+        raise ValueError('Gradle namespace must be com.zkcarl.zhitang')
     name, code = version()
     if code < LAST_PUBLISHED_CODE:
         raise ValueError(f'versionCode {code} is below last published {LAST_PUBLISHED_CODE}')
@@ -106,6 +169,7 @@ def check_source() -> None:
         raise ValueError(
             f'versionName {name} changed from {LAST_PUBLISHED_NAME}, so versionCode must exceed {LAST_PUBLISHED_CODE}'
         )
+    check_forbidden_identity()
     check_signing_pin()
 
 
@@ -152,7 +216,7 @@ def check_apks(apk_dir: Path) -> None:
             raise ValueError(f'{apk.name} does not contain versionName {name}')
         package, apk_code = apk_package_and_code(apk)
         if package and package not in {APP_ID, f'{APP_ID}.debug', f'{APP_ID}.dub', f'{APP_ID}.dub2',
-                                       'tk.glucodata.ng', 'tk.glucodata.ng.debug'}:
+                                       'com.zkcarl.zhitang.ng', 'com.zkcarl.zhitang.ng.debug'}:
             raise ValueError(f'{apk.name} applicationId {package} is not the install identity')
         if apk_code is not None and apk_code not in {code, code + 1_000_000}:
             raise ValueError(f'{apk.name} versionCode {apk_code} does not match gradle {code}')

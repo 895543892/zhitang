@@ -191,7 +191,7 @@ static std::mutex inituploadermutex;
 static bool licenseAllowsUpload(JNIEnv *env) {
     if(env==nullptr)
         return false;
-    const jclass gate=env->FindClass("tk/glucodata/license/FeatureGate");
+    const jclass gate=env->FindClass("com/zkcarl/zhitang/license/FeatureGate");
     if(!gate) {
         env->ExceptionClear();
         return true;
@@ -224,7 +224,7 @@ bool inituploader(JNIEnv *env) {
         return false;
         }
     if(nightpostclass==nullptr) {
-        constexpr const char nightpostclassstr[]="tk/glucodata/NightPost";
+        constexpr const char nightpostclassstr[]="com/zkcarl/zhitang/NightPost";
         if(jclass cl=env->FindClass(nightpostclassstr)) {
             LOGGER("found %s\n",nightpostclassstr);
             nightpostclass=(jclass)env->NewGlobalRef(cl);
@@ -239,7 +239,7 @@ bool inituploader(JNIEnv *env) {
         nightscoutcalibrationclass=JNINightscoutCalibration;
         }
     if(nightscoutcalibrationclass==nullptr) {
-        constexpr const char calibrationclassstr[]="tk/glucodata/NightscoutCalibration";
+        constexpr const char calibrationclassstr[]="com/zkcarl/zhitang/NightscoutCalibration";
         if(jclass cl=env->FindClass(calibrationclassstr)) {
             nightscoutcalibrationclass=(jclass)env->NewGlobalRef(cl);
             env->DeleteLocalRef(cl);

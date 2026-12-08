@@ -546,7 +546,7 @@ void receivelastpos(int base,int lastpos)  {
     setlastpos(lastpos);
     if(lastpos<oldlastpos) {
         setchangetimes(lastpos,oldlastpos);
-#if defined(JUGGLUCO_APP)&& !defined(WEAROS)
+#if defined(ZHITANG_APP)&& !defined(WEAROS)
         Garmindeletelast(base,lastpos,oldlastpos);
 #endif
         }
@@ -1442,7 +1442,7 @@ bool backupnums(const struct numsend* innums) {
     //wakeuploader();
     //wakeaftermin(1);
     extern void toGarmin(int );
-#if defined(JUGGLUCO_APP)&& !defined(WEAROS)
+#if defined(ZHITANG_APP)&& !defined(WEAROS)
     const int base=innums->dbase;
     if(newlastpos<oldlastpos) 
         Garmindeletelast(base,newlastpos,oldlastpos);

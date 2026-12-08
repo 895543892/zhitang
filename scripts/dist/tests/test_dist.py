@@ -62,7 +62,7 @@ class TestApkStaging(unittest.TestCase):
                     expected = {}
                     for flavor, build_type in dist.TARGETS[target]:
                         variant = ('phone' if flavor == 'mobile' else 'wear') + ('-dub' if build_type == 'releasedub' else '')
-                        expected[f'JugglucoNG-test-{source}-123456789abc-{variant}.apk'] = f'{flavor}:{build_type}'.encode()
+                        expected[f'知糖-test-{source}-123456789abc-{variant}.apk'] = f'{flavor}:{build_type}'.encode()
                     self.assertEqual({p.name: p.read_bytes() for p in out.iterdir()}, expected)
                     self.assertEqual({p.name: p.read_bytes() for p in directory.iterdir()}, original)
 
@@ -72,7 +72,7 @@ class TestApkStaging(unittest.TestCase):
             out = dist.stage_test_assets(directory, 'phone', self.sha, '547')
             dist.write_build_info(out, {'source_sha': self.sha})
             dist.stage_test_assets(directory, 'phone', 'e' * 40, '547')
-        self.assertEqual([p.name for p in out.iterdir()], ['JugglucoNG-test-pr547-eeeeeeeeeeee-phone.apk'])
+        self.assertEqual([p.name for p in out.iterdir()], ['知糖-test-pr547-eeeeeeeeeeee-phone.apk'])
 
     def test_bad_identity_rejected_before_verification_or_writes(self):
         directory = self.fixture('phone')
@@ -108,14 +108,14 @@ class TestApkStaging(unittest.TestCase):
     def test_main_cli_metadata_matches_uploaded_names_and_hashes(self):
         directory = self.fixture('all')
         with patch.object(dist, 'verify_apk'), \
-             patch.dict('os.environ', {'GITHUB_REPOSITORY': 'ctqvva/JugglucoNG', 'GITHUB_RUN_ID': '123'}), \
+             patch.dict('os.environ', {'GITHUB_REPOSITORY': '895543892/zhitang', 'GITHUB_RUN_ID': '123'}), \
              patch('sys.argv', ['dist.py', 'test-stage', '--dir', str(directory), '--target', 'all', '--sha', self.sha]):
             dist.main()
         out = directory.parent / 'test/all'
         info = json.loads((out / 'build-info.json').read_text())
         self.assertEqual(info['source_sha'], self.sha)
         self.assertEqual(info['source_kind'], 'trusted-main')
-        self.assertEqual(info['run_url'], 'https://github.com/ctqvva/JugglucoNG/actions/runs/123')
+        self.assertEqual(info['run_url'], 'https://github.com/895543892/zhitang/actions/runs/123')
         self.assertEqual(len(info['apks']), 4)
         for item in info['apks']:
             apk = out / item['file']
@@ -184,7 +184,7 @@ class ApkVerification(unittest.TestCase):
         for p in [patch.object(dist, 'ROOT', self.root), patch.object(dist, 'version', return_value=('1.2.3-Alpha', 1023)), patch.object(dist, 'inventory', return_value={'files': []}), patch.object(dist, 'abis', return_value=['arm64-v8a']), patch.object(dist, 'sdk_tool', side_effect=lambda name: name)]:
             p.start()
             self.addCleanup(p.stop)
-        self.badging = "package: name='tk.glucodata.ng' versionCode='1023' versionName='1.2.3-Alpha-phone'"
+        self.badging = "package: name='com.zkcarl.zhitang.ng' versionCode='1023' versionName='1.2.3-Alpha-phone'"
 
     def verify(self, certificate, badging=None):
         with patch.object(dist.subprocess, 'check_output', side_effect=[certificate, badging or self.badging]):
@@ -206,7 +206,7 @@ class ApkVerification(unittest.TestCase):
                 dist.verify_apk(self.apk, 'mobile', 'release', expected_certificate=self.cert)
 
     def test_wrong_version_package_debuggable_rejected(self):
-        for badging in [self.badging.replace('1023', '1022'), self.badging.replace('tk.glucodata.ng', 'tk.glucodata.ng.dub'), self.badging + '\napplication-debuggable']:
+        for badging in [self.badging.replace('1023', '1022'), self.badging.replace('com.zkcarl.zhitang.ng', 'com.zkcarl.zhitang.ng.dub'), self.badging + '\napplication-debuggable']:
             with self.assertRaises(ValueError):
                 self.verify('Signer #1 certificate SHA-256 digest: ' + self.cert, badging)
 
@@ -232,7 +232,7 @@ release = module('release-preflight')
 class ReleasePreflight(unittest.TestCase):
     def run_preflight(self, tag='1.2.3-Alpha', refs=None, releases=None, previous_code=1022):
         from io import BytesIO
-        with patch.dict('os.environ', {'TAG': tag, 'GITHUB_REPOSITORY': 'ctqvva/JugglucoNG'}), \
+        with patch.dict('os.environ', {'TAG': tag, 'GITHUB_REPOSITORY': '895543892/zhitang'}), \
              patch.object(release, 'version', return_value=('1.2.3-Alpha', 1023)), \
              patch.object(release.subprocess, 'check_output', side_effect=[json.dumps([refs or []]), json.dumps([releases or []])]), \
              patch.object(release.urllib.request, 'urlopen', return_value=BytesIO(json.dumps({'versionCode': previous_code}).encode())):

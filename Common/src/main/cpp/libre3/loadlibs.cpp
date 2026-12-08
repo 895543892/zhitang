@@ -15,7 +15,7 @@ static jclass      myFindClass(JNIEnv*, const char* name) {
 	LOGGER("FindClass %s\n",name);
 	return reinterpret_cast<jclass>(const_cast<char *>(name));
 	}
-//#define cryptfunc(x) Java_tk_glucodata_ECDHCrypto_ ##x
+//#define cryptfunc(x) Java_com_zkcarl_zhitang_ECDHCrypto_ ##x
 #define cryptfunc(x) x
 
 extern "C"  {
@@ -194,7 +194,7 @@ static bool loadECDHCrypto(const bool changelib) {
 	return res&&process1&&process2;
 /*
 	const JNINativeMethod  funcs[]{{"process1","(I[B[B)I",(void*)process1}, {"process2","(I[B[B)[B",(void*)process2}};
-	const char classname[]="tk/glucodata/ECDHCrypto";
+	const char classname[]="com/zkcarl/zhitang/ECDHCrypto";
 	jclass cl=env->FindClass(classname);
 	if(!cl) {
 		LOGGER("Can't find %s\n",classname);
@@ -218,7 +218,7 @@ static bool loadNFC() {
 	return doOnLoad("/libcrl_dp.so",false)&&DPGetActivationCommandData;
 	/*
 	LOGSTRING(	"after OnLoad\n");
-	const char classname[]="tk/glucodata/libre3/NFC";
+	const char classname[]="com/zkcarl/zhitang/libre3/NFC";
 	jclass cl=env->FindClass(classname);
 	if(!cl) {
 		LOGGER("Can't find %s\n",classname);

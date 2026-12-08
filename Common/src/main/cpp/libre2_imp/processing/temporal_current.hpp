@@ -39,7 +39,7 @@ inline unsigned projected_range_category(float glucose,float rate,std::uint16_t 
 struct CurrentQuality {
     std::array<float,4>rate{};
     std::array<std::uint16_t,4>rate_status{};
-    // JugglucoNG: the native code dropped the glucose when the slope estimates disagreed by more
+    // Zhitang: the native code dropped the glucose when the slope estimates disagreed by more
     // than 6 mg/dL/min, had none, or met flagged history around now. All of these now leave
     // only the rate unknown (rate_disagreement above 3 mg/dL/min, or context_status).
     std::uint16_t rate_disagreement{},context_status{};

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 import dist
 
-REPO = 'ctqvva/JugglucoNG'
+REPO = '895543892/zhitang'
 OWNER_ID = 3178592
 
 

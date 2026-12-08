@@ -107,16 +107,16 @@ function Split-ExactFile(
     Write-Kt (Join-Path $outDir "${prefix}Core.kt") $core $package $coreImports
 }
 
-$v116a = Join-Path $root 'Common\src\main\java\tk\glucodata\drivers\sibionics\v116a\SibionicsExactV116A.kt'
-$v115 = Join-Path $root 'Common\src\main\java\tk\glucodata\drivers\sibionics\SibionicsExactV115GClip.kt'
-$v115Dir = Join-Path $root 'Common\src\main\java\tk\glucodata\drivers\sibionics\v115gclip'
+$v116a = Join-Path $root 'Common\src\main\java\com\zkcarl\zhitang\drivers\sibionics\v116a\SibionicsExactV116A.kt'
+$v115 = Join-Path $root 'Common\src\main\java\com\zkcarl\zhitang\drivers\sibionics\SibionicsExactV115GClip.kt'
+$v115Dir = Join-Path $root 'Common\src\main\java\com\zkcarl\zhitang\drivers\sibionics\v115gclip'
 
-Split-ExactFile $v116a (Split-Path $v116a) 'tk.glucodata.drivers.sibionics.v116a' 'SibionicsExactV116A' '^internal class SibionicsExactV116ACore' @(
-    'import tk.glucodata.drivers.sibionics.SibionicsChemicalSignal',
-    'import tk.glucodata.drivers.sibionics.SibionicsSensorObservation'
+Split-ExactFile $v116a (Split-Path $v116a) 'com.zkcarl.zhitang.drivers.sibionics.v116a' 'SibionicsExactV116A' '^internal class SibionicsExactV116ACore' @(
+    'import com.zkcarl.zhitang.drivers.sibionics.SibionicsChemicalSignal',
+    'import com.zkcarl.zhitang.drivers.sibionics.SibionicsSensorObservation'
 )
 
-Split-ExactFile $v115 $v115Dir 'tk.glucodata.drivers.sibionics.v115gclip' 'SibionicsExactV115G' '^internal data class ExactV115GClipResult' @()
+Split-ExactFile $v115 $v115Dir 'com.zkcarl.zhitang.drivers.sibionics.v115gclip' 'SibionicsExactV115G' '^internal data class ExactV115GClipResult' @()
 
 Remove-Item -LiteralPath $v116a
 Remove-Item -LiteralPath $v115

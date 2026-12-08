@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="language">en</string>
     <string name="languagename">Language</string>
     <string name="app_name">知糖</string>
@@ -217,7 +217,7 @@
     <string name="xdripbroadcast">Libre (patched App)</string>
     <string name="xdrip_report_as_libre2_title">Identify as Libre 2</string>
     <string name="xdrip_report_as_libre2_desc">Lets AAPS allow SMB always with this sensor. Turn on only if you trust its readings</string>
-    <string name="aaps_broadcast">Glucodata</string>
+    <string name="aaps_broadcast">Zhitang</string>
     <string name="glucodata_subtitle">GlucoDataHandler (GDH)</string>
     <string name="broadcast_computed_trend_title">Broadcast app trend</string>
     <string name="broadcast_computed_trend_desc">Use the app’s trend instead of the sensor’s</string>
@@ -242,7 +242,7 @@
  <string name="touchable">Touchable</string>
 
  <string name="overlaypermission">Needs permission</string>
- <string name="overlaypermissionmessage">adb shell pm grant tk.glucodata android.permission.SYSTEM_ALERT_WINDOW</string>
+ <string name="overlaypermissionmessage">adb shell pm grant com.zkcarl.zhitang android.permission.SYSTEM_ALERT_WINDOW</string>
  <string name="deletereminder">Delete reminder?</string>
  <string name="deletelabel">Delete label?</string>
 
@@ -1078,7 +1078,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="about_text">Author zkcarl</string>
     <string name="about_branding">知糖 v1.0</string>
     <string name="package_migration_title">Move data from the old app</string>
-    <string name="package_migration_provider_missing">The previous install (tk.glucodata.ng) is still on this phone, but that build cannot export its files yet.\n\nInstall the bridge APK over the old app first (it keeps your glucose history), then open this app again. It will copy the data automatically. Do not uninstall the old app until the home screen still shows your history.\n\nOr export a backup in the old app and import it here.</string>
+    <string name="package_migration_provider_missing">The previous install (com.zkcarl.zhitang.ng) is still on this phone, but that build cannot export its files yet.\n\nInstall the bridge APK over the old app first (it keeps your glucose history), then open this app again. It will copy the data automatically. Do not uninstall the old app until the home screen still shows your history.\n\nOr export a backup in the old app and import it here.</string>
     <string name="package_migration_ok">OK</string>
     <string name="refreshing">Refreshing…</string>
     <!-- Missing UI Strings -->
@@ -3531,7 +3531,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <!-- Settings tab -->
     <string name="settings_watch_desc" translatable="false">Wear OS · Garmin · Watchdrip · Gadgetbridge</string>
     <string name="settings_app_name_xdrip" translatable="false">xDrip+</string>
-    <string name="settings_app_name_glucodata" translatable="false">Glucodata</string>
+    <string name="settings_app_name_glucodata" translatable="false">Zhitang</string>
     <string name="settings_section_core">Core</string>
     <string name="settings_section_display">Display</string>
     <string name="settings_section_sharing">Sharing</string>
@@ -3567,8 +3567,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="settings_xdrip_broadcast_desc">For xDrip+ and AAPS</string>
     <string name="settings_patched_libre_title">xDrip+ (patched Libre)</string>
     <string name="settings_patched_libre_desc">In xDrip+, select “Libre2 (patched App)” as the data source</string>
-    <string name="settings_glucodata_title">Glucodata broadcast</string>
-    <string name="settings_glucodata_desc">For GlucoDataHandler</string>
+    <string name="settings_glucodata_title">Zhitang broadcast</string>
+    <string name="settings_glucodata_desc">Share live glucose with other apps on this phone</string>
     <string name="settings_health_connect_desc">Share readings with health apps</string>
     <string name="settings_broadcast_options">Broadcast options</string>
     <string name="settings_app_trend_title">Send the app’s trend</string>

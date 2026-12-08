@@ -6,8 +6,8 @@ from pathlib import Path
 import subprocess, tempfile
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'Common/src/main/java/tk/glucodata/SuperGattCallback.java').read_text()
-libre = (root / 'Common/src/libre3/java/tk/glucodata/Libre3GattCallback.java').read_text()
+source = (root / 'Common/src/main/java/com/zkcarl/zhitang/SuperGattCallback.java').read_text()
+libre = (root / 'Common/src/libre3/java/com/zkcarl/zhitang/Libre3GattCallback.java').read_text()
 ng = 'closeGattTransport()' in source
 assert 'watchConnectionAttempt(bluetoothGatt);\n        bluetoothGatt.connect();' in libre, 'existing-GATT reconnect must rearm the deadline'
 
@@ -34,7 +34,7 @@ if ng:
     methods += ['public void close() { closeGattTransport(); }']
 
 preamble = r'''
-package tk.glucodata;
+package com.zkcarl.zhitang;
 import java.util.*;
 import java.util.concurrent.*;
 class SuperGattCallback {
@@ -130,5 +130,5 @@ body += '\n System.out.println("PASS: production connect/deadline/close lifecycl
 with tempfile.TemporaryDirectory(prefix='libre3-connect-') as d:
     d=Path(d);(d/'SuperGattCallback.java').write_text(body)
     (d/'BluetoothProfile.java').write_text('package android.bluetooth; public class BluetoothProfile {public static final int STATE_CONNECTED=2,STATE_DISCONNECTED=0;}')
-    subprocess.run(['javac','-d',str(d),str(d/'SuperGattCallback.java'),str(d/'BluetoothProfile.java'),str(root/'Common/src/main/java/tk/glucodata/GattConnectDeadline.java')],check=True)
-    subprocess.run(['java','-cp',str(d),'tk.glucodata.SuperGattCallback'],check=True)
+    subprocess.run(['javac','-d',str(d),str(d/'SuperGattCallback.java'),str(d/'BluetoothProfile.java'),str(root/'Common/src/main/java/com/zkcarl/zhitang/GattConnectDeadline.java')],check=True)
+    subprocess.run(['java','-cp',str(d),'com.zkcarl.zhitang.SuperGattCallback'],check=True)

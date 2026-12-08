@@ -1,0 +1,2070 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.zkcarl.zhitang.ui.journal
+
+import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
+
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.runtime.key
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import android.view.HapticFeedbackConstants
+import sh.calvin.reorderable.ReorderableColumn
+import com.zkcarl.zhitang.data.journal.JournalActionOrder
+import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
+import com.zkcarl.zhitang.ui.SettingsSearchAnchors
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.zkcarl.zhitang.ui.components.IconButtonTooltip
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import kotlin.math.hypot
+import kotlin.math.roundToInt
+import com.zkcarl.zhitang.ui.components.IconTile
+import com.zkcarl.zhitang.ui.components.IconTileDefaults
+import com.zkcarl.zhitang.R
+import com.zkcarl.zhitang.data.journal.JournalBuiltInCurveProfile
+import com.zkcarl.zhitang.data.journal.JournalCurvePoint
+import com.zkcarl.zhitang.data.journal.JournalCurveEvidence
+import com.zkcarl.zhitang.data.journal.JournalFood
+import com.zkcarl.zhitang.data.journal.JournalFoodInput
+import com.zkcarl.zhitang.data.journal.JournalInsulinPreset
+import com.zkcarl.zhitang.data.journal.JournalInsulinPresetInput
+import com.zkcarl.zhitang.data.journal.JournalInsulinCurveCatalogue
+import com.zkcarl.zhitang.data.journal.builtInJournalCurve
+import com.zkcarl.zhitang.data.journal.normalizeJournalCurvePoints
+import com.zkcarl.zhitang.data.journal.serializeJournalCurve
+import com.zkcarl.zhitang.ui.alerts.AddCustomAlertButton
+import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.AppTopBar
+import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
+import com.zkcarl.zhitang.ui.components.CardPosition
+import com.zkcarl.zhitang.ui.components.ColorSwatchButton
+import com.zkcarl.zhitang.ui.components.CompactSheetDragHandle
+import com.zkcarl.zhitang.ui.ExpressiveColorPickerDialog
+import com.zkcarl.zhitang.ui.InsulinChartStyle
+import com.zkcarl.zhitang.ui.InsulinChartStyleState
+import com.zkcarl.zhitang.ui.components.MasterSwitchCard
+import com.zkcarl.zhitang.data.journal.JournalEntryType
+import com.zkcarl.zhitang.ui.components.SectionLabel
+import com.zkcarl.zhitang.ui.components.SettingsItem
+import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
+import com.zkcarl.zhitang.ui.components.StyledSwitch
+import com.zkcarl.zhitang.ui.components.StableModalBottomSheet
+import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.zkcarl.zhitang.ui.symbols.Symbols
+
+private data class JournalPresetDraft(
+    val id: Long? = null,
+    val displayName: String = "",
+    val accentColor: Int = DEFAULT_PRESET_COLOR,
+    val curvePoints: List<JournalCurvePoint> = emptyList(),
+    val sortOrder: Int = Int.MAX_VALUE,
+    val isBuiltIn: Boolean = false,
+    val isArchived: Boolean = false,
+    val countsTowardIob: Boolean = true,
+    val useForCalculation: Boolean = true,
+    val curveProfileId: String? = null,
+    val curveModelVersion: Int = 0,
+    val curveEvidence: JournalCurveEvidence = JournalCurveEvidence.UNVERIFIED,
+    val scientificName: String? = null
+)
+
+@Composable
+fun JournalSettingsScreen(
+    navController: NavController,
+    viewModel: DashboardViewModel
+) {
+    val journalEnabled by viewModel.journalEnabled.collectAsStateWithLifecycle()
+    val journalDashboardHiddenTypes by viewModel.journalDashboardHiddenTypes.collectAsStateWithLifecycle()
+    val journalDoseCalculatorEnabled by viewModel.journalDoseCalculatorEnabled.collectAsStateWithLifecycle()
+    val journalFoodLibraryEnabled by viewModel.journalFoodLibraryEnabled.collectAsStateWithLifecycle()
+    val journalQuickAddAlwaysNow by viewModel.journalQuickAddAlwaysNow.collectAsStateWithLifecycle()
+    val journalDashboardQuickAddButton by viewModel.journalDashboardQuickAddButton.collectAsStateWithLifecycle()
+    val journalHealthConnectActivityEnabled by viewModel.journalHealthConnectActivityEnabled.collectAsStateWithLifecycle()
+    val aapsJournalImportEnabled by viewModel.aapsJournalImportEnabled.collectAsStateWithLifecycle()
+    val allPresets by viewModel.journalInsulinPresets.collectAsStateWithLifecycle()
+    val allFoods by viewModel.journalFoods.collectAsStateWithLifecycle()
+    val activePresets = remember(allPresets) { allPresets.filter { !it.isArchived } }
+    // The foods saved on purpose; the ones only remembered from a meal are not "the library".
+    val keptFoods = remember(allFoods) { allFoods.filter { it.kept } }
+    val activeFoods = remember(keptFoods) { keptFoods.filter { !it.isArchived } }
+    val insulinChartStyle = InsulinChartStyleState.style
+    var showInsulinChartStyleDialog by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    if (showInsulinChartStyleDialog) {
+        InsulinChartStylePickerDialog(
+            current = insulinChartStyle,
+            onSelect = {
+                InsulinChartStyleState.set(context, it)
+                showInsulinChartStyleDialog = false
+            },
+            onDismiss = { showInsulinChartStyleDialog = false }
+        )
+    }
+
+    AppScaffold(
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.journal_manage_title),
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+    ) { padding ->
+        val listState = rememberLazyListState().scrollsUnderTopBar()
+        RevealSettingsSearchAnchor(
+            listState,
+            setOf(
+                SettingsSearchAnchors.JOURNAL_QUICK_ADD,
+                SettingsSearchAnchors.forRow(R.string.journal_quickadd_always_now_title),
+                SettingsSearchAnchors.JOURNAL_INSULIN_CHART,
+                SettingsSearchAnchors.JOURNAL_DOSE_CALCULATOR,
+                SettingsSearchAnchors.JOURNAL_HEALTH_ACTIVITY,
+                SettingsSearchAnchors.JOURNAL_AAPS_IMPORT,
+            )
+        )
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item(key = "gate") {
+                MasterSwitchCard(
+                    title = stringResource(R.string.journal_title),
+                    subtitle = stringResource(R.string.journal_gate_desc),
+                    checked = journalEnabled,
+                    onCheckedChange = { viewModel.setJournalEnabled(it) },
+                    icon = Symbols.Vaccines,
+                    iconTint = MaterialTheme.colorScheme.tertiary
+                )
+            }
+
+            // What the journal holds comes first: the libraries are what people open this
+            // screen to edit, and History is the way into the entries themselves.
+            item(key = "journal_libraries") {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsItem(
+                        title = stringResource(R.string.journal_food_library),
+                        subtitle = stringResource(
+                            R.string.journal_food_library_count,
+                            if (journalFoodLibraryEnabled) activeFoods.size else 0,
+                            keptFoods.size
+                        ),
+                        onClick = { navController.navigate("settings/journal/foods") },
+                        icon = Symbols.Restaurant,
+                        iconTint = MaterialTheme.colorScheme.secondary,
+                        position = CardPosition.TOP
+                    )
+                    SettingsItem(
+                        title = stringResource(R.string.journal_insulin_library),
+                        subtitle = stringResource(R.string.journal_insulin_library_count, activePresets.size, allPresets.size),
+                        onClick = { navController.navigate("settings/journal/insulin") },
+                        icon = Symbols.Vaccines,
+                        iconTint = MaterialTheme.colorScheme.tertiary,
+                        position = CardPosition.BOTTOM
+                    )
+                }
+            }
+
+            item(key = "open_journal") {
+                JournalHistoryButton(
+                    onClick = { navController.navigate("settings/journal/history") }
+                )
+            }
+
+            item(key = "main_screen") {
+                val showCurrentTimeOption = journalEnabled && journalDashboardQuickAddButton
+                val settingsContext = androidx.compose.ui.platform.LocalContext.current
+                var missedMealHint by remember {
+                    mutableStateOf(MissedMealHint.isEnabled(settingsContext))
+                }
+                Column {
+                    SectionLabel(text = stringResource(R.string.journal_section_main_screen), topPadding = 8.dp)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        SettingsSwitchItem(
+                            title = stringResource(R.string.journal_dashboard_quickadd_title),
+                            subtitle = stringResource(R.string.journal_dashboard_quickadd_desc),
+                            checked = journalDashboardQuickAddButton,
+                            onCheckedChange = { viewModel.setJournalDashboardQuickAddButton(it) },
+                            icon = Symbols.Add,
+                            iconTint = MaterialTheme.colorScheme.primary,
+                            position = CardPosition.TOP,
+                            enabled = journalEnabled,
+                            searchAnchor = SettingsSearchAnchors.JOURNAL_QUICK_ADD
+                        )
+                        SettingsSwitchItem(
+                            title = stringResource(R.string.journal_missed_meal_hint_title),
+                            subtitle = stringResource(R.string.journal_missed_meal_hint_desc),
+                            checked = missedMealHint,
+                            onCheckedChange = {
+                                missedMealHint = it
+                                MissedMealHint.setEnabled(settingsContext, it)
+                            },
+                            icon = Symbols.Restaurant,
+                            iconTint = MaterialTheme.colorScheme.secondary,
+                            position = CardPosition.MIDDLE,
+                            enabled = journalEnabled
+                        )
+                        AnimatedVisibility(
+                            visible = showCurrentTimeOption,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically()
+                        ) {
+                            SettingsSwitchItem(
+                                title = stringResource(R.string.journal_quickadd_always_now_title),
+                                searchAnchor = SettingsSearchAnchors.forRow(R.string.journal_quickadd_always_now_title),
+                                subtitle = stringResource(R.string.journal_quickadd_always_now_desc),
+                                checked = journalQuickAddAlwaysNow,
+                                onCheckedChange = { viewModel.setJournalQuickAddAlwaysNow(it) },
+                                icon = Symbols.History,
+                                iconTint = MaterialTheme.colorScheme.secondary,
+                                position = CardPosition.MIDDLE,
+                                enabled = journalEnabled
+                            )
+                        }
+                        SettingsItem(
+                            title = stringResource(R.string.journal_entry_types_title),
+                            subtitle = journalEntryTypesSummary(journalDashboardHiddenTypes),
+                            onClick = if (journalEnabled) {
+                                { navController.navigate("settings/journal/entry-types") }
+                            } else {
+                                null
+                            },
+                            icon = Symbols.VisibilityFilled,
+                            iconTint = MaterialTheme.colorScheme.primary,
+                            position = CardPosition.MIDDLE
+                        )
+                        SettingsItem(
+                            title = stringResource(R.string.journal_insulin_chart_title),
+                            subtitle = stringResource(insulinChartStyle.labelRes()),
+                            onClick = { showInsulinChartStyleDialog = true },
+                            icon = Symbols.AreaChartFilled,
+                            iconTint = MaterialTheme.colorScheme.tertiary,
+                            position = CardPosition.BOTTOM,
+                            searchAnchor = SettingsSearchAnchors.JOURNAL_INSULIN_CHART
+                        )
+                    }
+                }
+            }
+
+            item(key = "dosing") {
+                Column {
+                    SectionLabel(text = stringResource(R.string.journal_section_dosing), topPadding = 8.dp)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        SettingsSwitchItem(
+                            title = stringResource(R.string.journal_dose_math_title),
+                            subtitle = stringResource(R.string.journal_dose_calculator_desc),
+                            checked = journalDoseCalculatorEnabled,
+                            onCheckedChange = { viewModel.setJournalDoseCalculatorEnabled(it) },
+                            icon = Symbols.CalculateFilled,
+                            iconTint = MaterialTheme.colorScheme.primary,
+                            position = CardPosition.TOP,
+                            enabled = journalEnabled,
+                            searchAnchor = SettingsSearchAnchors.JOURNAL_DOSE_CALCULATOR
+                        )
+                        // The profile, absorption, eIOB and the dose hints all live behind one
+                        // row: they are calculations on the profile, not journal tools.
+                        SettingsItem(
+                            title = stringResource(R.string.journal_calculations_title),
+                            subtitle = stringResource(R.string.journal_calculations_desc),
+                            onClick = if (journalEnabled) {
+                                { navController.navigate("settings/journal/calculations") }
+                            } else {
+                                null
+                            },
+                            icon = Symbols.ScheduleFilled,
+                            iconTint = MaterialTheme.colorScheme.secondary,
+                            position = CardPosition.BOTTOM
+                        )
+                    }
+                }
+            }
+
+            item(key = "import") {
+                Column {
+                    SectionLabel(text = stringResource(R.string.journal_section_import), topPadding = 8.dp)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        SettingsSwitchItem(
+                            title = stringResource(R.string.journal_import_health_activity),
+                            subtitle = stringResource(R.string.journal_import_health_activity_desc),
+                            checked = journalHealthConnectActivityEnabled,
+                            onCheckedChange = { viewModel.setJournalHealthConnectActivityEnabled(it) },
+                            icon = Symbols.DirectionsRun,
+                            iconTint = MaterialTheme.colorScheme.secondary,
+                            position = CardPosition.TOP,
+                            enabled = journalEnabled,
+                            searchAnchor = SettingsSearchAnchors.JOURNAL_HEALTH_ACTIVITY
+                        )
+                        SettingsSwitchItem(
+                            title = stringResource(R.string.journal_aaps_import_title),
+                            subtitle = stringResource(R.string.journal_aaps_import_desc),
+                            checked = aapsJournalImportEnabled,
+                            onCheckedChange = { viewModel.setAapsJournalImportEnabled(it) },
+                            icon = Symbols.RestoreFilled,
+                            iconTint = MaterialTheme.colorScheme.tertiary,
+                            position = CardPosition.BOTTOM,
+                            enabled = journalEnabled,
+                            searchAnchor = SettingsSearchAnchors.JOURNAL_AAPS_IMPORT
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** "All shown", "All hidden", or the hidden types by name, in the order the switches list them. */
+@Composable
+private fun journalEntryTypesSummary(hiddenTypes: Set<JournalEntryType>): String {
+    val actionOrder by JournalActionOrderStore.order.collectAsStateWithLifecycle()
+    val hidden = (actionOrder + JournalEntryType.TEMP_BASAL).filter { it in hiddenTypes }
+    return when (hidden.size) {
+        0 -> stringResource(R.string.journal_entry_types_all_shown)
+        JournalEntryType.entries.size -> stringResource(R.string.journal_entry_types_all_hidden)
+        else -> stringResource(
+            R.string.journal_entry_types_hidden,
+            hidden.map { it.journalActionLabel() }.joinToString(", ")
+        )
+    }
+}
+
+/**
+ * Which journal entry types the main chart and the reading list draw, and the order of the
+ * add menus: the rows a person adds by hand stand in the menus' order, top to bottom, and
+ * drag by their handles. Temp basals come from AAPS and are in no menu, so they keep a card
+ * of their own below.
+ */
+@Composable
+fun JournalEntryTypesSettingsScreen(
+    navController: NavController,
+    viewModel: DashboardViewModel
+) {
+    val journalEnabled by viewModel.journalEnabled.collectAsStateWithLifecycle()
+    val journalDashboardHiddenTypes by viewModel.journalDashboardHiddenTypes.collectAsStateWithLifecycle()
+    val actionOrder by JournalActionOrderStore.order.collectAsStateWithLifecycle()
+
+    AppScaffold(
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.journal_entry_types_title),
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+    ) { padding ->
+        JournalEntryTypesContent(
+            journalEnabled = journalEnabled,
+            hiddenTypes = journalDashboardHiddenTypes,
+            actionOrder = actionOrder,
+            onShownChange = viewModel::setJournalTypeShownOnDashboard,
+            onOrderChange = JournalActionOrderStore::set,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        )
+    }
+}
+
+@Composable
+internal fun JournalEntryTypesContent(
+    journalEnabled: Boolean,
+    hiddenTypes: Set<JournalEntryType>,
+    actionOrder: List<JournalEntryType>,
+    onShownChange: (JournalEntryType, Boolean) -> Unit,
+    onOrderChange: (List<JournalEntryType>) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val view = LocalView.current
+    // The drop reads the order it lands on, not the one the gesture started from.
+    val currentOrder by rememberUpdatedState(actionOrder)
+    val currentOnOrderChange by rememberUpdatedState(onOrderChange)
+    LazyColumn(
+        state = rememberLazyListState().scrollsUnderTopBar(),
+        modifier = modifier,
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item(key = "dashboard_types") {
+            Column {
+                SectionLabel(text = stringResource(R.string.journal_dashboard_types_title), topPadding = 8.dp)
+                ReorderableColumn(
+                    list = actionOrder,
+                    onSettle = { from, to ->
+                        currentOnOrderChange(JournalActionOrder.moved(currentOrder, from, to))
+                    },
+                    onMove = { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) },
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) { index, type, dragging ->
+                    key(type) {
+                        ReorderableItem {
+                            JournalEntryTypeOrderRow(
+                                type = type,
+                                index = index,
+                                count = actionOrder.size,
+                                shown = type !in hiddenTypes,
+                                enabled = journalEnabled,
+                                dragging = dragging,
+                                handle = Modifier.draggableHandle(
+                                    enabled = journalEnabled,
+                                    onDragStarted = {
+                                        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                    }
+                                ),
+                                onShownChange = { onShownChange(type, it) },
+                                onMove = { to ->
+                                    onOrderChange(JournalActionOrder.moved(actionOrder, index, to))
+                                }
+                            )
+                        }
+                    }
+                }
+                SettingsSwitchItem(
+                    title = JournalEntryType.TEMP_BASAL.journalActionLabel(),
+                    subtitle = stringResource(R.string.journal_dashboard_temp_basal_desc),
+                    checked = JournalEntryType.TEMP_BASAL !in hiddenTypes,
+                    onCheckedChange = { onShownChange(JournalEntryType.TEMP_BASAL, it) },
+                    icon = JournalEntryType.TEMP_BASAL.journalActionIcon(),
+                    iconTint = journalTypeColor(JournalEntryType.TEMP_BASAL),
+                    enabled = journalEnabled,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+                Text(
+                    text = stringResource(R.string.journal_dashboard_types_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)
+                )
+                Text(
+                    text = stringResource(R.string.journal_entry_types_order_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * One menu type: its visibility switch, as on any settings row, with the drag handle just
+ * before it so the switches keep the right edge they share with the temp basal card. A tap on
+ * the handle does nothing rather than flip the switch beside it; talkback moves the row with
+ * the Move up and Move down actions.
+ */
+@Composable
+private fun JournalEntryTypeOrderRow(
+    type: JournalEntryType,
+    index: Int,
+    count: Int,
+    shown: Boolean,
+    enabled: Boolean,
+    dragging: Boolean,
+    handle: Modifier,
+    onShownChange: (Boolean) -> Unit,
+    onMove: (to: Int) -> Unit
+) {
+    val position = cardPosition(index, count)
+    val shape = cardShape(position)
+    val lift by animateDpAsState(if (dragging) 6.dp else 0.dp, label = "entryTypeLift")
+    val moveUp = stringResource(R.string.food_move_up)
+    val moveDown = stringResource(R.string.food_move_down)
+    val moves = buildList {
+        if (enabled && index > 0) add(CustomAccessibilityAction(moveUp) { onMove(index - 1); true })
+        if (enabled && index < count - 1) add(CustomAccessibilityAction(moveDown) { onMove(index + 1); true })
+    }
+    SettingsItem(
+        title = type.journalActionLabel(),
+        icon = type.journalActionIcon(),
+        iconTint = journalTypeColor(type),
+        onClick = if (enabled) {
+            { onShownChange(!shown) }
+        } else {
+            null
+        },
+        position = position,
+        animatePosition = true,
+        modifier = Modifier
+            .shadow(lift, shape)
+            .semantics { customActions = moves },
+        trailingContent = {
+            Box(
+                modifier = handle
+                    .size(40.dp)
+                    .pointerInput(Unit) { detectTapGestures { } },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Symbols.DragHandleFilled,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.38f)
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            StyledSwitch(checked = shown, onCheckedChange = null, enabled = enabled)
+        }
+    )
+}
+
+private fun InsulinChartStyle.labelRes(): Int = when (this) {
+    InsulinChartStyle.STACKED -> R.string.journal_insulin_chart_stacked
+    InsulinChartStyle.STACKED_WITH_DOSES -> R.string.journal_insulin_chart_stacked_with_doses
+    InsulinChartStyle.SEPARATE -> R.string.journal_insulin_chart_separate
+}
+
+@Composable
+private fun InsulinChartStylePickerDialog(
+    current: InsulinChartStyle,
+    onSelect: (InsulinChartStyle) -> Unit,
+    onDismiss: () -> Unit
+) {
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            tonalElevation = 6.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
+                Text(
+                    text = stringResource(R.string.journal_insulin_chart_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+                InsulinChartStyle.entries.forEach { style ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clickable { onSelect(style) }
+                            .padding(horizontal = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = current == style, onClick = null)
+                        Spacer(Modifier.width(16.dp))
+                        Text(stringResource(style.labelRes()), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun JournalHistoryButton(onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        ),
+        shapes = paperButtonShapes()
+    ) {
+        Icon(
+            imageVector = Symbols.History,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = stringResource(R.string.historyname),
+            style = MaterialTheme.typography.titleMediumEmphasized,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun JournalInsulinLibraryScreen(
+    navController: NavController,
+    viewModel: DashboardViewModel
+) {
+    val allPresets by viewModel.journalInsulinPresets.collectAsStateWithLifecycle()
+    val activePresets = remember(allPresets) { allPresets.filter { !it.isArchived } }
+    val archivedPresets = remember(allPresets) { allPresets.filter { it.isArchived } }
+    var editingPreset by remember { mutableStateOf<JournalInsulinPreset?>(null) }
+    var creatingPreset by remember { mutableStateOf(false) }
+
+    AppScaffold(
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.journal_insulin_library),
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+    ) { padding ->
+        LazyColumn(
+            state = rememberLazyListState().scrollsUnderTopBar(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (activePresets.isNotEmpty()) {
+                item(key = "active_group") {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        activePresets.forEachIndexed { index, preset ->
+                            JournalPresetRow(
+                                preset = preset,
+                                position = cardPosition(index, activePresets.size),
+                                onClick = { editingPreset = preset }
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "add_preset_button") {
+                AddCustomAlertButton(
+                    text = stringResource(R.string.journal_add_preset),
+                    onClick = { creatingPreset = true }
+                )
+            }
+
+            if (archivedPresets.isNotEmpty()) {
+                item(key = "archived_label") {
+                    SectionLabel(
+                        text = stringResource(R.string.journal_archived_presets),
+                        topPadding = 4.dp
+                    )
+                }
+                item(key = "archived_group") {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        archivedPresets.forEachIndexed { index, preset ->
+                            JournalPresetRow(
+                                preset = preset,
+                                position = cardPosition(index, archivedPresets.size),
+                                onClick = { editingPreset = preset }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (creatingPreset) {
+        JournalInsulinPresetSheet(
+            preset = null,
+            onDismiss = { creatingPreset = false },
+            onSave = {
+                viewModel.saveJournalInsulinPreset(it)
+                creatingPreset = false
+            },
+            onDelete = null
+        )
+    }
+
+    editingPreset?.let { preset ->
+        JournalInsulinPresetSheet(
+            preset = preset,
+            onDismiss = { editingPreset = null },
+            onSave = {
+                viewModel.saveJournalInsulinPreset(it)
+                editingPreset = null
+            },
+            onDelete = if (preset.isBuiltIn) {
+                null
+            } else {
+                {
+                    viewModel.deleteJournalInsulinPreset(preset.id)
+                    editingPreset = null
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun JournalPresetRow(
+    preset: JournalInsulinPreset,
+    position: CardPosition,
+    onClick: () -> Unit
+) {
+    val isDisabled = preset.isArchived
+    val previewColor = if (isDisabled) {
+        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.42f)
+    } else {
+        Color(preset.accentColor)
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
+        color = if (isDisabled) {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        shape = cardShape(position)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (isDisabled) 0.6f else 1f)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = preset.displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (isDisabled) {
+                        Text(
+                            text = stringResource(R.string.disabled_status),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                preset.scientificName?.let { scientificName ->
+                    Text(
+                        text = scientificName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Text(
+                    text = buildString {
+                        append(
+                            stringResource(
+                                R.string.journal_active_window,
+                                stringResource(R.string.minutes_short_format, preset.onsetMinutes),
+                                stringResource(R.string.minutes_short_format, preset.durationMinutes)
+                            )
+                        )
+                        if (preset.countsTowardIob) {
+                            append(" · ")
+                            append(stringResource(R.string.journal_active_insulin))
+                        }
+                        if (preset.useForCalculation) {
+                            append(" · ")
+                            append(stringResource(R.string.journal_use_for_calculation))
+                        }
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            JournalCurvePreview(
+                points = preset.curvePoints,
+                color = previewColor,
+                modifier = Modifier
+                    .width(88.dp)
+                    .height(42.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun JournalInsulinPresetSheet(
+    preset: JournalInsulinPreset?,
+    onDismiss: () -> Unit,
+    onSave: (JournalInsulinPresetInput) -> Unit,
+    onDelete: (() -> Unit)?
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val initialDraft = remember(preset?.id) { buildPresetDraft(preset) }
+    var draft by remember(preset?.id) { mutableStateOf(initialDraft) }
+    var selectedPointIndex by rememberSaveable(preset?.id) {
+        mutableIntStateOf(defaultSelectedPointIndex(draft.curvePoints))
+    }
+    var showColorDialog by rememberSaveable(preset?.id) { mutableStateOf(false) }
+
+    LaunchedEffect(draft.curvePoints.size) {
+        selectedPointIndex = selectedPointIndex.coerceIn(0, draft.curvePoints.lastIndex)
+    }
+
+    val selectedPoint = draft.curvePoints.getOrNull(selectedPointIndex)
+    val canSave = draft.displayName.trim().isNotBlank() && draft.curvePoints.size >= 3
+    val hasChanges = draft != initialDraft
+    val usesExplicitActions = draft.id == null || !draft.isBuiltIn
+    val latestDraft by rememberUpdatedState(draft)
+    val latestInitialDraft by rememberUpdatedState(initialDraft)
+    val latestCanSave by rememberUpdatedState(canSave)
+    val latestUsesExplicitActions by rememberUpdatedState(usesExplicitActions)
+    val latestOnSave by rememberUpdatedState(onSave)
+    var dismissalHandled by remember(preset?.id) { mutableStateOf(false) }
+    fun saveBuiltInDraftIfNeeded(): Boolean {
+        if (latestUsesExplicitActions || !latestCanSave || latestDraft == latestInitialDraft) {
+            return false
+        }
+        val input = buildPresetInput(latestDraft) ?: return false
+        latestOnSave(input)
+        return true
+    }
+    fun dismissSheet() {
+        dismissalHandled = true
+        if (!saveBuiltInDraftIfNeeded()) {
+            onDismiss()
+        }
+    }
+    fun saveDraft() {
+        val input = buildPresetInput(draft) ?: return
+        dismissalHandled = true
+        onSave(input)
+    }
+    fun toggleArchivedAndPersist() {
+        val updated = draft.copy(isArchived = !draft.isArchived)
+        draft = updated
+        buildPresetInput(updated)?.let { input ->
+            dismissalHandled = true
+            onSave(input)
+        }
+    }
+    DisposableEffect(preset?.id) {
+        onDispose {
+            if (!dismissalHandled) {
+                saveBuiltInDraftIfNeeded()
+            }
+        }
+    }
+
+    StableModalBottomSheet(
+        onDismissRequest = { dismissSheet() },
+        sheetState = sheetState,
+        dragHandle = { CompactSheetDragHandle() }
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .imePadding(),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item(key = "header") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (preset == null) R.string.journal_add_preset else R.string.journal_edit_preset
+                        ),
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (preset != null) {
+                        val archived = draft.isArchived
+                        val containerColor = if (archived) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.errorContainer
+                        }
+                        val contentColor = if (archived) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        }
+                        FilledTonalButton(
+                            onClick = { toggleArchivedAndPersist() },
+                            modifier = Modifier.heightIn(min = 40.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = containerColor,
+                                contentColor = contentColor
+                            ),
+                            shapes = paperButtonShapes()
+                        ) {
+                            Icon(
+                                imageVector = if (archived) Symbols.CheckCircleFilled else Symbols.BlockFilled,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(
+                                    if (archived) R.string.enable else R.string.disable
+                                ),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "meta_card") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (draft.isArchived) {
+                                Modifier.background(
+                                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.08f),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            } else {
+                                Modifier
+                            }
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val cardSidePadding = if (draft.isArchived) 12.dp else 0.dp
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = cardSidePadding,
+                                end = cardSidePadding,
+                                top = if (draft.isArchived) 12.dp else 0.dp
+                            ),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = draft.displayName,
+                            onValueChange = { draft = draft.copy(displayName = it) },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true
+                        )
+                        ColorSwatchButton(
+                            color = Color(draft.accentColor),
+                            onClick = { showColorDialog = true }
+                        )
+                    }
+                    draft.scientificName?.let { scientificName ->
+                        OutlinedTextField(
+                            value = scientificName,
+                            onValueChange = {},
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = cardSidePadding),
+                            label = { Text(stringResource(R.string.journal_scientific_name)) },
+                            singleLine = true,
+                            readOnly = true
+                        )
+                    }
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                        modifier = Modifier.padding(horizontal = cardSidePadding)
+                    )
+                    CompactPresetToggleRow(
+                        title = stringResource(R.string.journal_active_insulin),
+                        subtitle = stringResource(R.string.journal_active_insulin_subtitle),
+                        checked = draft.countsTowardIob,
+                        enabled = !draft.isArchived,
+                        onCheckedChange = { draft = draft.copy(countsTowardIob = it) },
+                        contentPadding = PaddingValues(
+                            start = cardSidePadding,
+                            end = cardSidePadding
+                        )
+                    )
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                        modifier = Modifier.padding(horizontal = cardSidePadding)
+                    )
+                    CompactPresetToggleRow(
+                        title = stringResource(R.string.journal_use_for_calculation),
+                        subtitle = stringResource(R.string.journal_use_for_calculation_subtitle),
+                        checked = draft.useForCalculation,
+                        enabled = !draft.isArchived &&
+                            draft.curveEvidence.supportsPerDoseCalculation,
+                        onCheckedChange = { draft = draft.copy(useForCalculation = it) },
+                        contentPadding = PaddingValues(
+                            start = cardSidePadding,
+                            end = cardSidePadding,
+                            bottom = if (draft.isArchived) 8.dp else 0.dp
+                        )
+                    )
+                }
+            }
+
+            item(key = "curve_evidence") {
+                val isUnverified = draft.curveEvidence == JournalCurveEvidence.UNVERIFIED
+                val isSteadyState = draft.curveEvidence == JournalCurveEvidence.SOURCE_STEADY_STATE
+                val isReferenceOnly = draft.curveEvidence == JournalCurveEvidence.SOURCE_REFERENCE
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = when {
+                        isUnverified -> MaterialTheme.colorScheme.surfaceContainerHighest
+                        isSteadyState || isReferenceOnly -> MaterialTheme.colorScheme.tertiaryContainer
+                        else -> MaterialTheme.colorScheme.primaryContainer
+                    },
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(
+                                when {
+                                    isUnverified -> R.string.journal_curve_unverified
+                                    isSteadyState -> R.string.journal_curve_steady_state
+                                    isReferenceOnly -> R.string.journal_curve_reference_only
+                                    else -> R.string.journal_curve_source_backed
+                                }
+                            ),
+                            style = MaterialTheme.typography.titleSmallEmphasized,)
+                        Text(
+                            text = stringResource(
+                                when {
+                                    isUnverified -> R.string.journal_curve_unverified_desc
+                                    isSteadyState -> R.string.journal_curve_steady_state_desc
+                                    isReferenceOnly -> R.string.journal_curve_reference_only_desc
+                                    else -> R.string.journal_curve_source_backed_desc
+                                }
+                            ),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            }
+
+            item(key = "editor") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (draft.isArchived) {
+                                Modifier
+                                    .background(
+                                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.05f),
+                                        shape = RoundedCornerShape(12.dp)
+                                    )
+                                    .padding(12.dp)
+                            } else {
+                                Modifier
+                            }
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    // A preset that still knows its source profile resets to that; a
+                    // legacy built-in only has its position to go on.
+                    val resetProfile = remember(draft.isBuiltIn, draft.sortOrder, draft.curveProfileId) {
+                        draft.curveProfileId?.let(JournalBuiltInCurveProfile::fromStorage)
+                            ?: if (draft.isBuiltIn) defaultBuiltInProfile(draft.sortOrder) else null
+                    }
+                    val curveDiffersFromDefault = remember(draft.curvePoints, resetProfile) {
+                        if (resetProfile == null) {
+                            false
+                        } else {
+                            val forceZeroEndpoints = JournalInsulinCurveCatalogue
+                                .definition(resetProfile)
+                                .evidence
+                                .requiresZeroEndpoints
+                            serializeJournalCurve(draft.curvePoints, forceZeroEndpoints) !=
+                                serializeJournalCurve(
+                                    builtInJournalCurve(resetProfile),
+                                    forceZeroEndpoints
+                                ) || draft.curveProfileId != resetProfile.storageValue ||
+                                draft.curveModelVersion != JournalInsulinCurveCatalogue.MODEL_VERSION
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.journal_curve_preview),
+                            style = MaterialTheme.typography.titleMediumEmphasized,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (resetProfile != null && curveDiffersFromDefault) {
+                            TextButton(
+                                onClick = {
+                                    val defaultCurve = builtInJournalCurve(resetProfile)
+                                    val definition = JournalInsulinCurveCatalogue.definition(resetProfile)
+                                    draft = draft.copy(
+                                        curvePoints = defaultCurve,
+                                        curveProfileId = resetProfile.storageValue,
+                                        curveModelVersion = JournalInsulinCurveCatalogue.MODEL_VERSION,
+                                        curveEvidence = definition.evidence,
+                                        useForCalculation = draft.useForCalculation &&
+                                            definition.evidence.supportsPerDoseCalculation
+                                    )
+                                    selectedPointIndex = defaultSelectedPointIndex(defaultCurve)
+                                },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                modifier = Modifier
+                                    .heightIn(min = 32.dp)
+                                    .widthIn(max = 132.dp),
+                                shapes = paperButtonShapes()
+                            ) {
+                                Icon(
+                                    imageVector = Symbols.RestoreFilled,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = stringResource(
+                                        if (draft.curveEvidence == JournalCurveEvidence.UNVERIFIED &&
+                                            JournalInsulinCurveCatalogue.definition(resetProfile).evidence.isSourceBacked
+                                        ) {
+                                            R.string.journal_curve_use_source
+                                        } else {
+                                            R.string.journal_curve_reset
+                                        }
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+                        Text(
+                            text = curveWindowSummary(draft.curvePoints, draft.curveProfileId),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.journal_curve_activity_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    InteractiveJournalCurveEditor(
+                        points = draft.curvePoints,
+                        selectedPointIndex = selectedPointIndex,
+                        color = Color(draft.accentColor),
+                        onSelectedPointChange = { selectedPointIndex = it },
+                        onPointChange = { index, minute, activity ->
+                            draft = draft.copy(
+                                curvePoints = updateCurvePoint(
+                                    points = draft.curvePoints,
+                                    index = index,
+                                    minute = minute,
+                                    activity = activity
+                                ),
+                                curveProfileId = null,
+                                curveModelVersion = 0,
+                                curveEvidence = JournalCurveEvidence.UNVERIFIED
+                            )
+                        }
+                    )
+                    selectedPoint?.let { point ->
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                        SelectedCurvePointEditor(
+                            index = selectedPointIndex,
+                            point = point,
+                            canEditMinute = selectedPointIndex != 0,
+                            canEditActivity = selectedPointIndex in 1 until draft.curvePoints.lastIndex,
+                            canDelete = canDeleteCurvePoint(draft.curvePoints, selectedPointIndex),
+                            onMinuteChange = { minute ->
+                                draft = draft.copy(
+                                    curvePoints = updateCurvePoint(
+                                        points = draft.curvePoints,
+                                        index = selectedPointIndex,
+                                        minute = minute,
+                                        activity = point.activity
+                                    ),
+                                    curveProfileId = null,
+                                    curveModelVersion = 0,
+                                    curveEvidence = JournalCurveEvidence.UNVERIFIED
+                                )
+                            },
+                            onActivityChange = { activity ->
+                                draft = draft.copy(
+                                    curvePoints = updateCurvePoint(
+                                        points = draft.curvePoints,
+                                        index = selectedPointIndex,
+                                        minute = point.minute,
+                                        activity = activity
+                                    ),
+                                    curveProfileId = null,
+                                    curveModelVersion = 0,
+                                    curveEvidence = JournalCurveEvidence.UNVERIFIED
+                                )
+                            },
+                            onDelete = {
+                                draft = draft.copy(
+                                    curvePoints = deleteCurvePoint(draft.curvePoints, selectedPointIndex),
+                                    curveProfileId = null,
+                                    curveModelVersion = 0,
+                                    curveEvidence = JournalCurveEvidence.UNVERIFIED
+                                )
+                                selectedPointIndex = (selectedPointIndex - 1).coerceAtLeast(1)
+                            }
+                        )
+                    }
+                }
+            }
+
+            item(key = "actions") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalButton(
+                        onClick = {
+                            val updatedPoints = insertCurvePoint(draft.curvePoints, selectedPointIndex)
+                            val insertedIndex = findInsertedPointIndex(draft.curvePoints, updatedPoints, selectedPointIndex)
+                            draft = draft.copy(
+                                curvePoints = updatedPoints,
+                                curveProfileId = null,
+                                curveModelVersion = 0,
+                                curveEvidence = JournalCurveEvidence.UNVERIFIED
+                            )
+                            selectedPointIndex = insertedIndex
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shapes = paperButtonShapes(),
+                        contentPadding = ButtonDefaults.ContentPadding
+                    ) {
+                        Icon(
+                            imageVector = Symbols.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(text = stringResource(R.string.journal_curve_add_point))
+                    }
+                    Button(
+                        onClick = { saveDraft() },
+                        enabled = canSave && hasChanges,
+                        modifier = Modifier.fillMaxWidth(),
+                        shapes = paperButtonShapes(),
+                        contentPadding = ButtonDefaults.ContentPadding
+                    ) {
+                        Text(text = stringResource(R.string.save))
+                    }
+                    if (usesExplicitActions) {
+                        onDelete?.let {
+                            OutlinedButton(
+                                onClick = it,
+                                modifier = Modifier.fillMaxWidth(),
+                                shapes = paperButtonShapes(),
+                                contentPadding = ButtonDefaults.ContentPadding
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.delete),
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showColorDialog) {
+        PresetColorDialog(
+            initialColor = draft.accentColor,
+            onDismiss = { showColorDialog = false },
+            onConfirm = {
+                draft = draft.copy(accentColor = it)
+                showColorDialog = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun JournalCompactSwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    icon: ImageVector
+) {
+    Surface(
+        onClick = { onCheckedChange(!checked) },
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            IconTile(
+                icon = icon,
+                tint = if (checked) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                containerColor = IconTileDefaults.toggleContainerColor(MaterialTheme.colorScheme.secondary, checked),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            StyledSwitch(
+                checked = checked,
+                onCheckedChange = onCheckedChange
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactPresetToggleRow(
+    title: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    subtitle: String? = null,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .alpha(if (enabled) 1f else 0.5f)
+            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .padding(contentPadding)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        StyledSwitch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled
+        )
+    }
+}
+
+@Composable
+private fun SelectedCurvePointEditor(
+    index: Int,
+    point: JournalCurvePoint,
+    canEditMinute: Boolean,
+    canEditActivity: Boolean,
+    canDelete: Boolean,
+    onMinuteChange: (Int) -> Unit,
+    onActivityChange: (Float) -> Unit,
+    onDelete: () -> Unit
+) {
+    var minuteText by remember(index, point.minute) { mutableStateOf(point.minute.toString()) }
+    var activityText by remember(index, point.activity) {
+        mutableStateOf((point.activity * 100f).roundToInt().toString())
+    }
+    val fallbackMinuteSuffix = stringResource(R.string.minutes)
+    val compactMinuteSuffix = stringResource(R.string.minutes_short_format, 1)
+        .replace(Regex("\\d+"), "")
+        .trim()
+        .ifBlank { fallbackMinuteSuffix }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.journal_curve_point, index + 1),
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                modifier = Modifier.weight(1f)
+            )
+            if (canDelete) {
+                IconButtonTooltip(stringResource(R.string.delete)) {
+                    IconButton(onClick = onDelete, shapes = paperIconButtonShapes()) {
+                        Icon(
+                            imageVector = Symbols.Delete,
+                            contentDescription = stringResource(R.string.delete)
+                        )
+                    }
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedTextField(
+                value = minuteText,
+                onValueChange = { updated ->
+                    minuteText = updated.filter(Char::isDigit)
+                    minuteText.toIntOrNull()?.let(onMinuteChange)
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .widthIn(min = 0.dp),
+                label = { Text(stringResource(R.string.journal_curve_minutes)) },
+                singleLine = true,
+                enabled = canEditMinute,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                suffix = { Text(compactMinuteSuffix, maxLines = 1) }
+            )
+            OutlinedTextField(
+                value = activityText,
+                onValueChange = { updated ->
+                    activityText = updated.filter { it.isDigit() || it == ',' || it == '.' }
+                    activityText.replace(',', '.').toFloatOrNull()?.let { percent ->
+                        onActivityChange((percent / 100f).coerceIn(0f, 1f))
+                    }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .widthIn(min = 0.dp),
+                label = { Text(stringResource(R.string.journal_curve_activity)) },
+                singleLine = true,
+                enabled = canEditActivity,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                suffix = { Text("%") }
+            )
+        }
+    }
+}
+
+@Composable
+private fun InteractiveJournalCurveEditor(
+    points: List<JournalCurvePoint>,
+    selectedPointIndex: Int,
+    color: Color,
+    onSelectedPointChange: (Int) -> Unit,
+    onPointChange: (Int, Int, Float) -> Unit
+) {
+    var chartSize by remember { mutableStateOf(IntSize.Zero) }
+    val guideColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f)
+    val selectionHaloColor = MaterialTheme.colorScheme.surface
+    val density = LocalDensity.current
+    val chartPadding = with(density) { 18.dp.toPx() }
+    val chartTopInset = with(density) { 12.dp.toPx() }
+    val chartBottomInset = with(density) { 12.dp.toPx() }
+
+    val pointsLatest = rememberUpdatedState(points)
+    val chartSizeLatest = rememberUpdatedState(chartSize)
+    val onSelectedPointChangeLatest = rememberUpdatedState(onSelectedPointChange)
+    val onPointChangeLatest = rememberUpdatedState(onPointChange)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(164.dp)
+            .onSizeChanged { chartSize = it }
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    nearestCurvePointIndex(
+                        points = pointsLatest.value,
+                        chartSize = chartSizeLatest.value,
+                        touch = offset,
+                        horizontalPaddingPx = chartPadding,
+                        topInsetPx = chartTopInset,
+                        bottomInsetPx = chartBottomInset
+                    )?.let { onSelectedPointChangeLatest.value(it) }
+                }
+            }
+            .pointerInput(Unit) {
+                var draggingPointIndex: Int? = null
+                detectDragGestures(
+                    onDragStart = { offset ->
+                        draggingPointIndex = nearestCurvePointIndex(
+                            points = pointsLatest.value,
+                            chartSize = chartSizeLatest.value,
+                            touch = offset,
+                            horizontalPaddingPx = chartPadding,
+                            topInsetPx = chartTopInset,
+                            bottomInsetPx = chartBottomInset
+                        )?.also { onSelectedPointChangeLatest.value(it) }
+                    },
+                    onDragEnd = { draggingPointIndex = null },
+                    onDragCancel = { draggingPointIndex = null },
+                    onDrag = { change, _ ->
+                        val index = draggingPointIndex ?: return@detectDragGestures
+                        change.consume()
+                        val updatedPoint = pointFromTouch(
+                            points = pointsLatest.value,
+                            index = index,
+                            chartSize = chartSizeLatest.value,
+                            touch = change.position,
+                            horizontalPaddingPx = chartPadding,
+                            topInsetPx = chartTopInset,
+                            bottomInsetPx = chartBottomInset
+                        )
+                        onPointChangeLatest.value(index, updatedPoint.minute, updatedPoint.activity)
+                    }
+                )
+            }
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            if (points.size < 2 || chartSize.width == 0 || chartSize.height == 0) return@Canvas
+
+            val bounds = curveBounds(
+                width = size.width,
+                height = size.height,
+                horizontalPaddingPx = chartPadding,
+                topInsetPx = chartTopInset,
+                bottomInsetPx = chartBottomInset
+            )
+            val maxMinute = points.last().minute.coerceAtLeast(1).toFloat()
+
+            repeat(4) { gridIndex ->
+                val y = bounds.bottom - ((bounds.height / 3f) * gridIndex)
+                drawLine(
+                    color = guideColor,
+                    start = Offset(bounds.left, y),
+                    end = Offset(bounds.right, y),
+                    strokeWidth = 1.dp.toPx()
+                )
+            }
+
+            repeat(4) { gridIndex ->
+                val x = bounds.left + ((bounds.width / 3f) * gridIndex)
+                drawLine(
+                    color = guideColor,
+                    start = Offset(x, bounds.top),
+                    end = Offset(x, bounds.bottom),
+                    strokeWidth = 1.dp.toPx()
+                )
+            }
+
+            val offsets = points.map { it.toOffset(bounds, maxMinute) }
+            fun Path.addSmoothedOffsets(samples: List<Offset>, moveToFirst: Boolean) {
+                if (samples.isEmpty()) return
+                val first = samples.first()
+                if (moveToFirst) {
+                    moveTo(first.x, first.y)
+                } else {
+                    lineTo(first.x, first.y)
+                }
+                if (samples.size == 1) return
+                if (samples.size == 2) {
+                    val last = samples.last()
+                    lineTo(last.x, last.y)
+                    return
+                }
+                for (index in 1 until samples.lastIndex) {
+                    val current = samples[index]
+                    val next = samples[index + 1]
+                    val midX = (current.x + next.x) * 0.5f
+                    val midY = (current.y + next.y) * 0.5f
+                    quadraticTo(current.x, current.y, midX, midY)
+                }
+                val last = samples.last()
+                lineTo(last.x, last.y)
+            }
+
+            val curvePath = Path().apply {
+                addSmoothedOffsets(offsets, moveToFirst = true)
+            }
+            val fillPath = Path().apply {
+                moveTo(offsets.first().x, bounds.bottom)
+                addSmoothedOffsets(offsets, moveToFirst = false)
+                lineTo(offsets.last().x, bounds.bottom)
+                close()
+            }
+
+            drawPath(path = fillPath, color = color.copy(alpha = 0.14f))
+            drawPath(
+                path = curvePath,
+                color = color,
+                style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+
+            points.forEachIndexed { index, point ->
+                val offset = point.toOffset(bounds, maxMinute)
+                val isSelected = index == selectedPointIndex
+                if (isSelected) {
+                    drawCircle(
+                        color = selectionHaloColor,
+                        radius = 8.dp.toPx(),
+                        center = offset
+                    )
+                }
+                drawCircle(
+                    color = if (index == 0 || index == points.lastIndex) {
+                        color.copy(alpha = 0.7f)
+                    } else {
+                        color
+                    },
+                    radius = if (isSelected) 6.dp.toPx() else 4.5.dp.toPx(),
+                    center = offset
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun PresetColorDialog(
+    initialColor: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (Int) -> Unit
+) {
+    ExpressiveColorPickerDialog(
+        title = stringResource(R.string.colors),
+        initialColor = initialColor,
+        onDismiss = onDismiss,
+        onConfirm = onConfirm
+    )
+}
+
+@Composable
+private fun JournalCurvePreview(
+    points: List<JournalCurvePoint>,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    val normalizedPoints = remember(points) { normalizeJournalCurvePoints(points) }
+    val guideColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f)
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp)
+        ) {
+            if (normalizedPoints.size < 2) return@Canvas
+            val maxMinute = normalizedPoints.last().minute.coerceAtLeast(1).toFloat()
+            val baseline = size.height - 4.dp.toPx()
+            val curveHeight = (size.height - 14.dp.toPx()).coerceAtLeast(10.dp.toPx())
+
+            repeat(3) { index ->
+                val y = baseline - ((curveHeight / 2f) * index)
+                drawLine(
+                    color = guideColor,
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = 1.dp.toPx()
+                )
+            }
+
+            val path = Path()
+            val fillPath = Path()
+            normalizedPoints.forEachIndexed { index, point ->
+                val x = (point.minute / maxMinute) * size.width
+                val y = baseline - (point.activity.coerceIn(0f, 1f) * curveHeight)
+                if (index == 0) {
+                    path.moveTo(x, y)
+                    fillPath.moveTo(x, baseline)
+                    fillPath.lineTo(x, y)
+                } else {
+                    path.lineTo(x, y)
+                    fillPath.lineTo(x, y)
+                }
+            }
+            fillPath.lineTo(size.width, baseline)
+            fillPath.close()
+
+            drawPath(path = fillPath, color = color.copy(alpha = 0.14f))
+            drawPath(path = path, color = color, style = Stroke(width = 2.2.dp.toPx()))
+        }
+    }
+}
+
+private fun buildPresetDraft(preset: JournalInsulinPreset?): JournalPresetDraft {
+    val sourcePoints = preset?.curvePoints ?: builtInJournalCurve(JournalBuiltInCurveProfile.RAPID_GENERIC)
+    val forceZeroEndpoints = preset?.curveEvidence?.requiresZeroEndpoints ?: true
+    return JournalPresetDraft(
+        id = preset?.id,
+        displayName = preset?.displayName.orEmpty(),
+        accentColor = preset?.accentColor ?: DEFAULT_PRESET_COLOR,
+        curvePoints = normalizeJournalCurvePoints(
+            sourcePoints,
+            forceZeroEndpoints = forceZeroEndpoints
+        ),
+        sortOrder = preset?.sortOrder ?: Int.MAX_VALUE,
+        isBuiltIn = preset?.isBuiltIn ?: false,
+        isArchived = preset?.isArchived ?: false,
+        countsTowardIob = preset?.countsTowardIob ?: true,
+        useForCalculation = preset?.useForCalculation ?: true,
+        curveProfileId = preset?.curveProfileId,
+        curveModelVersion = preset?.curveModelVersion ?: 0,
+        curveEvidence = preset?.curveEvidence ?: JournalCurveEvidence.UNVERIFIED,
+        scientificName = preset?.scientificName
+    )
+}
+
+private fun buildPresetInput(
+    draft: JournalPresetDraft,
+    overrideArchived: Boolean = draft.isArchived
+): JournalInsulinPresetInput? {
+    val forceZeroEndpoints = draft.curveEvidence.requiresZeroEndpoints
+    val normalizedCurve = normalizeJournalCurvePoints(
+        draft.curvePoints,
+        forceZeroEndpoints = forceZeroEndpoints
+    )
+    if (draft.displayName.trim().isBlank() || normalizedCurve.size < 3) return null
+    val onset = draft.curveProfileId
+        ?.let(JournalBuiltInCurveProfile::fromStorage)
+        ?.let(JournalInsulinCurveCatalogue::referenceOnsetMinutes)
+        ?: normalizedCurve.firstOrNull { it.activity > 0.01f }?.minute
+        ?: 0
+    val duration = normalizedCurve.lastOrNull()?.minute ?: 0
+    return JournalInsulinPresetInput(
+        id = draft.id,
+        displayName = draft.displayName.trim(),
+        onsetMinutes = onset,
+        durationMinutes = duration,
+        accentColor = draft.accentColor,
+        curveJson = serializeJournalCurve(normalizedCurve, forceZeroEndpoints),
+        isBuiltIn = draft.isBuiltIn,
+        isArchived = overrideArchived,
+        countsTowardIob = draft.countsTowardIob,
+        sortOrder = draft.sortOrder,
+        useForCalculation = draft.useForCalculation,
+        curveProfileId = draft.curveProfileId,
+        curveModelVersion = draft.curveModelVersion,
+        curveEvidence = draft.curveEvidence
+    )
+}
+
+private fun updateCurvePoint(
+    points: List<JournalCurvePoint>,
+    index: Int,
+    minute: Int,
+    activity: Float
+): List<JournalCurvePoint> {
+    if (points.isEmpty()) return points
+    val updated = points.toMutableList()
+    val lastIndex = updated.lastIndex
+    val previousMinute = updated.getOrNull(index - 1)?.minute?.plus(1) ?: 0
+    val nextMinute = updated.getOrNull(index + 1)?.minute?.minus(1) ?: Int.MAX_VALUE
+
+    val resolvedMinute = when (index) {
+        0 -> 0
+        lastIndex -> minute.coerceAtLeast(previousMinute)
+        else -> minute.coerceIn(previousMinute, nextMinute.coerceAtLeast(previousMinute))
+    }
+    val resolvedActivity = if (index == 0 || index == lastIndex) {
+        0f
+    } else {
+        activity.coerceIn(0f, 1f)
+    }
+
+    updated[index] = JournalCurvePoint(
+        minute = resolvedMinute,
+        activity = resolvedActivity
+    )
+    return normalizeJournalCurvePoints(updated, fallbackDurationMinutes = updated.last().minute.coerceAtLeast(120))
+}
+
+private fun insertCurvePoint(
+    points: List<JournalCurvePoint>,
+    selectedIndex: Int
+): List<JournalCurvePoint> {
+    if (points.size < 2) return points
+    val insertionBaseIndex = when {
+        selectedIndex <= 0 -> 0
+        selectedIndex >= points.lastIndex -> points.lastIndex - 1
+        else -> selectedIndex
+    }
+    val left = points[insertionBaseIndex]
+    val right = points[insertionBaseIndex + 1]
+    val minuteGap = (right.minute - left.minute).coerceAtLeast(2)
+    val insertedPoint = JournalCurvePoint(
+        minute = left.minute + (minuteGap / 2),
+        activity = when {
+            left.activity == 0f && right.activity == 0f -> 0.35f
+            else -> ((left.activity + right.activity) / 2f).coerceIn(0.1f, 0.9f)
+        }
+    )
+    val updated = points.toMutableList().also { it.add(insertionBaseIndex + 1, insertedPoint) }
+    return normalizeJournalCurvePoints(updated, fallbackDurationMinutes = updated.last().minute)
+}
+
+private fun deleteCurvePoint(
+    points: List<JournalCurvePoint>,
+    index: Int
+): List<JournalCurvePoint> {
+    if (!canDeleteCurvePoint(points, index)) return points
+    return normalizeJournalCurvePoints(
+        points.filterIndexed { pointIndex, _ -> pointIndex != index },
+        fallbackDurationMinutes = points.last().minute
+    )
+}
+
+private fun canDeleteCurvePoint(points: List<JournalCurvePoint>, index: Int): Boolean {
+    return points.size > 3 && index in 1 until points.lastIndex
+}
+
+private fun findInsertedPointIndex(
+    before: List<JournalCurvePoint>,
+    after: List<JournalCurvePoint>,
+    previousSelection: Int
+): Int {
+    val candidate = after.firstOrNull { point -> before.none { it.minute == point.minute && it.activity == point.activity } }
+    return candidate?.let { inserted ->
+        after.indexOfFirst { it.minute == inserted.minute && it.activity == inserted.activity }
+    }?.takeIf { it >= 0 } ?: previousSelection.coerceIn(0, after.lastIndex)
+}
+
+private fun defaultSelectedPointIndex(points: List<JournalCurvePoint>): Int {
+    return points.indices.maxByOrNull { points[it].activity }?.coerceAtLeast(1) ?: 1
+}
+
+private data class CurveBounds(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float
+) {
+    val width: Float get() = right - left
+    val height: Float get() = bottom - top
+}
+
+private fun JournalCurvePoint.toOffset(bounds: CurveBounds, maxMinute: Float): Offset {
+    val x = bounds.left + ((minute / maxMinute) * bounds.width)
+    val y = bounds.bottom - (activity.coerceIn(0f, 1f) * bounds.height)
+    return Offset(x, y)
+}
+
+private fun nearestCurvePointIndex(
+    points: List<JournalCurvePoint>,
+    chartSize: IntSize,
+    touch: Offset,
+    horizontalPaddingPx: Float,
+    topInsetPx: Float,
+    bottomInsetPx: Float,
+    requireHitRadius: Boolean = false
+): Int? {
+    if (points.isEmpty() || chartSize.width == 0 || chartSize.height == 0) return null
+    val bounds = curveBounds(
+        width = chartSize.width.toFloat(),
+        height = chartSize.height.toFloat(),
+        horizontalPaddingPx = horizontalPaddingPx,
+        topInsetPx = topInsetPx,
+        bottomInsetPx = bottomInsetPx
+    )
+    val maxMinute = points.last().minute.coerceAtLeast(1).toFloat()
+    val nearest = points.indices.minByOrNull { index ->
+        val pointOffset = points[index].toOffset(bounds, maxMinute)
+        hypot((touch.x - pointOffset.x).toDouble(), (touch.y - pointOffset.y).toDouble())
+    } ?: return null
+    if (!requireHitRadius) return nearest
+    val offset = points[nearest].toOffset(bounds, maxMinute)
+    val distance = hypot((touch.x - offset.x).toDouble(), (touch.y - offset.y).toDouble())
+    return nearest.takeIf { distance <= 36.0 }
+}
+
+private fun pointFromTouch(
+    points: List<JournalCurvePoint>,
+    index: Int,
+    chartSize: IntSize,
+    touch: Offset,
+    horizontalPaddingPx: Float,
+    topInsetPx: Float,
+    bottomInsetPx: Float
+): JournalCurvePoint {
+    val bounds = curveBounds(
+        width = chartSize.width.toFloat(),
+        height = chartSize.height.toFloat(),
+        horizontalPaddingPx = horizontalPaddingPx,
+        topInsetPx = topInsetPx,
+        bottomInsetPx = bottomInsetPx
+    )
+    val maxMinute = points.last().minute.coerceAtLeast(1)
+    val normalizedX = ((touch.x - bounds.left) / bounds.width).coerceIn(0f, 1f)
+    val normalizedY = ((bounds.bottom - touch.y) / bounds.height).coerceIn(0f, 1f)
+    val minute = (normalizedX * maxMinute).roundToInt()
+    return JournalCurvePoint(
+        minute = minute,
+        activity = normalizedY.coerceIn(0f, 1f)
+    )
+}
+
+private fun curveBounds(
+    width: Float,
+    height: Float,
+    horizontalPaddingPx: Float,
+    topInsetPx: Float,
+    bottomInsetPx: Float
+): CurveBounds {
+    return CurveBounds(
+        left = horizontalPaddingPx,
+        top = topInsetPx,
+        right = width - horizontalPaddingPx,
+        bottom = height - bottomInsetPx
+    )
+}
+
+private fun cardPosition(index: Int, size: Int): CardPosition {
+    return when {
+        size <= 1 -> CardPosition.SINGLE
+        index == 0 -> CardPosition.TOP
+        index == size - 1 -> CardPosition.BOTTOM
+        else -> CardPosition.MIDDLE
+    }
+}
+
+private fun curveWindowSummary(points: List<JournalCurvePoint>, curveProfileId: String?): String {
+    val onset = curveProfileId
+        ?.let(JournalBuiltInCurveProfile::fromStorage)
+        ?.let(JournalInsulinCurveCatalogue::referenceOnsetMinutes)
+        ?: points.firstOrNull { it.activity > 0.01f }?.minute
+        ?: 0
+    val duration = points.lastOrNull()?.minute ?: 0
+    return "${onset}m -> ${duration}m"
+}
+
+private fun defaultBuiltInProfile(sortOrder: Int): JournalBuiltInCurveProfile? = when (sortOrder) {
+    0 -> JournalBuiltInCurveProfile.RAPID_GENERIC
+    1 -> JournalBuiltInCurveProfile.LONG_BASAL_GENERIC
+    2 -> JournalBuiltInCurveProfile.HUMAN_REGULAR
+    3 -> JournalBuiltInCurveProfile.ASPART
+    4 -> JournalBuiltInCurveProfile.LISPRO
+    5 -> JournalBuiltInCurveProfile.GLULISINE
+    6 -> JournalBuiltInCurveProfile.FIASP
+    7 -> JournalBuiltInCurveProfile.URLI
+    8 -> JournalBuiltInCurveProfile.AFREZZA
+    9 -> JournalBuiltInCurveProfile.NPH
+    10 -> JournalBuiltInCurveProfile.ULTRA_LONG_BASAL
+    11 -> JournalBuiltInCurveProfile.GLARGINE_U100
+    12 -> JournalBuiltInCurveProfile.GLARGINE_U300
+    13 -> JournalBuiltInCurveProfile.DETEMIR
+    14 -> JournalBuiltInCurveProfile.DEGLUDEC
+    15 -> JournalBuiltInCurveProfile.ICODEC
+    16 -> JournalBuiltInCurveProfile.HUMAN_REGULAR_U500
+    17 -> JournalBuiltInCurveProfile.RYZODEG_70_30
+    18 -> JournalBuiltInCurveProfile.ASPART_MIX_70_30
+    19 -> JournalBuiltInCurveProfile.LISPRO_MIX_50_50
+    20 -> JournalBuiltInCurveProfile.LISPRO_MIX_75_25
+    21 -> JournalBuiltInCurveProfile.HUMAN_MIX_70_30
+    else -> null
+}
+
+private val DEFAULT_PRESET_COLOR = 0xFF1565C0.toInt()
+
+private fun String.trimTrailingLabel(): String {
+    return trim().trimEnd(':').trim()
+}

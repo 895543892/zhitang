@@ -83,8 +83,8 @@ static long double iobformula(long double level, long double agemin,Insulin in) 
 The Java journal pushes its insulin/carb totals here on every glucose reading
 (Natives.setJournalIob). While fresh, they take precedence over the
 numdatas computation below, so webserver pollers (e.g. GlucoDataHandler's
-Juggluco IOB support reading /pebble) see the same numbers as the
-glucodata.Minute broadcast instead of zeros from an unused native store.
+Zhitang IOB support reading /pebble) see the same numbers as the
+com.zkcarl.zhitang.glucose.Minute broadcast instead of zeros from an unused native store.
 The next30 arguments are the amounts delivered/absorbed in the 30 minutes
 after the push; they let serve time interpolate the decay between pushes.
 A push older than that window is stale (sensor gone, app layer dead) and

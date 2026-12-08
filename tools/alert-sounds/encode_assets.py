@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render all alert collections to PCM and encode the committed AAC assets.
 
-Canonical pipeline: render.py, render_acoustic.py and render_juggluco.py each
+Canonical pipeline: render.py, render_acoustic.py and render_zhitang.py each
 render deterministic mono 48 kHz PCM WAVs into a scratch directory, then every
 WAV is encoded with macOS afconvert to AAC-LC 160 kbps mono 48 kHz M4A under
 Common/src/main/res/raw. Android resolves bundled sounds by resource NAME, so
@@ -29,10 +29,10 @@ RAW = ROOT / 'Common/src/main/res/raw'
 MANIFEST = HERE / 'asset-manifest.json'
 ENCODER = ('afconvert m4af aacl@48000 mono -b 160000 -r 127 -q 127, '
            'MP4 creation/modification timestamps zeroed')
-STYLES = ('contour', 'porcelain', 'halo', 'timber', 'ember', 'juggluco', 'xdrip')
+STYLES = ('contour', 'porcelain', 'halo', 'timber', 'ember', 'zhitang', 'xdrip')
 CUES = ('low', 'high', 'urgent_low', 'urgent_high', 'falling', 'rising',
         'signal', 'reminder', 'notice')
-RENDERERS = ('render.py', 'render_acoustic.py', 'render_juggluco.py', 'render_xdrip.py')
+RENDERERS = ('render.py', 'render_acoustic.py', 'render_zhitang.py', 'render_xdrip.py')
 
 
 CONTAINERS = {b'moov', b'trak', b'edts', b'mdia', b'minf', b'dinf',
@@ -100,7 +100,7 @@ def main():
     def renderer_for(style):
         return ('render' if style in ('contour', 'porcelain', 'halo')
                 else 'render_acoustic' if style in ('timber', 'ember')
-                else 'render_xdrip' if style == 'xdrip' else 'render_juggluco')
+                else 'render_xdrip' if style == 'xdrip' else 'render_zhitang')
     renderers = [script for script in RENDERERS
                  if Path(script).stem in {renderer_for(style) for style in styles}]
     with tempfile.TemporaryDirectory() as temp_dir:
@@ -117,7 +117,7 @@ def main():
         # Encode stage: scratch WAVs become committed M4A assets.
         pcm_stats = {}
         for path in (HERE / 'measurements.json', HERE / 'acoustic-measurements.json',
-                     HERE / 'juggluco-measurements.json', HERE / 'xdrip-measurements.json'):
+                     HERE / 'zhitang-measurements.json', HERE / 'xdrip-measurements.json'):
             pcm_stats.update(json.loads(path.read_text()))
         assets = json.loads(MANIFEST.read_text())['assets'] if args.styles else {}
         for style in styles:

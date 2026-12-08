@@ -20,7 +20,7 @@ extern std::vector<int> usedsensorssnapshot();
 const int maxwatchage=maxbluetoothage;
 extern bool networkpresent;
 
-#define javapackage "tk/glucodata/"
+#define javapackage "com/zkcarl/zhitang/"
 
 extern void resetnetwork();
 static void keepnet(uint32_t wastime,uint32_t nu,int minutes) {

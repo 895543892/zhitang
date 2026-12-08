@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 import numpy as np
-from render_juggluco import encode, save_or_check
+from render_zhitang import encode, save_or_check
 from mastering import RATE, metrics
 
 HERE = Path(__file__).resolve().parent

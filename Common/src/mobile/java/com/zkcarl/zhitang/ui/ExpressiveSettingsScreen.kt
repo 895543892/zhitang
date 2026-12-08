@@ -1,0 +1,1775 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.zkcarl.zhitang.ui
+
+import com.zkcarl.zhitang.ui.components.settingsSearchAnchor
+import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
+import androidx.compose.foundation.lazy.rememberLazyListState
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.widget.Toast
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import com.zkcarl.zhitang.ui.components.TabScreenDefaults
+import com.zkcarl.zhitang.ui.components.TabScreenHeader
+import com.zkcarl.zhitang.ui.components.AppTopBar
+import com.zkcarl.zhitang.ui.util.findActivity
+import com.zkcarl.zhitang.ui.util.fullRestart
+import com.zkcarl.zhitang.ui.util.hardRestart
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import com.zkcarl.zhitang.DataSmoothing
+import com.zkcarl.zhitang.Natives
+import com.zkcarl.zhitang.R
+import com.zkcarl.zhitang.SensorBluetooth
+import com.zkcarl.zhitang.SensorSourceResolver
+import com.zkcarl.zhitang.share.DexcomShareSettings
+import com.zkcarl.zhitang.alerts.SensorHandoverRuntime
+import com.zkcarl.zhitang.ui.settings.LAB_PHONE_BROADCAST_ADVANCED
+import com.zkcarl.zhitang.ui.settings.labFlag
+import com.zkcarl.zhitang.data.calibration.CalibrationManager
+import com.zkcarl.zhitang.data.ScheduledBackupSettings
+import com.zkcarl.zhitang.data.ScheduledBackupWorker
+import com.zkcarl.zhitang.drivers.ManagedSensorRuntime
+import com.zkcarl.zhitang.drivers.nightscout.NightscoutFollowerRegistry
+import com.zkcarl.zhitang.drivers.nightscout.NightscoutModePreference
+import com.zkcarl.zhitang.ui.components.StyledSwitch
+import com.zkcarl.zhitang.ui.theme.labelLargeExpressive
+import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
+import com.zkcarl.zhitang.ui.viewmodel.PredictionAnalysisViewModel
+//import com.zkcarl.zhitang.ui.components.ExportDataDialog
+import com.zkcarl.zhitang.ui.components.*
+import kotlin.math.roundToInt
+import java.util.Locale
+import com.zkcarl.zhitang.ui.symbols.Symbols
+
+/**
+ * The Settings tab. Rows in one group are joined into a single card stack
+ * ([CardPosition] TOP / MIDDLE / BOTTOM, 2dp apart); groups are separated by a
+ * [SectionLabel].
+ *
+ * Each row answers its own question in its subtitle: the current value where there is
+ * one, otherwise what the screen behind it holds. Rows with a switch don't repeat
+ * "on"/"off" there; the switch already says it.
+ */
+@Composable
+fun ExpressiveSettingsScreen(
+    navController: NavController,
+    themeMode: ThemeMode,
+    onThemeChanged: (ThemeMode) -> Unit,
+    viewModel: DashboardViewModel = viewModel()
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val sensorStatusRevision by com.zkcarl.zhitang.UiRefreshBus.revision.collectAsStateWithLifecycle()
+    val showMqAccount = remember(context, sensorStatusRevision) {
+        com.zkcarl.zhitang.drivers.mq.MQRegistry.persistedRecords(context).isNotEmpty()
+    }
+    val showLibreView = remember(context, sensorStatusRevision) {
+        hasActiveLibreSensorForLibreView() ||
+            runCatching { Natives.getuselibreview() }.getOrDefault(false) ||
+            runCatching { Natives.getlibreAccountIDnumber() }.getOrDefault(0L) > 0L
+    }
+    val showDexcomShare = remember(context, sensorStatusRevision) {
+        runCatching { DexcomShareSettings.isSetUp(context) }.getOrDefault(false) ||
+            hasActiveDexcomSensor()
+    }
+    var phoneBroadcastAdvanced by remember { mutableStateOf(labFlag(context, LAB_PHONE_BROADCAST_ADVANCED)) }
+    val showOttaiSettings = remember {
+        SensorBluetooth.mygatts().any { callback ->
+            (callback as? com.zkcarl.zhitang.drivers.ottai.OttaiDriver)?.isUiEnabled() == true
+        }
+    }
+
+    // States
+    val unit by viewModel.unit.collectAsStateWithLifecycle()
+    val isMmol = com.zkcarl.zhitang.ui.util.GlucoseFormatter.isMmol(unit)
+    val chartSmoothingMinutes by viewModel.chartSmoothingMinutes.collectAsStateWithLifecycle()
+    val dataSmoothingTargets by viewModel.dataSmoothingTargets.collectAsStateWithLifecycle()
+    val journalEnabled by viewModel.journalEnabled.collectAsStateWithLifecycle()
+    val predictiveSimulationEnabled by viewModel.predictiveSimulationEnabled.collectAsStateWithLifecycle()
+    val alertsMasterEnabled by viewModel.alertsMasterEnabled.collectAsStateWithLifecycle()
+    val viewMode by viewModel.viewMode.collectAsStateWithLifecycle()
+    val sensorName by viewModel.sensorName.collectAsStateWithLifecycle()
+    val isRawCalibrationMode = viewMode == 1 || viewMode == 3
+    val calibrationRevision by CalibrationManager.revision.collectAsStateWithLifecycle()
+    val calibrationEnabled = remember(isRawCalibrationMode, sensorName, calibrationRevision) {
+        CalibrationManager.isEnabledForMode(isRawCalibrationMode, sensorName)
+    }
+    val freezeDisplayedValues by CalibrationManager.freezeDisplayedValues.collectAsStateWithLifecycle()
+    val sealGraceHours by CalibrationManager.displaySealGraceHours.collectAsStateWithLifecycle()
+    val patchedLibreEnabled by viewModel.patchedLibreBroadcastEnabled.collectAsStateWithLifecycle()
+    val xdripEnabled by viewModel.xDripBroadcastEnabled.collectAsStateWithLifecycle()
+    val glucodataBroadcastEnabled by viewModel.glucodataBroadcastEnabled.collectAsStateWithLifecycle()
+    val xdripFollowerEnabled by viewModel.xdripFollowerEnabled.collectAsStateWithLifecycle()
+    val xdripReportAsLibre2 by viewModel.xdripReportAsLibre2.collectAsStateWithLifecycle()
+    val broadcastComputedTrend by viewModel.broadcastComputedTrend.collectAsStateWithLifecycle()
+
+    // Rows that carry a master switch read the same state their own screen reads. The
+    // system-granted ones can change while this screen is in the background, so they are
+    // re-read on resume rather than only at first composition.
+    val floatingOverlayEnabled by viewModel.floatingRepository.isEnabled.collectAsStateWithLifecycle(initialValue = false)
+    var floatingOverlayAllowed by remember {
+        mutableStateOf(android.provider.Settings.canDrawOverlays(context))
+    }
+    var aodServiceEnabled by remember { mutableStateOf(isAodAccessibilityEnabled(context)) }
+    val insulinPensEnabled by com.zkcarl.zhitang.InsulinPenManager.enabled.collectAsStateWithLifecycle()
+    val licenseStatus by com.zkcarl.zhitang.license.LicenseManager.status.collectAsStateWithLifecycle()
+    var webServerActive by remember { mutableStateOf(Natives.getusexdripwebserver()) }
+    var nightscoutActive by remember { mutableStateOf(isNightscoutActive(context)) }
+    var healthConnectEnabled by remember { mutableStateOf(PhoneAppsSettings.healthConnectEnabled()) }
+    var otherTrendConsumer by remember { mutableStateOf(PhoneAppsSettings.hasOtherTrendConsumer()) }
+
+    // Auto-refresh data when screen becomes active (e.g. returning from Alerts screen)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshData()
+                com.zkcarl.zhitang.license.LicenseManager.refresh(context)
+                floatingOverlayAllowed = android.provider.Settings.canDrawOverlays(context)
+                aodServiceEnabled = isAodAccessibilityEnabled(context)
+                webServerActive = Natives.getusexdripwebserver()
+                nightscoutActive = isNightscoutActive(context)
+                healthConnectEnabled = PhoneAppsSettings.healthConnectEnabled()
+                otherTrendConsumer = PhoneAppsSettings.hasOtherTrendConsumer()
+                phoneBroadcastAdvanced = labFlag(context, LAB_PHONE_BROADCAST_ADVANCED)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Dialog states
+    var showUnitDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
+    var showFactoryResetDialog by remember { mutableStateOf(false) }
+    var showExportDialog by remember { mutableStateOf(false) }
+    var showScheduledBackupDialog by remember { mutableStateOf(false) }
+    var showSealGraceDialog by remember { mutableStateOf(false) }
+    var scheduledBackupConfig by remember {
+        mutableStateOf(ScheduledBackupSettings.load(context))
+    }
+    LaunchedEffect(Unit) {
+        ScheduledBackupWorker.initialize(context)
+    }
+    var pendingSettingsImportUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingExportPackageImportUri by remember { mutableStateOf<Uri?>(null) }
+
+    // Search. The query survives a trip into a result's screen, so Back lands on the
+    // same results and the next one is a tap away.
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val searching = searchQuery.isNotBlank()
+    val focusManager = LocalFocusManager.current
+    val searchLocales = LocalConfiguration.current.locales
+    val showLibre2Identity = phoneBroadcastAdvanced &&
+        PhoneAppsSettings.showsLibre2Identity(xdripEnabled, xdripReportAsLibre2)
+    val showAppTrend = PhoneAppsSettings.showsAppTrend(
+        xdripEnabled, patchedLibreEnabled, glucodataBroadcastEnabled, broadcastComputedTrend, otherTrendConsumer
+    )
+    // Read once per visit: the mode only changes on the Nightscout screen, and coming back
+    // from there composes this screen afresh.
+    val nightscoutUploadMode = remember(context) {
+        NightscoutModePreference.load(
+            context = context,
+            legacyUploaderActive = Natives.getuseuploader(),
+            legacyFollowerEnabled = NightscoutFollowerRegistry.loadConfig(context).enabled,
+        ) == NightscoutModePreference.Mode.UPLOAD
+    }
+    val journalQuickAddButton by viewModel.journalDashboardQuickAddButton.collectAsStateWithLifecycle()
+    // Like the Nightscout mode, these only change on their own screen: once per visit is enough.
+    val notificationChartEnabled by viewModel.notificationChartEnabled.collectAsStateWithLifecycle()
+    val notificationRows = remember(context) { SettingsSearchIndex.notificationRows(context) }
+    val hiddenRows = remember(context) { SettingsSearchIndex.hiddenRows(context) }
+    val doseHints by viewModel.stateDoseHintEnabled.collectAsStateWithLifecycle()
+    val searchCandidates = remember(
+        context, searchLocales, showLibreView, showDexcomShare, showMqAccount, showOttaiSettings,
+        showLibre2Identity, showAppTrend, nightscoutUploadMode, journalEnabled, journalQuickAddButton,
+        phoneBroadcastAdvanced, notificationChartEnabled, doseHints
+    ) {
+        SettingsSearchIndex.resolve(context) { condition ->
+            when (condition) {
+                SettingsSearchCondition.LIBREVIEW -> showLibreView
+                SettingsSearchCondition.DEXCOM_SHARE -> showDexcomShare
+                SettingsSearchCondition.PHONE_BROADCAST_ADVANCED -> phoneBroadcastAdvanced
+                SettingsSearchCondition.MQ_ACCOUNT -> showMqAccount
+                SettingsSearchCondition.OTTAI -> showOttaiSettings
+                SettingsSearchCondition.HEALTH_CONNECT -> PhoneAppsSettings.healthConnectSupported
+                SettingsSearchCondition.LIBRE2_IDENTITY -> showLibre2Identity
+                SettingsSearchCondition.APP_TREND -> showAppTrend
+                SettingsSearchCondition.NIGHTSCOUT_UPLOAD -> nightscoutUploadMode
+                SettingsSearchCondition.NIGHTSCOUT_FOLLOW -> !nightscoutUploadMode
+                SettingsSearchCondition.JOURNAL -> journalEnabled
+                SettingsSearchCondition.NIGHTSCOUT_UPLOAD_JOURNAL -> journalEnabled && nightscoutUploadMode
+                SettingsSearchCondition.NIGHTSCOUT_LONG_INSULIN -> journalEnabled && if (nightscoutUploadMode) {
+                    hiddenRows.nightscoutUploadSendsTreatments
+                } else {
+                    hiddenRows.nightscoutFollowSendsTreatments
+                }
+                SettingsSearchCondition.JOURNAL_QUICK_ADD -> journalEnabled && journalQuickAddButton
+                SettingsSearchCondition.NOTIFICATION_CHART -> notificationChartEnabled || notificationRows.collapsedChart
+                SettingsSearchCondition.NOTIFICATION_IOB_COB -> notificationRows.iobOrCob
+                SettingsSearchCondition.NOTIFICATION_RISK -> notificationRows.iobOrCob && notificationRows.riskColored
+                SettingsSearchCondition.NOTIFICATION_FONT_WEIGHT -> android.os.Build.VERSION.SDK_INT >= 31
+                SettingsSearchCondition.RESTRICTED_BIOMETRICS -> hiddenRows.restrictedBiometrics
+                SettingsSearchCondition.DOSE_HINTS -> doseHints
+                SettingsSearchCondition.WATCH_FORWARDING_INTERVAL -> hiddenRows.watchForwardingInterval
+                SettingsSearchCondition.MIRROR_CONNECTIONS -> hiddenRows.mirrorConnections
+                SettingsSearchCondition.CLONE_CUSTOM_SERVER -> hiddenRows.customCloneServer
+                SettingsSearchCondition.CLONE_CUSTOM_RENDEZVOUS -> hiddenRows.customRendezvous
+                SettingsSearchCondition.APP_UPDATES_SUPPORTED -> hiddenRows.appUpdatesSupported
+            }
+        }
+    }
+    val searchResults = remember(searchQuery, searchCandidates) {
+        SettingsSearchMatcher.matches(searchQuery, searchCandidates)
+    }
+    BackHandler(enabled = searching) {
+        searchQuery = ""
+        focusManager.clearFocus()
+    }
+
+    val currentLocale = AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
+    val currentLangName = currentLocale.displayLanguage.replaceFirstChar { it.uppercase() }
+
+    val themeLabel = when(themeMode) {
+        ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+        ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+        ThemeMode.DARK -> stringResource(R.string.theme_dark)
+    }
+    val graphSmoothingLabel = if (chartSmoothingMinutes <= 0) {
+        stringResource(R.string.settings_smoothing_off_desc)
+    } else {
+        val collapseIntervalMinutes = DataSmoothing.collapseIntervalMinutes(chartSmoothingMinutes)
+        buildList {
+            add(stringResource(R.string.minutes_short_format, chartSmoothingMinutes))
+            val smoothedScope = dataSmoothingScopeLabel(dataSmoothingTargets)
+            val fewerScope = dataSmoothingFewerScopeLabel(dataSmoothingTargets)
+            smoothedScope?.let { add(stringResource(it)) }
+            when (fewerScope) {
+                null -> Unit
+                // Fewer readings wherever it is smoothed: the interval says it all.
+                smoothedScope -> add(stringResource(R.string.data_smoothing_collapse_summary_format, collapseIntervalMinutes))
+                else -> add(stringResource(R.string.data_smoothing_fewer_summary_format, stringResource(fewerScope)))
+            }
+        }.joinToString(" · ")
+    }
+    // Names of the apps on this phone that currently receive readings, so the row
+    // answers "who gets my glucose?" without opening it.
+    val phoneAppsLabel = buildList {
+        if (xdripEnabled) add(stringResource(R.string.settings_app_name_xdrip))
+        if (xdripFollowerEnabled) add(stringResource(R.string.xdrip_follower_title))
+        if (phoneBroadcastAdvanced && patchedLibreEnabled) {
+            add(stringResource(R.string.settings_app_name_patched_libre))
+        }
+        if (glucodataBroadcastEnabled) add(stringResource(R.string.settings_app_name_glucodata))
+        if (healthConnectEnabled) {
+            add(stringResource(R.string.health_connect_title))
+        }
+    }.joinToString(" · ").ifEmpty { stringResource(R.string.settings_phone_apps_none) }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+        onResult = { uri ->
+            if (uri != null) {
+                scope.launch {
+                    when (com.zkcarl.zhitang.data.ExportPackageExporter.detectImportFileType(context, uri)) {
+                        com.zkcarl.zhitang.data.ExportPackageExporter.ImportFileType.SETTINGS -> {
+                            withContext(Dispatchers.Main) { pendingSettingsImportUri = uri }
+                        }
+                        com.zkcarl.zhitang.data.ExportPackageExporter.ImportFileType.EXPORT_PACKAGE -> {
+                            withContext(Dispatchers.Main) { pendingExportPackageImportUri = uri }
+                        }
+                        com.zkcarl.zhitang.data.ExportPackageExporter.ImportFileType.OTHER -> {
+                            val result = com.zkcarl.zhitang.data.HistoryExporter.importFromCsv(context, uri)
+                            withContext(Dispatchers.Main) {
+                                val msg = if (result.success)
+                                    context.getString(R.string.imported_readings_count, result.successCount)
+                                else
+                                    context.getString(
+                                        R.string.import_failed_with_error,
+                                        result.errorMessage ?: context.getString(R.string.unknown_error)
+                                    )
+                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    )
+
+    // Restricted mode: the tab opens to the switch to full mode and a few safe settings.
+    val restrictedState by com.zkcarl.zhitang.RestrictedMode.state.collectAsStateWithLifecycle()
+    // Back to restricted with a full-mode dialog still open (the app came back after the
+    // grace): close it. Theme and language stay, as they are open while restricted too.
+    LaunchedEffect(restrictedState.locked) {
+        if (!restrictedState.locked) return@LaunchedEffect
+        showUnitDialog = false
+        showClearHistoryDialog = false
+        showFactoryResetDialog = false
+        showExportDialog = false
+        showScheduledBackupDialog = false
+        showSealGraceDialog = false
+        pendingSettingsImportUri = null
+        pendingExportPackageImportUri = null
+    }
+
+    fun openSearchResult(result: ResolvedSettingsSearchEntry) {
+        focusManager.clearFocus()
+        when (val target = result.entry.target) {
+            is SettingsSearchTarget.Route -> {
+                SettingsSearchReveal.request(result.anchor)
+                navController.navigate(target.route)
+            }
+            is SettingsSearchTarget.Action -> when (target.action) {
+                SettingsSearchAction.THEME -> showThemeDialog = true
+                SettingsSearchAction.LANGUAGE -> showLanguageDialog = true
+                SettingsSearchAction.UNIT -> showUnitDialog = true
+                SettingsSearchAction.KEEP_DISPLAYED_VALUES -> showSealGraceDialog = true
+                SettingsSearchAction.BACKUPS -> showScheduledBackupDialog = true
+                SettingsSearchAction.EXPORT -> showExportDialog = true
+                SettingsSearchAction.IMPORT -> importLauncher.launch(importMimeTypes)
+                SettingsSearchAction.RESTART -> context.findActivity()?.fullRestart()
+                SettingsSearchAction.CLEAR_HISTORY -> showClearHistoryDialog = true
+                SettingsSearchAction.FACTORY_RESET -> showFactoryResetDialog = true
+            }
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding(), // Add status bar padding
+        contentPadding = TabScreenDefaults.contentPadding()
+    ) {
+        item(key = "title") {
+            TabScreenHeader(title = stringResource(R.string.settings))
+        }
+
+        if (restrictedState.locked) {
+            item(key = "restricted_full_mode") {
+                com.zkcarl.zhitang.ui.restricted.RestrictedFullModeCard()
+            }
+            item(key = "restricted_allowed_label") {
+                SectionLabel(stringResource(R.string.restricted_section_available))
+            }
+            item(key = "restricted_allowed_group") {
+                com.zkcarl.zhitang.ui.restricted.RestrictedAllowedSettings(
+                    config = restrictedState.config,
+                    themeIcon = if (themeMode == ThemeMode.LIGHT) Symbols.LightMode else Symbols.DarkMode,
+                    themeLabel = themeLabel,
+                    languageLabel = currentLangName,
+                    alertsEnabled = alertsMasterEnabled,
+                    floatingAllowed = floatingOverlayAllowed,
+                    lockScreenEnabled = aodServiceEnabled,
+                    onTheme = { showThemeDialog = true },
+                    onLanguage = { showLanguageDialog = true },
+                    onOpen = { route -> navController.navigate(route) },
+                )
+            }
+            return@LazyColumn
+        }
+
+        item(key = "search") {
+            SettingsSearchField(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+        }
+
+        // While there is a query the results replace the groups below.
+        if (searching) {
+            item(key = "search_results") {
+                SettingsSearchResults(
+                    query = searchQuery,
+                    results = searchResults,
+                    onOpen = { openSearchResult(it) }
+                )
+            }
+            return@LazyColumn
+        }
+
+        item(key = "license_status") {
+            val statusSubtitle = when (licenseStatus.message) {
+                "licensed" -> buildString {
+                    append(stringResource(R.string.license_status_licensed))
+                    licenseStatus.plan?.let { append(" · ").append(it) }
+                }
+                "expired" -> stringResource(R.string.license_status_expired)
+                else -> stringResource(R.string.license_status_locked)
+            }
+            SettingsItem(
+                title = stringResource(R.string.license_title),
+                subtitle = statusSubtitle + "\n" + stringResource(R.string.license_settings_desc),
+                icon = Symbols.KeyFilled,
+                iconTint = if (licenseStatus.entitled) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+                position = CardPosition.SINGLE,
+                onClick = { navController.navigate("settings/license") },
+            )
+        }
+
+        item(key = "core_label") { SectionLabel(stringResource(R.string.settings_section_core)) }
+        item(key = "everyday_group") {
+            val everydayColor = MaterialTheme.colorScheme.primary
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.glucose_alerts_title),
+                    subtitle = stringResource(
+                        if (alertsMasterEnabled) R.string.settings_alerts_desc else R.string.settings_alerts_off_desc
+                    ),
+                    checked = alertsMasterEnabled,
+                    onCheckedChange = { viewModel.setAlertsMasterEnabled(it) },
+                    onClick = { navController.navigate("settings/alerts") },
+                    icon = Symbols.AddAlert,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    position = CardPosition.TOP,
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.settings_calibration_title),
+                    subtitle = stringResource(
+                        R.string.settings_calibration_desc,
+                        stringResource(if (isRawCalibrationMode) R.string.raw else R.string.auto)
+                    ),
+                    checked = calibrationEnabled,
+                    onCheckedChange = {
+                        CalibrationManager.setEnabledForMode(isRawCalibrationMode, it, sensorName)
+                    },
+                    onClick = { navController.navigate("settings/calibrations") },
+                    icon = Symbols.WaterDrop,
+                    iconTint = everydayColor,
+                    position = CardPosition.MIDDLE
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.journal_title),
+                    subtitle = stringResource(R.string.settings_journal_desc),
+                    checked = journalEnabled,
+                    onCheckedChange = { viewModel.setJournalEnabled(it) },
+                    onClick = { navController.navigate("settings/journal") },
+                    icon = Symbols.EditNoteFilled,
+                    iconTint = everydayColor,
+                    position = CardPosition.MIDDLE
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.graph_smoothing_title),
+                    subtitle = graphSmoothingLabel,
+                    checked = chartSmoothingMinutes > 0,
+                    onCheckedChange = { viewModel.setDataSmoothingEnabled(it) },
+                    onClick = { navController.navigate("settings/data-smoothing") },
+                    icon = Symbols.TrendingUp,
+                    iconTint = everydayColor,
+                    position = CardPosition.MIDDLE
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.nightscout_settings_title),
+                    subtitle = stringResource(R.string.nightscout_desc),
+                    checked = nightscoutActive,
+                    onCheckedChange = {
+                        setNightscoutActive(context, it)
+                        nightscoutActive = it
+                    },
+                    onClick = { navController.navigate("settings/nightscout") },
+                    icon = Symbols.CloudUpload,
+                    iconTint = everydayColor,
+                    position = CardPosition.MIDDLE
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.settings_xdrip_broadcast_title),
+                    subtitle = stringResource(R.string.settings_xdrip_broadcast_desc),
+                    checked = xdripEnabled,
+                    onCheckedChange = { viewModel.toggleXDripBroadcast(it) },
+                    onClick = { navController.navigate("settings/phone-apps") },
+                    icon = Symbols.Radio,
+                    iconTint = everydayColor,
+                    position = CardPosition.BOTTOM
+                )
+            }
+        }
+
+        // === DISPLAY ===
+        item(key = "display_label") { SectionLabel(stringResource(R.string.settings_section_display)) }
+
+        item(key = "display_group") {
+            val displayColor = MaterialTheme.colorScheme.secondary
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsItem(
+                    title = stringResource(R.string.settings_dashboard_charts_title),
+                    subtitle = stringResource(R.string.settings_dashboard_charts_desc),
+                    icon = Symbols.Palette,
+                    iconTint = displayColor,
+                    position = CardPosition.TOP,
+                    onClick = { navController.navigate("settings/display-colors") }
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.predictive_simulation_title),
+                    subtitle = stringResource(R.string.settings_prediction_desc),
+                    checked = predictiveSimulationEnabled,
+                    onCheckedChange = { viewModel.setPredictiveSimulationEnabled(it) },
+                    onClick = { navController.navigate("settings/predictive-simulation") },
+                    icon = Symbols.ShowChart,
+                    iconTint = displayColor,
+                    position = CardPosition.MIDDLE
+                )
+                SettingsItem(
+                    title = stringResource(R.string.notification_settings_title),
+                    subtitle = stringResource(R.string.notification_settings_subtitle),
+                    icon = Symbols.ClearAll,
+                    iconTint = displayColor,
+                    position = CardPosition.MIDDLE,
+                    onClick = { navController.navigate("settings/notification-display") }
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.floatglucose),
+                    subtitle = stringResource(
+                        if (floatingOverlayAllowed) R.string.settings_floating_desc
+                        else R.string.settings_floating_permission_desc
+                    ),
+                    checked = floatingOverlayEnabled,
+                    // The overlay cannot start without the system grant, so the switch
+                    // sends you to give it rather than flipping to a state it can't hold.
+                    onCheckedChange = { enabled ->
+                        if (enabled && !floatingOverlayAllowed) {
+                            context.startActivity(
+                                Intent(
+                                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:${context.packageName}")
+                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        } else {
+                            viewModel.toggleFloatingGlucose(enabled)
+                        }
+                    },
+                    onClick = { navController.navigate("settings/floating-display") },
+                    icon = Symbols.PictureInPictureFilled,
+                    iconTint = displayColor,
+                    position = CardPosition.MIDDLE
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.settings_lock_screen_title),
+                    subtitle = stringResource(
+                        if (aodServiceEnabled) R.string.settings_lock_screen_desc
+                        else R.string.settings_lock_screen_off_desc
+                    ),
+                    checked = aodServiceEnabled,
+                    // The lock-screen overlay is an accessibility service: only the system
+                    // settings screen can turn it on or off.
+                    onCheckedChange = {
+                        context.startActivity(
+                            Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    },
+                    onClick = { navController.navigate("settings/aod-display") },
+                    icon = Symbols.ScreenLockPortraitFilled,
+                    iconTint = displayColor,
+                    position = CardPosition.BOTTOM
+                )
+            }
+        }
+
+        // === SHARING === apps on this phone first, then the network
+        item(key = "sharing_label") { SectionLabel(stringResource(R.string.settings_section_sharing)) }
+
+        item(key = "sharing_group") {
+            val sharingColor = MaterialTheme.colorScheme.tertiary
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsItem(
+                    title = stringResource(R.string.settings_phone_apps_title),
+                    subtitle = phoneAppsLabel,
+                    icon = Symbols.PhoneAndroidFilled,
+                    iconTint = sharingColor,
+                    position = CardPosition.TOP,
+                    onClick = { navController.navigate("settings/phone-apps") }
+                )
+                if (showLibreView) {
+                    SettingsItem(
+                        title = stringResource(R.string.libreview_config),
+                        subtitle = stringResource(R.string.libreview_desc),
+                        icon = Symbols.Cloud,
+                        iconTint = sharingColor,
+                        position = CardPosition.MIDDLE,
+                        onClick = { navController.navigate("settings/libreview") }
+                    )
+                }
+                if (showDexcomShare) {
+                    SettingsItem(
+                        title = stringResource(R.string.dexcom_share_title),
+                        subtitle = stringResource(R.string.dexcom_share_desc),
+                        icon = Symbols.CloudUpload,
+                        iconTint = sharingColor,
+                        position = CardPosition.MIDDLE,
+                        onClick = { navController.navigate("settings/dexcom-share") }
+                    )
+                }
+                if (showMqAccount) {
+                    SettingsItem(
+                        title = stringResource(R.string.mq_account_title),
+                        subtitle = stringResource(R.string.settings_mq_account_desc),
+                        icon = Symbols.AccountCircleFilled,
+                        iconTint = sharingColor,
+                        position = CardPosition.MIDDLE,
+                        onClick = { navController.navigate("settings/mq-account") }
+                    )
+                }
+                if (showOttaiSettings) {
+                    SettingsItem(
+                        title = stringResource(R.string.ottai_setup_title),
+                        subtitle = stringResource(R.string.settings_ottai_desc),
+                        icon = Symbols.SensorsFilled,
+                        iconTint = sharingColor,
+                        position = CardPosition.MIDDLE,
+                        onClick = { navController.navigate("settings/ottai") }
+                    )
+                }
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.webserver),
+                    subtitle = stringResource(R.string.settings_webserver_desc),
+                    checked = webServerActive,
+                    onCheckedChange = {
+                        Natives.setusexdripwebserver(it)
+                        webServerActive = it
+                    },
+                    onClick = { navController.navigate("settings/webserver") },
+                    icon = Symbols.Dns,
+                    iconTint = sharingColor,
+                    position = CardPosition.MIDDLE
+                )
+                SettingsItem(
+                    title = stringResource(R.string.outbound_api_title),
+                    subtitle = stringResource(R.string.outbound_api_desc),
+                    icon = Symbols.WebhookFilled,
+                    iconTint = sharingColor,
+                    position = CardPosition.BOTTOM,
+                    onClick = { navController.navigate("settings/outbound-api") }
+                )
+            }
+        }
+
+        // === DEVICES ===
+        item(key = "devices_label") { SectionLabel(stringResource(R.string.settings_section_devices)) }
+
+        item(key = "devices_group") {
+            val devicesColor = MaterialTheme.colorScheme.primary
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsItem(
+                    title = stringResource(R.string.watches),
+                    subtitle = stringResource(R.string.settings_watch_desc),
+                    icon = Symbols.Watch,
+                    iconTint = devicesColor,
+                    position = CardPosition.TOP,
+                    onClick = { navController.navigate("settings/watch") }
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.insulin_pens_title),
+                    subtitle = stringResource(R.string.insulin_pens_desc),
+                    checked = insulinPensEnabled,
+                    onCheckedChange = { com.zkcarl.zhitang.InsulinPenManager.setEnabled(it) },
+                    onClick = { navController.navigate("settings/insulin-pens") },
+                    icon = Symbols.Vaccines,
+                    iconTint = devicesColor,
+                    position = CardPosition.MIDDLE
+                )
+                SettingsItem(
+                    title = stringResource(R.string.meterlist),
+                    subtitle = stringResource(R.string.glucose_meters_desc),
+                    icon = Symbols.Bloodtype,
+                    iconTint = devicesColor,
+                    position = CardPosition.BOTTOM,
+                    onClick = { navController.navigate("settings/glucose-meters") }
+                )
+            }
+        }
+
+        // === BACKUP AND RESTORE ===
+        item(key = "backup_label") { SectionLabel(stringResource(R.string.settings_section_backup)) }
+
+        item(key = "backup_group") {
+            val backupColor = MaterialTheme.colorScheme.secondary
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsItem(
+                    title = stringResource(R.string.scheduled_backup_title),
+                    subtitle = scheduledBackupSummary(scheduledBackupConfig),
+                    icon = Symbols.Backup,
+                    iconTint = backupColor,
+                    position = CardPosition.TOP,
+                    onClick = { showScheduledBackupDialog = true }
+                )
+                SettingsItem(
+                    title = stringResource(R.string.settings_export_title),
+                    subtitle = stringResource(R.string.export_data_settings_desc),
+                    icon = Symbols.Upload,
+                    iconTint = backupColor,
+                    position = CardPosition.MIDDLE,
+                    onClick = { showExportDialog = true }
+                )
+                SettingsItem(
+                    title = stringResource(R.string.settings_import_title),
+                    subtitle = stringResource(R.string.import_data_settings_desc),
+                    icon = Symbols.FolderOpen,
+                    iconTint = backupColor,
+                    position = CardPosition.BOTTOM,
+                    onClick = { importLauncher.launch(importMimeTypes) }
+                )
+            }
+        }
+
+        // === ADVANCED ===
+        item(key = "advanced_label") { SectionLabel(stringResource(R.string.advanced_title)) }
+
+        item(key = "advanced_group") {
+            val advancedColor = MaterialTheme.colorScheme.onSurfaceVariant
+            val restrictedMode by com.zkcarl.zhitang.RestrictedMode.state.collectAsStateWithLifecycle()
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsItem(
+                    title = stringResource(R.string.mirror),
+                    subtitle = stringResource(R.string.settings_mirror_desc),
+                    icon = Symbols.Devices,
+                    iconTint = advancedColor,
+                    position = CardPosition.TOP,
+                    onClick = { navController.navigate("settings/mirror") }
+                )
+                SettingsItem(
+                    title = stringResource(R.string.debug_logs),
+                    subtitle = stringResource(R.string.debug_logs_desc),
+                    icon = Symbols.BugReport,
+                    iconTint = advancedColor,
+                    position = CardPosition.MIDDLE,
+                    onClick = { navController.navigate("settings/debug") }
+                )
+                SettingsItem(
+                    title = "实验开关",
+                    subtitle = "忽略探头到期、双相吸收、校准建议等（含风险提示）",
+                    icon = Symbols.Science,
+                    iconTint = advancedColor,
+                    position = CardPosition.MIDDLE,
+                    onClick = { navController.navigate("settings/lab-switches") }
+                )
+                SettingsItem(
+                    title = stringResource(R.string.cgm_readiness_title),
+                    subtitle = stringResource(R.string.cgm_readiness_settings_desc),
+                    icon = Symbols.Security,
+                    iconTint = advancedColor,
+                    position = CardPosition.MIDDLE,
+                    onClick = { navController.navigate("settings/cgm-readiness") }
+                )
+                SettingsItem(
+                    title = stringResource(R.string.settings_sensor_connection_title),
+                    subtitle = stringResource(R.string.settings_sensor_connection_desc),
+                    icon = Symbols.Bluetooth,
+                    iconTint = advancedColor,
+                    position = CardPosition.MIDDLE,
+                    onClick = { navController.navigate("settings/sensor-connection") }
+                )
+                // A reading's displayed value is a record, not a derivation —
+                // see com.zkcarl.zhitang.data.ReadingDisplay. Its subtitle carries the
+                // current behaviour so the common question is answered in place;
+                // the body picks how long a value stays revisable, the switch
+                // turns keeping off.
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.freeze_displayed_values),
+                    subtitle = if (freezeDisplayedValues) {
+                        stringResource(
+                            R.string.freeze_displayed_values_after,
+                            pluralStringResource(R.plurals.duration_hours, sealGraceHours, sealGraceHours)
+                        )
+                    } else {
+                        stringResource(R.string.freeze_displayed_values_off)
+                    },
+                    checked = freezeDisplayedValues,
+                    onCheckedChange = { CalibrationManager.setFreezeDisplayedValues(it) },
+                    onClick = { showSealGraceDialog = true },
+                    icon = Symbols.Lock,
+                    iconTint = advancedColor,
+                    position = CardPosition.MIDDLE
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.restricted_mode_title),
+                    subtitle = stringResource(R.string.restricted_mode_desc),
+                    checked = restrictedMode.config.enabled,
+                    onCheckedChange = { on ->
+                        com.zkcarl.zhitang.RestrictedMode.update(context) { it.copy(enabled = on) }
+                    },
+                    onClick = { navController.navigate("settings/restricted-mode") },
+                    icon = Symbols.ChildCare,
+                    iconTint = advancedColor,
+                    position = CardPosition.BOTTOM,
+                )
+            }
+        }
+
+        item(key = "appearance_label") { SectionLabel(stringResource(R.string.appearance)) }
+        item(key = "appearance_group") {
+            val appearanceColor = MaterialTheme.colorScheme.primary
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsItem(
+                    title = stringResource(R.string.theme_title),
+                    subtitle = themeLabel,
+                    icon = if (themeMode == ThemeMode.LIGHT) Symbols.LightMode else Symbols.DarkMode,
+                    iconTint = appearanceColor,
+                    position = CardPosition.TOP,
+                    onClick = { showThemeDialog = true }
+                )
+                SettingsItem(
+                    title = stringResource(R.string.languagename),
+                    subtitle = currentLangName,
+                    icon = Symbols.Language,
+                    iconTint = appearanceColor,
+                    position = CardPosition.MIDDLE,
+                    onClick = { showLanguageDialog = true }
+                )
+                SettingsItem(
+                    title = stringResource(R.string.settings_unit_title),
+                    subtitle = unit,
+                    icon = Symbols.Straighten,
+                    iconTint = appearanceColor,
+                    position = CardPosition.MIDDLE,
+                    onClick = { showUnitDialog = true }
+                )
+                AppUpdatesSettingsItem(
+                    iconTint = appearanceColor,
+                    position = CardPosition.BOTTOM,
+                    onOpen = { navController.navigate("settings/app-updates") }
+                )
+            }
+        }
+
+        // === DANGER ===
+        item(key = "danger_label") { SectionLabel(stringResource(R.string.danger_zone), isError = true) }
+
+        item(key = "danger_group") {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                DangerItem(
+                    title = stringResource(R.string.restart_app),
+                    subtitle = stringResource(R.string.restart_app_desc),
+                    icon = Symbols.Refresh,
+                    position = CardPosition.TOP,
+                    severity = DangerSeverity.LOW,
+                    onClick = { context.findActivity()?.fullRestart() }
+                )
+                DangerItem(
+                    title = stringResource(R.string.clear_history),
+                    subtitle = stringResource(R.string.clear_history_desc),
+                    icon = Symbols.History,
+                    position = CardPosition.MIDDLE,
+                    severity = DangerSeverity.MEDIUM,
+                    onClick = { showClearHistoryDialog = true }
+                )
+                DangerItem(
+                    title = stringResource(R.string.factory_reset),
+                    subtitle = stringResource(R.string.factory_reset_desc),
+                    icon = Symbols.Warning,
+                    position = CardPosition.BOTTOM,
+                    severity = DangerSeverity.HIGH,
+                    onClick = { showFactoryResetDialog = true }
+                )
+            }
+        }
+
+        // === ABOUT ===
+        item(key = "about") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    stringResource(R.string.about_branding),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    stringResource(R.string.about_text),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    com.zkcarl.zhitang.BuildConfig.APPLICATION_ID,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+
+    // Dialogs
+    if (showSealGraceDialog) {
+        SealGraceDialog(
+            currentHours = sealGraceHours,
+            onSave = { hours ->
+                CalibrationManager.setDisplaySealGraceHours(hours)
+                showSealGraceDialog = false
+            },
+            onDismiss = { showSealGraceDialog = false }
+        )
+    }
+    if (showUnitDialog) UnitPickerDialog(isMmol, { 
+        viewModel.setUnit(it)
+        showUnitDialog = false
+        context.findActivity()?.hardRestart() 
+    }, { showUnitDialog = false })
+    if (showThemeDialog) ThemePickerDialog(themeMode, { onThemeChanged(it); showThemeDialog = false }, { showThemeDialog = false })
+    if (showLanguageDialog) LanguagePickerDialog { showLanguageDialog = false }
+    if (showClearHistoryDialog) ClearHistoryDialog(
+        onConfirm = { clearScope ->
+            showClearHistoryDialog = false
+            scope.launch {
+                val cleared = com.zkcarl.zhitang.data.DataManagement.clearHistory(clearScope)
+                Toast.makeText(
+                    context,
+                    if (cleared) R.string.clear_history_done else R.string.clear_history_failed,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        },
+        onDismiss = { showClearHistoryDialog = false }
+    )
+    if (showFactoryResetDialog) ConfirmActionDialog(
+        stringResource(R.string.factory_reset_confirm),
+        stringResource(R.string.factory_reset_message),
+        Symbols.Warning,
+        {
+            showFactoryResetDialog = false
+            scope.launch {
+                // On success the system ends this process, so nothing below runs.
+                if (!com.zkcarl.zhitang.data.DataManagement.factoryReset()) {
+                    Toast.makeText(context, R.string.factory_reset_failed, Toast.LENGTH_LONG).show()
+                }
+            }
+        },
+        { showFactoryResetDialog = false },
+        isDestructive = true,
+        confirmLabel = stringResource(R.string.factory_reset_action)
+    )
+    
+    if (showExportDialog) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ExportDataSettingsSheet(
+            onDismiss = { showExportDialog = false },
+            sheetState = sheetState
+        )
+    }
+    if (showScheduledBackupDialog) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ScheduledBackupSettingsSheet(
+            onDismiss = { showScheduledBackupDialog = false },
+            sheetState = sheetState,
+            onConfigurationChanged = { scheduledBackupConfig = it }
+        )
+    }
+    pendingSettingsImportUri?.let { uri ->
+        ConfirmActionDialog(
+            title = stringResource(R.string.settings_import_confirm_title),
+            message = stringResource(R.string.settings_import_confirm_message),
+            icon = Symbols.SettingsFilled,
+            onConfirm = {
+                pendingSettingsImportUri = null
+                scope.launch {
+                    val result = com.zkcarl.zhitang.data.SettingsExporter.importFromJson(context, uri)
+                    withContext(Dispatchers.Main) {
+                        if (result.isSuccess) {
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.settings_import_successful),
+                                Toast.LENGTH_LONG
+                            ).show()
+                            context.findActivity()?.fullRestart()
+                        } else {
+                            Toast.makeText(
+                                context,
+                                context.getString(
+                                    R.string.import_failed_with_error,
+                                    result.exceptionOrNull()?.localizedMessage
+                                        ?: context.getString(R.string.unknown_error)
+                                ),
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+            },
+            onDismiss = { pendingSettingsImportUri = null }
+        )
+    }
+    pendingExportPackageImportUri?.let { uri ->
+        ConfirmActionDialog(
+            title = stringResource(R.string.import_data_settings),
+            message = stringResource(R.string.settings_import_confirm_message),
+            icon = Symbols.FolderOpen,
+            onConfirm = {
+                pendingExportPackageImportUri = null
+                scope.launch {
+                    val result = com.zkcarl.zhitang.data.ExportPackageExporter.importFromJson(context, uri)
+                    withContext(Dispatchers.Main) {
+                        if (result.isSuccess) {
+                            val summary = result.getOrThrow()
+                            Toast.makeText(
+                                context,
+                                if (summary.restartRequired) {
+                                    context.getString(R.string.settings_import_successful)
+                                } else {
+                                    context.getString(
+                                        R.string.imported_readings_count,
+                                        summary.historyReadings
+                                    )
+                                },
+                                Toast.LENGTH_LONG
+                            ).show()
+                            if (summary.historyReadings > 0) {
+                                viewModel.onHistoryImported()
+                            } else {
+                                viewModel.refreshData()
+                            }
+                            if (summary.restartRequired) {
+                                context.findActivity()?.fullRestart()
+                            }
+                        } else {
+                            Toast.makeText(
+                                context,
+                                context.getString(
+                                    R.string.import_failed_with_error,
+                                    result.exceptionOrNull()?.localizedMessage
+                                        ?: context.getString(R.string.unknown_error)
+                                ),
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+            },
+            onDismiss = { pendingExportPackageImportUri = null }
+        )
+    }
+
+    // ... Bottom of function ...
+
+}
+
+
+@Composable
+fun PredictiveSimulationSettingsScreen(
+    navController: NavController,
+    viewModel: DashboardViewModel
+) {
+    val journalEnabled by viewModel.journalEnabled.collectAsStateWithLifecycle()
+    val predictiveSimulationEnabled by viewModel.predictiveSimulationEnabled.collectAsStateWithLifecycle()
+    val notificationChartPredictionEnabled by viewModel.predictiveSimulationNotificationChartEnabled.collectAsStateWithLifecycle()
+    val trendMomentumEnabled by viewModel.predictionTrendMomentumEnabled.collectAsStateWithLifecycle()
+    val modelProfile by viewModel.predictionModelProfile.collectAsStateWithLifecycle()
+    val horizonMinutes by viewModel.predictionHorizonMinutes.collectAsStateWithLifecycle()
+    val analysisEnabled by viewModel.predictionAnalysisEnabled.collectAsStateWithLifecycle()
+    val adaptiveEnabled by viewModel.predictionAdaptiveEnabled.collectAsStateWithLifecycle()
+    val analysisViewModel: PredictionAnalysisViewModel = viewModel()
+    val analysisSnapshot by analysisViewModel.snapshot.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // The model's state is read once per visit; it changes at most once a day.
+    val adaptiveStatus = remember(adaptiveEnabled) {
+        com.zkcarl.zhitang.data.prediction.analysis.AdaptivePredictionStore.status(context)
+    }
+    LaunchedEffect(Unit) { analysisViewModel.refresh() }
+
+    AppScaffold(
+        contentWindowInsets = WindowInsets(0.dp),
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.predictive_simulation_title),
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+    ) { padding ->
+        val listState = rememberLazyListState().scrollsUnderTopBar()
+        RevealSettingsSearchAnchor(
+            listState,
+            setOf(
+                SettingsSearchAnchors.PREDICTION_MOMENTUM,
+                SettingsSearchAnchors.PREDICTION_NOTIFICATION_CHART,
+                SettingsSearchAnchors.PREDICTION_HORIZON,
+                SettingsSearchAnchors.PREDICTION_RECORD,
+                SettingsSearchAnchors.PREDICTION_ADAPTIVE,
+            )
+        )
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item(key = "master") {
+                MasterSwitchCard(
+                    title = stringResource(R.string.predictive_simulation_title),
+                    subtitle = stringResource(R.string.predictive_simulation_summary),
+                    checked = predictiveSimulationEnabled,
+                    onCheckedChange = { viewModel.setPredictiveSimulationEnabled(it) },
+                    icon = Symbols.ShowChart,
+                    iconTint = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            item(key = "behavior") {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsSwitchItem(
+                        title = stringResource(R.string.predictive_trend_momentum),
+                        checked = trendMomentumEnabled,
+                        onCheckedChange = { viewModel.setPredictionTrendMomentumEnabled(it) },
+                        position = CardPosition.TOP,
+                        enabled = predictiveSimulationEnabled,
+                        searchAnchor = SettingsSearchAnchors.PREDICTION_MOMENTUM
+                    )
+                    SettingsSwitchItem(
+                        title = stringResource(R.string.predictive_notification_chart),
+                        subtitle = stringResource(R.string.predictive_notification_chart_summary),
+                        checked = notificationChartPredictionEnabled,
+                        onCheckedChange = { viewModel.setPredictiveSimulationNotificationChartEnabled(it) },
+                        position = CardPosition.BOTTOM,
+                        enabled = predictiveSimulationEnabled,
+                        searchAnchor = SettingsSearchAnchors.PREDICTION_NOTIFICATION_CHART
+                    )
+                }
+            }
+
+            item(key = "horizon") {
+                PredictiveSimulationSettingsCard(
+                    enabled = predictiveSimulationEnabled,
+                    searchAnchor = SettingsSearchAnchors.PREDICTION_HORIZON,
+                ) {
+                    PredictiveSimulationParameterRow(
+                        title = stringResource(R.string.predictive_forecast_horizon),
+                        valueLabel = stringResource(R.string.predictive_horizon_value, horizonMinutes),
+                        value = horizonMinutes.toFloat(),
+                        valueRange = 30f..360f,
+                        enabled = predictiveSimulationEnabled,
+                        onValueChange = { viewModel.setPredictionHorizonMinutes(it.roundToInt()) }
+                    )
+                }
+            }
+
+            if (journalEnabled) {
+                item(key = "model") {
+                    SettingsItem(
+                        title = stringResource(R.string.predictive_model_tuning),
+                        subtitle = if (modelProfile.blocks.size == 1) {
+                            stringResource(R.string.predictive_model_profile_summary_single)
+                        } else {
+                            stringResource(
+                                R.string.predictive_model_profile_summary_count,
+                                modelProfile.blocks.size
+                            )
+                        },
+                        onClick = {
+                            navController.navigate("settings/predictive-simulation/model-profile")
+                        },
+                        icon = Symbols.ScheduleFilled,
+                        iconTint = MaterialTheme.colorScheme.secondary
+                    )
+                }
+            }
+
+            item(key = "analysis") {
+                PredictionAnalysisSettingsGroup(
+                    analysisEnabled = analysisEnabled,
+                    onAnalysisEnabledChange = { viewModel.setPredictionAnalysisEnabled(it) },
+                    accuracySummary = predictionAccuracySummary(analysisSnapshot, adaptiveEnabled),
+                    onOpenAccuracy = { navController.navigate("settings/predictive-simulation/analysis") },
+                    adaptiveEnabled = adaptiveEnabled,
+                    adaptiveStatus = adaptiveStatus,
+                    onAdaptiveEnabledChange = { viewModel.setPredictionAdaptiveEnabled(it) },
+                    predictionEnabled = predictiveSimulationEnabled,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Recording, its results, and the experimental adaptive forecast: one group, because the
+ * accuracy screen is where the adaptive forecast earns its switch.
+ */
+@Composable
+internal fun PredictionAnalysisSettingsGroup(
+    analysisEnabled: Boolean,
+    onAnalysisEnabledChange: (Boolean) -> Unit,
+    accuracySummary: String,
+    onOpenAccuracy: () -> Unit,
+    adaptiveEnabled: Boolean,
+    adaptiveStatus: com.zkcarl.zhitang.data.prediction.analysis.AdaptivePredictionStore.Status,
+    onAdaptiveEnabledChange: (Boolean) -> Unit,
+    predictionEnabled: Boolean,
+) {
+    Column {
+        SectionLabel(stringResource(R.string.prediction_analysis_section), topPadding = 12.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            SettingsSwitchItem(
+                title = stringResource(R.string.prediction_analysis_record),
+                subtitle = stringResource(R.string.prediction_analysis_record_summary),
+                checked = analysisEnabled,
+                onCheckedChange = onAnalysisEnabledChange,
+                icon = Symbols.History,
+                iconTint = MaterialTheme.colorScheme.secondary,
+                position = CardPosition.TOP,
+                searchAnchor = SettingsSearchAnchors.PREDICTION_RECORD,
+            )
+            SettingsItem(
+                title = stringResource(R.string.prediction_analysis_accuracy),
+                subtitle = accuracySummary,
+                onClick = onOpenAccuracy,
+                icon = Symbols.InsightsFilled,
+                iconTint = MaterialTheme.colorScheme.secondary,
+                position = CardPosition.MIDDLE,
+            )
+            SettingsSwitchItem(
+                title = stringResource(R.string.prediction_adaptive_title),
+                subtitle = when (adaptiveStatus) {
+                    // Nothing learns while it is off, so "learning" would not be true yet.
+                    is com.zkcarl.zhitang.data.prediction.analysis.AdaptivePredictionStore.Status.Learning ->
+                        stringResource(if (adaptiveEnabled) R.string.prediction_adaptive_learning else R.string.prediction_adaptive_summary)
+                    is com.zkcarl.zhitang.data.prediction.analysis.AdaptivePredictionStore.Status.NotBetter ->
+                        stringResource(R.string.prediction_adaptive_not_better)
+                    is com.zkcarl.zhitang.data.prediction.analysis.AdaptivePredictionStore.Status.Ready -> {
+                        val days = adaptiveStatus.trainingDays.roundToInt().coerceAtLeast(1)
+                        pluralStringResource(R.plurals.prediction_adaptive_ready, days, days)
+                    }
+                },
+                checked = adaptiveEnabled,
+                onCheckedChange = onAdaptiveEnabledChange,
+                icon = Symbols.AutoAwesomeFilled,
+                iconTint = MaterialTheme.colorScheme.tertiary,
+                position = CardPosition.BOTTOM,
+                enabled = predictionEnabled,
+                searchAnchor = SettingsSearchAnchors.PREDICTION_ADAPTIVE,
+            )
+        }
+        Text(
+            text = stringResource(R.string.prediction_adaptive_caption),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+        )
+    }
+}
+
+/** The accuracy row's subtitle: the 30-minute figure of the forecast on the chart, or why there is none. */
+@Composable
+private fun predictionAccuracySummary(
+    snapshot: com.zkcarl.zhitang.data.prediction.analysis.PredictionAnalysisSnapshot?,
+    adaptiveShown: Boolean,
+): String {
+    val shown = if (adaptiveShown) com.zkcarl.zhitang.data.prediction.analysis.ForecastModel.ADAPTIVE
+    else com.zkcarl.zhitang.data.prediction.analysis.ForecastModel.STANDARD
+    val horizon = snapshot?.report?.model(shown)?.horizons?.firstOrNull { it.horizonMinutes == 30 }
+    if (horizon == null || horizon.count < com.zkcarl.zhitang.data.prediction.analysis.PredictionAccuracy.MIN_RELIABLE_COUNT) {
+        return stringResource(R.string.prediction_analysis_accuracy_waiting)
+    }
+    val isMmol = com.zkcarl.zhitang.ui.util.GlucoseFormatter.isMmolApp()
+    val value = com.zkcarl.zhitang.ui.util.GlucoseFormatter.formatFromMgDl(horizon.meanAbsoluteError, isMmol) + " " +
+        stringResource(if (isMmol) R.string.unit_mmol else R.string.unit_mg)
+    return stringResource(R.string.prediction_analysis_accuracy_summary, value)
+}
+
+@Composable
+private fun PredictiveSimulationSettingsCard(
+    enabled: Boolean,
+    searchAnchor: String? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .settingsSearchAnchor(searchAnchor, cardShape(CardPosition.SINGLE))
+            .alpha(if (enabled) 1f else 0.66f),
+        shape = cardShape(CardPosition.SINGLE),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            content = content
+        )
+    }
+}
+
+@Composable
+internal fun PredictiveSimulationParameterRow(
+    title: String,
+    valueLabel: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    enabled: Boolean,
+    onValueChange: (Float) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(SliderHeaderGap)
+    ) {
+        SliderHeader(label = title, value = valueLabel, enabled = enabled)
+        Slider(
+            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
+            onValueChange = onValueChange,
+            valueRange = valueRange,
+            enabled = enabled
+        )
+    }
+}
+
+// Components moved to com.zkcarl.zhitang.ui.components.SettingsComponents.kt
+
+// ============================================================================
+// DIALOGS - M3 Expressive Style with proper layout
+// ============================================================================
+
+/**
+ * How long a displayed value stays revisable — see
+ * `com.zkcarl.zhitang.data.ReadingDisplay.isSealedAt`. The choices are not evenly
+ * spaced in hours, so the slider moves over their index: one stop per choice.
+ * Nothing is applied until Save.
+ */
+@Composable
+private fun SealGraceDialog(currentHours: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
+    val choices = com.zkcarl.zhitang.data.calibration.CalibrationManager.DISPLAY_SEAL_GRACE_HOURS_CHOICES
+    var index by remember { mutableFloatStateOf(choices.indexOf(currentHours).coerceAtLeast(0).toFloat()) }
+    val selectedHours = choices[index.roundToInt().coerceIn(0, choices.lastIndex)]
+    val selectedDuration = pluralStringResource(R.plurals.duration_hours, selectedHours, selectedHours)
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            tonalElevation = 6.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
+                Text(
+                    text = stringResource(R.string.freeze_displayed_values),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+                Text(
+                    text = stringResource(R.string.freeze_displayed_values_grace_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
+                Spacer(Modifier.height(16.dp))
+                Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                    ) {
+                        Text(
+                            text = stringResource(R.string.freeze_displayed_values_after, selectedDuration),
+                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Slider(
+                        value = index,
+                        onValueChange = { index = it },
+                        valueRange = 0f..choices.lastIndex.toFloat(),
+                        steps = (choices.size - 2).coerceAtLeast(0),
+                        modifier = Modifier.semantics { stateDescription = selectedDuration }
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = pluralStringResource(R.plurals.duration_hours, choices.first(), choices.first()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = pluralStringResource(R.plurals.duration_hours, choices.last(), choices.last()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+                ) {
+                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                    TextButton(onClick = { onSave(selectedHours) }, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) {
+                        Text(stringResource(R.string.save))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UnitPickerDialog(isMmol: Boolean, onSelect: (Int) -> Unit, onDismiss: () -> Unit) {
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            tonalElevation = 6.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
+                Text(
+                    text = stringResource(R.string.select_unit),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+                listOf(stringResource(R.string.unit_mg) to 2, stringResource(R.string.unit_mmol) to 1).forEach { (label, value) ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clickable { onSelect(value) }
+                            .padding(horizontal = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = (if (isMmol) 1 else 2) == value, onClick = null)
+                        Spacer(Modifier.width(16.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemePickerDialog(current: ThemeMode, onSelect: (ThemeMode) -> Unit, onDismiss: () -> Unit) {
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            tonalElevation = 6.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
+                Text(
+                    text = stringResource(R.string.choose_theme),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+                ThemeMode.values().forEach { mode ->
+                    val label = when(mode) { ThemeMode.SYSTEM -> stringResource(R.string.theme_system); ThemeMode.LIGHT -> stringResource(R.string.theme_light); ThemeMode.DARK -> stringResource(R.string.theme_dark) }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clickable { onSelect(mode) }
+                            .padding(horizontal = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = current == mode, onClick = null)
+                        Spacer(Modifier.width(16.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SensorHandoverActionPickerDialog(
+    currentAction: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val options = listOf(
+        stringResource(R.string.sensor_handover_action_deactivate) to SensorHandoverRuntime.OLD_ACTION_DEACTIVATE,
+        stringResource(R.string.sensor_handover_action_remove) to SensorHandoverRuntime.OLD_ACTION_REMOVE
+    )
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            tonalElevation = 6.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
+                Text(
+                    text = stringResource(R.string.sensor_handover_old_action_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+                Text(
+                    text = stringResource(R.string.sensor_handover_old_action_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+                )
+                options.forEach { (label, value) ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clickable { onSelect(value) }
+                            .padding(horizontal = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = currentAction == value, onClick = null)
+                        Spacer(Modifier.width(16.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun PreviewWindowPickerDialog(
+    currentMode: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val options = listOf(
+        stringResource(R.string.preview_window_expanded_only) to 0,
+        stringResource(R.string.preview_window_always) to 1,
+        stringResource(R.string.preview_window_never) to 2
+    )
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            tonalElevation = 6.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
+                Text(
+                    text = stringResource(R.string.preview_window_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+                Text(
+                    text = stringResource(R.string.preview_window_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+                )
+                options.forEach { (label, value) ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clickable { onSelect(value) }
+                            .padding(horizontal = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = currentMode == value, onClick = null)
+                        Spacer(Modifier.width(16.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguagePickerDialog(onDismiss: () -> Unit) {
+    val languages = listOf(
+        "System" to null,
+        "English" to "en",
+        "Chinese" to "zh",
+    )
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            tonalElevation = 6.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
+                Text(
+                    text = stringResource(R.string.select_language),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 400.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    languages.forEach { (name, tag) ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .clickable {
+                                    val locale = if (tag != null) LocaleListCompat.forLanguageTags(tag) else LocaleListCompat.getEmptyLocaleList()
+                                    AppCompatDelegate.setApplicationLocales(locale)
+                                    onDismiss()
+                                }
+                                .padding(horizontal = 24.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            if ((tag == null && AppCompatDelegate.getApplicationLocales().isEmpty) ||
+                                (tag != null && AppCompatDelegate.getApplicationLocales().toLanguageTags().contains(tag))) {
+                                Icon(Symbols.CheckFilled, null, tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConfirmActionDialog(
+    title: String,
+    message: String,
+    icon: ImageVector,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    isDestructive: Boolean = false,
+    confirmLabel: String? = null
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(icon, null, tint = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary) },
+        title = { Text(title) },
+        text = { Text(message) },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                colors = if (isDestructive) ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error) else ButtonDefaults.textButtonColors(),
+                shapes = paperButtonShapes(),
+                contentPadding = ButtonDefaults.TextButtonContentPadding
+            ) { Text(confirmLabel ?: if (isDestructive) stringResource(R.string.delete) else stringResource(R.string.ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) } }
+    )
+}
+
+/**
+ * True when a currently active sensor is genuinely a Libre 2 / Libre 3.
+ *
+ * Deliberately does NOT reuse the native Libre check used for NFC readiness:
+ * native `isLibre2()`/`isLibre3()` are defined by *exclusion* (anything that is
+ * not AccuChek/Sibionics/Dexcom is reported as Libre), so Kotlin-driver sensors
+ * such as Ottai — which have no native family flag but are mirrored into the
+ * native glucose stream — come back as "Libre". Here we require a positive
+ * LIBRE2/LIBRE3 kind and additionally drop any sensor claimed by a managed
+ * Kotlin BLE driver.
+ */
+private fun hasActiveLibreSensorForLibreView(): Boolean = runCatching {
+    Natives.activeSensors()?.filterNotNull().orEmpty().any { sensorId ->
+        // Owned by a Kotlin BLE driver (Ottai, MQ, iCan, AiDex, Anytime, Sibionics) -> not Libre.
+        val managed = runCatching { ManagedSensorRuntime.resolveDriver(sensorId) }.getOrNull()
+        if (managed != null) return@any false
+        val kind = runCatching {
+            SensorSourceResolver.resolveSensorKind(sensorId, SensorSourceResolver.SENSOR_KIND_UNKNOWN)
+        }.getOrDefault(SensorSourceResolver.SENSOR_KIND_UNKNOWN)
+        kind == SensorSourceResolver.SENSOR_KIND_LIBRE2 || kind == SensorSourceResolver.SENSOR_KIND_LIBRE3
+    }
+}.getOrDefault(false)
+
+/** True when a currently active sensor is a Dexcom. */
+private fun hasActiveDexcomSensor(): Boolean = runCatching {
+    Natives.activeSensors()?.filterNotNull().orEmpty().any { sensorId ->
+        SensorSourceResolver.resolveSensorKind(sensorId, SensorSourceResolver.SENSOR_KIND_UNKNOWN) ==
+            SensorSourceResolver.SENSOR_KIND_DEXCOM
+    }
+}.getOrDefault(false)
+
+/** What Import offers in the file picker: Zhitang exports and history CSV/TSV files. */
+private val importMimeTypes = arrayOf(
+    "application/json",
+    "application/gzip",
+    "application/zstd",
+    "text/*",
+    "text/csv",
+    "text/tab-separated-values",
+    "*/*"
+)
+

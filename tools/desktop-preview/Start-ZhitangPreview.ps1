@@ -20,7 +20,7 @@ $Adb = Join-Path $Sdk 'platform-tools\adb.exe'
 $Emulator = Join-Path $Sdk 'emulator\emulator.exe'
 $Avd = 'zhitang_phone'
 $Package = 'com.zkcarl.zhitang.debug'
-$Activity = 'tk.glucodata.MainActivity'
+$Activity = 'com.zkcarl.zhitang.MainActivity'
 $OutDir = Join-Path $Repo '.local\desktop-preview'
 $Secret = [Text.Encoding]::UTF8.GetBytes('zhitang-prod-hmac-v1-8KeEIw9-hrmmRVV-ebyw5m44KFQCGlv1ERDEM708bXs')
 

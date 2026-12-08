@@ -16,7 +16,7 @@ jmethodID recoveryWakeAcquire{}, recoveryWakeRelease{};
 extern "C" void initializeCloneRecoveryWake(JNIEnv *env) {
     const std::lock_guard<std::mutex> lock(recoveryBridgeMutex);
     if (recoveryWakeClass) return;
-    auto cls = env->FindClass("tk/glucodata/CloneRecoveryWake");
+    auto cls = env->FindClass("com/zkcarl/zhitang/CloneRecoveryWake");
     if (cls) {
         recoveryWakeAcquire = env->GetStaticMethodID(cls, "acquire", "()J");
         if (!env->ExceptionCheck())

@@ -18,7 +18,7 @@ extern jstring myNewStringUTF(JNIEnv *env, const std::string_view str);
 #include "datbackup.hpp"
 #include "fromjava.h"
 extern Backup *backup;
-// #define fromjava(x) Java_tk_glucodata_Natives_ ##x
+// #define fromjava(x) Java_com_zkcarl_zhitang_Natives_ ##x
 
 extern "C" JNIEXPORT void JNICALL fromjava(setDoCalibrate)(JNIEnv *env,
                                                            jclass cl,
@@ -333,7 +333,7 @@ static constexpr const char endstart[] = R"(:</p>)";
 
 extern bool wrongfiles();
 extern std::vector<std::string_view> usedfiles;
-#include "curve/jugglucotext.hpp"
+#include "curve/zhitangtext.hpp"
 extern bool rootcheck;
 extern "C" JNIEXPORT jstring JNICALL fromjava(advanced)(JNIEnv *env,
                                                         jclass cl) {
@@ -1210,9 +1210,9 @@ extern "C" JNIEXPORT void JNICALL fromjava(startsensors)(JNIEnv *env,
   startsensors();
 }
 
-extern void initjuggluco(std::string_view dirfiles);
+extern void initApp(std::string_view dirfiles);
 
-extern "C" JNIEXPORT void JNICALL fromjava(initjuggluco)(JNIEnv *env, jclass cl,
+extern "C" JNIEXPORT void JNICALL fromjava(initApp)(JNIEnv *env, jclass cl,
                                                          jstring jfilesdir) {
   const char *filesdir = env->GetStringUTFChars(jfilesdir, nullptr);
   const std::string_view::size_type len = env->GetStringUTFLength(jfilesdir);
@@ -1221,7 +1221,7 @@ extern "C" JNIEXPORT void JNICALL fromjava(initjuggluco)(JNIEnv *env, jclass cl,
   destruct dest([jfilesdir, filesdir, env]() {
     env->ReleaseStringUTFChars(jfilesdir, filesdir);
   });
-  initjuggluco({filesdir, len});
+  initApp({filesdir, len});
 }
 
 extern "C" JNIEXPORT jboolean JNICALL fromjava(getpriority)(JNIEnv *env,
@@ -1449,12 +1449,12 @@ extern "C" JNIEXPORT jboolean JNICALL fromjava(getxbroadcast)(JNIEnv *env,
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-fromjava(getJugglucobroadcast)(JNIEnv *env, jclass cl) {
+fromjava(getZhitangBroadcast)(JNIEnv *env, jclass cl) {
   return settings->data()->glucodataBroadcast.nr;
 }
 /*
-extern "C" JNIEXPORT void  JNICALL   fromjava(setJugglucobroadcast)(JNIEnv *env,
-jclass cl,jboolean val) { settings->data()->jugglucobroadcast=val;
+extern "C" JNIEXPORT void  JNICALL   fromjava(setZhitangBroadcast)(JNIEnv *env,
+jclass cl,jboolean val) { settings->data()->zhitangBroadcast=val;
 }*/
 
 extern "C" JNIEXPORT void JNICALL fromjava(setinitVersion)(JNIEnv *env,
@@ -2168,12 +2168,12 @@ extern "C" JNIEXPORT jboolean JNICALL fromjava(getfloattime)(JNIEnv *env,
   return settings->data()->floattime;
 }
 extern "C" JNIEXPORT void JNICALL
-fromjava(sethidefloatinJuggluco)(JNIEnv *env, jclass cl, jboolean val) {
-  settings->data()->hidefloatinJuggluco = val;
+fromjava(setHideFloatInApp)(JNIEnv *env, jclass cl, jboolean val) {
+  settings->data()->hideFloatInApp = val;
 }
 extern "C" JNIEXPORT jboolean JNICALL
-fromjava(gethidefloatinJuggluco)(JNIEnv *env, jclass cl) {
-  return settings->data()->hidefloatinJuggluco;
+fromjava(getHideFloatInApp)(JNIEnv *env, jclass cl) {
+  return settings->data()->hideFloatInApp;
 }
 
 extern "C" JNIEXPORT jfloat JNICALL fromjava(getthreshold)(JNIEnv *env,

@@ -3,15 +3,15 @@
 #
 # This list may only shrink: a new file added to it, or a stale line for one already fixed, fails
 # the build (ArchitectureGateTests.composablesDoNotGrowInDirectSharedPreferencesUse).
-src/mobile/java/tk/glucodata/ui/CgmReadiness.kt
-src/mobile/java/tk/glucodata/ui/DashboardChart.kt
-src/mobile/java/tk/glucodata/ui/DashboardScreen.kt
-src/mobile/java/tk/glucodata/ui/DebugSettingsScreen.kt
-src/mobile/java/tk/glucodata/ui/DisplaySettingsScreens.kt
-src/mobile/java/tk/glucodata/ui/InsulinPenSettingsScreen.kt
-src/mobile/java/tk/glucodata/ui/SensorScreen.kt
-src/mobile/java/tk/glucodata/ui/alerts/AlertSettingsScreen.kt
-src/mobile/java/tk/glucodata/ui/alerts/SoundPicker.kt
-src/mobile/java/tk/glucodata/ui/calibration/CalibrationListScreen.kt
-src/mobile/java/tk/glucodata/ui/stats/StatsScreen.kt
-src/mobile/java/tk/glucodata/widget/ExpressiveAppWidget.kt
+src/mobile/java/com/zkcarl/zhitang/ui/CgmReadiness.kt
+src/mobile/java/com/zkcarl/zhitang/ui/DashboardChart.kt
+src/mobile/java/com/zkcarl/zhitang/ui/DashboardScreen.kt
+src/mobile/java/com/zkcarl/zhitang/ui/DebugSettingsScreen.kt
+src/mobile/java/com/zkcarl/zhitang/ui/DisplaySettingsScreens.kt
+src/mobile/java/com/zkcarl/zhitang/ui/InsulinPenSettingsScreen.kt
+src/mobile/java/com/zkcarl/zhitang/ui/SensorScreen.kt
+src/mobile/java/com/zkcarl/zhitang/ui/alerts/AlertSettingsScreen.kt
+src/mobile/java/com/zkcarl/zhitang/ui/alerts/SoundPicker.kt
+src/mobile/java/com/zkcarl/zhitang/ui/calibration/CalibrationListScreen.kt
+src/mobile/java/com/zkcarl/zhitang/ui/stats/StatsScreen.kt
+src/mobile/java/com/zkcarl/zhitang/widget/ExpressiveAppWidget.kt

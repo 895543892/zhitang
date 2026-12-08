@@ -2,7 +2,7 @@
 
 Status: plan, 2026-10-26. P1 (static RE) is mostly closed the same day —
 results in `docs/ottai-ota-static-re-1.44.md`. The sensor's own firmware was not studied
-before that; the driver (`Common/src/main/java/tk/glucodata/drivers/ottai/`) does not do
+before that; the driver (`Common/src/main/java/com/zkcarl/zhitang/drivers/ottai/`) does not do
 OTA and does not touch the OTA service.
 
 P1 in short: OTA happens **before** `ACTIVATE_CMD` (variant A), the GATT map and the whole

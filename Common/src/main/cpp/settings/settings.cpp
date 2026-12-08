@@ -25,7 +25,7 @@ std::string_view globalbasedir;
 pathconcat numbasedir;
 pathconcat sensorbasedir;
 pathconcat logbasedir;
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 pathconcat logfile;
 #endif
 Sensoren *sensors=nullptr;
@@ -170,7 +170,7 @@ extern    void inithour24();
 // linkopenssl();
 extern void removelibs();
 
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 void startlogcat();
 #endif
 int setfilesdir(const string_view filesdir,const char *country) {
@@ -183,7 +183,7 @@ int setfilesdir(const string_view filesdir,const char *country) {
      mkdir(logbasedir.data(),0700);
      mkdir(numbasedir.data(),0700);
      mkdir(sensorbasedir.data(),0700);
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
     logfile.set(logbasedir,LASTDIR ".log");
 #endif
     settings= new(std::nothrow) Settings(globalbasedir,settingsdat,country);
@@ -193,7 +193,7 @@ int setfilesdir(const string_view filesdir,const char *country) {
     if(!settings->data()) {
         return settings->error;
         }
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 #ifndef NOLOG
     if(settings->data()->logcat)
         startlogcat();
@@ -477,7 +477,7 @@ void setupnetwork() {
 //        backup->wakebackup();
 
        }
-#ifndef JUGGLUCO_APP
+#ifndef ZHITANG_APP
 
 extern pathconcat numbasedir;
 extern int64_t openNums(std::string_view numpath,int64_t ident);
@@ -496,7 +496,7 @@ static void cmdOpenNums(std::string_view jbase,int64_t ident) {
    }
 extern void mkheights() ;
 extern void setusedsensors() ;
-int  startjuggluco(std::string_view dirfiles,const char *country) {
+int  startZhitangNative(std::string_view dirfiles,const char *country) {
      mkdir(dirfiles.data(),0700);
     int res;
         if((res=setfilesdir(dirfiles,country))) {
@@ -517,15 +517,20 @@ int  startjuggluco(std::string_view dirfiles,const char *country) {
     return 0;
      }
 #endif
-static void initinjuggluco(std::string_view dirfiles,const char *country) {
+static void initInAppDataDir(std::string_view dirfiles,const char *country) {
         extern bool networkpresent;
         networkpresent=true;
         mkdir(dirfiles.data(),0700);
-    pathconcat &jugdir=*(new pathconcat(dirfiles,"juggluco"));
-    LOGGER("initjuggluco(%s %s)\n",jugdir.data(),__DATE__);
-        mkdir(jugdir.data(),0700);
+    pathconcat legacy(dirfiles,"juggluco");
+    pathconcat &appdir=*(new pathconcat(dirfiles,"zhitang"));
+    // One-shot migrate from the pre-rebrand data subdirectory.
+    if(access(legacy.data(),R_OK)==0 && access(appdir.data(),R_OK)!=0) {
+        rename(legacy.data(), appdir.data());
+        }
+    LOGGER("initApp(%s %s)\n",appdir.data(),__DATE__);
+        mkdir(appdir.data(),0700);
         extern int setfilesdir(const string_view filesdir,const char *country) ;
-        setfilesdir(jugdir,country);
+        setfilesdir(appdir,country);
         extern int startmeals() ;
         startmeals();
         extern void startsensors() ;
@@ -535,8 +540,8 @@ static void initinjuggluco(std::string_view dirfiles,const char *country) {
     settings->data()->initVersion=35;
         }
 
-void initjuggluco(std::string_view dirfiles) {
-     initinjuggluco(dirfiles,nullptr);
+void initApp(std::string_view dirfiles) {
+     initInAppDataDir(dirfiles,nullptr);
         extern void setupnetwork();
         setupnetwork();
     }

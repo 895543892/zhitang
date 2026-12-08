@@ -28,7 +28,7 @@
 using namespace std::literals;
 // #include "glucose.hpp"
 // ScanData   *glucosenow=nullptr;
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 #define FATAL(...) LOGAR(__VA_ARGS__)
 #else
 #define FATAL(...) fprintf(stderr, __VA_ARGS__)
@@ -51,7 +51,7 @@ using namespace std::literals;
 
 #include "JCurve.hpp"
 #include "error_codes.h"
-#include "jugglucotext.hpp"
+#include "zhitangtext.hpp"
 #include "misc.hpp"
 static bool getLevelLeft() {
 #ifdef NOLEFT
@@ -141,12 +141,12 @@ static enum FontType { CHINESE, HEBREW, REST } chfontset = REST;
 // static bool chfontset=false;
 
 bool hebrew();
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 #define fontpath "/system/fonts/"
 #else
 #define fontpath "/home/jka/Android/Sdk/platforms/android-29/data/fonts/"
 #endif
-extern jugglucotext zhtext;
+extern zhitangtext zhtext;
 void JCurve::initfont(NVGcontext *avg) {
   LOGAR("initfont");
   if (!avg) {
@@ -157,7 +157,7 @@ void JCurve::initfont(NVGcontext *avg) {
   if (usedtext == &zhtext) {
     if (-1 == (font = whitefont = blackfont =
                    nvgCreateFont(avg, "dance-bold",
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
                                  fontpath "NotoSansCJK-Regular.ttc"
 #else
                                  "/usr/share/fonts/opentype/noto/"
@@ -166,7 +166,7 @@ void JCurve::initfont(NVGcontext *avg) {
 
                                  ))) {
       LOGAR("font NotoSansCJK-Regular failed");
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
       if (-1 == (font = whitefont = blackfont = nvgCreateFont(
                      avg, "dance-bold", fontpath "DroidSansFallback.ttf"))) {
         LOGAR("font DroidSansFallback.ttf failed");
@@ -175,7 +175,7 @@ void JCurve::initfont(NVGcontext *avg) {
 #endif
         if (-1 == (font = whitefont = blackfont =
                        nvgCreateFont(avg, "dance-bold",
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
                                      fontpath "NotoSerifCJK-Regular.ttc"
 #else
                                      "/usr/share/fonts/opentype/noto/"
@@ -186,10 +186,10 @@ void JCurve::initfont(NVGcontext *avg) {
         }
       }
     }
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
     if (-1 == (menufont = nvgCreateFont(avg, "regular",
 
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
                                         fontpath "NotoSerifCJK-Regular.ttc"
 #else
                                         "/usr/share/fonts/opentype/noto/"
@@ -200,7 +200,7 @@ void JCurve::initfont(NVGcontext *avg) {
       LOGAR("menufont NotoSerifCJK-Regular failed");
       if (-1 == (menufont = nvgCreateFont(avg, "regular",
 
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
                                           fontpath "NotoSansCJK-Regular.ttc"
 #else
                                           "/usr/share/fonts/opentype/noto/"
@@ -209,7 +209,7 @@ void JCurve::initfont(NVGcontext *avg) {
                                           ))) {
         LOGAR("menufont NotoSansCJK-Regular failed");
         if (-1 == (menufont = nvgCreateFont(avg, "regular",
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
                                             fontpath "DroidSansFallback.ttf"
 #else
                                             "/usr/share/fonts-droid-fallback/"
@@ -237,7 +237,7 @@ void JCurve::initfont(NVGcontext *avg) {
       //    auto menufallback = nvgCreateFont(avg, "regular",fontpath
       //    "NotoSerif.ttf");
 
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
       menufont = nvgCreateFontMem(avg, "regular", (unsigned char *)fontfile,
                                   sizeof(fontfile), 0);
       int fallback2 =
@@ -255,14 +255,14 @@ void JCurve::initfont(NVGcontext *avg) {
     {
       chfontset = REST;
       constexpr const char standardfonts[][sizeof(
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
           fontpath "SourceSansPro-SemiBold.ttf"
 #else
           "/usr/share/fonts/truetype/roboto-fontface/roboto/Roboto-Regular.ttf"
 
 #endif
           )] = {
-#ifndef JUGGLUCO_APP
+#ifndef ZHITANG_APP
           "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
           "/usr/share/fonts/truetype/roboto-fontface/roboto/Roboto-Regular.ttf",
           "/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf",
@@ -285,15 +285,15 @@ void JCurve::initfont(NVGcontext *avg) {
       }
       if (blackfont == -1) {
         FATAL("all fonts failed: tried: ");
-#ifndef JUGGLUCO_APP
+#ifndef ZHITANG_APP
         for (const char *name : standardfonts) {
           FATAL("%s\n", name);
         }
 #endif
       }
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
       if ((whitefont = nvgCreateFont(avg, "dance-bold",
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
                                      fontpath "Roboto-Regular.ttf"
 #else
                                      "/usr/share/fonts/truetype/"
@@ -309,7 +309,7 @@ void JCurve::initfont(NVGcontext *avg) {
 
       whitefont = blackfont;
 #endif
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
       constexpr const char menufonts[][sizeof(fontpath
                                               "SourceSansPro-SemiBold.ttf")] = {
           fontpath "Roboto-Medium.ttf",  fontpath "SourceSansPro-SemiBold.ttf",
@@ -328,7 +328,7 @@ void JCurve::initfont(NVGcontext *avg) {
                                   sizeof(fontfile), 0);
       nvgAddFallbackFontId(avg, menufont, fallback);
 #endif
-#endif // JUGGLUCO_APP
+#endif // ZHITANG_APP
       if (invertcolors)
         font = whitefont;
       else
@@ -374,7 +374,7 @@ void JCurve::initfont(NVGcontext *avg) {
   sensorbounds.top -= yhalf;
   LOGGER("sensorbounds.left=%.1f\n", sensorbounds.left);
   valuesize = sensorbounds.right * 2;
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
   fixatex = settings->data()->fixatex;
   fixatey = settings->data()->fixatey;
   if (fixatex)
@@ -457,7 +457,7 @@ start,uint32_t endt) { auto hists= sensors->sensorsInPeriod(start,endt) ;
         auto his=sensors->getSensorData(hists[i]);
         LOGGER("sensor %s\n",his->showsensorname().data());
         std::span<const ScanData>     poll=his->getPolldata();
-#if !defined(NDEBUG)&&defined(JUGGLUCO_APP)
+#if !defined(NDEBUG)&&defined(ZHITANG_APP)
         auto wastimeiter=timeiter;
 #endif
         auto ran=getScanRange(poll.data(),poll.size(),timeiter,endt);
@@ -472,7 +472,7 @@ start,uint32_t endt) { auto hists= sensors->sensorsInPeriod(start,endt) ;
                 }
             }
 
-#if !defined(NDEBUG)&&defined(JUGGLUCO_APP)
+#if !defined(NDEBUG)&&defined(ZHITANG_APP)
         constexpr const int  maxbuf=150;
         char buf[maxbuf];
         int len=appcurve.datestr(wastimeiter,buf);
@@ -634,7 +634,7 @@ void JCurve::showScan(NVGcontext *avg, const ScanData *low,
 
   nvgFillColor(avg, *getcolor(colorindex));
   nvgBeginPath(avg);
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
   bool search = scansearchtype == (scansearchtype & searchdata.type);
 #endif
   for (const ScanData *it = low; it != high; it++) {
@@ -642,7 +642,7 @@ void JCurve::showScan(NVGcontext *avg, const ScanData *low,
       const uint32_t tim = it->t;
       const auto glu = it->getmgdL() * 10;
       const auto posx = transx(tim), posy = transy(glu);
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
       if (search && searchdata(it))
         nvgCircle(avg, posx, posy, foundPointRadius);
       else
@@ -675,7 +675,7 @@ void JCurve::showlineScan(NVGcontext *avg, const ScanData *low,
   uint32_t dif = pollgapdist;
 #endif
 
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
   if (search) {
     nvgBeginPath(avg);
     nvgStrokeColor(avg, *getyellow());
@@ -897,7 +897,7 @@ void JCurve::histcurve(NVGcontext *avg, const SensorGlucoseData *hist,
       nvgFill(avg);
     }
   }
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
   if ((searchdata.type & historysearchtype) == historysearchtype) {
     nvgBeginPath(avg);
     for (auto pos = firstpos; pos <= lastpos; pos++) {
@@ -1813,7 +1813,7 @@ int JCurve::displaycurve(NVGcontext *avg, time_t nu) {
                   const auto *sens=sensors->getSensorData(index);
                   span<ScanData>
          cali=makecalibrated(sens,pollranges[i].first,calibrated,nr);*/
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
       bool search = calibratedStreamsearchtype ==
                     (calibratedStreamsearchtype & searchdata.type);
 #else
@@ -1832,7 +1832,7 @@ int JCurve::displaycurve(NVGcontext *avg, time_t nu) {
     for (int i = histlen - 1; i >= 0; i--) {
       const int index = hists[i];
       int colorindex = segcolor(index, 0);
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
       bool search = streamsearchtype == (streamsearchtype & searchdata.type);
 #else
       bool search = false;
@@ -1892,7 +1892,7 @@ int JCurve::displaycurve(NVGcontext *avg, time_t nu) {
 #endif
   }
 
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
   if (hidden.size()) {
     hasHidden = true;
     showHideButton(avg);
@@ -2136,7 +2136,7 @@ void JCurve::showlastsstream(NVGcontext *avg, const time_t nu, const float getx,
   bool portrait = height > width;
   // LOGGER("showlaststream %d\n",used.size());
   const auto usedsize = used.size();
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
   int success = false;
   bool neterror = false, usebluetoothoff = false, bluetoothoff = false,
        otherproblem = false;
@@ -2150,7 +2150,7 @@ void JCurve::showlastsstream(NVGcontext *avg, const time_t nu, const float getx,
 #endif
 
   for (int i = 0; i < usedsize; i++) {
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 #ifndef DONTTALK
     shownglucose[i].glucosevaluex = -1;
 #endif
@@ -2182,7 +2182,7 @@ void JCurve::showlastsstream(NVGcontext *avg, const time_t nu, const float getx,
       int age = nu - poll->t;
       if (age < maxbluetoothage) {
         LOGAR("age<maxbluetoothage");
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
         failures = 0;
 #endif
         nvgBeginPath(avg);
@@ -2193,7 +2193,7 @@ void JCurve::showlastsstream(NVGcontext *avg, const time_t nu, const float getx,
                 relage * sensorbounds.width, sensorbounds.height);
         nvgFill(avg);
         showvalue(avg, poll, hist, getx, gety, i, nu);
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
         success = true;
         if (hist->isLibre2()) {
           if (settings->data()->libreIsViewed &&
@@ -2217,7 +2217,7 @@ void JCurve::showlastsstream(NVGcontext *avg, const time_t nu, const float getx,
         }
 #endif
       }
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
       else {
         LOGAR("age>=maxbluetoothage");
         switch (showerrorvalue(avg, hist, nu, getx, gety, i)) {

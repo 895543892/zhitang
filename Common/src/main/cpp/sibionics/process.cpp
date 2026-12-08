@@ -194,7 +194,7 @@ jlong SiContext::processData(SensorGlucoseData *sens, time_t nowsecs,
       } else {
         LOGGER("SIprocess index=%d>maxid=%d\n", index,
                maxid); // Idem. Don't block forever.
-        // Original Juggluco logic: retry more on larger gaps
+        // Original Zhitang logic: retry more on larger gaps
         int maxretry =
             (index - maxid) < 20 ? 2 : ((index - maxid) < 200 ? 5 : 10);
         if (sens->retried++ < maxretry) {
@@ -214,7 +214,7 @@ jlong SiContext::processData(SensorGlucoseData *sens, time_t nowsecs,
              offtime, addtime, index, temp, value, numOfUnreceived);
       eventTime = nowsecs;
     }
-    // Original Juggluco logic - process3 result goes directly into newvalue
+    // Original Zhitang logic - process3 result goes directly into newvalue
     // check
     // Initialize deterministically. Later branches still decide whether the
     // sample is usable; do not silently substitute raw as a calibrated value.

@@ -36,7 +36,7 @@ inline std::uint32_t estimate_activation_start_eu(std::span<const std::uint8_t,3
     const auto wear=nominal_wear_minutes(fram[0x142]);
     return now-sensor_elapsed_seconds_eu(read_state_u16(fram.data()+0x13c),read_state_u16(fram.data()+0x146),wear);
 }
-// Current EU profile, including Juggluco's disabled non-actionable checks.
+// Current EU profile, including Zhitang's disabled non-actionable checks.
 // No prior MESS, coefficients or expected glucose are inputs.
 inline InitialStateResult make_initial_state_eu(std::span<const std::uint8_t,344>fram,
         const ActivationOptions&options={}){

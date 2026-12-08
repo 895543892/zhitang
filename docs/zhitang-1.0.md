@@ -5,9 +5,9 @@
 **APK：** `知糖-1.0.apk`  
 **作者：** zkcarl  
 **日期：** 2026-12-02  
-**代码底：** JugglucoNG 1.3.3-Alpha 线（`versionCode` 仍为 1033，与这条代码线连续）
+**代码底：** 上游 1.3.3-Alpha 线（`versionCode` 仍为 1033，与这条代码线连续）
 
-本文记录知糖相对上游的产品形状：改了什么、为什么、边界在哪。驱动协议、JNI 包名、Nightscout 字段等未改动的上游约定，不在这里重写。
+本文记录知糖相对上游的产品形状：改了什么、为什么、边界在哪。驱动协议、JNI 包名等未改动的上游约定，不在这里重写。
 
 ---
 
@@ -21,7 +21,7 @@
 2. 预测和告警用同一套自适应模型，而不是曲线一套、告警另一套。
 3. 换应用名、换图标、换安装身份之后，旧安装里的数据还能迁过来。
 
-明确不做：不写小米运动健康私有云、不发明血糖仪 opcode、不削弱 Ottai 坏帧校验、不把 Java/JNI 包从 `tk.glucodata` 改掉。
+明确不做：不写小米运动健康私有云、不发明血糖仪 opcode、不削弱 Ottai 坏帧校验、不把 Java/JNI 包从 `com.zkcarl.zhitang` 改掉。
 
 ---
 
@@ -33,14 +33,14 @@
 | 关于页 | 知糖 v1.0 / 作者 zkcarl | 设置最底部 |
 | 图标 | 水滴 + 诊所蓝 `#1565C0` | 自适应图标 |
 | `applicationId` | `com.zkcarl.zhitang` | Android 安装身份 |
-| Java / JNI | `tk.glucodata` | 不能改，native 符号绑在这上面 |
+| Java / JNI | `com.zkcarl.zhitang` | 不能改，native 符号绑在这上面 |
 | Gradle 工程名 | `Zhitang` | Gradle 类型安全访问器不允许中文工程名 |
 | APK 文件名 | `知糖-<version>[ -wear][ -dub].apk` | 当前即 `知糖-1.0.apk` |
 | 应用内更新前缀 | `知糖-` | 必须和 APK 文件名一致 |
-| GitHub 仓库 | `ctqvva/JugglucoNG` | 未改远程名 |
-| 工作区目录 | `JugglucoNG` | 未改桌面文件夹，避免打断 Cursor |
+| GitHub 仓库 | `895543892/zhitang` | 当前仓库 |
+| 工作区目录 | `zhitang` | 桌面工程目录 |
 
-旧包名 `tk.glucodata.ng` 只在显式 `-PlegacyPackage` 时作为桥接 APK 出现。日常构建默认新包名。
+旧包名 `com.zkcarl.zhitang.ng` 只在显式 `-PlegacyPackage` 时作为桥接 APK 出现。日常构建默认新包名。
 
 ---
 
@@ -56,11 +56,11 @@ Android 把不同 `applicationId` 当成两个应用，私有目录 `/data/data/
 - 权限：`com.zkcarl.zhitang.permission.READ_LEGACY_DATA`（signature）
 - authority：`${applicationId}.legacydata`
 - 相对路径消毒：拒绝 `/`、`..`、空段
-- 偏好文件：`tk.glucodata.ng_preferences.xml` → `com.zkcarl.zhitang_preferences.xml`
+- 偏好文件：`com.zkcarl.zhitang.ng_preferences.xml` → `com.zkcarl.zhitang_preferences.xml`
 - 完成标记：`files/.package_migrated`
 - 旧包不在或 Provider 缺失时弹说明，不静默当空号用
 
-定时备份文件前缀仍是 `Juggluco_AutoBackup_`，已有备份才能对上。Nightscout 治疗记录的 `app` / `enteredBy` 仍写 `JugglucoNG`，否则跟旧设备互相同步会认成别人的数据。
+定时备份新文件前缀是 `知糖_AutoBackup_`。Nightscout 治疗记录的 `app` / `enteredBy` 写 `Zhitang`。不与 Juggluco 互相同步，也不把旧备份前缀当成同一身份。
 
 ---
 
@@ -180,8 +180,8 @@ Ottai：过期传感器仍可连，用来拉历史，不因此停报活值。坏
 
 ## 10. 局域网与导出
 
-- mDNS 服务名：`知糖-<设备名>`，类型仍是 `_jugglucong._tcp.`（和旧镜像互发现）
-- 发现时同时剥掉 `知糖-` 和旧前缀 `JugglucoNG-`
+- mDNS 服务名：`知糖-<设备名>`，类型 `_Zhitang._tcp.`
+- 发现时只剥 `知糖-` 和 `Zhitang-`。不与 Juggluco 互发现
 - CSV 导出行头：`知糖 Glucose History Export`；导入仍认 `Timestamp` 列，旧文件能读
 - 传感器密钥导出文件：`知糖-Anytime-…` / `知糖-AiDex-…`
 

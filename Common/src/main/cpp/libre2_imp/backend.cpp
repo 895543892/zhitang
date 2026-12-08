@@ -49,7 +49,7 @@ void restore_activation_start(View old,ar::PersistentState &state,unsigned start
 void save(scanstate *next,const ar::PersistentState&state){
     auto *out=next->alloc(state.size());std::memcpy(out->data(),state.data(),state.size());next->setpos(MESS,out);
     next->makenull(COMP);next->makenull(ATTE);
-    // JugglucoNG: the flag slot travels with the state file, also to a watch, and names its owner.
+    // Zhitang: the flag slot travels with the state file, also to a watch, and names its owner.
     next->datpos(FAKE)=open_backend_state;
 }
 enum class ResultKind { scan, stream, initial };
@@ -62,11 +62,11 @@ AlgorithmResults *results(const ar::PersistentState&state,ResultKind kind=Result
         h->reserve(count+pending);
         for(unsigned i=0;i<count;++i){const auto &v=r.history[i];h->push_back(new GlucoseValue{v.minute,v.quality,v.glucose});}
         // The native stream list includes the pending quarter-hour after the
-        // persisted entries. Juggluco saves the preceding entry at len-2.
+        // persisted entries. Zhitang saves the preceding entry at len-2.
         if(pending)h->push_back(new GlucoseValue{r.history[count-1].minute+15,0x8000,0});
     }
     GlucoseValue value{initial?0:r.minute,initial?0x8000:r.quality,initial?0:r.glucose};
-    // The public native result uses hundredths. JugglucoNG: an unreliable rate is unknown (NaN,
+    // The public native result uses hundredths. Zhitang: an unreliable rate is unknown (NaN,
     // trend 0), not a steady 0 with a STABLE arrow.
     const bool rate_known=!initial&&!r.rate_quality;
     const float rate=rate_known?float(r.rate_hundredths)/100.f:NAN;
@@ -93,7 +93,7 @@ AlgorithmResults *scan(const data_t *uid,const data_t *info,data_t *data, scanst
     if(!identity(uid,info)||bytes(data).size()!=344||!next)return nullptr;
     const auto u=std::span<const std::uint8_t,8>(bytes(uid).data(),8);
     const auto p=std::span<const std::uint8_t,6>(bytes(info).data(),6);
-    // processScan also returns decrypted FRAM in place. Juggluco subsequently
+    // processScan also returns decrypted FRAM in place. Zhitang subsequently
     // reads this buffer for sensor age, activation, raw history and logging.
     const auto generation=ar::libre_security_generation(p[2]);
     const auto format=generation==0?ar::NfcRecordFormat::libre1:ar::NfcRecordFormat::libre2;
@@ -124,7 +124,7 @@ AlgorithmResults *scan(const data_t *uid,const data_t *info,data_t *data, scanst
     auto active_state=old;
     if(!compatible_state(old,options.wear_minutes)){
         // Rebuild an unknown old state only from verified NFC factory data and
-        // the sensor start already saved by Juggluco; never interpret its bytes.
+        // the sensor start already saved by Zhitang; never interpret its bytes.
         if(!known_start||now<known_start)return nullptr;
         const auto initial=ar::make_initial_state_eu(plain,options);
         if(!initial.accepted)return nullptr;
@@ -142,7 +142,7 @@ AlgorithmResults *scan(const data_t *uid,const data_t *info,data_t *data, scanst
     start->ptr=reinterpret_cast<void*>(std::uintptr_t(ar::read_state_u32(processed.state.data()+ar::state_header_size)));
     end->ptr=reinterpret_cast<void*>(std::uintptr_t(decoded.reading_time(now)));
     save(next,processed.state);
-    // JugglucoNG: upstream also fills AlgorithmResults::scanTrendMgL here, which this fork does not have.
+    // Zhitang: upstream also fills AlgorithmResults::scanTrendMgL here, which this fork does not have.
     return results(processed.state);
 }
 AlgorithmResults *stream(const data_t *uid,const data_t *info,const data_t *packet,

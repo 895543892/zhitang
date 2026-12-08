@@ -287,7 +287,7 @@ jboolean runtimeHostile(JNIEnv *, jclass) {
 }  // namespace
 
 extern "C" bool registerLicenseNatives(JNIEnv *env) {
-    jclass cl = env->FindClass("tk/glucodata/license/LicenseNative");
+    jclass cl = env->FindClass("com/zkcarl/zhitang/license/LicenseNative");
     if (!cl) {
         env->ExceptionClear();
         return true;

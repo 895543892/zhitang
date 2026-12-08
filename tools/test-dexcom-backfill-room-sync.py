@@ -8,7 +8,7 @@ from pathlib import Path
 import re, subprocess, tempfile
 
 root = Path(__file__).resolve().parents[1]
-dex = (root / 'Common/src/dex/java/tk/glucodata/DexGattCallback.java').read_text()
+dex = (root / 'Common/src/dex/java/com/zkcarl/zhitang/DexGattCallback.java').read_text()
 
 def method(text, signature):
     start = text.index(signature)
@@ -34,7 +34,7 @@ changed = method(dex, 'public void onCharacteristicChanged(@NonNull')
 assert re.search(r'saved\s*=\s*Natives\.dexbackfill\(dataptr,\s*value\);\s*\n\s*if\s*\(saved\)\s*noteBackfillRecords\(value\);', changed), 'backfill notifications must queue a Room sync'
 
 preamble = r'''
-package tk.glucodata;
+package com.zkcarl.zhitang;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Supplier;
@@ -151,4 +151,4 @@ body = preamble + '\n'.join(fields) + '\n' + '\n'.join(methods) + r'''
 with tempfile.TemporaryDirectory(prefix='dexcom-backfill-') as d:
     d = Path(d); (d / 'DexGattCallback.java').write_text(body)
     subprocess.run(['javac', '-d', str(d), str(d / 'DexGattCallback.java')], check=True)
-    subprocess.run(['java', '-cp', str(d), 'tk.glucodata.DexGattCallback'], check=True)
+    subprocess.run(['java', '-cp', str(d), 'com.zkcarl.zhitang.DexGattCallback'], check=True)

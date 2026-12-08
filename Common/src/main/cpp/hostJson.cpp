@@ -4,7 +4,7 @@
 #include "config.h"
 #if !defined(WEAROS)
 #include "datbackup.hpp"
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 #include "net/ICE/ICEConfig.hpp"
 #endif
 #include <algorithm>
@@ -47,21 +47,21 @@ std::string mkbackjson(int pos) {
   uit.reserve(1024);
   auto inserter = std::back_inserter(uit);
   const passhost_t &host = back.allhosts[pos];
-  const char *publicHost = std::getenv("JUGGLUCO_MIRROR_PUBLIC_HOST");
-  const char *publicPort = std::getenv("JUGGLUCO_MIRROR_PUBLIC_PORT");
+  const char *publicHost = std::getenv("ZHITANG_MIRROR_PUBLIC_HOST");
+  const char *publicPort = std::getenv("ZHITANG_MIRROR_PUBLIC_PORT");
   const bool hasPublicHost = publicHost && *publicHost;
   if (host.ICE) {
     inserter = std::format_to(inserter, R"({{"ICElabel":"{}")",
                               escape(host.getICEname()));
     inserter = insertbool(inserter, "side", !host.side);
-    #ifdef JUGGLUCO_APP
+    #ifdef ZHITANG_APP
     std::string turnHostname;
     #endif
     {
       const std::lock_guard<std::mutex> lock(turn_server_mutex);
       if (back.NRturnserver && back.turnserver[0].hostname[0]) {
         const auto &turn = back.turnserver[0];
-        #ifdef JUGGLUCO_APP
+        #ifdef ZHITANG_APP
         turnHostname=turn.hostname;
         #endif
         inserter = std::format_to(
@@ -71,7 +71,7 @@ std::string mkbackjson(int pos) {
             escape(turn.password));
       }
     }
-    #ifdef JUGGLUCO_APP
+    #ifdef ZHITANG_APP
     const auto iceConfig=currentICEConfig();
     inserter=insertbool(inserter,"stun",
                         iceConfig.useTurnForStun&&!turnHostname.empty());
@@ -178,8 +178,8 @@ std::string mkbackjson(int pos) {
     //   inserter=std::copy(std::begin(noname),std::end(noname)-1,inserter);
     inserter = insertbool(inserter, "testip", true);
   }
-  const char mirrorJuggluco[] = R"(} MirrorJuggluco)";
-  inserter = std::copy(std::begin(mirrorJuggluco), std::end(mirrorJuggluco) - 1,
+  const char mirrorZhitang[] = R"(} MirrorZhitang)";
+  inserter = std::copy(std::begin(mirrorZhitang), std::end(mirrorZhitang) - 1,
                        inserter);
   // *inserter='\0';
   LOGGER("size=%d\n", uit.size());

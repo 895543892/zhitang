@@ -32,8 +32,8 @@ class SensorGlucoseData;
 union bounds_t ;
 typedef std::pair<std::string_view,std::string_view> errortype;
 struct geo_t;
-struct jugglucotext;
-extern const jugglucotext engtext;
+struct zhitangtext;
+extern const zhitangtext engtext;
 
 struct JCurve {
 protected:
@@ -68,7 +68,7 @@ inline float gconvert(const float mgperL) const {
 inline int userunit2mgL(const float unit) const {
         return (int)round(unit/convertmult);
         }
-const jugglucotext *usedtext=&engtext;
+const zhitangtext *usedtext=&engtext;
     NVGcontext *thevg;
 
 std::pair<const ScanData *,const ScanData*> *scanranges=nullptr;
@@ -108,7 +108,7 @@ float valuesize=0;
 
 float facetimefontsize,facetimey;
 float listitemlen;
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 int menufont=-1;
 #endif
 int font=0,monofont=0,whitefont=-1,blackfont=0;

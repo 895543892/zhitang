@@ -122,13 +122,13 @@ tie-breaking for equal sequences are properties of Medtrum's Java layer, not of 
 and are therefore out of the contract. `qsort` ordering *is* reproduced for the comparator's
 defined key (ascending `sequence`); ties are pinned by the fixture generator instead.
 
-- `Common/src/main/java/tk/glucodata/drivers/medtrum/native/MedtrumGlucosePredictor.kt` —
+- `Common/src/main/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumGlucosePredictor.kt` —
   one class holding the state block as fields, with
   `fun reset()`, `fun push(...)` (the 164-record window) and
   `fun predict(minutes: Int, max: Boolean): Int?` (null = vendor status `2`).
   The two-value read-out is exposed as a small data class, because the vendor API returns two
   numbers.
-- Tests at `Common/src/test/java/tk/glucodata/drivers/medtrum/native/`.
+- Tests at `Common/src/test/java/com/zkcarl/zhitang/drivers/medtrum/native/`.
 - Golden vectors stay **outside** the repo (`~/Projects/Dia/medtrum-re/native/vectors/`),
   consistent with §2.1's strict posture — they are vendor-derived numbers. The parity test
   reads them from a path in `MEDTRUM_PREDICTOR_VECTORS` and is skipped when unset; the
@@ -197,7 +197,7 @@ Still open — all three are my calls, override any of them:
 1. **Wire or not:** land dormant. The port ships with tests and no caller (§2.4); the alarm
    needs a stable glucose stream, which the driver does not have yet.
 2. **Location of the port:** inside the `medtrum` driver package
-   (`tk.glucodata.drivers.medtrum.native`), not as a vendor-neutral `data/prediction/`
+   (`com.zkcarl.zhitang.drivers.medtrum.native`), not as a vendor-neutral `data/prediction/`
    participant — this algorithm is Medtrum-specific and must not be picked up by the generic
    prediction path.
 3. **CI visibility consequence:** keeping the vectors outside the repo (§7) means CI cannot

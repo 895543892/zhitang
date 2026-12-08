@@ -32,7 +32,7 @@ $AvdManager = Join-Path $Sdk "cmdline-tools\latest\bin\avdmanager.bat"
 $SdkManager = Join-Path $Sdk "cmdline-tools\latest\bin\sdkmanager.bat"
 $Image = "system-images;android-35;google_apis;x86_64"
 $Pkg = "com.zkcarl.zhitang"
-$Activity = "tk.glucodata.MainActivity"
+$Activity = "com.zkcarl.zhitang.MainActivity"
 
 if (-not $Apk) {
     $desktop = Join-Path $env:USERPROFILE "Desktop\知糖-1.0.apk"
@@ -145,7 +145,7 @@ function Inject-Mirror([string]$serial, [string]$ip) {
     Start-Sleep -Seconds 1
     # Device-side am needs the JSON as one --es value. Single-quote the payload
     # so the Android shell does not eat the quotes.
-    $cmd = "am start -n $Pkg/$Activity --es tk.glucodata.extra.scan_text '$payload'"
+    $cmd = "am start -n $Pkg/$Activity --es com.zkcarl.zhitang.extra.scan_text '$payload'"
     & $Adb -s $serial shell $cmd
     if ($LASTEXITCODE -ne 0) { throw "注入镜像 QR 失败" }
 }

@@ -98,7 +98,7 @@ return true;
 
 extern int saveScanTrend(const nfcdata *nfcptr,time_t nutime,int nuid, SensorGlucoseData &save) ;
 /* Besides the 32 fifteen-minute history records, the patch carries trend[16]: the raw
-   sensor value for each of the 16 minutes before the scan. Juggluco kept those only in
+   sensor value for each of the 16 minutes before the scan. Zhitang kept those only in
    trends.dat for the legacy trend thumbnail, so scanning during a BLE outage recovered
    nothing at one-minute resolution even though the tag was holding it. Append the minutes
    we do not have yet.

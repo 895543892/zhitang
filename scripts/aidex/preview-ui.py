@@ -14,7 +14,7 @@ import subprocess
 
 REPO = Path(__file__).resolve().parents[2]
 ACTIVITY = '''@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
-package tk.glucodata.ui
+package com.zkcarl.zhitang.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -49,7 +49,7 @@ class AiDexMenuQaActivity: ComponentActivity() {
 '''
 MANIFEST = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 <application android:name="android.app.Application" tools:replace="android:name">
-<activity android:name="tk.glucodata.ui.AiDexMenuQaActivity" android:exported="true" />
+<activity android:name="com.zkcarl.zhitang.ui.AiDexMenuQaActivity" android:exported="true" />
 </application></manifest>'''
 
 
@@ -69,7 +69,7 @@ def main():
     if root.exists():
         parser.error("Temporary source set already exists; refusing to overwrite it")
     try:
-        source = root / "java/tk/glucodata/ui/AiDexMenuQaActivity.kt"
+        source = root / "java/com/zkcarl/zhitang/ui/AiDexMenuQaActivity.kt"
         source.parent.mkdir(parents=True)
         source.write_text(ACTIVITY)
         (root / "AndroidManifest.xml").write_text(MANIFEST)
@@ -82,7 +82,7 @@ def main():
         shutil.copyfile(apks[0], args.output)
         subprocess.run([adb, "-s", args.emulator, "install", "-r", str(args.output)], check=True)
         metadata = json.loads((REPO / "Common/build/outputs/apk/mobile/debug/output-metadata.json").read_text())
-        component = metadata["applicationId"] + "/tk.glucodata.ui.AiDexMenuQaActivity"
+        component = metadata["applicationId"] + "/com.zkcarl.zhitang.ui.AiDexMenuQaActivity"
         subprocess.run([adb, "-s", args.emulator, "shell", "am", "start", "-n", component, "--ei", "mode", "0"], check=True)
     finally:
         shutil.rmtree(root)

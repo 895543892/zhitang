@@ -30,6 +30,9 @@ class ReleaseContract(unittest.TestCase):
         )
         self.assertIn(digest, pins)
 
+    def test_forbidden_identity_scan_passes(self):
+        contract.check_forbidden_identity()
+
     def test_apk_names_must_use_zhitang_prefix(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

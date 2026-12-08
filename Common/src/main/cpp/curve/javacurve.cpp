@@ -201,7 +201,7 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
   }
 
   {
-    const jclass cl = env->FindClass("tk/glucodata/GlucoseCurve");
+    const jclass cl = env->FindClass("com/zkcarl/zhitang/GlucoseCurve");
     if (!cl) {
       summaryready = nullptr;
       LOGAR("Can't find GlucoseCurve");
@@ -222,7 +222,7 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
     }
   }
   {
-    const static jclass cl = env->FindClass("tk/glucodata/Applic");
+    const static jclass cl = env->FindClass("com/zkcarl/zhitang/Applic");
     if (cl) {
       JNIApplic = (jclass)env->NewGlobalRef(cl);
       env->DeleteLocalRef(cl);
@@ -303,13 +303,13 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
    failed)" "");
       } */
     } else {
-      LOGAR(R"(FindClass("tk/glucodata/Applic") failed)"
+      LOGAR(R"(FindClass("com/zkcarl/zhitang/Applic") failed)"
             "");
     }
   }
 
   {
-    const static jclass cl = env->FindClass("tk/glucodata/HistorySyncAccess");
+    const static jclass cl = env->FindClass("com/zkcarl/zhitang/HistorySyncAccess");
     if (cl) {
       JNIHistorySyncAccess = (jclass)env->NewGlobalRef(cl);
       env->DeleteLocalRef(cl);
@@ -471,14 +471,14 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
             "");
       }
     } else {
-      LOGAR(R"(FindClass("tk/glucodata/HistorySyncAccess") failed)"
+      LOGAR(R"(FindClass("com/zkcarl/zhitang/HistorySyncAccess") failed)"
             "");
       env->ExceptionClear();
     }
   }
 
   {
-    const static jclass cl = env->FindClass("tk/glucodata/CalibrationProfileAccess");
+    const static jclass cl = env->FindClass("com/zkcarl/zhitang/CalibrationProfileAccess");
     if (cl) {
       JNICalibrationProfileAccess = (jclass)env->NewGlobalRef(cl);
       env->DeleteLocalRef(cl);
@@ -503,24 +503,24 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
             "");
       }
     } else {
-      LOGAR(R"(FindClass("tk/glucodata/CalibrationProfileAccess") failed)");
+      LOGAR(R"(FindClass("com/zkcarl/zhitang/CalibrationProfileAccess") failed)");
       env->ExceptionClear();
     }
   }
 
   {
-    const static jclass cl = env->FindClass("tk/glucodata/NightscoutCalibration");
+    const static jclass cl = env->FindClass("com/zkcarl/zhitang/NightscoutCalibration");
     if (cl) {
       JNINightscoutCalibration = (jclass)env->NewGlobalRef(cl);
       env->DeleteLocalRef(cl);
     } else {
-      LOGAR(R"(FindClass("tk/glucodata/NightscoutCalibration") failed)");
+      LOGAR(R"(FindClass("com/zkcarl/zhitang/NightscoutCalibration") failed)");
       env->ExceptionClear();
     }
   }
 
   {
-    const static jclass cl = env->FindClass("tk/glucodata/MainActivity");
+    const static jclass cl = env->FindClass("com/zkcarl/zhitang/MainActivity");
     if (cl) {
       JNIMainActivity = (jclass)env->NewGlobalRef(cl);
       env->DeleteLocalRef(cl);
@@ -543,13 +543,13 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
             "");
       }
     } else {
-      LOGAR(R"(FindClass("tk/glucodata/MainActivity") failed)"
+      LOGAR(R"(FindClass("com/zkcarl/zhitang/MainActivity") failed)"
             "");
     }
   }
 
   /*
-const static jclass clappl=env->FindClass("tk/glucodata/Applic");
+const static jclass clappl=env->FindClass("com/zkcarl/zhitang/Applic");
 jclass Applic=nullptr;
 jmethodID jupdatescreen=nullptr;
 if(clappl) {
@@ -1904,7 +1904,7 @@ extern "C" JNIEXPORT void JNICALL fromjava(setInvertColors)(JNIEnv *env,
   appcurve.setinvertcolors(val);
 }
 
-#if defined(JUGGLUCO_APP) && !defined(WEAROS)
+#if defined(ZHITANG_APP) && !defined(WEAROS)
 extern bool exportdata(uint32_t starttime, uint32_t duration, int type, int fd,
                        float days);
 extern "C" JNIEXPORT jboolean JNICALL fromjava(exportdata)(JNIEnv *env,

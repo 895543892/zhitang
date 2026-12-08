@@ -303,7 +303,7 @@ than in the settings block.
   codec), not settings keys. See Deletion for how each is removed.
 - **iCan AES keys** — under `drivers/icanhealth/` (`ICanHealthConstants`, `ICanHealthParser`,
   `ICanHealthBleManager`).
-- **MQ** state lives in `MQRegistry` in `tk.glucodata_preferences`. Out of scope for this
+- **MQ** state lives in `MQRegistry` in `com.zkcarl.zhitang_preferences`. Out of scope for this
   document and not covered here.
 
 The reason for the exclusion is the one worth keeping: these are per-sensor secrets, not user

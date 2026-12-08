@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'Common/src/main/java/tk/glucodata/WearSync2.kt').read_text()
+source = (root / 'Common/src/main/java/com/zkcarl/zhitang/WearSync2.kt').read_text()
 
 
 def method(signature, source=source):
@@ -32,7 +32,7 @@ def method(signature, source=source):
 
 
 kotlin = r'''
-package tk.glucodata
+package com.zkcarl.zhitang
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicLong
 import java.util.TreeMap
@@ -207,9 +207,9 @@ kotlin += method('private fun allowDeepServe(') + '\n'
 kotlin += method('fun requestSync(') + '\n'
 kotlin += method('private fun serveSensorSince(').replace('private fun', 'fun', 1) + '\n'
 kotlin += method('private fun sendChunk(') + '\n}\n'
-kotlin += (root / 'Common/src/main/java/tk/glucodata/NotificationHistorySource.kt').read_text().replace(
-    'package tk.glucodata', '').replace('import android.util.Log', '').replace('import java.util.TreeMap', '')
-kotlin += method('fun resolveLocalOwnershipProof(', (root / 'Common/src/main/java/tk/glucodata/SensorOwnershipRuntime.kt').read_text())
+kotlin += (root / 'Common/src/main/java/com/zkcarl/zhitang/NotificationHistorySource.kt').read_text().replace(
+    'package com.zkcarl.zhitang', '').replace('import android.util.Log', '').replace('import java.util.TreeMap', '')
+kotlin += method('fun resolveLocalOwnershipProof(', (root / 'Common/src/main/java/com/zkcarl/zhitang/SensorOwnershipRuntime.kt').read_text())
 kotlin += r'''
 fun chunk(serial: String = "3038HVEAD0D"): ByteArray {
     val name = serial.toByteArray()

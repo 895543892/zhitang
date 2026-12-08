@@ -123,7 +123,7 @@ inline CalibratedSignal apply_factory_calibration(float signal,float offset,
 // Entry 0x24d73c: prepare the temperature fields consumed by compensation.
 // Existing errors suppress the temperature. The native code also flagged skin temperatures
 // outside [20,40] (0x2000 hot, 0x4000 cold), which dropped every reading once the smoothed
-// temperature stayed out of range. JugglucoNG compensates with the measured temperature
+// temperature stayed out of range. Zhitang compensates with the measured temperature
 // instead; convert_raw_temperature still rejects a thermistor reading outside 0-50.
 inline RawTemperature classify_temperature(float temperature,std::uint16_t status){
     if(status)return {0.f,status};
@@ -141,7 +141,7 @@ inline void smooth_temperature_records(unsigned count,unsigned radius,float *out
         for(unsigned j=i;j<=i+2*radius;++j)if(!flags[j]){sum+=temperatures[j];++valid;}
         output[i*5+3]=valid?sum/float(valid):0.f;
     }
-    // The native code dropped records without a valid temperature in the window. JugglucoNG
+    // The native code dropped records without a valid temperature in the window. Zhitang
     // uses the nominal 32.5 degrees, where compensation is neutral, and keeps the glucose.
     for(unsigned i=0;i<count;++i){
         if(!(output[i*5+3]>0.f))output[i*5+3]=32.5f;
@@ -178,7 +178,7 @@ struct CalibrationParameters {
 // The trend preprocessor at 0x23428c, ending before its normalization calls.
 // The native code also flagged a window whose samples jumped by more than
 // peak_delta*16 ADC units between minutes (8) or moved more than average_delta*16
-// on average (16), which dropped the reading. JugglucoNG keeps the mean; jumpy
+// on average (16), which dropped the reading. Zhitang keeps the mean; jumpy
 // slopes already leave the rate unknown, and smoothing is the app's choice.
 inline void prepare_trend_signals(float *output,std::uint16_t *raw,
         std::uint8_t /*average_delta*/,std::uint8_t /*peak_delta*/) {

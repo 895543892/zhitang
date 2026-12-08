@@ -837,7 +837,7 @@ private:
       return nullptr;
     return scan;
   }
-  // Named <expiry YYMM><serial>, as upstream Juggluco does.
+  // Named <expiry YYMM><serial>, as upstream Zhitang does.
   std::pair<int, SensorGlucoseData *>
   makeAirSensorindex(const careSenseAirScan_t &scan, uint32_t now) {
     std::array<char, 16> longname;

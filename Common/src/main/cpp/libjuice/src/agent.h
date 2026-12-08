@@ -45,7 +45,7 @@
 
 // Consent freshness
 // RFC 7675: Consent expires after 30 seconds.
-// Juggluco: a check every 4-6 s from both peers put a packet on the radio about every 2.5 s, so
+// Zhitang: a check every 4-6 s from both peers put a packet on the radio about every 2.5 s, so
 // two phones kept each other out of deep sleep around the clock. Check every 12-18 s instead
 // (still the 0.8-1.2 randomisation, and the RFC 8445 15 s keepalive that keeps NAT bindings open)
 // and expire after 60 s, so three lost checks in a row still don't drop a working pair. Consent

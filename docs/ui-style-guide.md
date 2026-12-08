@@ -1,6 +1,6 @@
 # UI style guide
 
-How the phone app's Compose UI (`Common/src/mobile/java/tk/glucodata/ui`) is put together:
+How the phone app's Compose UI (`Common/src/mobile/java/com/zkcarl/zhitang/ui`) is put together:
 the grid, the type and colour roles, which component to reach for, how copy is written, and
 the performance rules screens follow. It describes the app as it is, and the shared
 components that keep it that way. `scripts/ui-guardrails.py` checks the mechanical parts.

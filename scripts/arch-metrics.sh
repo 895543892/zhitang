@@ -9,7 +9,7 @@
 #
 # The five checks that ARE unambiguous (Composable -> Natives/Applic/SharedPreferences,
 # Class.forName from src/main, fallbackToDestructiveMigration) are a hard gate instead, as plain
-# JUnit tests that scan sources directly: Common/src/test/java/tk/glucodata/arch/
+# JUnit tests that scan sources directly: Common/src/test/java/com/zkcarl/zhitang/arch/
 # ArchitectureGateTests.kt. This script does not duplicate them and CI does not depend on this
 # script's exit code -- ArchMetricsReportScriptTest only checks that it runs and prints numbers.
 #
@@ -50,19 +50,19 @@ files_over_2000_lines() {
     done | xargs -0 wc -l 2>/dev/null | awk '$1 > 2000 && $2 != "total" {print $1, $2}' | sort -rn
 }
 
-# Lines of code per top-level package under tk.glucodata (drivers/, ui/, alerts/, the files
+# Lines of code per top-level package under com.zkcarl.zhitang (drivers/, ui/, alerts/, the files
 # directly in the root package, ...), summed across all three flavours. Where growth concentrates
 # matters more than a single tree-wide total -- the previous version of this gate hard-failed on
 # a single root_package_loc counter, so any line added anywhere in the root package turned CI red.
 lines_by_top_level_package() {
     for dir in $SRC; do
-        [ -d "$dir/tk/glucodata" ] || continue
-        find "$dir/tk/glucodata" -maxdepth 1 -mindepth 1 -type d
+        [ -d "$dir/com/zkcarl/zhitang" ] || continue
+        find "$dir/com/zkcarl/zhitang" -maxdepth 1 -mindepth 1 -type d
         # files directly in the root package are grouped under the literal name "(root)"
-        find "$dir/tk/glucodata" -maxdepth 1 -type f \( -name '*.kt' -o -name '*.java' \) -print |
-            awk '{print "'"$dir"'/tk/glucodata/(root)"}'
+        find "$dir/com/zkcarl/zhitang" -maxdepth 1 -type f \( -name '*.kt' -o -name '*.java' \) -print |
+            awk '{print "'"$dir"'/com/zkcarl/zhitang/(root)"}'
     done | sort -u | while IFS= read -r pkg_path; do
-        name="tk.glucodata.$(basename "$pkg_path")"
+        name="com.zkcarl.zhitang.$(basename "$pkg_path")"
         if [ "$(basename "$pkg_path")" = "(root)" ]; then
             loc="$(find "$(dirname "$pkg_path")" -maxdepth 1 -type f \( -name '*.kt' -o -name '*.java' \) -exec cat {} + 2>/dev/null | wc -l)"
         else
@@ -79,7 +79,7 @@ echo "raw Thread( calls:               $(metric_raw_threads)"
 echo "raw Handler( calls:              $(metric_raw_handlers)"
 echo "object singletons:               $(metric_object_singletons)"
 echo
-echo "--- lines of code by top-level package (tk.glucodata.*) ---"
+echo "--- lines of code by top-level package (com.zkcarl.zhitang.*) ---"
 lines_by_top_level_package
 echo
 echo "--- files over 2000 lines ---"

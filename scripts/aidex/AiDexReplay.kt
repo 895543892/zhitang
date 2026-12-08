@@ -1,4 +1,4 @@
-package tk.glucodata.drivers.aidex.adaptive2
+package com.zkcarl.zhitang.drivers.aidex.adaptive2
 
 import java.io.File
 

@@ -53,8 +53,8 @@
 #define LOGARWEB(...) LOGAR("webserver: " __VA_ARGS__)
 typedef std::conditional<sizeof(long long) == sizeof(int64_t), long long, int64_t >::type longlongtype;
 
-#include "curve/jugglucotext.hpp"
-//extern jugglucotext engtext;
+#include "curve/zhitangtext.hpp"
+//extern zhitangtext engtext;
 using namespace std::literals;
 constexpr const int maxnighterror=200;
 char nighterrorbuf[maxnighterror]="";
@@ -170,7 +170,7 @@ extern std::string haskeyfiles() ;
       sslstopconnection=false;
       }
    else {
-   #ifdef JUGGLUCO_APP
+   #ifdef ZHITANG_APP
       LOGGERN(working.data(),working.size());
    #else
             fprintf(stderr,"**** %s ****\n",working.data());
@@ -203,7 +203,7 @@ void startwatchthread(int port) {
       if(settings->data()->useSSL) {
          const std::string error=startsslwatchthread();
          if(error.size()) {
-         #ifdef JUGGLUCO_APP
+         #ifdef ZHITANG_APP
             LOGGERWEB("%s\n",error.data());
         #else
             fprintf(stderr,"*** %s ***\n",error.data());
@@ -694,7 +694,7 @@ bool find(const auth_t *authori) {
 #endif
 static std::mutex authmutex;
 /*Disadvantage: more tokens
-Advantage: gets new token earlier in case Juggluco restarted. Juggluco doesn't save tokens
+Advantage: gets new token earlier in case Zhitang restarted. Zhitang doesn't save tokens
 */
 
 static bool authorization(bool hassecret,std::string_view origin,recdata *outdata) {
@@ -745,7 +745,7 @@ static bool isauthorized(const auth_t *authori) {
     static   constexpr const char webpage3[]=R"(<!DOCTYPE html>
     <html>
     <head>
-       <meta http-equiv="refresh" content="0; url=https://example.invalid/Juggluco/webserver.html?urlstart=http)";
+       <meta http-equiv="refresh" content="0; url=https://example.invalid/Zhitang/webserver.html?urlstart=http)";
     static   constexpr const char webpageend[]=R"("/>
     </head>
     <body>
@@ -1821,7 +1821,7 @@ static bool makeimage(Getopts &opts,std::string_view origin,recdata *outdata,Mak
     return true;
     }
 
-std::string_view jugglucocommand="x/";
+std::string_view zhitangCommand="zt/";
 /*
 #include "reload.h"
 static bool givereloadimage(recdata *outdata) {
@@ -2068,7 +2068,7 @@ sizear(afterstatistics)+
     }
 
 extern bool isLargeCurve(Getopts &opts);
-static bool jugglucos(const char * const input,int size, std::string_view hostname, bool secure,std::string_view origin,recdata *outdata) {
+static bool zhitangCmd(const char * const input,int size, std::string_view hostname, bool secure,std::string_view origin,recdata *outdata) {
    const char *posptr=input;
     {constexpr const char summary[]="summarygraph";
     if(!strarcmp(summary,input)) {
@@ -2157,7 +2157,7 @@ static bool jugglucos(const char * const input,int size, std::string_view hostna
             break;
             }
        }
-   wrongpath({input-jugglucocommand.size(),size+jugglucocommand.size()},outdata);
+   wrongpath({input-zhitangCommand.size(),size+zhitangCommand.size()},outdata);
    return true;
    }
 
@@ -2384,8 +2384,8 @@ std::string_view sgv="sgv.json";
 
 
       }
-if(!memcmp(jugglucocommand.data(),posptr,jugglucocommand.size())) {
-   return jugglucos(posptr+jugglucocommand.size(),toget.size()-jugglucocommand.size(),hostname,secure,origin,outdata);
+if(!memcmp(zhitangCommand.data(),posptr,zhitangCommand.size())) {
+   return zhitangCmd(posptr+zhitangCommand.size(),toget.size()-zhitangCommand.size(),hostname,secure,origin,outdata);
    }
 
 constexpr const std::string_view pebble="pebble";

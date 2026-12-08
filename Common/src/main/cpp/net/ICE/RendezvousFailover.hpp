@@ -27,10 +27,6 @@ inline std::string rendezvousServerHost(std::string_view host) {
     std::string normalized(host);
     std::transform(normalized.begin(), normalized.end(), normalized.begin(),
         [](unsigned char c) { return c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c; });
-    // These bundled names share rendezvous state. Keep the selected spelling
-    // for DNS/TLS, but never race an alias against the same service.
-    if (normalized == "azure.juggluco.nl") return "a.juggluco.nl";
-    if (normalized == "ipv6.juggluco.nl") return "mx.juggluco.nl";
     return normalized;
 }
 

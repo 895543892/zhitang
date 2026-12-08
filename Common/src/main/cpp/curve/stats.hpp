@@ -9,7 +9,7 @@ GMI(mmol/mol) = 12.71 + 4.70587 x [mean glucose in mmol/L]
 #include <algorithm>
 #include <numeric>
 #include <math.h>
-struct jugglucotext;
+struct zhitangtext;
 struct JCurve;
 struct stats {
 	typedef unsigned tottype;
@@ -122,5 +122,5 @@ template <class GlucoseEl> stats( std::vector<pair<const GlucoseEl*,const Glucos
 		}
 	void  showbar(NVGcontext* vg,JCurve &) ;
 	void otherstats(NVGcontext* vg,JCurve&) ;
-        void otherstats(NVGcontext* vg,JCurve &jcurve,const jugglucotext *usedtext) ;
+        void otherstats(NVGcontext* vg,JCurve &jcurve,const zhitangtext *usedtext) ;
 	};

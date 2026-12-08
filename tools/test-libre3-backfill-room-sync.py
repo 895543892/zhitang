@@ -7,7 +7,7 @@ from pathlib import Path
 import re, subprocess, tempfile
 
 root = Path(__file__).resolve().parents[1]
-libre = (root / 'Common/src/libre3/java/tk/glucodata/Libre3GattCallback.java').read_text()
+libre = (root / 'Common/src/libre3/java/com/zkcarl/zhitang/Libre3GattCallback.java').read_text()
 
 def method(text, signature):
     start = text.index(signature)
@@ -29,7 +29,7 @@ methods = [method(libre, x) for x in [
 fields = [re.search(r'private long backfillRoomSyncFromMsec=0L;', libre).group(0)]
 
 preamble = r'''
-package tk.glucodata;
+package com.zkcarl.zhitang;
 import java.util.*;
 import java.util.concurrent.*;
 class Libre3GattCallback {
@@ -101,4 +101,4 @@ body = preamble + '\n'.join(fields) + '\n' + '\n'.join(methods) + r'''
 with tempfile.TemporaryDirectory(prefix='libre3-backfill-') as d:
     d = Path(d); (d / 'Libre3GattCallback.java').write_text(body)
     subprocess.run(['javac', '-d', str(d), str(d / 'Libre3GattCallback.java')], check=True)
-    subprocess.run(['java', '-cp', str(d), 'tk.glucodata.Libre3GattCallback'], check=True)
+    subprocess.run(['java', '-cp', str(d), 'com.zkcarl.zhitang.Libre3GattCallback'], check=True)

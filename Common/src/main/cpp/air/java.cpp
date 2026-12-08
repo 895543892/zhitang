@@ -1,7 +1,7 @@
 /*      This file is part of Zhitang (知糖), a proprietary Android CGM application.   */
 /*      Copyright (c) zkcarl. All rights reserved.                                   */
 /*                                                                                   */
-// CareSens Air, ported from upstream Juggluco 11.3 (air/java.cpp).
+// CareSens Air, ported from upstream Zhitang 11.3 (air/java.cpp).
 // Glucose comes from i-SENS' air1_opcal4_algorithm in libCALCULATION.so,
 // which is not part of this repository and has to be packaged in jniLibs.
 #if defined(SIBIONICS) && defined(DEXCOM)

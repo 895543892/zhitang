@@ -13,7 +13,7 @@ import subprocess
 
 import dist
 
-REPOSITORY = 'ctqvva/JugglucoNG'
+REPOSITORY = '895543892/zhitang'
 OWNER_ID = 3178592
 REVIEW_ENVIRONMENT = 'production-pr-review'
 CONTROLLER_ROOT = dist.ROOT

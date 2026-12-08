@@ -1,4 +1,4 @@
-package tk.glucodata;
+package com.zkcarl.zhitang;
 
 /** Context host for the unmodified production SpeechAudioFocus in this standalone test APK. */
 final class Applic {

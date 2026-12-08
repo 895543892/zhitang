@@ -25,10 +25,10 @@
 -keep,allowshrinking,allowoptimization class com.garmin.android.connectiq.IQApp
 -keep,allowshrinking,allowoptimization class android.widget.Spinner
 #-keep class com.garmin.android.connectiq.IQMessage # Needed?
-#-keep class tk.glucodata.MainActivity
-#-keep,allowshrinking,allowoptimization class tk.glucodata.nums.item # Doesnt work
+#-keep class com.zkcarl.zhitang.MainActivity
+#-keep,allowshrinking,allowoptimization class com.zkcarl.zhitang.nums.item # Doesnt work
 
-#-keepclassmembernames class tk.glucodata.GlucoseCurve { # doesnt work. Only refered from native code
+#-keepclassmembernames class com.zkcarl.zhitang.GlucoseCurve { # doesnt work. Only refered from native code
 #	void summaryready() ;
 #}
 

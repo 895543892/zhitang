@@ -27,7 +27,7 @@ void makenightswitch() {
                      num->getnightSwitch() =num->getlastpos();
                      }
                   }
-               makerandom(&settings->data()->jugglucoID,sizeof(settings->data()->jugglucoID));
+               makerandom(&settings->data()->deviceId,sizeof(settings->data()->deviceId));
                for(auto *num:numdatas) {
                   num->getnightIDstart() =num->getlastpos();
                   }

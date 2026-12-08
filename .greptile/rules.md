@@ -89,10 +89,10 @@ says "no behaviour change" but changes behaviour is a finding.
 - Native code is C++ over JNI in `Common/src/main/cpp`; `Natives.java` is the
   main Java side. Libre support is largely native.
 - Sensor drivers for Sibionics, AiDEX, Anytime/CT, iCan, Ottai and the
-  Nightscout follower live in `tk.glucodata.drivers.*`.
+  Nightscout follower live in `com.zkcarl.zhitang.drivers.*`.
 - Live readings reach `SuperGattCallback`, which feeds the exchange outputs
   (`emitExchangeOutputs`), the widget, and the phone/watch sync.
-- The Room history database is `tk.glucodata.data.HistoryDatabase`; calibration
+- The Room history database is `com.zkcarl.zhitang.data.HistoryDatabase`; calibration
   has its own `CalibrationDatabase`. Each kind of data has one authoritative
   writer; `docs/architecture/storage-ownership.md` records which.
 

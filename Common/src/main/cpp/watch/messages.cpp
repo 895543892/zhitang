@@ -118,7 +118,7 @@ jclass jMessageSender =nullptr;
 //jmethodID jsendMessageOn=nullptr;
 extern JavaVM* vmptr;
 bool jinitmessages(JNIEnv* env) {
-    constexpr const char classname[]="tk/glucodata/MessageSender";
+    constexpr const char classname[]="com/zkcarl/zhitang/MessageSender";
     jclass cl=env->FindClass(classname);
 if(!cl) {
         LOGGERTAG("Can't find %s\n",classname);

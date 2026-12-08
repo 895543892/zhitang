@@ -24,13 +24,13 @@ Credentials come from ~/.config/ican-cloud-creds.json (not committed):
   {"appId": "...", "appSecret": "...", "base": "https://iot.ru.sinocareintl.com/api/"}
 
 Manual fallback for a phone whose network cannot reach the cloud:
-  Requires the installed debuggable tk.glucodata.ng.debug app, launched once.
+  Requires the installed debuggable com.zkcarl.zhitang.ng.debug app, launched once.
   Run from the repository root; replace SN with the sensor's 13-character box serial:
 
   set -eu
   SN='REPLACE_WITH_BOX_SERIAL'
   OUT='./ican-table'
-  APP_ID='tk.glucodata.ng.debug'
+  APP_ID='com.zkcarl.zhitang.ng.debug'
   mkdir -p "$OUT"
   python3 tools/ican-capture/fetch_cgm_code.py "$SN" --out "$OUT"
   TABLE="ican-cgm-code-$SN.json"

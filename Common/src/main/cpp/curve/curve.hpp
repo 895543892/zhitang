@@ -111,7 +111,7 @@ inline const NVGcolor getoldcolor() {
 constcol NVGcolor  foregroundthreehour=  nvgRGBAf2(1.0,0,1,0.5);
 constcol NVGcolor  backgroundthreehour=  nvgRGBAf2(1.0,0,1,1);
 
-#include "jugglucotext.hpp"
+#include "zhitangtext.hpp"
 extern NVGcontext* genVG;
 inline int mk12hourmin(int hour,int min,char *buf) {
       int hour12 = hour % 12;

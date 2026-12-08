@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="language">zh</string>
     <string name="languagename">语言</string>
     <string name="app_name">知糖</string>
@@ -701,7 +701,7 @@
     <string name="about_text">作者 zkcarl</string>
     <string name="about_branding">知糖 v1.0</string>
     <string name="package_migration_title">从旧版带上数据</string>
-    <string name="package_migration_provider_missing">手机里还有旧包名 tk.glucodata.ng 的安装，但那一版还没有导出接口，所以这次没法自动拷历史。\n\n请先用桌面上的过渡包（-bridge.apk）覆盖安装旧版（血糖记录还在），再打开这个新包，它会自动把数据拷过来。确认主页曲线还在之后，再卸载旧图标。\n\n也可以在旧版里导出备份，再在本应用导入。</string>
+    <string name="package_migration_provider_missing">手机里还有旧包名 com.zkcarl.zhitang.ng 的安装，但那一版还没有导出接口，所以这次没法自动拷历史。\n\n请先用桌面上的过渡包（-bridge.apk）覆盖安装旧版（血糖记录还在），再打开这个新包，它会自动把数据拷过来。确认主页曲线还在之后，再卸载旧图标。\n\n也可以在旧版里导出备份，再在本应用导入。</string>
     <string name="package_migration_ok">知道了</string>
     <string name="accuchek_scan_instruction">扫描 Accu-Chek SmartGuide 传感器上的数据矩阵</string>
     <string name="accuchek_setup_title">Accu-Chek 设置</string>
@@ -939,7 +939,7 @@
     <string name="notalldata">警告：未开启“接收数据”，且部分数据类型未启用发送。</string>
     <string name="nothing"></string>
     <string name="one">1</string>
-    <string name="overlaypermissionmessage">adb shell pm grant tk.glucodata android.permission.SYSTEM_ALERT_WINDOW</string>
+    <string name="overlaypermissionmessage">adb shell pm grant com.zkcarl.zhitang android.permission.SYSTEM_ALERT_WINDOW</string>
     <string name="photo">扫码</string>
     <string name="prehighglucose">可能偏高</string>
     <string name="prehighglucosealarm">可能偏高提醒</string>
@@ -3316,8 +3316,8 @@
     <string name="settings_xdrip_broadcast_desc">用于 xDrip+ 和 AAPS</string>
     <string name="settings_patched_libre_title">xDrip+（修改版 Libre）</string>
     <string name="settings_patched_libre_desc">在 xDrip+ 中选择“Libre2 (patched App)”作为数据源</string>
-    <string name="settings_glucodata_title">Glucodata 广播</string>
-    <string name="settings_glucodata_desc">用于 GlucoDataHandler</string>
+    <string name="settings_glucodata_title">知糖广播</string>
+    <string name="settings_glucodata_desc">把实时血糖发给本机其他应用</string>
     <string name="settings_health_connect_desc">与健康应用共享读数</string>
     <string name="settings_broadcast_options">广播选项</string>
     <string name="settings_app_trend_title">发送应用的趋势</string>
@@ -3649,7 +3649,7 @@
     <string name="floating_layout_order_desc">拖动手柄以移动项目</string>
 
     <!-- Completed Simplified Chinese translations -->
-    <string name="aaps_broadcast">Glucodata</string>
+    <string name="aaps_broadcast">知糖</string>
     <string name="glucodata_subtitle">GlucoDataHandler (GDH)</string>
     <string name="broadcast_computed_trend_title">广播应用计算的趋势</string>
     <string name="broadcast_computed_trend_desc">使用应用计算的趋势而非传感器原始趋势</string>
@@ -3804,7 +3804,7 @@
     <string name="journal_preset_human_mix_7030">优泌林 70/30 / 诺和灵 30R</string>
     <string name="settings_watch_desc">Wear OS · Garmin · Watchdrip · Gadgetbridge</string>
     <string name="settings_app_name_xdrip">xDrip+</string>
-    <string name="settings_app_name_glucodata">Glucodata</string>
+    <string name="settings_app_name_glucodata">知糖</string>
     <string name="open_food_facts">Open Food Facts 开源食品库</string>
     <string name="food_count_of_unit">%1$s × %2$s</string>
     <string name="journal_missed_meal_hint_title">漏记提示</string>

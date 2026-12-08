@@ -28,12 +28,12 @@
 #else
 	#ifndef BASEDIR
 		#if RELEASEDIR==1
-			#define BASEDIR "/data/data/tk.glucodata/files"
+			#define BASEDIR "/data/data/com.zkcarl.zhitang/files"
 		#else
 			#ifdef INSDCARD
 			#define BASEDIR "/sdcard/glucodata/"
 			#else
-			#define BASEDIR "/data/data/tk.glucodata.debug/files"
+			#define BASEDIR "/data/data/com.zkcarl.zhitang.debug/files"
 			#endif
 		#endif
 	#endif
@@ -70,6 +70,6 @@
 #define PERCENTILES 1
 
 #define USE_RUSSIAN 1 
-#ifndef JUGGLUCO_APP
+#ifndef ZHITANG_APP
 #define DONTTALK  
 #endif

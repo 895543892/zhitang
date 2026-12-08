@@ -112,7 +112,7 @@ void removestate() {
 	}
 };
 //AlgorithmResults *callAbbottAlg(ByteArray *uid,scanstate *state,scandata *data,scanstate *newstate);
-//extern "C" JNIEXPORT jint JNICALL Java_tk_glucodata_Glucose_init(JNIEnv *env, jclass thiz,jstring dir) ;
+//extern "C" JNIEXPORT jint JNICALL Java_com_zkcarl_zhitang_Glucose_init(JNIEnv *env, jclass thiz,jstring dir) ;
 
 //extern scanstate *initnewsensor( scandata *data, ByteArray *uid) ;
 typedef int8_t* Bytes_t;

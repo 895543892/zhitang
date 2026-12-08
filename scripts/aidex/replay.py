@@ -123,10 +123,10 @@ def main():
         resets.setdefault(sensor, []).append(int(epoch))
     data = json.loads(args.export.read_text())
     metadata = prepare(data, args.sensor, resets, args.output / "input.tsv", args.reference_unit)
-    sources = sorted((REPO / "Common/src/main/java/tk/glucodata/drivers/aidex/adaptive2").glob("*.kt"))
+    sources = sorted((REPO / "Common/src/main/java/com/zkcarl/zhitang/drivers/aidex/adaptive2").glob("*.kt"))
     jar = args.output / "replay.jar"
     subprocess.run(["kotlinc", *map(str, sources), str(REPO / "scripts/aidex/AiDexReplay.kt"), "-jvm-target", "17", "-include-runtime", "-d", str(jar)], check=True, env=os.environ)
-    subprocess.run(["java", "-cp", str(jar), "tk.glucodata.drivers.aidex.adaptive2.AiDexReplay", str(args.output / "input.tsv"), str(args.output / "readings.csv")], check=True, env=os.environ)
+    subprocess.run(["java", "-cp", str(jar), "com.zkcarl.zhitang.drivers.aidex.adaptive2.AiDexReplay", str(args.output / "input.tsv"), str(args.output / "readings.csv")], check=True, env=os.environ)
     report = summarize(args.output / "readings.csv", metadata)
     (args.output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))

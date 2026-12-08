@@ -157,7 +157,7 @@ Auto can closely track Raw. A similar-looking curve does not establish an
 accuracy gain or mean that calibration/drift handling was bypassed.
 
 `AiDexAdaptiveV2` is a separate Kotlin implementation in
-`tk.glucodata.drivers.aidex.adaptive2`. The five estimator/math files originate
+`com.zkcarl.zhitang.drivers.aidex.adaptive2`. The five estimator/math files originate
 from the existing Sibionics Adaptive V2 implementation; changes are confined to
 the AiDex package. No Sibionics source, configuration, native code or selection
 logic changed. The model itself has no Android/JNI dependency; a separate AiDex

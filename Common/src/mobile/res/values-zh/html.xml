@@ -585,7 +585,7 @@ bluetoothGatt, int status, int newState)</u></font></font></a><font face="Libera
 <h1 class="western">保持运行</h1>
 <p style="line-height: 100%; margin-bottom: 0in">通常，当安卓设备未使用时，它会进入省电模式以减少能耗。如果您需要通过蓝牙或TCP/IP可靠地接收葡萄糖值，您需要为知糖关闭电池优化。许多设备有额外的电池优化、后台活动和开机启动设置，需要更改。您可以在安卓设置-&gt;电池下找到它们。参见<a href="https://dontkillmyapp.com/">https://dontkillmyapp.com</a>。</p>
 <p style="line-height: 100%; margin-bottom: 0in">在使用Watch 4或5时，您必须在Galaxy Wearable配套应用中<i>允许后台活动</i>，在手表设置-&gt;应用-&gt;知糖中。对于没有这个设置的手表，您可以使用以下命令从计算机执行：</p>
-<p style="line-height: 100%; margin-bottom: 0in">adb shell cmd appops set tk.glucodata RUN_IN_BACKGROUND allow</p>
+<p style="line-height: 100%; margin-bottom: 0in">adb shell cmd appops set com.zkcarl.zhitang RUN_IN_BACKGROUND allow</p>
 <p style="line-height: 100%; margin-bottom: 0in">关于adb的信息</p>
 ]]>
 </string>
@@ -879,7 +879,7 @@ bluetoothGatt, int status, int newState)</u></font></font></a><font face="Libera
 	</p>
 	<p>通过点击悬浮窗的<b>箭头侧</b>可以切换到 知糖。双击血糖值侧会使悬浮窗变得不可触摸。<b>长按</b>血糖值会仅显示一个小的血糖值，以便您可以与下方的内容互动，点击小显示屏会再次放大。触摸血糖值侧边时移动，<b>移动</b>悬浮窗。</p>
 	<p>要在其他应用上显示 知糖 需要特殊权限。在 WearOS 和 Android Automotive 上，您需要使用 adb 来授予此权限：</p>
-	<p style="margin-bottom: 0in"><b>adb shell pm grant tk.glucodata android.permission.SYSTEM_ALERT_WINDOW</b></p>
+	<p style="margin-bottom: 0in"><b>adb shell pm grant com.zkcarl.zhitang android.permission.SYSTEM_ALERT_WINDOW</b></p>
 	<p style="background: transparent">在一些手表上（例如 TicWatch Pro），您也可以通过 Android/WearOS 设置-&gt;应用与通知-&gt;应用信息-&gt;知糖-&gt;高级-&gt;在其他应用上显示 来允许它。</p>
 	]]>
 </string>

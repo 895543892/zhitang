@@ -1111,7 +1111,7 @@ Wearable companion app, Watch settings-&gt;Apps-&gt;Zhitang. For
 watches that don\'t have this setting, you can use the following
 command from your computer:</p>
 <p style="line-height: 100%; margin-bottom: 0in"><b>adb shell cmd
-appops set tk.glucodata RUN_IN_BACKGROUND allow</b></p>
+appops set com.zkcarl.zhitang RUN_IN_BACKGROUND allow</b></p>
 <p style="font-weight: normal; line-height: 100%; margin-bottom: 0in">
 To disable doze mode:</p>
 <p style="line-height: 100%; margin-bottom: 0in"><b>adb shell dumpsys
@@ -1903,7 +1903,7 @@ enlarges it again. Moving while touching the glucose value side,
 <p>To display over other apps Zhitang needs a special permission. On
 WearOS and also Android Automotive you need to use adb to give this
 permission:</p>
-<p style="margin-bottom: 0in"><b>adb shell pm grant tk.glucodata android.permission.SYSTEM_ALERT_WINDOW</b></p>
+<p style="margin-bottom: 0in"><b>adb shell pm grant com.zkcarl.zhitang android.permission.SYSTEM_ALERT_WINDOW</b></p>
 <p style="background: transparent">On some watches (for example
 TicWatch Pro), you can also allow it with: Android/WearOS
 settings-&gt;Apps &amp; notifications-&gt; App
@@ -2631,7 +2631,7 @@ used.</p>
 <p><a href="">de</a>&emsp;&emsp;<a href="">nl</a>&emsp;&emsp;<a href="">pl</a>&emsp;&emsp;<a href="">tr</a>&emsp;&emsp;<a href="">en</a>&emsp;&emsp;</p><h1>Log</h1>
 <p style="line-height: 100%; margin-bottom: 0in">This is a logging
 version of Zhitang. logfiles can be created in
-/data/data/tk.glucodata/files/logs</p>
+/data/data/com.zkcarl.zhitang/files/logs</p>
 <p style="line-height: 100%; margin-bottom: 0in">trace.log contains
 log messages that Zhitang itself creates. logcat.txt contains log
 messages that Android creates in relation to Zhitang. You can delete

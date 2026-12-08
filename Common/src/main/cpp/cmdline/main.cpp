@@ -16,7 +16,7 @@
 extern getdata filedata;
 
 //extern bool setfilesdir(const string_view filesdir,const char *country) ;
-extern int startjuggluco(std::string_view dirfiles,const char *country) ;
+extern int startZhitangNative(std::string_view dirfiles,const char *country) ;
 //extern char *localestr;
 //char localebuf[]="en_NL";
 
@@ -139,9 +139,9 @@ R"(
 )" << progname<<R"( [-d dir] -k[-+] : Calibrate 
 )" << progname<<R"( [-d dir] -R n : remove n-th connection
 )" << progname<<R"( [-d dir] -Z n : resend data to n-th connection
-)" << progname<<R"( [-d dir] -q n : display QR for n-th connection. Scan with left menu->Photo in Juggluco.
-)" << progname<<R"( [-d dir] -q r : Generate receiving connection and display its QR. Scan with left menu->Photo in sending Juggluco.
-)" << progname<<R"( [-d dir] -q s : Generate sending connection and display its QR. Scan with left menu->Photo in receiving Juggluco.
+)" << progname<<R"( [-d dir] -q n : display QR for n-th connection. Scan with left menu->Photo in Zhitang.
+)" << progname<<R"( [-d dir] -q r : Generate receiving connection and display its QR. Scan with left menu->Photo in sending Zhitang.
+)" << progname<<R"( [-d dir] -q s : Generate sending connection and display its QR. Scan with left menu->Photo in receiving Zhitang.
 
 )" << progname<<R"( -v  : version
 
@@ -169,7 +169,7 @@ example:
 )"<<progname<<R"( -d mydir -r  192.168.1.64
 
 Receive data from host 192.168.1.64 (an ip shown in backup screen android app)
-In the juggluco android applet you can in "backup, add connection"
+In the zhitang android applet you can in "backup, add connection"
 specify send to amounts, scans and stream and specify port 8795 and
 an ip of this computer (e.g )"<<hostip<<")\n\n"<<progname<<R"( -d mydir -nsb  192.168.1.69
 
@@ -222,7 +222,7 @@ int   listconnections() {
         else
             cout<<"Do not use SSL"<<endl;
 #else
-            cout<<"Compile a dynamically linked version of juggluco server for SSL"<<endl;
+            cout<<"Compile a dynamically linked version of zhitang server for SSL"<<endl;
 #endif
        cout<<"Nightscout treatments:"<<endl;  
        showtreatments(true);
@@ -273,7 +273,7 @@ int clearhosts() {
     return 1234;
     }
 //#if defined(_Windows) || __ANDROID__
-const char dirconf[]=".jugglucorc";
+const char dirconf[]=".zhitangrc";
 
 //bool exportscans(int handle, const std::span<const ScanData>  (SensorGlucoseData::*proc)(void) const) ;
 
@@ -530,7 +530,7 @@ char *api_secret=nullptr,*sslport=nullptr;
                }
                }
            }
-static constexpr const    char defaultname[]="jugglucodata";
+static constexpr const    char defaultname[]="zhitangdata";
     std::string_view uitdir;
     if(!dir) {
         if(!alldir.fromfile(dirconf)) {
@@ -553,7 +553,7 @@ static constexpr const    char defaultname[]="jugglucodata";
         }
     cout<<"Saving in directory "<<uitdir.data()<<endl;
     bool did=false;
-    switch(startjuggluco(uitdir,nullptr)) {
+    switch(startZhitangNative(uitdir,nullptr)) {
         case 0:break;
         default: return 10;
         };
@@ -1059,12 +1059,12 @@ int javaResumeCloneRecoveryOutgoing(const char *, int64_t) {
 extern bool hour24clock;
 bool hour24clock=true;
 
-struct jugglucotext {
+struct zhitangtext {
 char daylabel[7][5];
 char monthlabel[12][5];
 };
-extern jugglucotext engtext;
-jugglucotext engtext {
+extern zhitangtext engtext;
+zhitangtext engtext {
         .daylabel={"Sun","Mon","Tue","Wed","Thu","Fri","Sat"},
         .monthlabel={
       "Jan","Feb","Mar","Apr","May"      ,             "Jun",

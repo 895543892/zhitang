@@ -49,7 +49,7 @@ extern std::unique_ptr<const char[],deleter> ICEstatus(int allindex);
 std::unique_ptr<const char[],deleter> ICEstatus(int allindex) {
          ICEConnect *con=static_cast<ICEConnect *>(connections[allindex]);
          if(!con)  {
-                constexpr const char errormessage[]=R"(<h1>System ERROR, restart Juggluco</h1>)";
+                constexpr const char errormessage[]=R"(<h1>System ERROR, restart Zhitang</h1>)";
         return std::unique_ptr<const char[],deleter>(errormessage,deleter(errormessage));
                 }
         passhost_t &host= getBackupHosts()[allindex];

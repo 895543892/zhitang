@@ -13,11 +13,11 @@ poster = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(poster)
 
 SHA = 'a' * 40
-EVENT = {'issue': {'number': 572, 'pull_request': {'url': 'https://api.github.com/repos/ctqvva/JugglucoNG/pulls/572'}},
+EVENT = {'issue': {'number': 572, 'pull_request': {'url': 'https://api.github.com/repos/895543892/zhitang/pulls/572'}},
          'comment': {'id': 123, 'user': {'id': 65550090}, 'body': '/build-dist phone'}}
 ENV = {'GITHUB_REPOSITORY': poster.REPOSITORY, 'GITHUB_REF': 'refs/heads/main',
        'GITHUB_EVENT_NAME': 'issue_comment', 'GITHUB_RUN_ID': '456',
-       'GITHUB_SHA': 'b' * 40, 'SOURCE_SHA': SHA, 'HEAD_REPO': 'JetFoxy/JugglucoNG', 'TARGET': 'phone'}
+       'GITHUB_SHA': 'b' * 40, 'SOURCE_SHA': SHA, 'HEAD_REPO': 'JetFoxy/zhitang', 'TARGET': 'phone'}
 ARTIFACT = {'id': 789, 'name': f'distribution-pr572-phone-{SHA}', 'expired': False,
             'expires_at': '2026-10-12T21:00:00Z'}
 
@@ -29,7 +29,7 @@ class BuildReplies(unittest.TestCase):
         self.assertEqual(issue, '572')
         self.assertEqual(marker, '<!-- build-dist-reply:123:456 -->')
         self.assertIn('/actions/runs/456/artifacts/789', body)
-        self.assertIn('JetFoxy/JugglucoNG/commit/' + SHA, body)
+        self.assertIn('JetFoxy/zhitang/commit/' + SHA, body)
         self.assertIn('expires 2026-10-12T21:00:00Z', body)
         self.assertIn('GitHub sign-in required', body)
         self.assertIn('**Test build:**', body)

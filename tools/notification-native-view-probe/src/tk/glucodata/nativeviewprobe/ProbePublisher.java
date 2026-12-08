@@ -1,4 +1,4 @@
-package tk.glucodata.nativeviewprobe;
+package com.zkcarl.zhitang.nativeviewprobe;
 
 import android.app.*;
 import android.content.Context;
@@ -45,8 +45,8 @@ final class ProbePublisher {
         }
         views.setImageViewBitmap(R.id.chart, chart);
         if (production) {
-            views = tk.glucodata.ProductionPreview.values(context, expanded, step, ibm);
-            tk.glucodata.ProductionPreview.chart(views, chart);
+            views = com.zkcarl.zhitang.ProductionPreview.values(context, expanded, step, ibm);
+            com.zkcarl.zhitang.ProductionPreview.chart(views, chart);
         }
         return views;
     }

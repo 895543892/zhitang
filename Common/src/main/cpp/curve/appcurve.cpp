@@ -12,7 +12,7 @@
 
 #include "JCurve.hpp"
 #include "gluconfig.hpp"
-#include "jugglucotext.hpp"
+#include "zhitangtext.hpp"
 #include "misc.hpp"
 
 extern double calibrateNow(const SensorGlucoseData *sens,
@@ -225,8 +225,8 @@ inline int64_t menuel(int menu, int item) { return menu + item * 0x10LL; }
 
 const int *menuopt0[] = {nullptr, nullptr, nullptr, nullptr, nullptr};
 const int **optionsmenu[] = {menuopt0, nullptr};
-constexpr const int menulen[] = {arsizer(jugglucotext::menustr0),
-                                 arsizer(jugglucotext::menustr2)};
+constexpr const int menulen[] = {arsizer(zhitangtext::menustr0),
+                                 arsizer(zhitangtext::menustr2)};
 int getmenulen(const int menu) {
   int len = menulen[menu];
   //    if(menu==1&&settings->staticnum()) return len-1;
@@ -250,8 +250,8 @@ const int *menuopt1[] = {&appcurve.showcalibrated, &appcurve.showscans,
                          &appcurve.invertcolors};
 const int **optionsmenu[] = {menuopt0, menuopt0b, menuopt1, nullptr};
 constexpr const int menulen[] = {
-    arsizer(jugglucotext::menustr0), arsizer(jugglucotext::menustr1),
-    arsizer(jugglucotext::menustr2), arsizer(jugglucotext::menustr3)};
+    arsizer(zhitangtext::menustr0), arsizer(zhitangtext::menustr1),
+    arsizer(zhitangtext::menustr2), arsizer(zhitangtext::menustr3)};
 int getmenulen(const int menu) {
   int len = menulen[menu];
   if (!menu && !alarmongoing)
@@ -265,7 +265,7 @@ void setfloatptr() { menuopt0b[6] = &settings->data()->floatglucose; }
 
 constexpr const int maxmenulen =
     *std::max_element(std::begin(menulen), std::end(menulen));
-constexpr int maxmenu = arsizer(jugglucotext::menustr);
+constexpr int maxmenu = arsizer(zhitangtext::menustr);
 #ifdef WEAROS
 static_assert(maxmenu == 2);
 #else
@@ -958,14 +958,14 @@ int JCurve::onestep(NVGcontext *avg) {
   selshown = false;
   int ret = 0;
   emptytap = false;
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
   if (showoldscan(avg, nu) > 0) {
     ret = 1;
   } else
 #endif
   {
 
-#if defined(JUGGLUCO_APP) && !defined(WEAROS)
+#if defined(ZHITANG_APP) && !defined(WEAROS)
     if (numlist) {
       shownumlist(avg);
     } else
@@ -975,7 +975,7 @@ int JCurve::onestep(NVGcontext *avg) {
       withredisplay(avg, nu);
     }
   }
-#if defined(JUGGLUCO_APP) && defined(USE_DISPLAYER)
+#if defined(ZHITANG_APP) && defined(USE_DISPLAYER)
   extern bool showtextbox(JCurve *, NVGcontext * avg);
   if (showtextbox(this, avg))
     ret = 1;
