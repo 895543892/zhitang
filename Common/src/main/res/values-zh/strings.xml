@@ -2650,6 +2650,11 @@
     <string name="ignore_sensor_expiry_title">忽略官方到期</string>
     <string name="ignore_sensor_expiry_desc">适用于欧态、三诺、硅基动感、鱼跃。打开后仍可读已到期传感器，精度无保证，建议增加指尖比对。到期标记会保留；传感器若不再发出有效血糖，则读不到新数据。</string>
     <string name="sensor_expiry_overrun_warning">传感器已超官方有效期，请谨慎使用</string>
+    <string name="ottai_reactivate_title">重新激活传感器</string>
+    <string name="ottai_reactivate_desc">对已结束的欧态再次写入寿命。发射器可能接受也可能拒绝。若成功，将不再反复上传冻住的旧读数。</string>
+    <string name="ottai_reactivate_confirm">确定重新激活这枚已结束的传感器？应用会再次尝试官方激活流程，不保证成功。</string>
+    <string name="ottai_reactivate_started">已开始重新激活 — 请看连接日志</string>
+    <string name="ottai_reactivate_failed">无法开始重新激活 — 请先连接传感器</string>
     <string name="sensor_handover_title">自动传感器切换</string>
     <string name="sensor_handover_desc">提前激活下一枚传感器；当前传感器到期后自动切换</string>
     <string name="sensor_handover_old_action_title">交接后的过期传感器</string>

@@ -2819,8 +2819,37 @@ class OttaiBleManager(
 
         handler.removeCallbacks(livePollRunnable)
         handler.removeCallbacks(postHistoryLiveRunnable)
+        val explicitEndedReactivation = activateRequestedFor?.let { matchesManagedSensorId(it) } == true
+        val endedActivationBusy = pendingActivation || (actStep != ActStep.NONE && actStep != ActStep.DONE)
+        // Explicit "重新激活": attempt the same maxActive + activate write sequence on cmd≥4.
+        // Firmware may refuse; clearing activateRequestedFor here used to make the request a no-op.
+        if (status >= 4 && OttaiConstants.shouldStartEndedReactivation(status, explicitEndedReactivation)) {
+            handler.removeCallbacks(endedHistoryBackfillRunnable)
+            if (!needsActivationAttempted && !endedActivationBusy) {
+                activateRequestedFor = null
+                needsActivationAttempted = true
+                prepareEndedSensorReactivation()
+                beginActivationNegotiation()
+                Log.i(TAG, "ended sensor cmd=$status; user requested re-activation")
+                handler.postDelayed({
+                    val started = runCatching { requestForceActivation() }.getOrDefault(false)
+                    if (!started) {
+                        needsActivationAttempted = false
+                        failActivation("could not start re-activation after sensor reported status=$status")
+                    }
+                }, 250L)
+            } else {
+                Log.i(
+                    TAG,
+                    "ended sensor re-activation pending status=$status " +
+                        "attempted=$needsActivationAttempted busy=$endedActivationBusy",
+                )
+            }
+            UiRefreshBus.requestStatusRefresh()
+            return
+        }
         clearStagedActivationLifetime()
-        if (activateRequestedFor?.let { matchesManagedSensorId(it) } == true) {
+        if (explicitEndedReactivation) {
             activateRequestedFor = null
         }
         handler.removeCallbacks(pendingActivationNfcPromptRunnable)
@@ -2851,6 +2880,23 @@ class OttaiBleManager(
             }
         }, 500L)
         UiRefreshBus.requestStatusRefresh()
+    }
+
+    /** Drop frozen post-end sample locks so a successful re-activation can date a new stream. */
+    private fun prepareEndedSensorReactivation() {
+        synchronized(acceptedLiveSampleTimes) { acceptedLiveSampleTimes.clear() }
+        streamStartTimeMs = 0L
+        streamStartReliable = false
+        streamNotifyPhaseKnown = false
+        lastGlucoseAtMs = 0L
+        lastGlucoseReceivedAtMs = 0L
+        lastDataNo = -1
+        SerialNumber?.let { id ->
+            Applic.app?.let { OttaiRegistry.saveLastDataNo(it, id, -1) }
+        }
+        roomBackfillChecked = false
+        historyDiffRetryPending = true
+        clearPendingHistoryRange()
     }
 
     private fun startStreamingAfterCommandStatus(gatt: BluetoothGatt) {
@@ -4451,6 +4497,14 @@ class OttaiBleManager(
     /** Explicit re-activate that bypasses the already-started guard (Advanced action). */
     fun requestForceActivation(): Boolean {
         forceActivationRequested = true
+        if (commandStatus >= 4) {
+            // Already authenticated on an ended unit: reset frozen stream state and arm lifetime
+            // negotiation before the write sequence, without waiting for another cmd notify.
+            prepareEndedSensorReactivation()
+            if (!activationNegotiationActive) beginActivationNegotiation()
+            needsActivationAttempted = true
+            Log.i(TAG, "FORCE re-activation on ended sensor cmd=$commandStatus")
+        }
         return requestActivation()
     }
 

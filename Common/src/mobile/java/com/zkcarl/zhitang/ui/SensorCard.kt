@@ -2670,6 +2670,53 @@ fun SensorCard(
                     )
                 }
             }
+            if (sensor.vendor == SensorVendor.OTTAI && sensor.isSensorExpired) {
+                var showReactivateDialog by rememberSaveable(sensor.serial) { mutableStateOf(false) }
+                TextButton(
+                    onClick = { showReactivateDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    shapes = paperButtonShapes(),
+                ) {
+                    Text(stringResource(R.string.ottai_reactivate_title))
+                }
+                Text(
+                    text = stringResource(R.string.ottai_reactivate_desc),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(bottom = 4.dp, end = 8.dp),
+                )
+                if (showReactivateDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showReactivateDialog = false },
+                        title = { Text(stringResource(R.string.ottai_reactivate_title)) },
+                        text = { Text(stringResource(R.string.ottai_reactivate_confirm)) },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    showReactivateDialog = false
+                                    com.zkcarl.zhitang.drivers.ottai.OttaiRegistry
+                                        .requestActivation(context, sensor.serial)
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        context.getString(R.string.ottai_reactivate_started),
+                                        android.widget.Toast.LENGTH_LONG,
+                                    ).show()
+                                    UiRefreshBus.requestStatusRefresh()
+                                },
+                                shapes = paperButtonShapes(),
+                            ) { Text(stringResource(R.string.ottai_reactivate_title)) }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = { showReactivateDialog = false },
+                                shapes = paperButtonShapes(),
+                            ) { Text(stringResource(android.R.string.cancel)) }
+                        },
+                    )
+                }
+            }
             }
             // Open stays open: the choice is kept across sensors and restarts.
             val detailsExpanded = SensorCardDetails.expanded(context, sensor.serial)

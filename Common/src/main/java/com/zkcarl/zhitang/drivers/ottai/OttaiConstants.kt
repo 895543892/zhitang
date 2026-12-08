@@ -273,6 +273,13 @@ object OttaiConstants {
     fun shouldStartActivation(commandStatus: Int, explicitlyRequested: Boolean): Boolean =
         explicitlyRequested && commandNeedsActivation(commandStatus)
 
+    /**
+     * Explicit user action to re-run the lifetime write sequence on a firmware-ended unit
+     * (commandStatus ≥ 4). Firmware may accept or refuse; this only authorises the attempt.
+     */
+    fun shouldStartEndedReactivation(commandStatus: Int, explicitlyRequested: Boolean): Boolean =
+        explicitlyRequested && commandStatus >= 4
+
     fun shouldRescanPendingSetupActivation(
         commandStatus: Int,
         explicitlyRequested: Boolean,

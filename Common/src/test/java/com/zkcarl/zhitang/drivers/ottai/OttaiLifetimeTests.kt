@@ -165,6 +165,15 @@ class OttaiLifetimeTests {
     }
 
     @Test
+    fun endedReactivationRequiresExplicitUserRequest() {
+        assertFalse(OttaiConstants.shouldStartEndedReactivation(commandStatus = 4, explicitlyRequested = false))
+        assertTrue(OttaiConstants.shouldStartEndedReactivation(commandStatus = 4, explicitlyRequested = true))
+        assertTrue(OttaiConstants.shouldStartEndedReactivation(commandStatus = 5, explicitlyRequested = true))
+        assertFalse(OttaiConstants.shouldStartEndedReactivation(commandStatus = 3, explicitlyRequested = true))
+        assertFalse(OttaiConstants.shouldStartEndedReactivation(commandStatus = 2, explicitlyRequested = true))
+    }
+
+    @Test
     fun cnAndSyaiActivationRequireNfcWakeButGlobalOttaiDoesNot() {
         assertTrue(OttaiConstants.requiresNfcActivationWake(OttaiConstants.API_BASE))
         assertTrue(OttaiConstants.requiresNfcActivationWake(OttaiConstants.API_BASE_SYAI))
