@@ -6,9 +6,11 @@ import android.content.Context
  * Opt-in override for the app's own wear-duration clock.
  *
  * Default off. Turning it on keeps storing readings after the official wear
- * period and leaves the expired marker in place so the UI can warn. It does
- * not override a sensor that has stopped returning glucose, or a firmware
- * status that says the session has ended.
+ * period and leaves the expired marker in place so the UI can warn.
+ *
+ * Ottai: when firmware reports command status ≥ 4 (ended), this switch also
+ * keeps the live glucose path open. Ended-history Room backfill still runs
+ * either way — ignore-expiry must not skip the final archive reconciliation.
  */
 object SensorExpirySettings {
     const val PREF_IGNORE_SENSOR_EXPIRY = "ignore_sensor_expiry"
@@ -17,8 +19,8 @@ object SensorExpirySettings {
 
     /**
      * True when a sample is past the local official wear window and the user
-     * has not asked to keep collecting. Firmware-ended sessions are a separate
-     * check and must not be passed in here.
+     * has not asked to keep collecting. Firmware-ended sessions are handled by
+     * each vendor driver (Ottai uses this same pref to keep live reading open).
      */
     fun dropLocallyExpiredSample(pastLocalEnd: Boolean, ignoreSensorExpiry: Boolean): Boolean =
         pastLocalEnd && !ignoreSensorExpiry

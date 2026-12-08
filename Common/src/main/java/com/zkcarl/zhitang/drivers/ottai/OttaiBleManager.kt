@@ -548,6 +548,26 @@ class OttaiBleManager(
             return MissingRange(previousDataNo + 1, liveDataNo)
         }
 
+        /**
+         * Leading holes inside the post-activation suppress window never store: the live path
+         * refuses them as warmup, so a Room diff that only "misses" dataNo 0..9 must not trigger
+         * a history request that comes back as recent-rejected forever.
+         */
+        internal fun isWarmupOnlyHistoryGap(gap: MissingRange): Boolean {
+            val warmupRecords = (OttaiConstants.WARMUP_SUPPRESS_MS / RECORD_INTERVAL_MS).toInt()
+            return gap.endExclusive <= warmupRecords
+        }
+
+        /**
+         * Stream start under the phone/sensor clock-sync assumption: dataNo advances one per
+         * [RECORD_INTERVAL_MS], so dating the newest known sample at [newestSampleMs] yields the
+         * activation instant used to time every earlier history record.
+         */
+        internal fun phoneSyncedStreamStartMs(newestDataNo: Int, newestSampleMs: Long): Long {
+            if (newestDataNo < 0 || newestSampleMs <= 0L) return 0L
+            return newestSampleMs - newestDataNo.toLong() * RECORD_INTERVAL_MS
+        }
+
         internal fun missingRanges(
             present: BooleanArray,
             coalesceGap: Int = HISTORY_GAP_COALESCE_RECORDS,
@@ -1417,6 +1437,11 @@ class OttaiBleManager(
 
     private val holeRetryRunnable = Runnable { retryNextHistoryHole() }
 
+    private fun scheduleEndedHistoryReconciliation(delayMs: Long = 4_500L) {
+        handler.removeCallbacks(endedHistoryBackfillRunnable)
+        handler.postDelayed(endedHistoryBackfillRunnable, delayMs)
+    }
+
     private fun runEndedHistoryBackfill() {
         if (stop || commandStatus < 4 || phase != Phase.STREAMING || sessionKeyHex.isBlank()) {
             return
@@ -1426,9 +1451,54 @@ class OttaiBleManager(
             return
         }
         val endExclusive = lastDataNo + 1
-        if (endExclusive <= 0) return
+        if (endExclusive <= 0) {
+            // Need the final dataNo before Room can be diffed. Ask the live buffer once, then retry.
+            mBluetoothGatt?.let { g -> runCatching { readLiveGlucose(g, "ended-history-index") } }
+            handler.postDelayed(endedHistoryBackfillRunnable, 2_000L)
+            return
+        }
+        ensurePhoneSyncedHistoryAnchor(lastDataNo, "ended-history")
+        // Force a Room re-diff even if the live one-shot already latched. Warmup-only filtering
+        // can mark "complete" while real holes remain, and ignore-expiry used to skip this path.
+        roomBackfillChecked = false
+        historyDiffRetryPending = true
         val issued = requestRoomBackfillAfterLive(endExclusive, -1).issued
         Log.i(TAG, "ended history backfill endExclusive=$endExclusive issued=$issued")
+    }
+
+    /**
+     * Date post-expiry history under the phone/sensor clock-sync assumption when no confirmed
+     * activation start is available yet. Prefer a previously accepted sample time for the newest
+     * dataNo so a frozen live buffer is not shifted to wall-clock "now".
+     */
+    private fun ensurePhoneSyncedHistoryAnchor(newestDataNo: Int, reason: String) {
+        if (newestDataNo < 0) return
+        if (streamStartTimeMs > 0L && (streamStartReliable || materials.activeTimeMs > 0L)) return
+        val confirmedMs = materials.activeTimeMs
+        if (confirmedMs > 0L) {
+            seedStreamTimeAnchor(
+                newestDataNo,
+                confirmedMs + newestDataNo.toLong() * RECORD_INTERVAL_MS,
+                reason,
+            )
+            return
+        }
+        val acceptedHintMs = synchronized(acceptedLiveSampleTimes) {
+            acceptedLiveSampleTimes[newestDataNo]
+        }?.takeIf { it > 0L }
+        val hintMs = acceptedHintMs ?: System.currentTimeMillis()
+        val startMs = phoneSyncedStreamStartMs(newestDataNo, hintMs)
+        if (startMs <= 0L) {
+            Log.w(TAG, "ended history left undated — no phone-sync start for dataNo=$newestDataNo")
+            return
+        }
+        seedStreamTimeAnchor(
+            newestDataNo,
+            hintMs,
+            "$reason-phone-sync",
+            reliable = acceptedHintMs != null,
+            receivedAtMs = hintMs,
+        )
     }
 
     private val connectionWatchdogRunnable = Runnable {
@@ -2714,6 +2784,9 @@ class OttaiBleManager(
         if (status >= 4 && keepReadingPastExpiry()) {
             Log.w(TAG, "sensor ended cmd=$status; ignore-expiry keeps reading live glucose")
             if (previous < 4) startStreamingAfterCommandStatus(gatt) else scheduleLivePoll()
+            // Keep live, but still reconcile Room against the final archive. Previously this
+            // early-return skipped the ended history path entirely.
+            scheduleEndedHistoryReconciliation(delayMs = if (previous < 4) 5_000L else 2_000L)
             UiRefreshBus.requestStatusRefresh()
             return
         }
@@ -3545,24 +3618,15 @@ class OttaiBleManager(
             return
         }
         noteSeenDataNo(latest.dataNo)
-        // An ended sensor never produces a live read, so no wall-clock-corroborated anchor is
-        // possible here and this seed would own the session unchallenged. Derive it only from a
-        // confirmed activation: seeding from the cgm-info provisional instead would misdate the
-        // whole final backfill with no way back. No anchor is better than a wrong one — the
-        // backfill is then dated once a confirmed start is available, or not at all.
-        val confirmedMs = materials.activeTimeMs
-        if (streamStartTimeMs <= 0L && confirmedMs > 0L) {
-            seedStreamTimeAnchor(
-                latest.dataNo,
-                confirmedMs + latest.runtimeSec.toLong() * 1_000L,
-                "ended-live",
-            )
-        } else if (streamStartTimeMs <= 0L) {
-            Log.w(TAG, "ended live buffer with no confirmed activation start; backfill left undated")
+        // Prefer a confirmed activation start. Otherwise assume phone and sensor clocks stay in
+        // step (dataNo = minutes since activation) so the final archive can still be dated and
+        // Room-backfilled instead of being left undated forever.
+        ensurePhoneSyncedHistoryAnchor(latest.dataNo, "ended-live")
+        if (streamStartTimeMs <= 0L) {
+            Log.w(TAG, "ended live buffer with no time anchor; backfill left undated")
         }
         Log.i(TAG, "ended live buffer indexed dataNo=${latest.dataNo}; glucose suppressed")
-        handler.removeCallbacks(endedHistoryBackfillRunnable)
-        handler.postDelayed(endedHistoryBackfillRunnable, 4_500L)
+        scheduleEndedHistoryReconciliation(4_500L)
     }
 
     private fun emitReading(
@@ -3630,6 +3694,13 @@ class OttaiBleManager(
             }
         }
         val freshLiveSample = live && isFreshLiveSample(receivedAtMs, sampleMs)
+        // After official end (cmd≥4) the transmitter often freezes on the last dataNo: the
+        // ciphertext stops changing and lag grows past the freshness window. With ignore-expiry
+        // we still want that last buffer on the home/current surfaces, not a blank hero.
+        val retainExpiredLive = live &&
+            commandStatus >= 4 &&
+            keepReadingPastExpiry() &&
+            r.record.dataNo >= lastDataNo.coerceAtLeast(0)
         val currentDecision = currentReadingState.accept(
             live = live,
             receivedAtMs = receivedAtMs,
@@ -3644,6 +3715,16 @@ class OttaiBleManager(
                 lastRawCurrent = r.record.rawCurrent.toFloat()
             },
         )
+        // Frozen post-expiry buffers keep the authentic sampleMs (lag grows past glucosetimeout).
+        // Re-stamp the published "current" clock to this poll so home/notify stay lit while we
+        // still refuse to persist the rejuvenated time into Room.
+        val displayMs = if (retainExpiredLive && !freshLiveSample) receivedAtMs else sampleMs
+        if (retainExpiredLive && !currentDecision.displayAdvanced) {
+            lastGlucoseAtMs = displayMs
+            lastGlucoseMmol = mmol
+            lastGlucoseMgdl = mgdl
+            lastRawCurrent = r.record.rawCurrent.toFloat()
+        }
         rememberAcceptedReading(r, mmol, sampleMs)
         if (live) correctStreamStartFromArrival(r.record.dataNo, receivedAtMs)
         if (advancesDataNo) noteSeenDataNo(r.record.dataNo)
@@ -3652,11 +3733,16 @@ class OttaiBleManager(
             mmol, mgdl, r.record.rawCurrent, r.record.temperatureC, (receivedAtMs - sampleMs) / 1000L))
         val shouldPersist = !live ||
             (freshLiveSample && sampleMs > currentDecision.previousDisplayedHighWaterMs)
+        val publishCurrent = currentDecision.publishCurrent ||
+            (retainExpiredLive && !freshLiveSample)
+        if (publishCurrent && retainExpiredLive && !currentDecision.publishCurrent) {
+            Log.i(TAG, "retain expired live dataNo=${r.record.dataNo} lag=${(receivedAtMs - sampleMs) / 1000L}s")
+        }
         return EmittedReading(
-            sampleMs = sampleMs,
+            sampleMs = displayMs,
             mgdl = mgdl,
             displayValue = if (Applic.unit == 1) mmol else mgdl,
-            publishCurrent = currentDecision.publishCurrent,
+            publishCurrent = publishCurrent,
             persist = shouldPersist,
             dataNo = r.record.dataNo,
             temperatureC = r.record.temperatureC.toFloat(),
@@ -4647,7 +4733,9 @@ class OttaiBleManager(
      * activation-age estimate otherwise, and hands off to the shared backfill.
      */
     private fun runInitialHistoryBackfill() {
-        if (stop || phase != Phase.STREAMING || sessionKeyHex.isBlank() || commandStatus != 3) return
+        // commandStatus >= 4 is an ended sensor that may still be streaming under ignore-expiry;
+        // its archive still needs the same Room reconciliation as an active session.
+        if (stop || phase != Phase.STREAMING || sessionKeyHex.isBlank() || commandStatus < 3) return
         if (roomBackfillChecked) return // the live path already issued the backfill
         SerialNumber ?: return
         // Nothing to fetch yet on a sensor we have only just started. Come back when it is old
@@ -4766,7 +4854,7 @@ class OttaiBleManager(
             val dataNo = (timestamp / RECORD_INTERVAL_MS - startMs / RECORD_INTERVAL_MS).toInt()
             if (dataNo in present.indices) present[dataNo] = true
         }
-        val gaps = missingRanges(present)
+        val gaps = missingRanges(present).filterNot(::isWarmupOnlyHistoryGap)
         if (gaps.isEmpty()) {
             roomBackfillChecked = true // verified complete against Room = trusted
             return BackfillOutcome(issued = false, diffOwnsRecovery = true)

@@ -433,7 +433,7 @@ fun ExpressiveSettingsScreen(
             return@LazyColumn
         }
 
-        item(key = "license_status") {
+        item(key = "license_and_updates") {
             val statusSubtitle = when (licenseStatus.message) {
                 "licensed" -> buildString {
                     append(stringResource(R.string.license_status_licensed))
@@ -442,18 +442,25 @@ fun ExpressiveSettingsScreen(
                 "expired" -> stringResource(R.string.license_status_expired)
                 else -> stringResource(R.string.license_status_locked)
             }
-            SettingsItem(
-                title = stringResource(R.string.license_title),
-                subtitle = statusSubtitle + "\n" + stringResource(R.string.license_settings_desc),
-                icon = Symbols.KeyFilled,
-                iconTint = if (licenseStatus.entitled) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-                position = CardPosition.SINGLE,
-                onClick = { navController.navigate("settings/license") },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsItem(
+                    title = stringResource(R.string.license_title),
+                    subtitle = statusSubtitle + "\n" + stringResource(R.string.license_settings_desc),
+                    icon = Symbols.KeyFilled,
+                    iconTint = if (licenseStatus.entitled) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                    position = CardPosition.TOP,
+                    onClick = { navController.navigate("settings/license") },
+                )
+                AppUpdatesSettingsItem(
+                    iconTint = MaterialTheme.colorScheme.primary,
+                    position = CardPosition.BOTTOM,
+                    onOpen = { navController.navigate("settings/app-updates") }
+                )
+            }
         }
 
         item(key = "core_label") { PaperSectionLabel(stringResource(R.string.settings_section_core)) }
@@ -795,13 +802,8 @@ fun ExpressiveSettingsScreen(
                     subtitle = unit,
                     icon = Symbols.Straighten,
                     iconTint = appearanceColor,
-                    position = CardPosition.MIDDLE,
-                    onClick = { showUnitDialog = true }
-                )
-                AppUpdatesSettingsItem(
-                    iconTint = appearanceColor,
                     position = CardPosition.BOTTOM,
-                    onOpen = { navController.navigate("settings/app-updates") }
+                    onClick = { showUnitDialog = true }
                 )
             }
         }
