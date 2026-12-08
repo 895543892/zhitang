@@ -836,43 +836,6 @@ public class Notify {
         return notify.arrowglucosealarm(kind, Float.NaN, message, snapshot, alertChannelForKind(kind), true);
     }
 
-    private static void sendLegacyWatchAlert(int kind, float glvalue, String message, notGlucose strglucose) {
-        if (isWearable) {
-            return;
-        }
-        try {
-            if (kind == AlertType.MISSED_READING.getId()) {
-                WearInt.missingalarm(System.currentTimeMillis());
-                return;
-            }
-            final String watchMessage = legacyWatchAlertMessage(kind, glvalue, message, strglucose);
-            if (watchMessage != null && !watchMessage.isBlank()) {
-                WearInt.alarm(watchMessage);
-            }
-        } catch (Throwable th) {
-            Log.stack(LOG_ID, "sendLegacyWatchAlert", th);
-        }
-    }
-
-    private static String legacyWatchAlertMessage(int kind, float glvalue, String message, notGlucose strglucose) {
-        final String value = strglucose != null && strglucose.value != null && !strglucose.value.isBlank()
-                ? strglucose.value
-                : (Float.isFinite(glvalue) ? format(usedlocale, pureglucoseformat, glvalue) : "");
-        switch (kind) {
-            case 0:
-            case 5:
-            case 7:
-                return value.isBlank() ? message : "LOW " + value;
-            case 1:
-            case 6:
-            case 8:
-            case 10:
-                return value.isBlank() ? message : "HIGH " + value;
-            default:
-                return message != null && !message.isBlank() ? message : value;
-        }
-    }
-
     static private final int glucosenotificationid = 81431;
     static private final int glucosealarmid = 81432;
     /** Wear-only fallback slot when the ongoing activity cannot be recovered. */
@@ -3399,8 +3362,6 @@ public class Notify {
                                 + " alarmStream=" + useAlarmStream + " haptic=" + hapticProfile);
                 }
 
-                sendLegacyWatchAlert(kind, glucoseValue, message, glucoseStr);
-
                 // Keep the regular ongoing glucose notification on its normal surface instead of
                 // turning it into a second custom-alert card.
                 onenot.updateForegroundGlucoseNotification(kind, glucoseValue, glucoseStr);
@@ -3685,7 +3646,6 @@ public class Notify {
         }
 
         arrowsoundalarm(kind, glvalue, message, strglucose, type, true, skipBanner);
-        sendLegacyWatchAlert(kind, glvalue, message, strglucose);
     }
 
     private boolean lossofsignalalarm(int kind, int draw, String message, String type, boolean alarm, boolean manualTest) {

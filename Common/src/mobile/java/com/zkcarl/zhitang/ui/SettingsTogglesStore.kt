@@ -3,13 +3,11 @@ package com.zkcarl.zhitang.ui
 import android.app.Activity
 import android.content.Context
 import android.os.Build
-import com.zkcarl.zhitang.Applic
 import com.zkcarl.zhitang.HealthConnection
 import com.zkcarl.zhitang.MainActivity
 import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.OutboundApiSettings
 import com.zkcarl.zhitang.SensorBluetooth
-import com.zkcarl.zhitang.XdripFollowerSend
 import com.zkcarl.zhitang.alerts.SensorHandoverRuntime
 
 /**
@@ -35,15 +33,7 @@ internal object PhoneAppsSettings {
 
     /** Consumers of the exchange payload that live outside the phone-apps screen. */
     fun hasOtherTrendConsumer(): Boolean =
-        OutboundApiSettings.isEnabled() || Natives.getgadgetbridge() || Natives.getwatchdrip() ||
-            XdripFollowerSend.isEnabled(Applic.app)
-
-    /**
-     * Only the xDrip-style broadcast carries the source name. Stays visible while enabled,
-     * so turning the broadcast off does not strand the claim out of reach.
-     */
-    fun showsLibre2Identity(xdripEnabled: Boolean, reportAsLibre2: Boolean): Boolean =
-        xdripEnabled || reportAsLibre2
+        OutboundApiSettings.isEnabled() || Natives.getgadgetbridge()
 
     /**
      * The computed trend only ever reaches an ExchangeGlucosePayload consumer, so the row is
@@ -51,13 +41,12 @@ internal object PhoneAppsSettings {
      * otherwise turning the last consumer off would strand it out of reach.
      */
     fun showsAppTrend(
-        xdripEnabled: Boolean,
         patchedLibreEnabled: Boolean,
         glucodataEnabled: Boolean,
         computedTrend: Boolean,
         otherConsumer: Boolean = hasOtherTrendConsumer(),
     ): Boolean =
-        computedTrend || xdripEnabled || patchedLibreEnabled || glucodataEnabled || otherConsumer
+        computedTrend || patchedLibreEnabled || glucodataEnabled || otherConsumer
 }
 
 /** Native and preference state behind the "Connection and handover" screen. */

@@ -22,10 +22,8 @@ object ExchangeToggles {
     /** Stable ids; they travel on the wire, so they must not be renamed. */
     const val ID_LIBREVIEW = "libreview"
     const val ID_PATCHED_LIBRE = "patched_libre"
-    const val ID_XDRIP_BROADCAST = "xdrip_broadcast"
     const val ID_GLUCODATA = "glucodata"
     const val ID_GADGETBRIDGE = "gadgetbridge"
-    const val ID_WATCHDRIP = "watchdrip"
     const val ID_XDRIP_WEBSERVER = "xdrip_webserver"
     const val ID_SEPARATE = "separate"
 
@@ -88,14 +86,6 @@ object ExchangeToggles {
                 { XInfuus.setlibrenames() },
             ),
             broadcastToggle(
-                ID_XDRIP_BROADCAST,
-                R.string.exchange_toggle_xdrip_broadcast,
-                "com.eveningoutpost.dexdrip.BgEstimate",
-                { Natives.getxbroadcast() },
-                { Natives.setxdripRecepters(it) },
-                { SendLikexDrip.setreceivers() },
-            ),
-            broadcastToggle(
                 ID_GLUCODATA,
                 R.string.exchange_toggle_glucodata,
                 "com.zkcarl.zhitang.glucose.Minute",
@@ -112,15 +102,6 @@ object ExchangeToggles {
                     // The dispatch path reads the static, not native, so both
                     // have to move or the switch appears to do nothing.
                     SuperGattCallback.doGadgetbridge = it
-                },
-            ),
-            Toggle(
-                ID_WATCHDRIP,
-                R.string.exchange_toggle_watchdrip,
-                { Natives.getwatchdrip() },
-                {
-                    Natives.setwatchdrip(it)
-                    SuperGattCallback.doWearInt = it
                 },
             ),
             Toggle(

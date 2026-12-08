@@ -592,8 +592,7 @@ object WearSync2 {
     /**
      * Runs the newest synced reading through the same outbound path a locally
      * read one takes: Nightscout and LibreView through numdata, the outbound
-     * API, the widget, and the xDrip / Gadgetbridge / WearInt
-     * broadcasts.
+     * API, the widget, and the Gadgetbridge broadcast.
      *
      * While the watch holds the sensor the phone's BLE callback never fires, so
      * every one of those silently stopped for the duration — the phone kept

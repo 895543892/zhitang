@@ -14,26 +14,33 @@
 | Gradle 工程名 | `Zhitang` |
 | APK | `知糖-<version>.apk` |
 
-独立产品：广播、镜像 QR、Wear 能力名与 ICE 中继均为知糖自有协议，**不与第三方 Juggluco / JugglucoNG 互通**。
+独立产品：不与 Juggluco / xDrip+ 的私有广播协议互通。实时分享请用知糖广播或 Nightscout。
 
 ## 构建
+
+正式签名（本机有 `Common/everyone.keystore` 或传入 `-Pthekey*`）：
 
 ```bat
 gradlew.bat :Common:assembleMobileRelease -PzhitangAbi=arm64-v8a
 ```
 
-产物：`Common/build/outputs/apk/mobile/release/知糖-1.1.apk`
+新克隆若没有 keystore，release 配置会回退到 **debug 签名**，也可用：
+
+```bat
+gradlew.bat :Common:assembleMobileDebug -PzhitangAbi=arm64-v8a
+```
+
+生成本地开发用 keystore：
+
+```bat
+scripts\gen-dev-keystore.ps1
+```
+
+产物：`Common/build/outputs/apk/mobile/release/知糖-1.2.apk`
 
 ## 桌面悬浮窗
 
-Windows 血糖悬浮窗在 `desktop-float/`：从 Nightscout 读取血糖曲线，支持置顶、托盘和游戏防误触。
-
-```bat
-cd desktop-float
-启动.bat
-```
-
-详见 `desktop-float/README.md`。
+见 `desktop-float/README.md`。
 
 ## 说明
 

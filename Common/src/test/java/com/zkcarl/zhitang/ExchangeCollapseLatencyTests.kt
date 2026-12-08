@@ -13,11 +13,7 @@ import org.junit.Test
  *
  * "Collapse into chunks" thins how OFTEN an exchange output is fed. It must never change WHAT
  * is sent: the newest reading, under its own timestamp. This applies uniformly to every exchange
- * destination, including the xDrip/xInfuus loop feed AAPS doses from — it used to be exempted
- * from collapse because the old design sent a stale chunk point instead of the newest reading;
- * now that ExchangeUpdateGate always carries the newest reading's own timestamp, there is no
- * reason left to keep it uncollapsed (see [com.zkcarl.zhitang.ExchangeOutputPolicy]'s LOOP_FEED
- * destination).
+ * destination. ExchangeUpdateGate always carries the newest reading's own timestamp.
  *
  * Shape taken from the field trace: readings every 60 s, each one reaching the callback ~4 s
  * before its own timestamp, smoothing window 3 min.
@@ -308,12 +304,9 @@ class ExchangeCollapseLatencyTests {
             shouldBroadcastMinuteUpdate = true,
             zhitangBroadcastEnabled = false,
             outboundApiEnabled = true,
-            wearIntEnabled = true,
-            gadgetbridgeEnabled = true,
-            loopFeedEnabled = false
+            gadgetbridgeEnabled = true
         )
         assertTrue("outbound API is eligible on every reading", early.sendOutboundApi)
-        assertTrue("WearInt sends in the previous bucket", early.sendWearInt)
         assertTrue("Gadgetbridge sends in the previous bucket", early.sendGadgetbridge)
 
         val fastDestinationUsesCurrentBucket = policy.decide(
@@ -323,12 +316,9 @@ class ExchangeCollapseLatencyTests {
             shouldBroadcastMinuteUpdate = false,
             zhitangBroadcastEnabled = false,
             outboundApiEnabled = true,
-            wearIntEnabled = true,
-            gadgetbridgeEnabled = true,
-            loopFeedEnabled = false
+            gadgetbridgeEnabled = true
         )
         assertTrue("the fast destination uses the new bucket", fastDestinationUsesCurrentBucket.sendOutboundApi)
-        assertFalse("the slow destinations are still behind the minute gate", fastDestinationUsesCurrentBucket.sendWearInt)
         assertFalse("the slow destinations are still behind the minute gate", fastDestinationUsesCurrentBucket.sendGadgetbridge)
 
         val sameBucketAfterJitter = policy.decide(
@@ -338,12 +328,9 @@ class ExchangeCollapseLatencyTests {
             shouldBroadcastMinuteUpdate = true,
             zhitangBroadcastEnabled = false,
             outboundApiEnabled = true,
-            wearIntEnabled = true,
-            gadgetbridgeEnabled = true,
-            loopFeedEnabled = false
+            gadgetbridgeEnabled = true
         )
         assertFalse("API already used its own bucket", sameBucketAfterJitter.sendOutboundApi)
-        assertTrue("WearInt gets the first eligible callback in its bucket", sameBucketAfterJitter.sendWearInt)
         assertTrue("Gadgetbridge gets the first eligible callback in its bucket", sameBucketAfterJitter.sendGadgetbridge)
     }
 
@@ -358,9 +345,7 @@ class ExchangeCollapseLatencyTests {
             shouldBroadcastMinuteUpdate = true,
             zhitangBroadcastEnabled = false,
             outboundApiEnabled = true,
-            wearIntEnabled = false,
-            gadgetbridgeEnabled = false,
-            loopFeedEnabled = false
+            gadgetbridgeEnabled = false
         )
         assertTrue("the enabled API may consume its own bucket", disabled.sendOutboundApi)
         assertFalse(disabled.sendGadgetbridge)
@@ -372,9 +357,7 @@ class ExchangeCollapseLatencyTests {
             shouldBroadcastMinuteUpdate = true,
             zhitangBroadcastEnabled = false,
             outboundApiEnabled = true,
-            wearIntEnabled = false,
-            gadgetbridgeEnabled = true,
-            loopFeedEnabled = false
+            gadgetbridgeEnabled = true
         )
         assertTrue("the first enabled reading starts Gadgetbridge's bucket", enabled.sendGadgetbridge)
     }
@@ -384,72 +367,20 @@ class ExchangeCollapseLatencyTests {
         val policy = ExchangeOutputPolicy()
 
         assertTrue(
-            policy.decide(sensorId, base, 3, true, false, true, false, false, false).sendOutboundApi
+            policy.decide(sensorId, base, 3, true, false, true, false).sendOutboundApi
         )
         assertFalse(
             "an older reading cannot reopen a sent interval",
-            policy.decide(sensorId, base - minute, 3, true, false, true, false, false, false).sendOutboundApi
+            policy.decide(sensorId, base - minute, 3, true, false, true, false).sendOutboundApi
         )
         assertFalse(
             "the same interval remains closed",
-            policy.decide(sensorId, base + minute, 3, true, false, true, false, false, false).sendOutboundApi
+            policy.decide(sensorId, base + minute, 3, true, false, true, false).sendOutboundApi
         )
         assertTrue(
             "changing the interval starts its count afresh",
-            policy.decide(sensorId, base + minute, 5, true, false, true, false, false, false).sendOutboundApi
+            policy.decide(sensorId, base + minute, 5, true, false, true, false).sendOutboundApi
         )
-    }
-
-    // --- loop feed as a destination: collapses like everything else, opt-out removed -----------
-
-    @Test
-    fun loopFeedDestinationCollapsesLikeOutboundApi() {
-        val policy = ExchangeOutputPolicy()
-
-        val first = policy.decide(
-            sensorId = sensorId, payloadTimeMs = base, intervalMinutes = 3,
-            shouldBroadcastMinuteUpdate = true, zhitangBroadcastEnabled = false, outboundApiEnabled = false,
-            wearIntEnabled = false, gadgetbridgeEnabled = false, loopFeedEnabled = true
-        )
-        assertTrue("first reading of the interval sends", first.sendLoopFeed)
-
-        val sameInterval = policy.decide(
-            sensorId = sensorId, payloadTimeMs = base + minute, intervalMinutes = 3,
-            shouldBroadcastMinuteUpdate = true, zhitangBroadcastEnabled = false, outboundApiEnabled = false,
-            wearIntEnabled = false, gadgetbridgeEnabled = false, loopFeedEnabled = true
-        )
-        assertFalse("same interval stays closed, same as every other destination", sameInterval.sendLoopFeed)
-
-        val nextInterval = policy.decide(
-            sensorId = sensorId, payloadTimeMs = base + 3 * minute, intervalMinutes = 3,
-            shouldBroadcastMinuteUpdate = true, zhitangBroadcastEnabled = false, outboundApiEnabled = false,
-            wearIntEnabled = false, gadgetbridgeEnabled = false, loopFeedEnabled = true
-        )
-        assertTrue("next interval sends", nextInterval.sendLoopFeed)
-    }
-
-    @Test
-    fun loopFeedDestinationDisabledNeverSends() {
-        val policy = ExchangeOutputPolicy()
-
-        val decision = policy.decide(
-            sensorId = sensorId, payloadTimeMs = base, intervalMinutes = 3,
-            shouldBroadcastMinuteUpdate = true, zhitangBroadcastEnabled = false, outboundApiEnabled = false,
-            wearIntEnabled = false, gadgetbridgeEnabled = false, loopFeedEnabled = false
-        )
-        assertFalse(decision.sendLoopFeed)
-    }
-
-    @Test
-    fun loopFeedDestinationRespectsTheMinuteGateLikeWearIntAndGadgetbridge() {
-        val policy = ExchangeOutputPolicy()
-
-        val behindTheMinuteGate = policy.decide(
-            sensorId = sensorId, payloadTimeMs = base + 30_000L, intervalMinutes = 3,
-            shouldBroadcastMinuteUpdate = false, zhitangBroadcastEnabled = false, outboundApiEnabled = false,
-            wearIntEnabled = false, gadgetbridgeEnabled = false, loopFeedEnabled = true
-        )
-        assertFalse("not eligible this callback", behindTheMinuteGate.sendLoopFeed)
     }
 
     // --- Dexcom Share as a destination: eligible wherever the API is, thinned by its own queue --
@@ -461,19 +392,19 @@ class ExchangeCollapseLatencyTests {
         val first = policy.decide(
             sensorId = sensorId, payloadTimeMs = base, intervalMinutes = 5,
             shouldBroadcastMinuteUpdate = false, zhitangBroadcastEnabled = false, outboundApiEnabled = false,
-            wearIntEnabled = false, gadgetbridgeEnabled = false, loopFeedEnabled = false,
+            gadgetbridgeEnabled = false,
             dexcomShareEnabled = true
         )
         assertTrue(
             "Share is eligible on a reading the minute gate holds back, like the API",
             first.sendDexcomShare,
         )
-        assertFalse("and no destination that is off joins in", first.sendLoopFeed)
+        assertFalse("and no destination that is off joins in", first.sendGadgetbridge)
 
         val sameInterval = policy.decide(
             sensorId = sensorId, payloadTimeMs = base + minute, intervalMinutes = 5,
             shouldBroadcastMinuteUpdate = false, zhitangBroadcastEnabled = false, outboundApiEnabled = false,
-            wearIntEnabled = false, gadgetbridgeEnabled = false, loopFeedEnabled = false,
+            gadgetbridgeEnabled = false,
             dexcomShareEnabled = true
         )
         assertFalse("Share collapses like every other destination", sameInterval.sendDexcomShare)
@@ -481,7 +412,7 @@ class ExchangeCollapseLatencyTests {
         val nextInterval = policy.decide(
             sensorId = sensorId, payloadTimeMs = base + 5 * minute, intervalMinutes = 5,
             shouldBroadcastMinuteUpdate = false, zhitangBroadcastEnabled = false, outboundApiEnabled = false,
-            wearIntEnabled = false, gadgetbridgeEnabled = false, loopFeedEnabled = false,
+            gadgetbridgeEnabled = false,
             dexcomShareEnabled = true
         )
         assertTrue("the next interval sends again", nextInterval.sendDexcomShare)
@@ -494,13 +425,13 @@ class ExchangeCollapseLatencyTests {
         val decision = policy.decide(
             sensorId = sensorId, payloadTimeMs = base, intervalMinutes = 5,
             shouldBroadcastMinuteUpdate = true, zhitangBroadcastEnabled = false, outboundApiEnabled = false,
-            wearIntEnabled = false, gadgetbridgeEnabled = false, loopFeedEnabled = false,
+            gadgetbridgeEnabled = false,
             dexcomShareEnabled = false
         )
         assertFalse(decision.sendDexcomShare)
 
         // The default keeps every positional caller of decide(...) unchanged.
-        val positional = policy.decide(sensorId, base, 3, true, false, false, false, false, false)
+        val positional = policy.decide(sensorId, base, 3, true, false, false, false)
         assertFalse(positional.sendDexcomShare)
     }
 }

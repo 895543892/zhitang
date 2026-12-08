@@ -23,7 +23,7 @@ import com.zkcarl.zhitang.HistorySourceProvenance
 import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.UiRefreshBus
-import com.zkcarl.zhitang.XdripBackfill
+import com.zkcarl.zhitang.ExchangeHistoryDisplay
 import com.zkcarl.zhitang.share.DexcomShareBackfillTrend
 import com.zkcarl.zhitang.share.DexcomShareSettings
 import com.zkcarl.zhitang.share.DexcomShareUploader
@@ -760,16 +760,13 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
 
 
     /**
-     * Hands a stored batch to every exchange output that needs history: the xDrip broadcast, so
-     * readings missed live still reach AAPS, and Dexcom Share, so a disconnect does not leave a
-     * hole in the shared stream.
+     * Hands a stored batch to Dexcom Share, so a disconnect does not leave a hole in the shared stream.
      */
     private fun forwardBackfillToExchanges(readings: List<HistoryReading>) {
         readings.groupBy(HistoryReading::sensorSerial).forEach { (serial, rows) ->
             val backfillRows = rows.map {
-                XdripBackfill.Row(it.timestamp, it.value, it.rawValue, it.rate, it.firstStoredAt)
+                ExchangeHistoryDisplay.Row(it.timestamp, it.value, it.rawValue, it.rate, it.firstStoredAt)
             }
-            XdripBackfill.onHistoryStored(serial, backfillRows)
             // Resolving a row to the value a live send would carry costs a native snapshot,
             // smoothing and calibration per row, so it is skipped for the many users who never
             // switch Share on. The uploader checks the same flag again before it sends anything.
@@ -777,7 +774,7 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
             if (app != null && DexcomShareSettings.isEnabled(app)) {
                 DexcomShareUploader.onHistoryStored(
                     serial,
-                    dexcomRows(backfillRows, XdripBackfill.displayedRows(serial, backfillRows)),
+                    dexcomRows(backfillRows, ExchangeHistoryDisplay.displayedRows(serial, backfillRows)),
                 )
             }
         }
@@ -785,8 +782,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
 
     /** The rows Dexcom Share should hear about, each with its trend ([DexcomShareBackfillTrend]). */
     private fun dexcomRows(
-        rows: List<XdripBackfill.Row>,
-        displayed: List<XdripBackfill.DisplayedRow>,
+        rows: List<ExchangeHistoryDisplay.Row>,
+        displayed: List<ExchangeHistoryDisplay.DisplayedRow>,
     ): List<DexcomShareUploader.Row> {
         val rateByTime = rows.associate { it.timeMs to it.rate }
         return DexcomShareBackfillTrend.rows(

@@ -108,7 +108,6 @@ import com.zkcarl.zhitang.SetColorsScreenAccess;
 import com.zkcarl.zhitang.Specific;
 import com.zkcarl.zhitang.SuperGattCallback;
 import com.zkcarl.zhitang.VoiceReadings;
-import com.zkcarl.zhitang.XdripFollowerSend;
 
 import java.text.DecimalFormat;
 import java.util.Locale;
@@ -1457,14 +1456,8 @@ setvalues();
 @SuppressLint("UseCompatLoadingForDrawables")
 static private void exchanges(MainActivity context, View parent) {
   parent.setVisibility(GONE);
-    final CheckBox xdripbroadcast = new CheckBox(context);
     final CheckBox zhitangBroadcast = new CheckBox(context);
 
-   if(isWearable)
-      xdripbroadcast.setText("xDrip broadcast");
-   else
-      xdripbroadcast.setText(R.string.xdripbroadcast);
-    xdripbroadcast.setChecked(Natives.getxbroadcast());
    if(isWearable)
       zhitangBroadcast.setText("Zhitang");
    else
@@ -1473,16 +1466,6 @@ static private void exchanges(MainActivity context, View parent) {
    var mirrorview=getbutton(context,R.string.mirror);
    mirrorview.setOnClickListener(v ->{ (new Backup()).realmkbackupview(context,false); });
     Layout[] thelayout = {null};
-        final boolean[] xbroadnothing = {false};
-        xdripbroadcast.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                    if (!xbroadnothing[0]) {
-                        xbroadnothing[0] = true;
-                        xdripbroadcast.setChecked(!isChecked);
-                        Broadcasts.setxdripreceivers(context, thelayout[0], xdripbroadcast, xbroadnothing);
-                    }
-                }
-        );
-
         final boolean[] zhitangNothing = {false};
         zhitangBroadcast.setOnCheckedChangeListener((buttonView, isChecked) -> {
                     if (!zhitangNothing[0]) {
@@ -1507,7 +1490,7 @@ static private void exchanges(MainActivity context, View parent) {
         lay = new Layout(context, (l, w, h) -> {
             int[] ret = {w, h};
             return ret;
-        },new View[]{xdripbroadcast},new View[]{uploader,mirrorview}  ,new View[]{zhitangBroadcast}, new View[]{ok});
+        },new View[]{uploader,mirrorview}  ,new View[]{zhitangBroadcast}, new View[]{ok});
 
    final var density=com.zkcarl.zhitang.GlucoseCurve.metrics.density;
         lay.setPadding((int)(density*8.0),(int)(density*25.0),(int)(density*8.0),(int)(density*2.0));
@@ -1515,11 +1498,6 @@ static private void exchanges(MainActivity context, View parent) {
         var uploader = getbutton(context, R.string.uploader);
         uploader.setOnClickListener(v -> com.zkcarl.zhitang.NightPost.config(context, thelayout[0]));
         final CheckBox librelinkbroadcast = new CheckBox(context);
-        final CheckBox xdripFollower = new CheckBox(context);
-        xdripFollower.setText(R.string.xdrip_follower_title);
-        xdripFollower.setChecked(XdripFollowerSend.isEnabled(context));
-        xdripFollower.setOnCheckedChangeListener((buttonView, isChecked) ->
-                XdripFollowerSend.setEnabled(context, isChecked));
         final CheckBox libreview = new CheckBox(context);
         final var healthconnect = (isWearable || Build.VERSION.SDK_INT < 28) ? null : getcheckbox(context, "Health Connect", Natives.gethealthConnect());
         final boolean wasxdrip = Natives.getuselibreview();
@@ -1586,7 +1564,7 @@ static private void exchanges(MainActivity context, View parent) {
         lay = new Layout(context, (l, w, h) -> {
             int[] ret = {w, h};
             return ret;
-        }, new View[]{librelinkbroadcast, xdripbroadcast}, new View[]{xdripFollower, zhitangBroadcast}, new View[]{webserver, uploader, libreview}, (Build.VERSION.SDK_INT >= 28) ? new View[]{healthconnect,exportview,mirrorview} :new View[]{exportview,mirrorview},
+        }, new View[]{librelinkbroadcast}, new View[]{zhitangBroadcast}, new View[]{webserver, uploader, libreview}, (Build.VERSION.SDK_INT >= 28) ? new View[]{healthconnect,exportview,mirrorview} :new View[]{exportview,mirrorview},
                 new View[]{help,meters, ok});
 
     final   int pad=(int)(com.zkcarl.zhitang.GlucoseCurve.metrics.density*10.0);

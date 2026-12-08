@@ -854,9 +854,8 @@ public:
                                   data()->libre3NUMiter = 1;
                               }
                               if (data()->xinfuus) {
-                                strcpy(data()->librelinkBroadcast.name[0],
-                                       "com.eveningoutpost.dexdrip");
-                                data()->librelinkBroadcast.nr = 1;
+                                // No default patched-Libre broadcast target.
+                                data()->librelinkBroadcast.nr = 0;
                               }
                               data()->xdripBroadcast.nr =
                                   data()->xdripbroadcast;

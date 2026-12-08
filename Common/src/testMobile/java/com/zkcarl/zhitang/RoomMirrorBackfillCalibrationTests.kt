@@ -60,16 +60,15 @@ class RoomMirrorBackfillCalibrationTests {
             ))
             val stored = dao.getReadingsSinceForSensor(id, 0L).single()
             assertEquals(115f, stored.value, 0f)
-            val rows = listOf(XdripBackfill.Row(stored.timestamp, stored.value, stored.rawValue, stored.rate))
+            val rows = listOf(ExchangeHistoryDisplay.Row(stored.timestamp, stored.value, stored.rawValue, stored.rate))
             for (unit in 0..1) {
                 Applic.unit = unit
                 for (mode in 0..3) {
                     val expected = if (mode == 1 || mode == 3) 105 else 130
                     assertEquals(expected.toDouble(),
-                        XdripBackfill.candidates(id, rows, mode, 0).single().mgdl, 0.001)
-                    // Dexcom Share uses this same projection without the xDrip tracker.
+                        ExchangeHistoryDisplay.candidates(id, rows, mode, 0).single().mgdl, 0.001)
                     assertEquals(expected,
-                        XdripBackfill.displayedRows(id, rows, mode, 0, null).single().mgdl)
+                        ExchangeHistoryDisplay.displayedRows(id, rows, mode, 0, null).single().mgdl)
                 }
             }
         }

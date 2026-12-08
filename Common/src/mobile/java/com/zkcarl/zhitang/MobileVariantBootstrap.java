@@ -19,13 +19,10 @@ public class MobileVariantBootstrap implements VariantBootstrap {
     public void start(Application application) {
         // Idempotent safety net; the real registration happens in onCreate.
         Specific.registerBridges();
-        watchdrip.set(Natives.getwatchdrip());
         SuperGattCallback.doGadgetbridge = Natives.getgadgetbridge();
         // Re-arm the nightly backup chain from process start, not only from the
         // settings screen: a chain that died stays dead until someone re-enqueues it.
         ScheduledBackupWorker.initialize(application);
-        // AAPS reports its temp basal only in the status line it broadcasts for xDrip.
-        com.zkcarl.zhitang.receivers.AapsStatusLineReceiver.register(application);
     }
 
     @Override

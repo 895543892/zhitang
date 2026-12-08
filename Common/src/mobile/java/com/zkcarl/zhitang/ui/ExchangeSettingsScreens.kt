@@ -95,7 +95,6 @@ import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.WatchInterop
 import com.zkcarl.zhitang.WearSensorClaimState
 import com.zkcarl.zhitang.WearSensorClaimStatus
-import com.zkcarl.zhitang.watchdrip
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.MasterSwitchCard
 import com.zkcarl.zhitang.ui.components.SectionLabel
@@ -110,7 +109,6 @@ import com.zkcarl.zhitang.ui.symbols.Symbols
 fun WatchSettingsScreen(navController: NavController) {
     val context = LocalContext.current
 
-    var watchdripEnabled by rememberSaveable { mutableStateOf(Natives.getwatchdrip()) }
     var gadgetBridgeEnabled by rememberSaveable { mutableStateOf(Natives.getgadgetbridge()) }
     var wearOsEnabled by rememberSaveable { mutableStateOf(WatchInterop.isWearOsEnabled()) }
     var kerfstokEnabled by rememberSaveable { mutableStateOf(Natives.getusegarmin()) }
@@ -167,24 +165,11 @@ fun WatchSettingsScreen(navController: NavController) {
                 SectionLabel(stringResource(R.string.watch_transport_section), topPadding = 0.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     SettingsSwitchItem(
-                        title = "Watchdrip",
-                        checked = watchdripEnabled,
-                        icon = Symbols.Watch,
-                        iconTint = MaterialTheme.colorScheme.tertiary,
-                        position = CardPosition.TOP,
-                        onCheckedChange = {
-                            watchdripEnabled = it
-                            Natives.setwatchdrip(it)
-                            com.zkcarl.zhitang.WearToggleSync.push()
-                            watchdrip.set(it)
-                        }
-                    )
-                    SettingsSwitchItem(
                         title = "GadgetBridge",
                         checked = gadgetBridgeEnabled,
                         icon = Symbols.HubFilled,
                         iconTint = MaterialTheme.colorScheme.tertiary,
-                        position = CardPosition.BOTTOM,
+                        position = CardPosition.SINGLE,
                         onCheckedChange = {
                             gadgetBridgeEnabled = it
                             Natives.setgadgetbridge(it)

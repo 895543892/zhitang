@@ -41,16 +41,18 @@ class ReleaseContract(unittest.TestCase):
                 contract.check_apks(root)
 
     def test_version_name_change_requires_higher_code(self):
-        with patch.object(contract, 'version', return_value=('1.1', 1033)):
+        with patch.object(contract, 'version', return_value=('9.9', contract.LAST_PUBLISHED_CODE)):
             with patch.object(contract, 'check_signing_pin'):
-                with self.assertRaisesRegex(ValueError, 'must exceed'):
-                    contract.check_source()
+                with patch.object(contract, 'check_forbidden_identity'):
+                    with self.assertRaisesRegex(ValueError, 'must exceed'):
+                        contract.check_source()
 
     def test_version_code_must_not_go_backwards(self):
-        with patch.object(contract, 'version', return_value=('1.0', 1032)):
+        with patch.object(contract, 'version', return_value=('1.0', contract.LAST_PUBLISHED_CODE - 1)):
             with patch.object(contract, 'check_signing_pin'):
-                with self.assertRaisesRegex(ValueError, 'below last published'):
-                    contract.check_source()
+                with patch.object(contract, 'check_forbidden_identity'):
+                    with self.assertRaisesRegex(ValueError, 'below last published'):
+                        contract.check_source()
 
 
 if __name__ == '__main__':

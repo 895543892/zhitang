@@ -6,7 +6,6 @@ import static com.zkcarl.zhitang.Applic.useZXing;
 import static com.zkcarl.zhitang.Log.doLog;
 import static com.zkcarl.zhitang.MainActivity.REQUEST_BARCODE;
 import static com.zkcarl.zhitang.PhotoScan.connectSensor;
-import static com.zkcarl.zhitang.watchdrip.tostring;
 
 import static com.google.zxing.integration.android.IntentIntegrator.DATA_MATRIX;
 import static com.google.zxing.integration.android.IntentIntegrator.QR_CODE;

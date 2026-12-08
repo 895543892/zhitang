@@ -35,46 +35,6 @@ public final class SensorSourceResolver {
         return sourceForKind(resolveSensorKind(sensorId, fallbackSensorGen));
     }
 
-    public static String resolveXdripSourceInfo(String sensorId, int fallbackSensorGen) {
-        return xdripSourceInfoForKind(
-                resolveSensorKind(sensorId, fallbackSensorGen),
-                XdripReportAsLibre2.enabled());
-    }
-
-    /**
-     * The xDrip SourceInfo string for a sensor kind. AAPS keys advanced filtering
-     * (and with it SMB always / after carbs) on this string, and grants it only to
-     * "Libre2", "Libre3" and the Dexcom names. So each sensor names itself, using
-     * upstream Zhitang's strings where upstream has one, and claims Libre 2 only
-     * when the user has explicitly asked for it.
-     */
-    static String xdripSourceInfoForKind(int sensorKind, boolean reportAsLibre2) {
-        final String own = switch (sensorKind) {
-            case SENSOR_KIND_LIBRE3 -> "Libre3";
-            case SENSOR_KIND_DEXCOM -> "G7";
-            case SENSOR_KIND_SIBIONICS -> "Sibionics";
-            case SENSOR_KIND_ACCUCHEK -> "AccuChek";
-            case SENSOR_KIND_AIDEX -> "AidexX";
-            case SENSOR_KIND_OTTAI -> "Ottai";
-            case SENSOR_KIND_ICAN -> "iCan";
-            case SENSOR_KIND_ANYTIME -> "Anytime";
-            case SENSOR_KIND_MQ -> "MQ";
-            case SENSOR_KIND_NIGHTSCOUT -> "Nightscout";
-            case SENSOR_KIND_MEDTRUM -> "Medtrum";
-            case SENSOR_KIND_CARESENS_AIR -> "CareSenseAir";
-            case SENSOR_KIND_EXTERNAL -> "Unknown";
-            // Libre 2, and what is left once every flagged or stamped sensor has
-            // been named: the Libre family by elimination, as upstream does it.
-            // An unresolved reading comes from a Libre callback, whose sensorGen is
-            // the patch generation rather than one of the kinds above.
-            default -> "Libre2";
-        };
-        if (reportAsLibre2 && !"Libre3".equals(own) && !"G7".equals(own)) {
-            return "Libre2";
-        }
-        return own;
-    }
-
     public static int resolveSensorKind(String sensorId, int fallbackSensorGen) {
         final int driverKind = resolvePersistedDriverKind(sensorId);
         if (driverKind != SENSOR_KIND_UNKNOWN) {

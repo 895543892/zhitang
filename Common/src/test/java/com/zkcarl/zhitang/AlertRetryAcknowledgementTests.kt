@@ -465,8 +465,7 @@ class AlertRetryAcknowledgementTests {
                     static class SuperGattCallback {
                         static long lastfoundL = 1;
                         static Object previousglucose;
-                        static boolean doWearInt = true;
-                    }
+                                            }
                     static class Natives {
                         static long lastglucosetime() { return 1; }
                         static boolean shouldwakesender() { return false; }
@@ -476,7 +475,6 @@ class AlertRetryAcknowledgementTests {
                     static long waitmmsec() { return 0; }
                     static class LossOfSensorAlarm { static void setalarm(Object app, long at) {} }
                     static class GlucoseWidget { static void oldvalue(long at) {} }
-                    static class WearInt { static void missingalarm(long at) { onenot.legacyLossCalls++; } }
                     static class MessageSender { static void sendwakestream() {} }
                     static class WearSync2 { static void requestSync() {} }
                     static class WearComplicationValue { static void updateall() {} }
