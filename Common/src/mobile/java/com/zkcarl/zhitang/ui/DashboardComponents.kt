@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.key
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
@@ -312,19 +313,16 @@ fun DashboardCombinedHeader(
         sensorStatus = sensorStatus
     )
     val isFreshData = resolvedDataState.isFresh
-    val dvs = remember(resolvedCurrentSnapshot, latestPoint, viewMode, calibratedValue, isFreshData) {
-        if (!isFreshData) {
-            null
-        } else {
-            resolvedCurrentSnapshot?.displayValues ?: latestPoint?.let {
-                getDisplayValues(it, viewMode, "", calibratedValue)
-            }
+    // Keep the last figure even when stale: blanking the hero made a 5-minute gap
+    // look like "no value" while the readings list still showed the newest sample.
+    val dvs = remember(resolvedCurrentSnapshot, latestPoint, viewMode, calibratedValue) {
+        resolvedCurrentSnapshot?.displayValues ?: latestPoint?.let {
+            getDisplayValues(it, viewMode, "", calibratedValue)
         }
     }
 
-    // Only while the reading is fresh: past the display timeout the counter would
-    // grow unbounded ("143m") in a card that is ~90dp of content, and the row
-    // below already names the state in bigger type by then.
+    // Age chip only while fresh — past the display timeout the status line below
+    // already names how long we have been without a new sample.
     val primaryReadingMillis = if (isFreshData) {
         resolvedCurrentSnapshot?.timeMillis?.takeIf { it > 0L }
             ?: latestPoint?.timestamp?.takeIf { it > 0L }
@@ -462,7 +460,14 @@ fun DashboardCombinedHeader(
             isLandscape = isLandscape,
             reading = heroReading,
             peers = heroPeers,
-            hasStatus = statusCopy != null,
+            // Status-only layout only when there is no figure left; otherwise the last
+            // reading keeps the spotlight size and the status sits as a caption under it.
+            hasStatus = statusCopy != null && (
+                statusCopy.isNoSensor ||
+                    heroReading.primaryText.isBlank() ||
+                    heroReading.primaryText == "—" ||
+                    heroReading.primaryText == "-"
+                ),
             sensorPanelCrowded = sensorPanelCrowded,
             spotlight = spotlight,
         )
@@ -481,7 +486,7 @@ fun DashboardCombinedHeader(
                 onLongClick = onShareReading,
                 onAddSensorClick = onAddSensorClick,
                 modifier = modifier,
-                elevation = if (spotlight) AppElevation.hero else AppElevation.card,
+                elevation = if (spotlight) AppElevation.heroFloating else AppElevation.hero,
             )
         }
         val sensorPanel: @Composable (Modifier) -> Unit = { modifier ->
@@ -796,20 +801,31 @@ private fun DashboardHeroCard(
     val elevationSpec = CardDefaults.cardElevation(defaultElevation = elevation)
     // Spotlight wraps content height — fillMaxSize left a tall empty card.
     val contentModifier = if (layout.spotlight) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
+    val hasRetainedReading = reading.primaryText.isNotBlank() &&
+        reading.primaryText != "—" &&
+        reading.primaryText != "-"
     when {
-        // A state is not a reading: nothing to calibrate, so the card is not a button.
-        statusCopy != null -> Card(
+        statusCopy != null && statusCopy.isNoSensor -> Card(
             modifier = modifier.heightIn(min = if (isLandscape) 96.dp else layout.contentMinHeight),
             colors = colors,
             elevation = elevationSpec,
             shape = shape,
             border = paperEdgeBorder(),
         ) {
-            if (statusCopy.isNoSensor) {
-                HeroNoSensorContent(statusCopy.title, layout, reading.contentColor, isLandscape, widthPx, onAddSensorClick, contentModifier)
-            } else {
-                HeroStatusContent(statusCopy, layout, reading.contentColor, contentModifier)
-            }
+            HeroNoSensorContent(
+                statusCopy.title, layout, reading.contentColor, isLandscape, widthPx, onAddSensorClick, contentModifier
+            )
+        }
+
+        // Stale / waiting with no figure left to show.
+        statusCopy != null && !hasRetainedReading -> Card(
+            modifier = modifier.heightIn(min = if (isLandscape) 96.dp else layout.contentMinHeight),
+            colors = colors,
+            elevation = elevationSpec,
+            shape = shape,
+            border = paperEdgeBorder(),
+        ) {
+            HeroStatusContent(statusCopy, layout, reading.contentColor, contentModifier)
         }
 
         else -> Card(
@@ -822,18 +838,60 @@ private fun DashboardHeroCard(
             shape = shape,
             border = paperEdgeBorder(),
         ) {
-            Box(
+            Column(
                 modifier = contentModifier,
-                contentAlignment = Alignment.CenterStart,
+                verticalArrangement = Arrangement.Center
             ) {
-                when {
-                    peers.paired != null -> HeroPairedContent(layout, reading, peers, peers.paired)
-                    isLandscape -> HeroStackedReadingContent(layout, reading, peers)
-                    layout.spotlight -> SpotlightHeroReadingContent(layout, reading, peers)
-                    else -> HeroReadingContent(layout, reading, peers)
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    when {
+                        peers.paired != null -> HeroPairedContent(layout, reading, peers, peers.paired)
+                        isLandscape -> HeroStackedReadingContent(layout, reading, peers)
+                        layout.spotlight -> SpotlightHeroReadingContent(layout, reading, peers)
+                        else -> HeroReadingContent(layout, reading, peers)
+                    }
+                }
+                if (statusCopy != null) {
+                    HeroStatusCaption(
+                        statusCopy = statusCopy,
+                        contentColor = reading.contentColor,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = layout.contentPadding.calculateStartPadding(LayoutDirection.Ltr),
+                                end = layout.contentPadding.calculateEndPadding(LayoutDirection.Ltr),
+                                bottom = layout.contentPadding.calculateBottomPadding()
+                            )
+                    )
                 }
             }
         }
+    }
+}
+
+/** Compact stale / waiting line under a retained last reading. */
+@Composable
+private fun HeroStatusCaption(
+    statusCopy: DashboardDataStatusText,
+    contentColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = statusCopy.title,
+            style = MaterialTheme.typography.labelMedium,
+            color = contentColor.copy(alpha = 0.62f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        DataStatusPulse(color = contentColor, subdued = statusCopy.isStale)
     }
 }
 

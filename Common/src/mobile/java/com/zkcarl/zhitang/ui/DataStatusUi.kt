@@ -88,15 +88,28 @@ internal fun rememberDashboardDataStatusText(
             )
         }
         is DegradedState.ReadingStale -> {
-            return DashboardDataStatusText(
-                title = buildStaleDataStatusTitle(
-                    context = context,
-                    fallback = stringResource(R.string.no_data_available),
-                    latestTimestampMillis = state.lastReadingMillis,
-                    ageMillis = state.ageMillis
-                ),
-                isStale = true
-            )
+            // Fresh DisplayDataState means a newer reading already arrived after the
+            // alarm fired. The bus can lag until the next accepted GATT path clears it;
+            // do not blank the hero number for a frozen stale tick.
+            if (!dataState.isFresh) {
+                val liveAgeMillis = if (state.lastReadingMillis > 0L) {
+                    (System.currentTimeMillis() - state.lastReadingMillis).coerceAtLeast(0L)
+                } else {
+                    state.ageMillis
+                }
+                return DashboardDataStatusText(
+                    title = buildStaleDataStatusTitle(
+                        context = context,
+                        fallback = stringResource(R.string.no_data_available),
+                        latestTimestampMillis = maxOf(
+                            state.lastReadingMillis,
+                            dataState.latestTimestampMillis
+                        ),
+                        ageMillis = liveAgeMillis
+                    ),
+                    isStale = true
+                )
+            }
         }
         DegradedState.Ok -> Unit
     }

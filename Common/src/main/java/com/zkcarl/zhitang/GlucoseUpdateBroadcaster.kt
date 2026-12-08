@@ -37,7 +37,20 @@ object GlucoseUpdateBroadcaster {
             pendingDeadlineReadingMillis = 0L
         }
         if (lastReading > 0L) {
-            DegradedStateBus.publishReadingStale(lastReading)
+            // A later reading may have landed through a path that did not re-arm this
+            // alarm; re-check before blanking the home / widget surfaces.
+            val latest = CurrentDisplaySource.resolveCurrent()?.timeMillis ?: 0L
+            val status = DisplayDataState.resolve(
+                sensorPresent = true,
+                currentTimestampMillis = maxOf(lastReading, latest),
+                latestHistoryTimestampMillis = latest,
+            )
+            if (status.isFresh) {
+                DegradedStateBus.clear()
+                armFreshnessDeadline(status.latestTimestampMillis)
+            } else {
+                DegradedStateBus.publishReadingStale(status.latestTimestampMillis.takeIf { it > 0L } ?: lastReading)
+            }
         }
         deliver(null, throttled = false)
     }

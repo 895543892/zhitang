@@ -13,7 +13,9 @@ object AppElevation {
     val log: Dp = 0.dp
     val metric: Dp = 0.dp
     val card: Dp = 0.dp
-    val hero: Dp = 1.dp
+    /** Soft lift for the sticky home glucose strip — reads as a floating panel. */
+    val hero: Dp = 4.dp
+    val heroFloating: Dp = 6.dp
     val trend: Dp = 0.dp
     val raised: Dp = 1.dp
     val sheet: Dp = 2.dp

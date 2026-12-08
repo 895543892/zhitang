@@ -130,6 +130,8 @@ import androidx.compose.animation.shrinkHorizontally
 import kotlinx.coroutines.launch
 import com.zkcarl.zhitang.CurrentDisplaySource
 import com.zkcarl.zhitang.DataSmoothing
+import com.zkcarl.zhitang.DegradedState
+import com.zkcarl.zhitang.DegradedStateBus
 import com.zkcarl.zhitang.DisplayDataState
 import com.zkcarl.zhitang.Libre3NfcSettings
 import com.zkcarl.zhitang.Natives
@@ -1090,6 +1092,14 @@ fun DashboardScreen(
                     nowMillis = freshnessTick
                 )
             }
+            // Retire a stuck ReadingStale bus entry once live data is fresh again
+            // (managed / history paths may not clear the bus the way GATT does).
+            LaunchedEffect(dashboardDataState.isFresh, dashboardDataState.latestTimestampMillis) {
+                if (!dashboardDataState.isFresh) return@LaunchedEffect
+                if (DegradedStateBus.current() is DegradedState.ReadingStale) {
+                    DegradedStateBus.clear()
+                }
+            }
             // The sensor card's out-of-reach prompt, repeated here for the main sensor:
             // the hero only says the value is old, not that the phone cannot get to it.
             // Only this sensor's own readings count: the chart's history and the current
@@ -2021,10 +2031,97 @@ fun DashboardScreen(
                 }
             }
             } else {
-            // PORTRAIT: UNIFIED VERTICAL SCROLL
-            LazyColumn(
+            // PORTRAIT: sticky floating glucose strip above a scrolling body.
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(padding)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .zIndex(2f)
+                        .fillMaxWidth()
+                        .padding(horizontal = contentHorizontalPadding)
+                        .padding(top = dashboardListTopPadding, bottom = 8.dp)
+                        .onSizeChanged { measuredHeaderHeightPx = it.height }
+                ) {
+                    FontScaleCap {
+                        DashboardCombinedHeader(
+                            currentGlucose = currentGlucose,
+                            currentRate = currentRate,
+                            viewMode = viewMode,
+                            latestPoint = latestPoint,
+                            sensorName = sensorName,
+                            daysRemaining = daysRemaining,
+                            activeSensors = activeSensorList,
+                            sensorStatus = sensorStatus,
+                            sensorProgress = sensorProgress,
+                            sensorHoursRemaining = sensorHoursRemaining,
+                            currentDay = currentDay,
+                            history = glucoseHistory, // Trend must see measured data: visual smoothing
+                            // reshapes the recent slope, and the notification/broadcast
+                            // arrow computes from unsmoothed history
+                            calibratedValue = calibratedValue,
+                            currentSnapshot = dashboardCurrentSnapshot,
+                            dataState = dashboardDataState,
+                            peerReadings = peerCurrentReadings,
+                            onPeerReadingClick = { viewModel.promoteSensorToPrimary(it) },
+                            isMmol = isMmolUnit,
+                            targetLow = targetLow,
+                            targetHigh = targetHigh,
+                            veryLowThreshold = veryLowThreshold,
+                            veryHighThreshold = veryHighThreshold,
+                            valueRangeColorsEnabled = glucoseRangeColorsDisplayEnabled,
+                            showDelta = dashboardShowDelta,
+                            showReadingAge = dashboardShowReadingAge,
+                            deltaIntervalMinutes = deltaIntervalMinutes,
+                            arrowForecastColorsEnabled = glucoseArrowForecastEnabled,
+                            quietWindowUntilMs = quietWindowUntilMs,
+                            onQuietWindowClick = onNavigateToQuietWindow,
+                            onAddSensorClick = onNavigateToSensors,
+                            onSensorCardClick = onNavigateToSensors,
+                            onHeroClick = {
+                                val autoVal = latestPoint?.value ?: com.zkcarl.zhitang.GlucoseValueParser.parseFirstOrZero(currentGlucose)
+                                val rawVal = latestPoint?.rawValue ?: autoVal
+                                triggerCalibrationIfEnabled(
+                                    CalibrationSheetState.New(
+                                        autoVal,
+                                        rawVal,
+                                        latestPoint?.timestamp ?: System.currentTimeMillis(),
+                                        latestPoint?.sensorSerial?.takeIf { it.isNotBlank() } ?: sensorName
+                                    )
+                                )
+                            },
+                            onShareReading = {
+                                val snap = dashboardCurrentSnapshot
+                                val primary = snap?.primaryStr ?: currentGlucose
+                                val value = snap?.primaryValue
+                                    ?: latestPoint?.value
+                                    ?: com.zkcarl.zhitang.GlucoseValueParser.parseFirstOrZero(currentGlucose)
+                                GlucoseStatusCardShare.share(
+                                    context = context,
+                                    primaryText = primary,
+                                    rateMgdlPerMin = snap?.rate ?: currentRate,
+                                    readingMillis = snap?.timeMillis ?: latestPoint?.timestamp ?: 0L,
+                                    isMmol = isMmolUnit,
+                                    primaryValue = value,
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            // Journal metrics / sensor details live below the chart.
+                            showSensorPanel = !journalEnabled,
+                            spotlight = true,
+                        )
+                    }
+                    DashboardCgmReadinessBanner(
+                        onOpenReadiness = onNavigateToReadiness
+                    )
+                }
+
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
                     .pointerInput(listState, chartExpansionGestureGate) {
                         awaitEachGesture {
                             awaitFirstDown(
@@ -2045,94 +2142,11 @@ fun DashboardScreen(
                             }
                         }
                     }
-                    .nestedScroll(nestedScrollConnection)
-                    .padding(padding),
+                    .nestedScroll(nestedScrollConnection),
                 state = listState,
                 verticalArrangement = Arrangement.spacedBy(dashboardItemSpacing),
-                contentPadding = PaddingValues(top = dashboardListTopPadding, bottom = 12.dp)
+                contentPadding = PaddingValues(bottom = 12.dp)
             ) {
-                item(key = "glucose-hero") {
-                    // No spacedBy: a collapsed readiness banner must not leave a phantom gap above the chart.
-                    Column(
-                        modifier = Modifier
-                            .padding(horizontal = contentHorizontalPadding)
-                            .onSizeChanged { measuredHeaderHeightPx = it.height }
-                    ) {
-                        FontScaleCap {
-                            DashboardCombinedHeader(
-                                currentGlucose = currentGlucose,
-                                currentRate = currentRate,
-                                viewMode = viewMode,
-                                latestPoint = latestPoint,
-                                sensorName = sensorName,
-                                daysRemaining = daysRemaining,
-                                activeSensors = activeSensorList,
-                                sensorStatus = sensorStatus,
-                                sensorProgress = sensorProgress,
-                                sensorHoursRemaining = sensorHoursRemaining,
-                                currentDay = currentDay,
-                                history = glucoseHistory, // Trend must see measured data: visual smoothing
-                                // reshapes the recent slope, and the notification/broadcast
-                                // arrow computes from unsmoothed history
-                                calibratedValue = calibratedValue,
-                                currentSnapshot = dashboardCurrentSnapshot,
-                                dataState = dashboardDataState,
-                                peerReadings = peerCurrentReadings,
-                                onPeerReadingClick = { viewModel.promoteSensorToPrimary(it) },
-                                isMmol = isMmolUnit,
-                                targetLow = targetLow,
-                                targetHigh = targetHigh,
-                                veryLowThreshold = veryLowThreshold,
-                                veryHighThreshold = veryHighThreshold,
-                                valueRangeColorsEnabled = glucoseRangeColorsDisplayEnabled,
-                                showDelta = dashboardShowDelta,
-                                showReadingAge = dashboardShowReadingAge,
-                                deltaIntervalMinutes = deltaIntervalMinutes,
-                                arrowForecastColorsEnabled = glucoseArrowForecastEnabled,
-                                quietWindowUntilMs = quietWindowUntilMs,
-                                onQuietWindowClick = onNavigateToQuietWindow,
-                                onAddSensorClick = onNavigateToSensors,
-                                onSensorCardClick = onNavigateToSensors,
-                                onHeroClick = {
-                                    val autoVal = latestPoint?.value ?: com.zkcarl.zhitang.GlucoseValueParser.parseFirstOrZero(currentGlucose)
-                                    val rawVal = latestPoint?.rawValue ?: autoVal
-                                    triggerCalibrationIfEnabled(
-                                        CalibrationSheetState.New(
-                                            autoVal,
-                                            rawVal,
-                                            latestPoint?.timestamp ?: System.currentTimeMillis(),
-                                            latestPoint?.sensorSerial?.takeIf { it.isNotBlank() } ?: sensorName
-                                        )
-                                    )
-                                },
-                                onShareReading = {
-                                    val snap = dashboardCurrentSnapshot
-                                    val primary = snap?.primaryStr ?: currentGlucose
-                                    val value = snap?.primaryValue
-                                        ?: latestPoint?.value
-                                        ?: com.zkcarl.zhitang.GlucoseValueParser.parseFirstOrZero(currentGlucose)
-                                    GlucoseStatusCardShare.share(
-                                        context = context,
-                                        primaryText = primary,
-                                        rateMgdlPerMin = snap?.rate ?: currentRate,
-                                        readingMillis = snap?.timeMillis ?: latestPoint?.timestamp ?: 0L,
-                                        isMmol = isMmolUnit,
-                                        primaryValue = value,
-                                    )
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                // Journal metrics / sensor details live below the chart.
-                                showSensorPanel = !journalEnabled,
-                                spotlight = true,
-                            )
-                        }
-                        // Nested here so a hidden banner does not create an extra LazyColumn gap above the chart.
-                        DashboardCgmReadinessBanner(
-                            onOpenReadiness = onNavigateToReadiness
-                        )
-                    }
-                }
-
                 if (showSensorReachPrompt) {
                     item(key = "sensor-reach") {
                         SensorOutOfReachChip(
@@ -2479,7 +2493,8 @@ fun DashboardScreen(
                     }
                 }
 
-            }
+            } // LazyColumn
+            } // sticky floating hero Column
             }
 
             if (journalEnabled && journalDashboardQuickAdd && journalEditable) {
