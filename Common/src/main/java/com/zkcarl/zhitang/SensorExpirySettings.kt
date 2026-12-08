@@ -46,5 +46,15 @@ object SensorExpirySettings {
             .edit()
             .putBoolean(PREF_IGNORE_SENSOR_EXPIRY, enabled)
             .apply()
+        // Ending tears down Ottai live poll; turning this on must re-arm reading immediately
+        // for any already-connected ended session (not only on the next reconnect).
+        notifyOttaiIgnoreExpiryChanged(enabled)
+    }
+
+    private fun notifyOttaiIgnoreExpiryChanged(enabled: Boolean) {
+        for (callback in SensorBluetooth.gattcallbacks) {
+            (callback as? com.zkcarl.zhitang.drivers.ottai.OttaiBleManager)
+                ?.onIgnoreExpiryPreferenceChanged(enabled)
+        }
     }
 }

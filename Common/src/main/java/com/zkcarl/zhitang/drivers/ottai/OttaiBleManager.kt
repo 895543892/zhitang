@@ -1374,6 +1374,32 @@ class OttaiBleManager(
     private fun keepReadingPastExpiry(): Boolean =
         SensorExpirySettings.ignoreSensorExpiry(Applic.app)
 
+    /**
+     * Pref flip while already connected: ending the sensor tears down live poll, and opening
+     * ignore-expiry only wrote SharedPreferences before — STREAMING stayed up with no reads.
+     * Re-arm poll + an immediate live read when the user opts back in.
+     */
+    fun onIgnoreExpiryPreferenceChanged(enabled: Boolean) {
+        if (!enabled || stop) return
+        resumeLiveReadingPastExpiry("ignore-expiry-pref")
+    }
+
+    private fun resumeLiveReadingPastExpiry(reason: String) {
+        if (commandStatus < 4 || !keepReadingPastExpiry()) return
+        if (phase != Phase.STREAMING || sessionKeyHex.isBlank()) return
+        Log.i(TAG, "resume live past expiry reason=$reason")
+        handler.post {
+            if (stop || commandStatus < 4 || !keepReadingPastExpiry()) return@post
+            if (phase != Phase.STREAMING || sessionKeyHex.isBlank()) return@post
+            mBluetoothGatt?.let { gatt ->
+                runCatching { readLiveGlucose(gatt, reason) }
+            }
+            scheduleLivePoll()
+            scheduleEndedHistoryReconciliation(2_000L)
+            UiRefreshBus.requestStatusRefresh()
+        }
+    }
+
     private val livePollRunnable = Runnable {
         if (stop || phase != Phase.STREAMING || sessionKeyHex.isBlank()) return@Runnable
         if (commandStatus >= 4 && !keepReadingPastExpiry()) return@Runnable
@@ -1684,6 +1710,16 @@ class OttaiBleManager(
             val ageSec = ((now - lastConnectionActivityMs()).coerceAtLeast(0L)) / 1000L
             recoverGattAndReconnect("no GATT activity for ${ageSec}s")
         } else {
+            // RSSI/GATT keep-alives can keep the link "fresh" after live poll was torn down at
+            // official end. If ignore-expiry is on, re-arm reading when live frames go quiet.
+            if (commandStatus >= 4 && keepReadingPastExpiry() &&
+                phase == Phase.STREAMING && sessionKeyHex.isNotBlank()
+            ) {
+                val sinceLiveMs = if (lastLiveFrameAtMs > 0L) now - lastLiveFrameAtMs else Long.MAX_VALUE
+                if (sinceLiveMs > livePollIntervalMs * 2L) {
+                    resumeLiveReadingPastExpiry("ignore-expiry-watchdog")
+                }
+            }
             scheduleConnectionWatchdog()
         }
     }
@@ -2794,10 +2830,14 @@ class OttaiBleManager(
         }
         if (status >= 4 && keepReadingPastExpiry()) {
             Log.w(TAG, "sensor ended cmd=$status; ignore-expiry keeps reading live glucose")
-            if (previous < 4) startStreamingAfterCommandStatus(gatt) else scheduleLivePoll()
-            // Keep live, but still reconcile Room against the final archive. Previously this
-            // early-return skipped the ended history path entirely.
-            scheduleEndedHistoryReconciliation(delayMs = if (previous < 4) 5_000L else 2_000L)
+            if (previous < 4) {
+                startStreamingAfterCommandStatus(gatt)
+                scheduleEndedHistoryReconciliation(delayMs = 5_000L)
+            } else {
+                // Already ended in this session (or cmd re-read): ensure poll is alive even if
+                // it was torn down earlier while ignore-expiry was off.
+                resumeLiveReadingPastExpiry("ignore-expiry-cmd-$status")
+            }
             UiRefreshBus.requestStatusRefresh()
             return
         }
@@ -5402,18 +5442,18 @@ class OttaiBleManager(
 
     override fun getCurrentSnapshot(maxAgeMillis: Long): OttaiCurrentSnapshot? {
         if (lastGlucoseAtMs == 0L) return null
-        val ageRefMs = if (keepReadingPastExpiry() && lastGlucoseReceivedAtMs > 0L) {
-            lastGlucoseReceivedAtMs
-        } else {
-            lastGlucoseAtMs
-        }
+        val holdPastExpiry = keepReadingPastExpiry() && lastGlucoseReceivedAtMs > 0L
+        val ageRefMs = if (holdPastExpiry) lastGlucoseReceivedAtMs else lastGlucoseAtMs
         if (System.currentTimeMillis() - ageRefMs > maxAgeMillis) return null
         val displayValue = if (Applic.unit == 1) {
             lastGlucoseMmol.takeIf { it.isFinite() && it > 0f } ?: (lastGlucoseMgdl / MGDL_PER_MMOLL)
         } else {
             lastGlucoseMgdl
         }
-        return OttaiCurrentSnapshot(lastGlucoseAtMs, displayValue, lastRawCurrent, Float.NaN, SENSOR_GEN)
+        // Managed consumers re-check snapshot.timeMillis against maxAge; under ignore-expiry the
+        // authoritative sample can be old while polls are still live, so expose poll time.
+        val snapshotTimeMs = if (holdPastExpiry) lastGlucoseReceivedAtMs else lastGlucoseAtMs
+        return OttaiCurrentSnapshot(snapshotTimeMs, displayValue, lastRawCurrent, Float.NaN, SENSOR_GEN)
     }
 
     override fun getStartTimeMs(): Long = effectiveActiveTimeMs()
