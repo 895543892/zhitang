@@ -480,6 +480,8 @@ internal object ComplicationRenderer {
                 timestamp = { it.timestamp },
                 value = { it.value },
                 rawValue = { it.rawValue },
+                sensorSerial = { it.sensorSerial },
+                sameSensor = com.zkcarl.zhitang.SensorIdentity::matches,
                 withValues = { point, auto, raw -> GlucosePoint(point.timestamp, auto, raw) },
             )
         }.getOrDefault(points)

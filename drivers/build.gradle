@@ -4,7 +4,11 @@ plugins {
 
 android {
     namespace = 'com.zkcarl.zhitang.drivers.lib'
-    compileSdk = 36
+    compileSdk {
+        version = release(rootProject.ext.COMPILESDK as int) {
+            minorApiLevel = rootProject.ext.COMPILESDK_MINOR as int
+        }
+    }
 
     defaultConfig {
         minSdk = 26

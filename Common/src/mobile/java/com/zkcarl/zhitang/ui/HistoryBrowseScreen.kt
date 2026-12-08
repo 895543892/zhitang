@@ -135,17 +135,6 @@ private sealed class HistoryFilterOption {
     data class Journal(val type: JournalEntryType) : HistoryFilterOption()
 }
 
-private fun List<GlucosePoint>.sliceByTimestampRange(startMillis: Long, endMillis: Long): List<GlucosePoint> {
-    if (isEmpty()) return emptyList()
-    val startIndex = binarySearchBy(startMillis) { it.timestamp }
-        .let { if (it >= 0) it else (-it - 1).coerceAtLeast(0) }
-    val endInsertionPoint = binarySearchBy(endMillis) { it.timestamp }
-        .let { if (it >= 0) it + 1 else (-it - 1) }
-        .coerceAtMost(size)
-    if (startIndex >= endInsertionPoint) return emptyList()
-    return subList(startIndex, endInsertionPoint)
-}
-
 private fun resolveHistoryActiveRange(
     selectedRange: StatsTimeRange?,
     customRange: StatsDateRange?,

@@ -442,6 +442,8 @@ object WearGlucoseStore {
                 timestamp = { it.timestamp },
                 value = { it.value },
                 rawValue = { it.rawValue },
+                sensorSerial = { it.sensorSerial },
+                sameSensor = SensorIdentity::matches,
                 withValues = { point, auto, raw -> GlucosePoint(point.timestamp, auto, raw) },
             )
         }.getOrElse {

@@ -1,6 +1,6 @@
 package com.zkcarl.zhitang.alerts
 
-internal class ReadingTimestampBarrier {
+class ReadingTimestampBarrier {
     private var suppressThroughTimeMs = 0L
 
     fun suppressThrough(readingTimeMs: Long) {

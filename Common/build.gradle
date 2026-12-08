@@ -31,15 +31,17 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1037
+    appVersionCode = 1038
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2.2'
+    appVersionName = '1.2.3'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
     CPPSTD       = '-std=gnu++26'
-    TARGETSDK    = 36
+    TARGETSDK    = rootProject.ext.TARGETSDK
+    COMPILESDK   = rootProject.ext.COMPILESDK
+    COMPILESDK_MINOR = rootProject.ext.COMPILESDK_MINOR
     APPCOMPAT    = '1.8.0'
     GMSBASE      = '18.10.1'
     GMSWEAR      = '20.0.1'
@@ -337,7 +339,10 @@ android {
         }
     }
     lint {
-        abortOnError = false
+        // Baseline absorbs the inherited backlog; new issues still fail the build.
+        abortOnError = true
+        baseline = file('lint-baseline.xml')
+        checkReleaseBuilds = true
     }
     testOptions {
         unitTests {
@@ -364,8 +369,8 @@ android {
     }
     compileSdk {
         // Compose 1.13 (material3 1.5) needs the 37.1 minor SDK.
-        version = release(37) {
-            minorApiLevel = 1
+        version = release(COMPILESDK as int) {
+            minorApiLevel = COMPILESDK_MINOR as int
         }
     }
     buildToolsVersion = '37.0.0'

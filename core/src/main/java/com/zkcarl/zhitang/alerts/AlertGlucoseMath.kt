@@ -1,9 +1,11 @@
-package com.zkcarl.zhitang.alerts
+﻿package com.zkcarl.zhitang.alerts
 
-internal object AlertGlucoseMath {
-    private const val MGDL_PER_MMOL = 18.0182f
+import com.zkcarl.zhitang.GlucoseUnits
+
+object AlertGlucoseMath {
     private const val MIN_FORECAST_MINUTES = 1
     private const val MAX_FORECAST_MINUTES = 60
+    private const val DEFAULT_FORECAST_LOOK_AHEAD_MINUTES = 20
 
     fun projectedDisplayValue(
         glucoseValue: Float,
@@ -15,13 +17,13 @@ internal object AlertGlucoseMath {
             return Float.NaN
         }
         val minutes = normalizedForecastMinutes(forecastMinutes)
-        val glucoseMgdl = if (isMmol) glucoseValue * MGDL_PER_MMOL else glucoseValue
+        val glucoseMgdl = GlucoseUnits.toMgdl(glucoseValue, isMmol)
         val projectedMgdl = glucoseMgdl + rateMgdlPerMinute * minutes
-        return if (isMmol) projectedMgdl / MGDL_PER_MMOL else projectedMgdl
+        return GlucoseUnits.toDisplay(projectedMgdl, isMmol)
     }
 
     fun normalizedForecastMinutes(forecastMinutes: Int?): Int {
-        return (forecastMinutes ?: AlertDefaults.FORECAST_LOOK_AHEAD_MINUTES)
+        return (forecastMinutes ?: DEFAULT_FORECAST_LOOK_AHEAD_MINUTES)
             .coerceIn(MIN_FORECAST_MINUTES, MAX_FORECAST_MINUTES)
     }
 }

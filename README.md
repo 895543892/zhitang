@@ -36,7 +36,15 @@ gradlew.bat :Common:assembleMobileDebug -PzhitangAbi=arm64-v8a
 scripts\gen-dev-keystore.ps1
 ```
 
-产物：`Common/build/outputs/apk/mobile/release/知糖-1.2.apk`
+Linux / CI（ubuntu）：
+
+```bash
+scripts/gen-dev-keystore.sh
+# 或一行：
+# keytool -genkeypair -v -keystore Common/everyone.keystore -alias thealias -keyalg RSA -keysize 2048 -validity 10000 -storepass IDontKnow -keypass IDontKnow -dname 'CN=Zhitang Dev, OU=Dev, O=zkcarl, L=Local, ST=Local, C=CN'
+```
+
+产物：`Common/build/outputs/apk/mobile/release/知糖-<version>.apk`
 
 ## 桌面悬浮窗
 
@@ -45,3 +53,9 @@ scripts\gen-dev-keystore.ps1
 ## 说明
 
 详见 `docs/zhitang-1.0.md`、`docs/zhitang-1.1.md`。
+
+`.gitattributes` 已声明 `tools/alert-sounds/*.wav` 走 LFS；历史对象仍是普通 blob。若要瘦仓库，需显式执行（会改写历史，确认无人基于旧 commit 开发后再做）：
+
+```bash
+git lfs migrate import --include="tools/alert-sounds/*.wav"
+```

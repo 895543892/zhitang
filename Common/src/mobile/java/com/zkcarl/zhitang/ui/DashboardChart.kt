@@ -1,4 +1,4 @@
-package com.zkcarl.zhitang.ui
+﻿package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
@@ -111,6 +111,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -211,11 +212,8 @@ import com.zkcarl.zhitang.ui.symbols.Symbols
 private const val PREVIEW_WINDOW_MODE_EXPANDED_ONLY = 0
 private const val PREVIEW_WINDOW_MODE_ALWAYS = 1
 private const val PREVIEW_WINDOW_MODE_NEVER = 2
-private const val PREVIEW_WINDOW_DURATION_MS =
-    com.zkcarl.zhitang.chart.DashboardChartViewport.PREVIEW_WINDOW_DURATION_MS
 private const val ACTIVE_INSULIN_MAX_WIDTH_FRACTION = 0.46f
 private const val ACTIVE_INSULIN_EXPANDED_MAX_WIDTH_FRACTION = 0.58f
-private val PreviewWindowHeight = 58.dp
 // Band edges soften over this fraction of the preview strip's height.
 private const val PREVIEW_BAND_FADE_FRACTION = 0.025f
 
@@ -225,231 +223,6 @@ private const val INSULIN_EDGE_ALPHA = 0.6f
 private const val INSULIN_EDGE_WIDTH_DP = 1.5f
 private const val INSULIN_SECONDARY_LINE_ALPHA = 0.3f
 private const val INSULIN_SECONDARY_LINE_WIDTH_DP = 1f
-private val PreviewWindowOuterPadding = 12.dp
-
-private data class ChartRangeThresholds(
-    val veryLow: Float,
-    val low: Float,
-    val high: Float,
-    val veryHigh: Float
-)
-
-private data class ChartRangePalette(
-    val veryLow: Color,
-    val low: Color,
-    val inRange: Color,
-    val high: Color,
-    val veryHigh: Color
-)
-
-/**
- * Feeds the dashboard's inputs to the shared builder. The chart's points are in
- * display units with the recorded value already converted alongside; the
- * builder's point type is the shared one, so they are mapped once here, per
- * data change, and never per frame.
- */
-private fun buildDashboardChartModel(
-    renderData: List<GlucosePoint>,
-    peers: List<PeerSensorChartSeries>,
-    primarySerial: String?,
-    primaryColorArgb: Int,
-    viewMode: Int,
-    ownership: com.zkcarl.zhitang.chart.MainSensorOwnership,
-    hasCalibration: Boolean,
-    hideInitialWhenCalibrated: Boolean,
-): com.zkcarl.zhitang.chart.HistoryChartModel {
-    fun toShared(point: GlucosePoint) = point.toSharedGlucosePoint()
-    val primary = primarySerial?.trim()?.takeIf { it.isNotEmpty() }
-        ?: renderData.lastOrNull()?.sensorSerial
-        ?: return com.zkcarl.zhitang.chart.HistoryChartModel.EMPTY
-    val inputs = ArrayList<com.zkcarl.zhitang.chart.HistoryChartModelBuilder.SeriesInput>(peers.size + 1)
-    inputs.add(
-        com.zkcarl.zhitang.chart.HistoryChartModelBuilder.SeriesInput(
-            sensorId = primary,
-            isPrimary = true,
-            viewMode = viewMode,
-            colorArgb = primaryColorArgb,
-            points = renderData.map(::toShared),
-        )
-    )
-    peers.forEach { peer ->
-        val peerIsRaw = peer.viewMode == 1 || peer.viewMode == 3
-        inputs.add(
-            com.zkcarl.zhitang.chart.HistoryChartModelBuilder.SeriesInput(
-                sensorId = peer.sensorId,
-                isPrimary = false,
-                viewMode = peer.viewMode,
-                colorArgb = peer.color.toArgb(),
-                points = peer.points.map(::toShared),
-                hasCalibration = com.zkcarl.zhitang.data.calibration.CalibrationManager.hasActiveCalibration(peerIsRaw, peer.sensorId),
-            )
-        )
-    }
-    // One resolved calibration per (lane, sensor) for the whole build, not one
-    // lookup per point: the builder asks twice for every point of the whole
-    // timeline, and answering each from scratch is what made a rebuild cost
-    // seconds once the store outgrew the per-value cache. Same numbers as
-    // getCalibratedValue — see SeriesCalibrator.
-    val calibrators = HashMap<Pair<Boolean, String>, com.zkcarl.zhitang.data.calibration.SeriesCalibrator?>()
-    val calibration = com.zkcarl.zhitang.chart.HistoryChartModelBuilder.Calibration { base, timestamp, isRaw, sensorId ->
-        val calibrator = calibrators.getOrPut(isRaw to sensorId) {
-            if (com.zkcarl.zhitang.data.calibration.CalibrationManager.hasActiveCalibration(isRaw, sensorId)) {
-                com.zkcarl.zhitang.data.calibration.CalibrationManager.seriesCalibrator(isRaw, sensorId)
-            } else {
-                null
-            }
-        } ?: return@Calibration null
-        calibrator.calibrate(base, timestamp)
-    }
-    return com.zkcarl.zhitang.chart.HistoryChartModelBuilder.build(
-        inputs, ownership, calibration,
-        hasCalibration = hasCalibration,
-        hideInitialWhenCalibrated = hideInitialWhenCalibrated,
-    )
-}
-
-internal data class PeerSensorChartSeries(
-    val sensorId: String,
-    val viewMode: Int,
-    val color: Color,
-    val points: List<GlucosePoint>
-)
-
-/** The whole data-to-model pipeline, in one place so it can run on any thread. */
-internal fun resolveDashboardChart(inputs: ChartResolutionInputs): ChartResolution {
-    val renderData = buildSmoothedChartData(inputs.safeData, inputs.graphSmoothingMinutes, inputs.graphCollapseMinutes)
-    val peerChartSeries = inputs.multiSensorDisplay.series.mapNotNull { series ->
-        if (series.points.size < 2) return@mapNotNull null
-        PeerSensorChartSeries(
-            sensorId = series.sensorId,
-            viewMode = series.viewMode,
-            color = Color(series.colorArgb),
-            points = buildSmoothedChartData(series.points, inputs.graphSmoothingMinutes, inputs.graphCollapseMinutes)
-        )
-    }
-    val chartModel = buildDashboardChartModel(
-        renderData = renderData,
-        peers = peerChartSeries,
-        primarySerial = inputs.primarySerial,
-        primaryColorArgb = inputs.primaryColorArgb,
-        viewMode = inputs.viewMode,
-        ownership = inputs.mainSensorOwnership,
-        hasCalibration = inputs.hasCalibration,
-        hideInitialWhenCalibrated = inputs.hideInitialWhenCalibrated,
-    )
-    chartModel.series.forEach { it.prepareLookups() }
-    return ChartResolution(renderData, peerChartSeries, chartModel, inputs)
-}
-
-private fun chartRangeThresholds(
-    isMmol: Boolean,
-    targetLow: Float,
-    targetHigh: Float,
-    veryLowThreshold: Float,
-    veryHighThreshold: Float
-): ChartRangeThresholds {
-    val low = targetLow.takeIf { it.isFinite() && it > 0f } ?: GlucoseRangeColors.defaultLow(isMmol)
-    val highCandidate = targetHigh.takeIf { it.isFinite() && it > low } ?: GlucoseRangeColors.defaultHigh(isMmol)
-    val high = highCandidate.coerceAtLeast(low + 0.1f)
-    val veryLow = (veryLowThreshold.takeIf { it.isFinite() && it > 0f } ?: GlucoseRangeColors.defaultVeryLow(isMmol))
-        .coerceAtMost(low - 0.1f)
-    val veryHigh = (veryHighThreshold.takeIf { it.isFinite() && it > 0f } ?: GlucoseRangeColors.defaultVeryHigh(isMmol))
-        .coerceAtLeast(high + 0.1f)
-    return ChartRangeThresholds(
-        veryLow = veryLow,
-        low = low,
-        high = high,
-        veryHigh = veryHigh
-    )
-}
-
-// The five band colors a glucose trace is stroked with. The dashboard resolves
-// this once and hands it to the preview navigator, so the strip cannot drift
-// from the trace above it.
-//
-// [lowTintBase] / [highTintBase] are the out-of-range tones used when the
-// app-range-color setting is off. They are parameters rather than
-// GlucoseRangeColors lookups because the caller owns them: today the dashboard
-// happens to define them as exactly that, but retuning them there must move
-// both surfaces, not silently split them.
-private fun chartRangePalette(
-    isDark: Boolean,
-    appChartRangeColors: Boolean,
-    primaryColor: Color,
-    lowTintBase: Color,
-    highTintBase: Color
-): ChartRangePalette = ChartRangePalette(
-    veryLow = Color(GlucoseRangeColors.veryLow(isDark)),
-    low = if (appChartRangeColors) Color(GlucoseRangeColors.low(isDark)) else lowTintBase,
-    inRange = if (appChartRangeColors) Color(GlucoseRangeColors.inRange(isDark)) else primaryColor,
-    high = if (appChartRangeColors) Color(GlucoseRangeColors.high(isDark)) else highTintBase,
-    veryHigh = Color(GlucoseRangeColors.veryHigh(isDark))
-)
-
-// The main trace's five band colours once its sensor's colour is applied.
-// A picked colour is applied the way a peer trace is: the identity colour toned
-// toward the neutral token, re-tinted at each band so a low still reads as a
-// low, blended less than a peer because this is the main trace. Without one, the
-// band palette is nudged toward the hash-assigned identity colour by
-// [identityTintFraction] (zero for a lone sensor).
-private fun primaryTracePalette(
-    bandPalette: ChartRangePalette,
-    isDark: Boolean,
-    pickedColor: Color?,
-    identityColor: Color,
-    identityTintFraction: Float,
-    neutralBase: Color,
-    lowTintBase: Color,
-    highTintBase: Color
-): ChartRangePalette {
-    if (pickedColor != null) {
-        val base = androidx.compose.ui.graphics.lerp(
-            pickedColor,
-            neutralBase,
-            com.zkcarl.zhitang.SensorVisuals.PRIMARY_TEXT_BLEND,
-        )
-        return ChartRangePalette(
-            veryLow = androidx.compose.ui.graphics.lerp(base, Color(GlucoseRangeColors.veryLow(isDark)), 0.58f),
-            low = androidx.compose.ui.graphics.lerp(base, lowTintBase, 0.48f),
-            inRange = base,
-            high = androidx.compose.ui.graphics.lerp(base, highTintBase, 0.48f),
-            veryHigh = androidx.compose.ui.graphics.lerp(base, Color(GlucoseRangeColors.veryHigh(isDark)), 0.58f),
-        )
-    }
-    if (identityTintFraction <= 0f) return bandPalette
-    fun tinted(color: Color): Color = androidx.compose.ui.graphics.lerp(color, identityColor, identityTintFraction)
-    return ChartRangePalette(
-        veryLow = tinted(bandPalette.veryLow),
-        low = tinted(bandPalette.low),
-        inRange = tinted(bandPalette.inRange),
-        high = tinted(bandPalette.high),
-        veryHigh = tinted(bandPalette.veryHigh),
-    )
-}
-
-private fun buildSmoothedChartData(
-    points: List<GlucosePoint>,
-    smoothingMinutes: Int,
-    collapseMinutes: Int
-): List<GlucosePoint> = com.zkcarl.zhitang.GlucoseSmoothing.smooth(
-    points = points,
-    smoothingMinutes = smoothingMinutes,
-    collapseMinutes = collapseMinutes,
-    timestamp = { it.timestamp },
-    value = { it.value },
-    rawValue = { it.rawValue },
-    sensorSerial = { it.sensorSerial },
-    // The band follows the value it describes; smoothing displaces the line but
-    // does not make the sensor more certain, so the width is preserved.
-    withValues = { point, auto, raw ->
-        point.copy(
-            value = auto,
-            rawValue = raw,
-            uncertainty = point.uncertainty?.shifted(auto - point.value),
-        )
-    }
-)
-
 
 @Composable
 private fun PreviewWindowNavigator(
@@ -681,54 +454,6 @@ private const val ARTIFACT_NOTICE_PROBABILITY = 0.25f
 /** Below this confidence the tooltip says so rather than leaving the wide band unexplained. */
 private const val LOW_CONFIDENCE_NOTICE = 0.45f
 
-/** The whole timeline's first and last reading, for a chart handed only a window of it. */
-data class ChartDataBounds(val earliestMs: Long, val latestMs: Long)
-
-data class ChartViewportSnapshot(
-    val startMillis: Long,
-    val endMillis: Long,
-    val visiblePoints: List<GlucosePoint>,
-    val selectedPoint: GlucosePoint?
-)
-
-/**
- * Where the chart draws the tapped time's dot, on screen, for the journal menu to grow from. It
- * follows the dot through scrolling and panning, and keeps its last place once the dot goes,
- * so the menu can close where it was.
- */
-@Stable
-class ChartActionAnchor {
-    var dotOnScreen by mutableStateOf<Offset?>(null)
-        internal set
-    /** The plot's top. */
-    var ceilingOnScreen by mutableStateOf(0f)
-        internal set
-    /** The top of the tapped time's chip at the plot's foot. */
-    var floorOnScreen by mutableStateOf(0f)
-        internal set
-    /** Past the middle, where the newest readings are, the menu opens to the dot's left. */
-    var opensLeft by mutableStateOf(false)
-        internal set
-    /**
-     * The finger from the long press that opened the menu, on screen; null if its gesture was
-     * cancelled. The menu takes the slide onto an item and the lift there as picking it, so a
-     * lift stays, with where it happened, until the next long press.
-     */
-    var heldFinger by mutableStateOf<HeldFinger?>(null)
-        internal set
-}
-
-/** Where the long-pressing finger is on screen, or where it [lifted]. */
-@Immutable
-data class HeldFinger(val onScreen: Offset, val lifted: Boolean)
-
-data class ChartTimelineTapSuggestion(
-    val timestamp: Long,
-    val suggestedDisplayGlucose: Float? = null,
-    val normalizedYFraction: Float? = null,
-    val forceMenu: Boolean = false
-)
-
 /** A peer's row in the scrub tooltip: its smoothed point, and what its line drew there when that is not the point's own value. */
 private class TooltipPeerRow(
     val viewMode: Int,
@@ -736,17 +461,6 @@ private class TooltipPeerRow(
     val point: GlucosePoint,
     val calibratedValue: Float?,
 )
-
-private fun List<GlucosePoint>.sliceByTimestampRange(startMillis: Long, endMillis: Long): List<GlucosePoint> {
-    if (isEmpty()) return emptyList()
-    val startIndex = binarySearchBy(startMillis) { it.timestamp }
-        .let { if (it >= 0) it else (-it - 1).coerceAtLeast(0) }
-    val endInsertionPoint = binarySearchBy(endMillis) { it.timestamp }
-        .let { if (it >= 0) it + 1 else (-it - 1) }
-        .coerceAtMost(size)
-    if (startIndex >= endInsertionPoint) return emptyList()
-    return subList(startIndex, endInsertionPoint)
-}
 
 @Composable
 fun DashboardChartSection(
@@ -2150,6 +1864,68 @@ fun InteractiveGlucoseChart(
     val previewOverHiddenHandle = previewRevealProgress * (1f - chartBoostProgress.coerceIn(0f, 1f))
     val pickerLift = chartUnderlayBottomDp + (8.dp * safeExpandedProgress) +
         (4.dp * safeExpandedProgress * previewOverHiddenHandle)
+    val gestureEnv = remember {
+        InteractiveGlucoseChartGestureEnv().also {
+            it.activeJournalMarkerPointers = activeJournalMarkerPointers
+        }
+    }
+    SideEffect {
+        gestureEnv.onDismissJournalAction = onDismissJournalAction
+        gestureEnv.onTimelineTap = onTimelineTap
+        gestureEnv.journalActionAnchor = journalActionAnchor
+        gestureEnv.coroutineScope = coroutineScope
+        gestureEnv.inertiaAnim = inertiaAnim
+        gestureEnv.velocityTracker = velocityTracker
+        gestureEnv.readCenterTime = { centerTime }
+        gestureEnv.writeCenterTime = { centerTime = it }
+        gestureEnv.readPreviewCenterTime = { previewCenterTime }
+        gestureEnv.writePreviewCenterTime = { previewCenterTime = it }
+        gestureEnv.readVisibleDuration = { visibleDuration }
+        gestureEnv.writeVisibleDuration = { visibleDuration = it }
+        gestureEnv.readPreZoomDuration = { preZoomDuration }
+        gestureEnv.writePreZoomDuration = { preZoomDuration = it }
+        gestureEnv.readIsUserInteracting = { isUserInteracting }
+        gestureEnv.writeIsUserInteracting = { isUserInteracting = it }
+        gestureEnv.readIsYAxisAdjusting = { isYAxisAdjusting }
+        gestureEnv.writeIsYAxisAdjusting = { isYAxisAdjusting = it }
+        gestureEnv.readIsScrubbing = { isScrubbing }
+        gestureEnv.writeIsScrubbing = { isScrubbing = it }
+        gestureEnv.readIsAdjustingScrubLabel = { isAdjustingScrubLabel }
+        gestureEnv.writeLastInteractionTimestamp = { lastInteractionTimestamp = it }
+        gestureEnv.readSuppressDoubleTapUntil = { suppressDoubleTapUntil }
+        gestureEnv.readPreviewRevealProgress = { previewRevealProgress }
+        gestureEnv.readCurrentMaxAllowedTime = { currentMaxAllowedTime }
+        gestureEnv.readCurrentHasPredictionOverlay = { currentHasPredictionOverlay }
+        gestureEnv.readCurrentSafeExpandedProgress = { currentSafeExpandedProgress }
+        gestureEnv.readCurrentViewMode = { currentViewMode }
+        gestureEnv.readCurrentChartModel = { currentChartModel }
+        gestureEnv.readCurrentRenderedYMin = { currentRenderedYMin }
+        gestureEnv.readCurrentRenderedYMax = { currentRenderedYMax }
+        gestureEnv.readCurrentSafeData = { currentSafeData }
+        gestureEnv.readGestureSurfaceOnScreen = { gestureSurfaceOnScreen }
+        gestureEnv.readSelectedPoint = { selectedPoint }
+        gestureEnv.writeSelectedPoint = { selectedPoint = it }
+        gestureEnv.writeExpandedJournalChipId = { expandedJournalChipId = it }
+        gestureEnv.readBaselineYMin = { baselineYMin }
+        gestureEnv.writeBaselineYMin = { baselineYMin = it }
+        gestureEnv.readBaselineYMax = { baselineYMax }
+        gestureEnv.writeBaselineYMax = { baselineYMax = it }
+        gestureEnv.readPendingTimelineTapJob = { pendingTimelineTapJob }
+        gestureEnv.writePendingTimelineTapJob = { pendingTimelineTapJob = it }
+        gestureEnv.cancelAutoScroll = ::cancelAutoScroll
+        gestureEnv.markProgrammaticViewportChange = ::markProgrammaticViewportChange
+        gestureEnv.performSubtleTick = ::performSubtleTick
+        gestureEnv.cancelPendingTimelineTap = ::cancelPendingTimelineTap
+        gestureEnv.getPointAt = ::getPointAt
+        gestureEnv.performScrubHaptic = ::performScrubHaptic
+        gestureEnv.panViewportByPixels = ::panViewportByPixels
+        gestureEnv.chartUnderlayBottomPx = chartUnderlayBottomPx
+        gestureEnv.previewWindowReservedPx = previewWindowReservedPx
+        gestureEnv.chartPlotBottomGapPx = chartPlotBottomGapPx
+        gestureEnv.minDuration = minDuration
+        gestureEnv.maxDuration = maxDuration
+        gestureEnv.minYAxisSpan = minYAxisSpan
+    }
     Layout(
         modifier = Modifier.fillMaxSize(),
         content = {
@@ -2158,522 +1934,7 @@ fun InteractiveGlucoseChart(
                 .fillMaxWidth()
                 .testTag(GLUCOSE_CHART_PLOT_TAG)
                 .onGloballyPositioned { gestureSurfaceOnScreen = it.positionOnScreen() }
-                .pointerInput(previewWindowReservedIntPx) {
-                    // Manual Gesture Handler for:
-                    // 1. Pan / Inertia
-                    // 2. Pinch Zoom
-                    // 3. One-Finger Zoom (Double-Tap + Drag)
-                    // 4. Tap to Select
-
-                    var lastGestureWasTap = false
-                    var lastTapTime = 0L
-                    var lastTapPos = Offset.Zero
-
-                    awaitEachGesture {
-                        var dismissedJournalActionForGesture = false
-                        fun dismissJournalActionIfNeeded() {
-                            if (!dismissedJournalActionForGesture) {
-                                onDismissJournalAction?.invoke()
-                                dismissedJournalActionForGesture = true
-                            }
-                        }
-                        isUserInteracting = true
-                        isYAxisAdjusting = false
-                        try {
-                            // FIX: Use requireUnconsumed = true (default) to respect z-order.
-                            // This prevents the chart from hijacking touches meant for the floating buttons.
-                            val down = awaitFirstDown()
-                            val startedOnJournalMarker = down.id in activeJournalMarkerPointers
-                            if (!startedOnJournalMarker) expandedJournalChipId = null
-                            val gestureStartTime = System.currentTimeMillis()
-                            lastInteractionTimestamp = gestureStartTime
-                            cancelAutoScroll()
-                            val previewIsVisible = previewRevealProgress > 0.02f
-                            val previewHorizontalPaddingPx = PreviewWindowOuterPadding.toPx()
-                            val previewVerticalPaddingPx = PreviewWindowOuterPadding.toPx()
-                            val previewHeightPx = PreviewWindowHeight.toPx()
-                            val previewTop =
-                                size.height.toFloat() - previewVerticalPaddingPx - previewHeightPx
-                            val previewBottom = size.height.toFloat() - previewVerticalPaddingPx
-                            val previewLeft = previewHorizontalPaddingPx
-                            val previewRight =
-                                size.width.toFloat() - previewHorizontalPaddingPx
-                            val isPreviewTouch = previewIsVisible &&
-                                down.position.x in previewLeft..previewRight &&
-                                down.position.y in previewTop..previewBottom
-                            if (isPreviewTouch) {
-                                dismissJournalActionIfNeeded()
-                                val previewSafeWidth =
-                                    (previewRight - previewLeft).coerceAtLeast(1f)
-                                val previewDuration = PREVIEW_WINDOW_DURATION_MS
-                                val previewHalfDuration = previewDuration / 2
-                                val gestureStartCenter = centerTime
-                                val gestureStartPreviewCenter = previewCenterTime
-                                val gesturePreviewStart = gestureStartPreviewCenter - previewHalfDuration
-                                val downLocalX =
-                                    (down.position.x - previewLeft).coerceIn(0f, previewSafeWidth)
-
-                                fun adjustedPreviewCenter(
-                                    targetCenter: Long,
-                                    basePreviewCenter: Long
-                                ): Long {
-                                    if (visibleDuration >= previewDuration) {
-                                        return targetCenter
-                                    }
-
-                                    val basePreviewStart = basePreviewCenter - previewHalfDuration
-                                    val basePreviewEnd = basePreviewCenter + previewHalfDuration
-                                    val targetStart = targetCenter - visibleDuration / 2
-                                    val targetEnd = targetCenter + visibleDuration / 2
-                                    return when {
-                                        targetStart < basePreviewStart -> targetStart + previewHalfDuration
-                                        targetEnd > basePreviewEnd -> targetEnd - previewHalfDuration
-                                        else -> basePreviewCenter
-                                    }
-                                }
-
-                                fun updatePreviewViewport(localX: Float) {
-                                    val fraction = (localX / previewSafeWidth).coerceIn(0f, 1f)
-                                    val targetCenter =
-                                        (gesturePreviewStart + (previewDuration * fraction)).toLong()
-                                    val maxAllowed = currentMaxAllowedTime
-                                    centerTime = targetCenter.coerceAtMost(maxAllowed)
-                                    previewCenterTime = adjustedPreviewCenter(
-                                        centerTime,
-                                        gestureStartPreviewCenter
-                                    ).coerceAtMost(maxAllowed)
-                                }
-
-                                val windowStartTime = gestureStartCenter - visibleDuration / 2
-                                val windowEndTime = gestureStartCenter + visibleDuration / 2
-                                val windowLeft =
-                                    (((windowStartTime - gesturePreviewStart).toFloat() / previewDuration.toFloat()) * previewSafeWidth)
-                                        .coerceIn(0f, previewSafeWidth)
-                                val windowRight =
-                                    (((windowEndTime - gesturePreviewStart).toFloat() / previewDuration.toFloat()) * previewSafeWidth)
-                                        .coerceIn(0f, previewSafeWidth)
-                                val minimumWindowWidthPx = 12.dp.toPx()
-                                val effectiveWindowRight = maxOf(windowRight, windowLeft + minimumWindowWidthPx)
-                                val draggingWindow = downLocalX in windowLeft..effectiveWindowRight
-
-                                down.consume()
-                                markProgrammaticViewportChange()
-                                performSubtleTick(isFrequent = true)
-
-                                if (!draggingWindow) {
-                                    updatePreviewViewport(downLocalX)
-                                }
-
-                                while (true) {
-                                    val previewEvent = awaitPointerEvent()
-                                    val previewChange = previewEvent.changes.firstOrNull() ?: break
-                                    if (!previewChange.pressed) break
-                                    val localX =
-                                        (previewChange.position.x - previewLeft).coerceIn(
-                                            0f,
-                                            previewSafeWidth
-                                        )
-                                    if (draggingWindow) {
-                                        val totalDeltaX = localX - downLocalX
-                                        val totalDeltaMs =
-                                            ((totalDeltaX / previewSafeWidth) * previewDuration.toFloat()).toLong()
-                                        val maxAllowed = currentMaxAllowedTime
-                                        centerTime =
-                                            (gestureStartCenter + totalDeltaMs).coerceAtMost(
-                                                maxAllowed
-                                            )
-                                        previewCenterTime = adjustedPreviewCenter(
-                                            centerTime,
-                                            gestureStartPreviewCenter
-                                        ).coerceAtMost(maxAllowed)
-                                    } else {
-                                        updatePreviewViewport(localX)
-                                    }
-                                    previewEvent.changes.forEach { it.consume() }
-                                }
-                                return@awaitEachGesture
-                            }
-                            if (isAdjustingScrubLabel) {
-                                down.consume()
-                                while (true) {
-                                    val holdEvent = awaitPointerEvent()
-                                    holdEvent.changes.forEach { it.consume() }
-                                    if (holdEvent.changes.any { it.changedToUp() }) break
-                                }
-                                return@awaitEachGesture
-                            }
-
-                            // STRICT DOUBLE TAP DETECTION
-                            // Only trigger if:
-                            // 1. Previous gesture was a tap (not a scroll)
-                            // 2. Short duration since then (<300ms)
-                            // 3. Close spatial proximity (<100px)
-                            val isDoubleTapStart = !startedOnJournalMarker &&
-                                    gestureStartTime >= suppressDoubleTapUntil &&
-                                    lastGestureWasTap &&
-                                    (gestureStartTime - lastTapTime < 300) &&
-                                    (down.position - lastTapPos).getDistance() < 100.dp.toPx()
-
-                            if (isDoubleTapStart) {
-                                cancelPendingTimelineTap()
-                            }
-
-                            var isOneFingerZoom = isDoubleTapStart
-
-                            // Kill inertia
-                            coroutineScope.launch { inertiaAnim.snapTo(0f) }
-                            velocityTracker.resetTracking()
-
-                            // --- HIT TEST (Hit Logic reused) ---
-                            val width = size.width.toFloat()
-                            val rightPaddingPx = if (currentHasPredictionOverlay) 0f else (16.dp.toPx() * currentSafeExpandedProgress)
-                            val usefulWidth = (width - rightPaddingPx).coerceAtLeast(1f)
-                            val contentHeight =
-                                (size.height.toFloat() - chartUnderlayBottomPx - previewWindowReservedPx).coerceAtLeast(1f)
-                            val chartHeight =
-                                (contentHeight - 32.dp.toPx() - chartPlotBottomGapPx).coerceAtLeast(
-                                    1f
-                                )
-                            val downDuration = visibleDuration
-                            val downCenterTime = centerTime
-                            val viewportStart = downCenterTime - downDuration / 2
-                            val downX = down.position.x.coerceIn(0f, usefulWidth)
-                            val timeAtTouch =
-                                viewportStart + ((downX / usefulWidth).toDouble() * downDuration)
-                            val pointAtTouch = getPointAt(timeAtTouch)
-                            var touchThreshold = 32.dp.toPx()
-                            fun buildTimelineTapSuggestion(position: Offset, forceMenu: Boolean): ChartTimelineTapSuggestion? {
-                                if (position.y > chartHeight) return null
-                                val clampedX = position.x.coerceIn(0f, usefulWidth)
-                                val tapTime = viewportStart + ((clampedX / usefulWidth).toDouble() * downDuration)
-                                val normalizedY = 1f - (position.y / chartHeight).coerceIn(0f, 1f)
-                                val suggestedValue = if (currentRenderedYMax - currentRenderedYMin < 0.001f) {
-                                    currentRenderedYMin
-                                } else {
-                                    (normalizedY * (currentRenderedYMax - currentRenderedYMin)) + currentRenderedYMin
-                                }
-                                return ChartTimelineTapSuggestion(
-                                    timestamp = tapTime.toLong(),
-                                    suggestedDisplayGlucose = suggestedValue,
-                                    normalizedYFraction = normalizedY.coerceIn(0f, 1f),
-                                    forceMenu = forceMenu
-                                )
-                            }
-
-                            var latestTouchPosition = down.position
-                            var longPressTriggered = false
-                            var change = down
-                            var totalDragDistance = 0f
-                            var accumulatedPanX = 0f
-                            var accumulatedPanY = 0f
-                            var lockedPanAxis = 0 // 0 undecided, 1 horizontal, 2 vertical
-                            var yGestureStartMin = 0f
-                            var yGestureStartMax = 0f
-                            var yGestureAdjustsMax = false
-                            var lastPointerCount = 1
-                            val longPressJob = if (
-                                onTimelineTap != null && !isDoubleTapStart && !startedOnJournalMarker
-                            ) {
-                                coroutineScope.launch {
-                                    kotlinx.coroutines.delay(viewConfiguration.longPressTimeoutMillis.toLong())
-                                    if (!longPressTriggered && totalDragDistance < viewConfiguration.touchSlop) {
-                                        buildTimelineTapSuggestion(latestTouchPosition, forceMenu = true)?.let { suggestion ->
-                                            dismissJournalActionIfNeeded()
-                                            cancelPendingTimelineTap()
-                                            selectedPoint = null
-                                            onTimelineTap.invoke(suggestion)
-                                            longPressTriggered = true
-                                            journalActionAnchor?.heldFinger =
-                                                HeldFinger(gestureSurfaceOnScreen + latestTouchPosition, lifted = false)
-                                        }
-                                    }
-                                }
-                            } else {
-                                null
-                            }
-
-                            // Only allow scrubbing if purely single tap start (not double tap sequence)
-                            isScrubbing = if (
-                                !startedOnJournalMarker && pointAtTouch != null && !isOneFingerZoom
-                            ) {
-                                val timeDiff = timeAtTouch - pointAtTouch.timestamp
-                                if (timeDiff > 15 * 60 * 1000) false else {
-                                    // When calibration is on and is primary, use calibrated value for touch target
-                                    val isRawMode = currentViewMode == 1 || currentViewMode == 3
-                                    // The touch target is the main line, which is the model's.
-                                    val v = currentChartModel.primary?.valueAt(pointAtTouch.timestamp)
-                                        ?: if (isRawMode) pointAtTouch.rawValue else pointAtTouch.value
-                                    val liveYMin = currentRenderedYMin
-                                    val liveYMax = currentRenderedYMax
-                                    val dataY =
-                                        chartHeight - ((v - liveYMin) / (liveYMax - liveYMin)) * chartHeight
-                                    abs(down.position.y - dataY) < touchThreshold
-                                }
-                            } else {
-                                false
-                            }
-
-                            if (isScrubbing) {
-                                dismissJournalActionIfNeeded()
-                                selectedPoint = pointAtTouch
-                                performScrubHaptic(pointAtTouch)
-                            }
-
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val pointerCount = event.changes.count { it.pressed }
-                                val newChange = event.changes.firstOrNull { it.pressed }
-                                    ?: event.changes.firstOrNull() ?: break
-                                latestTouchPosition = newChange.position
-                                if (longPressTriggered) {
-                                    journalActionAnchor?.heldFinger = HeldFinger(
-                                        gestureSurfaceOnScreen + newChange.position,
-                                        lifted = pointerCount == 0 || newChange.changedToUp()
-                                    )
-                                }
-                                if (pointerCount == 0 || newChange.changedToUp()) break
-                                if (pointerCount != lastPointerCount) {
-                                    longPressJob?.cancel()
-                                    lockedPanAxis = 0
-                                    accumulatedPanX = 0f
-                                    accumulatedPanY = 0f
-                                    isYAxisAdjusting = false
-                                    totalDragDistance = maxOf(totalDragDistance, viewConfiguration.touchSlop)
-                                    change = newChange
-                                    lastPointerCount = pointerCount
-                                    velocityTracker.resetTracking()
-                                    continue
-                                }
-                                if (isAdjustingScrubLabel) {
-                                    longPressJob?.cancel()
-                                    event.changes.forEach { it.consume() }
-                                    change = newChange
-                                    continue
-                                }
-                                if (longPressTriggered) {
-                                    event.changes.forEach { it.consume() }
-                                    change = newChange
-                                    continue
-                                }
-
-                                velocityTracker.addPointerInputChange(newChange)
-                                if (pointerCount > 1) {
-                                    longPressJob?.cancel()
-                                    isOneFingerZoom = false
-                                }
-
-                                if (isOneFingerZoom && pointerCount == 1) {
-                                    longPressJob?.cancel()
-                                    // ONE FINGER ZOOM MODE (Double-Tap-Drag)
-                                    val panY = newChange.position.y - change.position.y
-
-                                    // Only apply zoom if there's meaningful vertical movement
-                                    if (abs(panY) > 2f) {
-                                        dismissJournalActionIfNeeded()
-                                        // EXPONENTIAL ZOOM (Smoother feel)
-                                        // panY > 0 (Down) -> Zoom IN (Duration shrinks)
-                                        // Form: newDur = oldDur * exp(-panY * sensitivity)
-                                        val zoomSensitivity =
-                                            3f / contentHeight // Adjust constant for speed
-                                        val zoomFactor = kotlin.math.exp(-panY * zoomSensitivity)
-
-                                        val newDuration = (visibleDuration * zoomFactor).toLong()
-                                        visibleDuration =
-                                            newDuration.coerceIn(minDuration, maxDuration)
-                                        totalDragDistance += abs(panY) // Mark as dragged, not tap
-                                    }
-                                    newChange.consume()
-
-                                } else if (pointerCount > 1) {
-                                    longPressJob?.cancel()
-                                    dismissJournalActionIfNeeded()
-                                    // 2-FINGER ZOOM
-                                    totalDragDistance += viewConfiguration.touchSlop
-                                    val zoomChange = event.calculateZoom()
-                                    if (zoomChange != 1f) {
-                                        val effectiveZoom = 1f + (zoomChange - 1f) * 2.0f
-                                        val newDuration = (visibleDuration / effectiveZoom).toLong()
-                                        visibleDuration =
-                                            newDuration.coerceIn(minDuration, maxDuration)
-                                    }
-                                    event.changes.forEach { it.consume() }
-                                } else {
-                                    // 1-FINGER PAN / SCRUB
-                                    if (isScrubbing) {
-                                        val scrubDx = newChange.position.x - change.position.x
-                                        val scrubDy = newChange.position.y - change.position.y
-                                        totalDragDistance += kotlin.math.sqrt(scrubDx * scrubDx + scrubDy * scrubDy)
-                                        if (totalDragDistance > viewConfiguration.touchSlop) {
-                                            longPressJob?.cancel()
-                                        }
-                                        val clampedX =
-                                            newChange.position.x.coerceIn(0f, usefulWidth)
-                                        val currentFrac = (clampedX / usefulWidth).toDouble()
-                                        val currentViewportStart = centerTime - visibleDuration / 2
-                                        val currentTime =
-                                            currentViewportStart + (currentFrac * visibleDuration)
-                                        val updatedPoint = getPointAt(currentTime)
-                                        selectedPoint = updatedPoint
-                                        performScrubHaptic(updatedPoint)
-                                    } else {
-                                        val panX = newChange.position.x - change.position.x
-                                        val panY = newChange.position.y - change.position.y
-                                        val dragDist = kotlin.math.sqrt(panX * panX + panY * panY)
-                                        totalDragDistance += dragDist
-                                        accumulatedPanX += panX
-                                        accumulatedPanY += panY
-
-                                        val displacement = kotlin.math.sqrt(
-                                            accumulatedPanX * accumulatedPanX + accumulatedPanY * accumulatedPanY
-                                        )
-                                        if (displacement > viewConfiguration.touchSlop) {
-                                            longPressJob?.cancel()
-                                            dismissJournalActionIfNeeded()
-                                            if (lockedPanAxis == 0) {
-                                                lockedPanAxis = if (abs(accumulatedPanX) > abs(accumulatedPanY)) 1 else 2
-                                                if (lockedPanAxis == 2) {
-                                                    yGestureStartMin = currentRenderedYMin
-                                                    yGestureStartMax = currentRenderedYMax
-                                                    yGestureAdjustsMax = newChange.position.y < contentHeight / 2f
-                                                    baselineYMin = yGestureStartMin
-                                                    baselineYMax = yGestureStartMax
-                                                    isYAxisAdjusting = true
-                                                }
-                                            }
-                                        }
-
-                                        if (lockedPanAxis == 1) {
-                                            // Horizontal pan
-                                            panViewportByPixels(panX, usefulWidth)
-                                        } else if (lockedPanAxis == 2 && abs(accumulatedPanY) > 30f) {
-                                            // Vertical scale
-                                            val manualRange = manuallyAdjustedChartYRange(
-                                                startMin = yGestureStartMin,
-                                                startMax = yGestureStartMax,
-                                                totalDragY = accumulatedPanY,
-                                                chartHeight = contentHeight,
-                                                adjustsMax = yGestureAdjustsMax,
-                                                minimumSpan = minYAxisSpan
-                                            )
-                                            baselineYMin = manualRange.min
-                                            baselineYMax = manualRange.max
-                                        }
-                                    }
-                                    newChange.consume()
-                                }
-                                change = newChange
-                                lastPointerCount = pointerCount
-                            }
-
-                            // ON UP
-                            val wasTap = !startedOnJournalMarker &&
-                                totalDragDistance < viewConfiguration.touchSlop
-                            longPressJob?.cancel()
-                            lastGestureWasTap = wasTap && !isOneFingerZoom && !isScrubbing && !longPressTriggered
-
-                            if (wasTap) {
-                                lastTapTime = System.currentTimeMillis()
-                                lastTapPos = change.position
-                            }
-
-                            if (!isScrubbing) {
-                                if (wasTap && !longPressTriggered) {
-                                    // TAP DETECTED
-                                    if (isOneFingerZoom) {
-                                        cancelPendingTimelineTap()
-                                        // DOUBLE TAP TOGGLE ZOOM
-                                        if (preZoomDuration > 0) {
-                                            visibleDuration = preZoomDuration
-                                            preZoomDuration = 0L
-                                        } else {
-                                            preZoomDuration = visibleDuration
-                                            visibleDuration = (visibleDuration / 2f).toLong()
-                                                .coerceIn(minDuration, maxDuration)
-                                        }
-                                    } else {
-                                        // SINGLE TAP (Selection)
-                                        val isFutureTap = pointAtTouch != null &&
-                                                pointAtTouch.timestamp == currentSafeData.lastOrNull()?.timestamp &&
-                                                timeAtTouch > pointAtTouch.timestamp
-
-                                        if (isFutureTap && onTimelineTap != null) {
-                                            buildTimelineTapSuggestion(down.position, forceMenu = false)?.let { suggestion ->
-                                                cancelPendingTimelineTap()
-                                                selectedPoint = null
-                                                pendingTimelineTapJob = coroutineScope.launch {
-                                                    kotlinx.coroutines.delay(280L)
-                                                    onTimelineTap.invoke(
-                                                        suggestion.copy(
-                                                            timestamp = suggestion.timestamp.coerceAtMost(
-                                                                System.currentTimeMillis()
-                                                            )
-                                                        )
-                                                    )
-                                                }
-                                            }
-                                        } else if (isFutureTap) {
-                                            dismissJournalActionIfNeeded()
-                                            selectedPoint = pointAtTouch
-                                        } else {
-                                            if (selectedPoint != null) {
-                                                cancelPendingTimelineTap()
-                                                selectedPoint = null
-                                            } else {
-                                                buildTimelineTapSuggestion(down.position, forceMenu = false)?.let { suggestion ->
-                                                    cancelPendingTimelineTap()
-                                                    pendingTimelineTapJob = coroutineScope.launch {
-                                                        kotlinx.coroutines.delay(280L)
-                                                        onTimelineTap?.invoke(suggestion)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                } else if (!isOneFingerZoom && lockedPanAxis != 2) {
-                                    // FLING - simple defaults
-                                    val velocity = velocityTracker.calculateVelocity()
-                                    val vx = velocity.x
-                                    if (abs(vx) > 1000f) { // High threshold - ignore small movements
-                                        // Velocity-dependent boost: fast swipes get more acceleration
-                                        val boost =
-                                            if (abs(vx) > 3000f) 2f else if (abs(vx) > 2000f) 1.5f else 1f
-                                        coroutineScope.launch {
-                                            var lastVal = 0f
-                                            inertiaAnim.snapTo(0f)
-                                            inertiaAnim.animateDecay(
-                                                initialVelocity = -vx * boost,
-                                                animationSpec = exponentialDecay(frictionMultiplier = 2.0f) // Higher friction = stops faster
-                                            ) {
-                                                val delta = this.value - lastVal
-                                                val rightPaddingPx =
-                                                    if (currentHasPredictionOverlay) 0f else (16.dp.toPx() * currentSafeExpandedProgress)
-                                                val usefulWidth =
-                                                    (size.width.toFloat() - rightPaddingPx).coerceAtLeast(
-                                                        1f
-                                                    )
-                                                val tPerPix =
-                                                    visibleDuration.toFloat() / usefulWidth
-                                                centerTime =
-                                                    (centerTime + (delta * tPerPix).toLong()).coerceAtMost(
-                                                        currentMaxAllowedTime
-                                                    )
-                                                lastVal = this.value
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        } finally {
-                            // A lift is kept for the menu to pick on; anything else is a cancel.
-                            if (journalActionAnchor?.heldFinger?.lifted == false) {
-                                journalActionAnchor.heldFinger = null
-                            }
-                            isYAxisAdjusting = false
-                            isUserInteracting = false
-                            lastInteractionTimestamp = System.currentTimeMillis()
-                        }
-                    }
-                }
+                .interactiveGlucoseChartPointerInput(previewWindowReservedIntPx, gestureEnv)
         ) {
             android.os.Trace.beginSection("DashboardPlot.compose")
             // Zoom animation is owned by the chart viewport above, so the Y
