@@ -22,6 +22,8 @@ from shutil import which
 
 ROOT = Path(__file__).resolve().parents[2]
 GRADLE = ROOT / 'Common' / 'build.gradle'
+LICENSE_INTEGRITY = ROOT / 'Common' / 'src' / 'main' / 'java' / 'tk' / 'glucodata' / 'license' / 'LicenseIntegrity.kt'
+DEFAULT_KEYSTORE = ROOT / 'Common' / 'everyone.keystore'
 LAST_PUBLISHED_NAME = '1.0'
 LAST_PUBLISHED_CODE = 1033
 APP_ID = 'com.zkcarl.zhitang'
@@ -39,6 +41,56 @@ def version() -> tuple[str, int]:
     return name, code
 
 
+def allowed_signing_pins() -> list[str]:
+    text = LICENSE_INTEGRITY.read_text(encoding='utf-8')
+    block = re.search(
+        r'ALLOWED_SIGNING_CERT_SHA256_HEX:\s*List<String>\s*=\s*listOf\((.*?)\)',
+        text,
+        re.S,
+    )
+    if not block:
+        raise ValueError('LicenseIntegrity.ALLOWED_SIGNING_CERT_SHA256_HEX list not found')
+    pins = [p.replace(':', '').upper() for p in re.findall(r'"([0-9A-Fa-f:]+)"', block.group(1))]
+    if not pins:
+        raise ValueError('LicenseIntegrity signing pin list is empty')
+    for pin in pins:
+        if len(pin) != 64:
+            raise ValueError(f'signing pin must be 32-byte SHA-256 hex, got {pin}')
+    return pins
+
+
+def keystore_sha256(keystore: Path, storepass: str, alias: str) -> str:
+    keytool = which('keytool')
+    if not keytool:
+        raise ValueError('keytool not found on PATH')
+    out = subprocess.check_output(
+        [keytool, '-list', '-v', '-keystore', str(keystore), '-storepass', storepass, '-alias', alias],
+        text=True,
+        stderr=subprocess.STDOUT,
+    )
+    match = re.search(r'SHA256:\s*([0-9A-Fa-f:]+)', out)
+    if not match:
+        raise ValueError(f'no SHA256 fingerprint in keytool output for {keystore.name}')
+    return match.group(1).replace(':', '').upper()
+
+
+def check_signing_pin() -> None:
+    pins = allowed_signing_pins()
+    if not DEFAULT_KEYSTORE.is_file():
+        return
+    storepass = 'IDontKnow'
+    alias = 'thealias'
+    source = gradle_text()
+    # Prefer documented default keystore credentials from Common/build.gradle.
+    if 'storePassword = "IDontKnow"' not in source:
+        raise ValueError('default everyone.keystore password changed; update release-contract.py')
+    digest = keystore_sha256(DEFAULT_KEYSTORE, storepass, alias)
+    if digest not in pins:
+        raise ValueError(
+            f'everyone.keystore SHA-256 {digest} is not in LicenseIntegrity.ALLOWED_SIGNING_CERT_SHA256_HEX'
+        )
+
+
 def check_source() -> None:
     source = gradle_text()
     if f'"{APP_ID}"' not in source and f"'{APP_ID}'" not in source:
@@ -54,6 +106,7 @@ def check_source() -> None:
         raise ValueError(
             f'versionName {name} changed from {LAST_PUBLISHED_NAME}, so versionCode must exceed {LAST_PUBLISHED_CODE}'
         )
+    check_signing_pin()
 
 
 def find_aapt() -> str | None:
@@ -113,7 +166,11 @@ def main() -> None:
     if args.apk_dir:
         check_apks(args.apk_dir)
     name, code = version()
-    print(f'Release contract passed: {APK_PREFIX}{name}.apk, applicationId {APP_ID}, versionCode {code}')
+    pins = ','.join(allowed_signing_pins())
+    print(
+        f'Release contract passed: {APK_PREFIX}{name}.apk, applicationId {APP_ID}, '
+        f'versionCode {code}, signingPins={pins}'
+    )
 
 
 if __name__ == '__main__':

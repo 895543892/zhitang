@@ -595,7 +595,7 @@ static public long getSensorStartTime(String sensorId, long nativeStartTime, int
 @Keep
 static public boolean maybeUploadIobDeviceStatus(String httpurl,String secret) {
     try {
-        if(!tk.glucodata.license.FeatureGate.isEntitled())
+        if(!tk.glucodata.license.FeatureGate.allowNightscoutUpload())
             return true;
         if(!getUploadIob() || !JournalEnabled.isOn(Applic.getContext()))
             return true;

@@ -845,18 +845,15 @@ internal fun AdaptiveNavigationLabel(text: String, fontSize: TextUnit) {
 fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
     PackageMigrationNotice()
     val licenseContext = LocalContext.current
-    val licenseStatus by tk.glucodata.license.LicenseManager.status.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         while (true) {
             tk.glucodata.license.LicenseManager.refresh(licenseContext)
             kotlinx.coroutines.delay(20_000)
         }
     }
-    if (!licenseStatus.entitled) {
-        LicenseLockScreen()
-    } else {
-        MainAppContent(themeMode = themeMode, onThemeChanged = onThemeChanged)
-    }
+    // Readings and alarms stay available without a license; FeatureGate only
+    // locks paid extras (Nightscout upload, floating window, advanced sharing).
+    MainAppContent(themeMode = themeMode, onThemeChanged = onThemeChanged)
 }
 
 @Composable

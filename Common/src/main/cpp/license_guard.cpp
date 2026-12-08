@@ -20,9 +20,13 @@ constexpr uint8_t kSecretXor[64] = {
     0xE4, 0x7B, 0xFD, 0x28, 0x13, 0x91, 0x39, 0x5C, 0xB5, 0x07, 0xF4, 0x4D, 0x11, 0xDC, 0x0D, 0xF2,
 };
 
-constexpr uint8_t kPinXor[32] = {
-    0x91, 0x73, 0x3B, 0x7A, 0xAD, 0x77, 0x46, 0xB8, 0x2A, 0xB4, 0xD2, 0xD6, 0xA1, 0x2A, 0x40, 0x68,
-    0x9F, 0xB7, 0xF3, 0xC5, 0x4C, 0x40, 0x06, 0x02, 0xB2, 0x98, 0x8D, 0x2B, 0xED, 0x58, 0x33, 0x1C,
+// XOR-encoded SHA-256 pins (same material as LicenseIntegrity.ALLOWED_SIGNING_CERT_SHA256_HEX).
+// Append another row before shipping a re-signed APK so old installs keep working.
+constexpr uint8_t kPinXorTable[][32] = {
+    {
+        0x91, 0x73, 0x3B, 0x7A, 0xAD, 0x77, 0x46, 0xB8, 0x2A, 0xB4, 0xD2, 0xD6, 0xA1, 0x2A, 0x40, 0x68,
+        0x9F, 0xB7, 0xF3, 0xC5, 0x4C, 0x40, 0x06, 0x02, 0xB2, 0x98, 0x8D, 0x2B, 0xED, 0x58, 0x33, 0x1C,
+    },
 };
 
 void xorDecode(const uint8_t *in, size_t n, uint8_t *out) {
@@ -265,12 +269,15 @@ jboolean apkIntact(JNIEnv *env, jclass, jobject context) {
     auto cert = (jbyteArray)env->CallObjectMethod(sig0, toBytes);
     uint8_t digest[32];
     if (!sha256JavaBytes(env, cert, digest)) return JNI_FALSE;
-    uint8_t pin[32];
-    xorDecode(kPinXor, 32, pin);
-    uint8_t diff = 0;
-    for (int i = 0; i < 32; ++i) diff |= static_cast<uint8_t>(digest[i] ^ pin[i]);
-    memset(pin, 0, sizeof(pin));
-    return diff == 0 ? JNI_TRUE : JNI_FALSE;
+    for (size_t p = 0; p < sizeof(kPinXorTable) / sizeof(kPinXorTable[0]); ++p) {
+        uint8_t pin[32];
+        xorDecode(kPinXorTable[p], 32, pin);
+        uint8_t diff = 0;
+        for (int i = 0; i < 32; ++i) diff |= static_cast<uint8_t>(digest[i] ^ pin[i]);
+        memset(pin, 0, sizeof(pin));
+        if (diff == 0) return JNI_TRUE;
+    }
+    return JNI_FALSE;
 }
 
 jboolean runtimeHostile(JNIEnv *, jclass) {

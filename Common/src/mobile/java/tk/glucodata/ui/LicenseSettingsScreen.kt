@@ -1,7 +1,6 @@
 package tk.glucodata.ui
 
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,10 +45,9 @@ import tk.glucodata.ui.theme.paperButtonShapes
 import java.text.DateFormat
 import java.util.Date
 
-/** Full-app lock: only activation is available until a valid license is present. */
+/** Standalone activation surface (kept for deep links / settings-style entry). */
 @Composable
 fun LicenseLockScreen() {
-    BackHandler(enabled = true) { /* stay on gate */ }
     LicenseActivationScaffold(allowNavigateBack = false)
 }
 

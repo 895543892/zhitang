@@ -1,7 +1,7 @@
 /* 
 Origin: https://github.com/nth-eye/qr 
 
-Modification: template <int V> changed to constructor argument by Jaap Korthals Altes
+Modification: template <int V> changed to constructor argument.
 */
 
 /*
