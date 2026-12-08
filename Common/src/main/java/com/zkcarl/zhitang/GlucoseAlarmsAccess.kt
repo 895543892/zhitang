@@ -8,8 +8,8 @@ import android.app.Application
  * This pair is not a call seam, it is a held reference, and that shapes it. Shared code
  * never called `GlucoseAlarms`; it held one, in a public static typed as the concrete class,
  * and read it from `LossOfSensorAlarm`, `Settings`, `SensorBluetooth` and
- * `AlertRuntimeManager` in `src/main`, from `PhotoScan` in both `src/mobileSi` and
- * `src/wearSi`, and from `SibionicsSetupWizard` on the phone. Both construction sites were
+ * `AlertRuntimeManager` in `src/main`, from `PhotoScan` in both `src/mobile` and
+ * `src/wear`, and from `SibionicsSetupWizard` on the phone. Both construction sites were
  * in shared code too.
  *
  * So the field is typed to [GlucoseAlarmHandler] (below), which [SuperGlucoseAlarms] in

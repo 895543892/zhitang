@@ -68,7 +68,7 @@ class MainSensorOwnership(
     override fun hashCode(): Int = 31 * sealedOwners.hashCode() + hasRecordedOwnership.hashCode()
 
     companion object {
-        const val MINUTE_MS = 60_000L
+        const val MINUTE_MS = ChartTime.MINUTE_MS
 
         /**
          * How long a presented minute stays revisable before it is history,
@@ -84,7 +84,7 @@ class MainSensorOwnership(
         const val DEFAULT_SEAL_GRACE_MS = 3L * 60L * 60L * 1000L
 
         /** The minute a timestamp belongs to. */
-        fun minuteOf(timestampMs: Long): Long = (timestampMs / MINUTE_MS) * MINUTE_MS
+        fun minuteOf(timestampMs: Long): Long = ChartTime.minuteOf(timestampMs)
 
         /** Nothing recorded: no opinion anywhere. */
         val NONE = MainSensorOwnership(emptyMap(), 0L)

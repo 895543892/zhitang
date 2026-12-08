@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'Common/src/dex/java/com/zkcarl/zhitang/DexGattCallback.java').read_text()
+source = (root / 'Common/src/main/java/com/zkcarl/zhitang/DexGattCallback.java').read_text()
 roster_source = (root / 'Common/src/main/java/com/zkcarl/zhitang/SensorBluetooth.java').read_text()
 slot_source = (root / 'Common/src/main/java/com/zkcarl/zhitang/DexcomBluetoothSlot.java').read_text()
 # The real slot store, compiled against the fake preferences below.

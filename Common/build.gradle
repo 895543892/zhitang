@@ -31,10 +31,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1035
+    appVersionCode = 1036
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2'
+    appVersionName = '1.2.1'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -375,29 +375,12 @@ android {
     }
 
     sourceSets {
-        // src/dex and src/libre3 used to be flavour source sets. Those flavours are
-        // gone (everything is built in), so their sources belong to main now.
-        // src/libre3/jniLibs is deliberately NOT listed: every .so in it is already
-        // in src/main/jniLibs, byte for byte. Source-set layering used to hide that.
-        main {
-            java.srcDirs += ['src/dex/java', 'src/libre3/java']
-        }
-        // These used to hang off the mobileGoogle/wearGoogle flavour combinations.
-        // Note `+=`: src/mobile/java and src/mobile/res are the flavour's own
-        // defaults and must not be replaced. src/mobileSi/AndroidManifest.xml has
-        // been merged into src/mobile/AndroidManifest.xml, since one source set
-        // gets one manifest.
-        mobile {
-            java.srcDirs += ['src/mobileSi/java', 'src/mobileSiGoogle/java']
-            res.srcDirs += ['src/mobileSi/res']
-        }
-        wear {
-            java.srcDirs += ['src/wearSi/java']
-            jniLibs.srcDirs += ['src/wearSi/jniLibs']
-        }
-        // The exported Room schemas are read by MigrationTestHelper through the
-        // variant's assets (plan task H3). Debug only: release never needs them,
-        // and unit tests run against debug.
+        // Historical flavour dirs now live in the default trees: dex and libre3
+        // under src/main, mobileSi and mobileSiGoogle under src/mobile, wearSi
+        // under src/wear. mobile and wear remain product flavors. The exported
+        // Room schemas are read by MigrationTestHelper through the variant's
+        // assets (plan task H3). Debug only: release never needs them, and unit
+        // tests run against debug.
         debug {
             assets.srcDirs += files("$projectDir/schemas")
         }
@@ -441,6 +424,10 @@ ksp {
 }
 
 dependencies {
+    api project(':core')
+    api project(':drivers')
+    api project(':ui')
+
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 
     // Compose (versions come from the BOM unless pinned deliberately)
@@ -489,8 +476,8 @@ dependencies {
     mobileImplementation "androidx.room:room-ktx:$room_version"
     ksp "androidx.room:room-compiler:$room_version"
 
-    // Scanning (QR / barcode). Used by src/mobileSi + the src/mobileSiGoogle
-    // ZXing shim.
+    // Scanning (QR / barcode). Used by the phone sources in src/mobile,
+    // including the ZXing shim.
     def cameraXVersion = "1.6.1"
     mobileImplementation 'com.google.zxing:core:3.5.4'
     mobileImplementation 'com.journeyapps:zxing-android-embedded:4.3.0'

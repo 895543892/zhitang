@@ -130,7 +130,7 @@ int main() {
 
 
 def gatt(directory):
-    air = (ROOT / 'Common/src/dex/java/com/zkcarl/zhitang/AirGattCallback.java').read_text()
+    air = (ROOT / 'Common/src/main/java/com/zkcarl/zhitang/AirGattCallback.java').read_text()
     base = (ROOT / 'Common/src/main/java/com/zkcarl/zhitang/SuperGattCallback.java').read_text()
     base_methods = '\n'.join(method(base, signature) for signature in [
         'protected final synchronized boolean acceptConnectionAttemptCallback(',

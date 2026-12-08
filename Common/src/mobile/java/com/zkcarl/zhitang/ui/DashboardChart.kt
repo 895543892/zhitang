@@ -6,6 +6,11 @@ import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
 import com.zkcarl.zhitang.ui.util.toSharedGlucosePoint
+import com.zkcarl.zhitang.chart.coerceChartYToDrawableRange
+import com.zkcarl.zhitang.chart.firstIndexAfter
+import com.zkcarl.zhitang.chart.firstIndexAtOrAfter
+import com.zkcarl.zhitang.chart.previewCenterTimeContainingViewport
+import com.zkcarl.zhitang.chart.previewCenterTimeForWindowEnd
 import androidx.compose.material3.ButtonDefaults
 import android.annotation.SuppressLint
 import android.content.Context
@@ -206,7 +211,8 @@ import com.zkcarl.zhitang.ui.symbols.Symbols
 private const val PREVIEW_WINDOW_MODE_EXPANDED_ONLY = 0
 private const val PREVIEW_WINDOW_MODE_ALWAYS = 1
 private const val PREVIEW_WINDOW_MODE_NEVER = 2
-private const val PREVIEW_WINDOW_DURATION_MS = 24L * 60L * 60L * 1000L
+private const val PREVIEW_WINDOW_DURATION_MS =
+    com.zkcarl.zhitang.chart.DashboardChartViewport.PREVIEW_WINDOW_DURATION_MS
 private const val ACTIVE_INSULIN_MAX_WIDTH_FRACTION = 0.46f
 private const val ACTIVE_INSULIN_EXPANDED_MAX_WIDTH_FRACTION = 0.58f
 private val PreviewWindowHeight = 58.dp
@@ -419,72 +425,6 @@ private fun primaryTracePalette(
         high = tinted(bandPalette.high),
         veryHigh = tinted(bandPalette.veryHigh),
     )
-}
-
-internal fun coerceChartYToDrawableRange(
-    value: Float,
-    chartHeight: Float,
-    edgeInset: Float
-): Float {
-    val safeHeight = if (chartHeight.isFinite() && chartHeight > 0f) chartHeight else 0f
-    val safeInset = if (edgeInset.isFinite() && edgeInset > 0f) edgeInset else 0f
-    if (!value.isFinite()) return safeHeight / 2f
-
-    val minY = safeInset
-    val maxY = safeHeight - safeInset
-    return if (maxY >= minY) {
-        value.coerceIn(minY, maxY)
-    } else {
-        value.coerceIn(0f, safeHeight)
-    }
-}
-
-/** First index whose timestamp is at or after [timestamp]; the points ascend in time. */
-internal fun List<com.zkcarl.zhitang.chart.ChartPointModel>.firstIndexAtOrAfter(timestamp: Long): Int {
-    var low = 0
-    var high = size
-    while (low < high) {
-        val mid = (low + high) ushr 1
-        if (this[mid].timestamp < timestamp) low = mid + 1 else high = mid
-    }
-    return low
-}
-
-/** First index whose timestamp is after [timestamp]; the points ascend in time. */
-internal fun List<com.zkcarl.zhitang.chart.ChartPointModel>.firstIndexAfter(timestamp: Long): Int {
-    var low = 0
-    var high = size
-    while (low < high) {
-        val mid = (low + high) ushr 1
-        if (this[mid].timestamp <= timestamp) low = mid + 1 else high = mid
-    }
-    return low
-}
-
-internal fun previewCenterTimeForWindowEnd(windowEndTime: Long): Long {
-    return windowEndTime - PREVIEW_WINDOW_DURATION_MS / 2L
-}
-
-internal fun previewCenterTimeContainingViewport(
-    previewCenterTime: Long,
-    viewportCenterTime: Long,
-    visibleDuration: Long
-): Long {
-    if (visibleDuration >= PREVIEW_WINDOW_DURATION_MS) {
-        return viewportCenterTime
-    }
-
-    val previewHalfDuration = PREVIEW_WINDOW_DURATION_MS / 2L
-    val previewStart = previewCenterTime - previewHalfDuration
-    val previewEnd = previewCenterTime + previewHalfDuration
-    val viewportStart = viewportCenterTime - visibleDuration / 2L
-    val viewportEnd = viewportCenterTime + visibleDuration / 2L
-
-    return when {
-        viewportStart < previewStart -> viewportStart + previewHalfDuration
-        viewportEnd > previewEnd -> viewportEnd - previewHalfDuration
-        else -> previewCenterTime
-    }
 }
 
 private fun buildSmoothedChartData(
