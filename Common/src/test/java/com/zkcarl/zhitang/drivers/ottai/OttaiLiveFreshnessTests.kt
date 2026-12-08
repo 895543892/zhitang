@@ -70,6 +70,14 @@ class OttaiLiveFreshnessTests {
     }
 
     @Test
+    fun phoneSyncLiveRepairDetectsFrozenBufferLag() {
+        val sampleMs = 1_782_823_440_000L
+        assertTrue(OttaiBleManager.needsPhoneSyncLiveRepair(sampleMs + 690_000L, sampleMs))
+        assertFalse(OttaiBleManager.needsPhoneSyncLiveRepair(sampleMs + 60_000L, sampleMs))
+        assertFalse(OttaiBleManager.needsPhoneSyncLiveRepair(0L, sampleMs))
+    }
+
+    @Test
     fun rejectsMissingTimestamps() {
         assertFalse(OttaiBleManager.isFreshLiveSample(0L, 1_782_823_440_000L))
         assertFalse(OttaiBleManager.isFreshLiveSample(1_782_823_566_000L, 0L))

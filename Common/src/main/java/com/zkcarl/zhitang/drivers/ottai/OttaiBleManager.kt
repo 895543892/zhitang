@@ -568,6 +568,10 @@ class OttaiBleManager(
             return newestSampleMs - newestDataNo.toLong() * RECORD_INTERVAL_MS
         }
 
+        /** True when an anchored live sample is too old to be the sensor's "current" reading. */
+        internal fun needsPhoneSyncLiveRepair(receivedAtMs: Long, sampleMs: Long): Boolean =
+            receivedAtMs > 0L && sampleMs > 0L && !isFreshLiveSample(receivedAtMs, sampleMs)
+
         internal fun missingRanges(
             present: BooleanArray,
             coalesceGap: Int = HISTORY_GAP_COALESCE_RECORDS,
@@ -950,7 +954,13 @@ class OttaiBleManager(
     private enum class AuthStep { NONE, READ_DEVICE_TIME, READ_DEVICE_PARAM, READ_DEVICE_SIGN, WRITE_APP_PARAM, WRITE_APP_SIGN, DONE }
     private enum class ActStep { NONE, RTC, MAX_ACTIVE, DESTRUCTION, COMMAND, DONE }
     private data class EmittedReading(
+        /** Authoritative sample time for Room / native / charts. */
         val sampleMs: Long,
+        /**
+         * Wall clock used for the home/notify "current" surface. Equals [sampleMs] normally;
+         * under ignore-expiry may be the BLE poll time so a held last buffer stays visible.
+         */
+        val displayTimeMs: Long,
         val mgdl: Float,
         val displayValue: Float,
         val publishCurrent: Boolean,
@@ -1291,6 +1301,8 @@ class OttaiBleManager(
     @Volatile private var pendingServiceDiscoveryGatt: BluetoothGatt? = null
 
     @Volatile private var lastGlucoseAtMs = 0L
+    /** Last successful live decode wall time; ages the snapshot under ignore-expiry. */
+    @Volatile private var lastGlucoseReceivedAtMs = 0L
     @Volatile private var lastGlucoseMmol = Float.NaN
     @Volatile private var lastGlucoseMgdl = 0f
     @Volatile private var lastRawCurrent = Float.NaN
@@ -1469,7 +1481,7 @@ class OttaiBleManager(
     /**
      * Date post-expiry history under the phone/sensor clock-sync assumption when no confirmed
      * activation start is available yet. Prefer a previously accepted sample time for the newest
-     * dataNo so a frozen live buffer is not shifted to wall-clock "now".
+     * dataNo — never invent one from bare wall-clock "now", which would slide the whole archive.
      */
     private fun ensurePhoneSyncedHistoryAnchor(newestDataNo: Int, reason: String) {
         if (newestDataNo < 0) return
@@ -1483,12 +1495,11 @@ class OttaiBleManager(
             )
             return
         }
-        val acceptedHintMs = synchronized(acceptedLiveSampleTimes) {
+        val hintMs = synchronized(acceptedLiveSampleTimes) {
             acceptedLiveSampleTimes[newestDataNo]
         }?.takeIf { it > 0L }
-        val hintMs = acceptedHintMs ?: System.currentTimeMillis()
-        val startMs = phoneSyncedStreamStartMs(newestDataNo, hintMs)
-        if (startMs <= 0L) {
+            ?: lastGlucoseAtMs.takeIf { it > 0L }
+        if (hintMs == null || phoneSyncedStreamStartMs(newestDataNo, hintMs) <= 0L) {
             Log.w(TAG, "ended history left undated — no phone-sync start for dataNo=$newestDataNo")
             return
         }
@@ -1496,7 +1507,7 @@ class OttaiBleManager(
             newestDataNo,
             hintMs,
             "$reason-phone-sync",
-            reliable = acceptedHintMs != null,
+            reliable = true,
             receivedAtMs = hintMs,
         )
     }
@@ -3655,10 +3666,30 @@ class OttaiBleManager(
         }
         repairAheadLastDataNoIfNeeded(r.record.dataNo, live)
         val advancesDataNo = r.record.dataNo > lastDataNo
+        val ignoreExpiryLive = live && commandStatus >= 4 && keepReadingPastExpiry()
+        val hadLiveLock = live && synchronized(acceptedLiveSampleTimes) {
+            acceptedLiveSampleTimes.containsKey(r.record.dataNo)
+        }
         var sampleMs = resolveSampleTimeMs(r, live, receivedAtMs)
         if (sampleMs <= 0L) {
             Log.w(TAG, "no active-time anchor — skipping emit dataNo=${r.record.dataNo}")
             return null
+        }
+        // Ignore-expiry treats the sensor like a normal stream. When the anchored clock makes a
+        // "current" live frame look ancient (typical frozen post-end buffer), rebuild that
+        // dataNo's time from phone arrival once before locking — never rewrite Room with poll now.
+        if (ignoreExpiryLive && !hadLiveLock && needsPhoneSyncLiveRepair(receivedAtMs, sampleMs)) {
+            Log.i(
+                TAG,
+                "phone-sync repair live dataNo=${r.record.dataNo} lag=${(receivedAtMs - sampleMs) / 1000L}s",
+            )
+            sampleMs = seedStreamTimeAnchor(
+                r.record.dataNo,
+                receivedAtMs,
+                "ignore-expiry-phone-sync",
+                reliable = true,
+                receivedAtMs,
+            )
         }
         // Post-activation settling. The sensor streams from dataNo 0 but the electrode has not
         // equilibrated, so these records are decoded and logged and then dropped — they must not
@@ -3694,13 +3725,6 @@ class OttaiBleManager(
             }
         }
         val freshLiveSample = live && isFreshLiveSample(receivedAtMs, sampleMs)
-        // After official end (cmd≥4) the transmitter often freezes on the last dataNo: the
-        // ciphertext stops changing and lag grows past the freshness window. With ignore-expiry
-        // we still want that last buffer on the home/current surfaces, not a blank hero.
-        val retainExpiredLive = live &&
-            commandStatus >= 4 &&
-            keepReadingPastExpiry() &&
-            r.record.dataNo >= lastDataNo.coerceAtLeast(0)
         val currentDecision = currentReadingState.accept(
             live = live,
             receivedAtMs = receivedAtMs,
@@ -3715,12 +3739,11 @@ class OttaiBleManager(
                 lastRawCurrent = r.record.rawCurrent.toFloat()
             },
         )
-        // Frozen post-expiry buffers keep the authentic sampleMs (lag grows past glucosetimeout).
-        // Re-stamp the published "current" clock to this poll so home/notify stay lit while we
-        // still refuse to persist the rejuvenated time into Room.
-        val displayMs = if (retainExpiredLive && !freshLiveSample) receivedAtMs else sampleMs
-        if (retainExpiredLive && !currentDecision.displayAdvanced) {
-            lastGlucoseAtMs = displayMs
+        if (live) lastGlucoseReceivedAtMs = receivedAtMs
+        // Keep the glucose cache warm under ignore-expiry even when the same dataNo is re-polled
+        // past the freshness window — sampleMs stays authoritative, display freshness uses poll time.
+        if (ignoreExpiryLive && !currentDecision.displayAdvanced) {
+            lastGlucoseAtMs = sampleMs
             lastGlucoseMmol = mmol
             lastGlucoseMgdl = mgdl
             lastRawCurrent = r.record.rawCurrent.toFloat()
@@ -3731,15 +3754,19 @@ class OttaiBleManager(
         // lag = arrival minus sample time: tells a late delivery from a misdated record.
         Log.i(TAG, "BG dataNo=${r.record.dataNo} mmol=%.2f mgdl=%.0f raw=%d T=%.1f lag=%ds".format(
             mmol, mgdl, r.record.rawCurrent, r.record.temperatureC, (receivedAtMs - sampleMs) / 1000L))
+        // History always persists. Live persists on a fresh advance, and once when ignore-expiry
+        // first locks a dataNo (including a phone-sync repair) so the archive matches normal use.
         val shouldPersist = !live ||
-            (freshLiveSample && sampleMs > currentDecision.previousDisplayedHighWaterMs)
-        val publishCurrent = currentDecision.publishCurrent ||
-            (retainExpiredLive && !freshLiveSample)
-        if (publishCurrent && retainExpiredLive && !currentDecision.publishCurrent) {
-            Log.i(TAG, "retain expired live dataNo=${r.record.dataNo} lag=${(receivedAtMs - sampleMs) / 1000L}s")
+            (freshLiveSample && sampleMs > currentDecision.previousDisplayedHighWaterMs) ||
+            (ignoreExpiryLive && !hadLiveLock)
+        val publishCurrent = currentDecision.publishCurrent || ignoreExpiryLive
+        val displayTimeMs = if (ignoreExpiryLive) receivedAtMs else sampleMs
+        if (publishCurrent && ignoreExpiryLive && !currentDecision.publishCurrent) {
+            Log.i(TAG, "ignore-expiry current dataNo=${r.record.dataNo} lag=${(receivedAtMs - sampleMs) / 1000L}s")
         }
         return EmittedReading(
-            sampleMs = displayMs,
+            sampleMs = sampleMs,
+            displayTimeMs = displayTimeMs,
             mgdl = mgdl,
             displayValue = if (Applic.unit == 1) mmol else mgdl,
             publishCurrent = publishCurrent,
@@ -4169,13 +4196,13 @@ class OttaiBleManager(
         val display = CurrentDisplaySource.resolveIncomingReading(
             reading = LiveReadingLanes.stock(reading.displayValue, Float.NaN),
             rate = 0f,
-            targetTimeMillis = reading.sampleMs,
+            targetTimeMillis = reading.displayTimeMs,
             preferredSensorId = id,
             sensorGen = SENSOR_GEN,
             source = "ottai-live",
             preferIncomingSample = true,
         ) ?: return
-        markLocalReadingAccepted(reading.sampleMs)
+        markLocalReadingAccepted(reading.displayTimeMs)
         SuperGattCallback.processExternalCurrentReading(
             id,
             LiveReadingLanes.resolved(display.primaryValue),
@@ -4183,7 +4210,7 @@ class OttaiBleManager(
             display.timeMillis,
             SENSOR_GEN,
         )
-        Log.i(TAG, "current publish sec=${display.timeMillis / 1000L} display=%.2f stockMgdl=%.1f".format(display.primaryValue, reading.mgdl))
+        Log.i(TAG, "current publish sec=${display.timeMillis / 1000L} sampleSec=${reading.sampleMs / 1000L} display=%.2f stockMgdl=%.1f".format(display.primaryValue, reading.mgdl))
     }
 
     private fun resolveSampleTimeMs(
@@ -5375,7 +5402,12 @@ class OttaiBleManager(
 
     override fun getCurrentSnapshot(maxAgeMillis: Long): OttaiCurrentSnapshot? {
         if (lastGlucoseAtMs == 0L) return null
-        if (System.currentTimeMillis() - lastGlucoseAtMs > maxAgeMillis) return null
+        val ageRefMs = if (keepReadingPastExpiry() && lastGlucoseReceivedAtMs > 0L) {
+            lastGlucoseReceivedAtMs
+        } else {
+            lastGlucoseAtMs
+        }
+        if (System.currentTimeMillis() - ageRefMs > maxAgeMillis) return null
         val displayValue = if (Applic.unit == 1) {
             lastGlucoseMmol.takeIf { it.isFinite() && it > 0f } ?: (lastGlucoseMgdl / MGDL_PER_MMOLL)
         } else {
@@ -5491,10 +5523,13 @@ class OttaiBleManager(
         val loss = lossOfSignalText()
         val hasLossStatus = constatstatusstr == "Loss of signal" || constatstatusstr == loss
         if (isConnectionStale()) return loss
-        if (commandStatus >= 4) return appString(
-            R.string.ottai_state_expired,
-            "Expired or ended",
-        )
+        if (commandStatus >= 4) {
+            return if (keepReadingPastExpiry()) {
+                appString(R.string.ottai_state_expired, "Reading past expiry")
+            } else {
+                appString(R.string.ottai_state_expired, "Expired or ended")
+            }
+        }
         if (activationNegotiationActive) {
             if (activationRetryPending && OttaiNfc.isActivationRetryArmed(SerialNumber)) {
                 return appString(

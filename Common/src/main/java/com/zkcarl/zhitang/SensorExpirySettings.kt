@@ -8,9 +8,11 @@ import android.content.Context
  * Default off. Turning it on keeps storing readings after the official wear
  * period and leaves the expired marker in place so the UI can warn.
  *
- * Ottai: when firmware reports command status ≥ 4 (ended), this switch also
- * keeps the live glucose path open. Ended-history Room backfill still runs
- * either way — ignore-expiry must not skip the final archive reconciliation.
+ * Ottai: when firmware reports command status ≥ 4 (ended), this switch keeps
+ * the full live+history pipeline open as if the sensor were still activated —
+ * decode, date, persist, and publish — while the UI may still show an ended
+ * warning. Broken timestamps are repaired from phone/sensor clock sync
+ * (dataNo × 1 minute), not left blank.
  */
 object SensorExpirySettings {
     const val PREF_IGNORE_SENSOR_EXPIRY = "ignore_sensor_expiry"
