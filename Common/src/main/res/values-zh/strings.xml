@@ -1395,7 +1395,7 @@
     <string name="event_log_clear">清空</string>
     <string name="license_title">授权</string>
     <string name="license_gate_title">需要授权</string>
-    <string name="license_gate_desc">未激活授权时应用不可用。请复制设备 ID，获取密钥后在下方激活。</string>
+    <string name="license_gate_desc">Nightscout 上传、浮窗和高级分享需要授权。血糖读数和报警在未授权时仍可用。请复制设备 ID，获取密钥后在下方激活。</string>
     <string name="license_settings_desc">查看设备 ID 并激活</string>
     <string name="license_status_title">状态</string>
     <string name="license_status_open">开放（未强制授权）</string>

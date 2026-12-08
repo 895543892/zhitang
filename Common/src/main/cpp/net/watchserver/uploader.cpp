@@ -196,7 +196,7 @@ static bool licenseAllowsUpload(JNIEnv *env) {
         env->ExceptionClear();
         return true;
         }
-    const jmethodID mid=env->GetStaticMethodID(gate,"isEntitled","()Z");
+    const jmethodID mid=env->GetStaticMethodID(gate,"allowNightscoutUpload","()Z");
     if(!mid) {
         env->ExceptionClear();
         env->DeleteLocalRef(gate);

@@ -1807,7 +1807,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="event_log_clear">Clear</string>
     <string name="license_title">License</string>
     <string name="license_gate_title">License required</string>
-    <string name="license_gate_desc">The app is locked until a license is activated. Copy the device ID, get a key, then activate below.</string>
+    <string name="license_gate_desc">Activate a license for Nightscout upload, floating glucose, and advanced sharing. Glucose readings and alarms stay available without a license. Copy the device ID, get a key, then activate below.</string>
     <string name="license_settings_desc">View device ID and activate</string>
     <string name="license_status_title">Status</string>
     <string name="license_status_open">Open (enforcement off)</string>

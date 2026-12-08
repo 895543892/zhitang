@@ -1,8 +1,8 @@
 package tk.glucodata.license
 
 /**
- * Commercial feature gate. The whole app requires a valid offline license;
- * MainApp shows [tk.glucodata.ui.LicenseLockScreen] when not entitled.
+ * Paid-feature gate only. Glucose readings, threshold alarms, and the
+ * full-screen [tk.glucodata.ui.AlarmActivity] stay available without a license.
  */
 object FeatureGate {
     @JvmStatic
@@ -10,6 +10,9 @@ object FeatureGate {
 
     @JvmStatic
     fun allowNightscoutUpload(): Boolean = isEntitled()
+
+    @JvmStatic
+    fun allowFloatingGlucose(): Boolean = isEntitled()
 
     @JvmStatic
     fun allowAdvancedSharing(): Boolean = isEntitled()

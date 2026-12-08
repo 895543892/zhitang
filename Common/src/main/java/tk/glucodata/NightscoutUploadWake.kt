@@ -69,7 +69,7 @@ object NightscoutUploadWake {
 
     @JvmStatic
     fun afterLiveNativeWrite(source: String, timestampMillis: Long) {
-        if (!tk.glucodata.license.FeatureGate.isEntitled()) return
+        if (!tk.glucodata.license.FeatureGate.allowNightscoutUpload()) return
         if (timestampMillis <= 0L || !Natives.getuseuploader()) return
         runCatching {
             Natives.wakeNightscoutForLiveReading(source, timestampMillis)

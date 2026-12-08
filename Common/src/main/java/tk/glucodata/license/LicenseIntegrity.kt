@@ -4,12 +4,24 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Debug
+import android.os.SystemClock
 import tk.glucodata.BuildConfig
 import java.security.MessageDigest
 
 internal object LicenseIntegrity {
-    private const val CLOCK_GRACE_MS = 5 * 60 * 1000L
+    /** Wall-clock rollback tolerance (travel / timezone / manual adjust). */
+    private const val CLOCK_GRACE_MS = 24L * 60L * 60L * 1000L
     private const val KEY_LAST_SEEN = "last_seen_ms"
+    private const val KEY_LAST_ELAPSED = "last_elapsed_realtime_ms"
+
+    /**
+     * SHA-256 digests of allowed APK signing certificates (uppercase hex).
+     * Certificate rotation: append the new cert here before shipping a re-signed build.
+     * Kept in sync with Common/everyone.keystore via scripts/dist/release-contract.py.
+     */
+    val ALLOWED_SIGNING_CERT_SHA256_HEX: List<String> = listOf(
+        "364FAA248FA32DA0DAFE11AB889415E9388B629B6E946D1A42D24E56C4E6669D",
+    )
 
     fun releaseHardening(): Boolean = BuildConfig.isReleaseID != 0
 
@@ -23,13 +35,33 @@ internal object LicenseIntegrity {
         return true
     }
 
+    /**
+     * Uptime ([SystemClock.elapsedRealtime]) is the primary progression signal.
+     * Wall clock is only a coarse check with [CLOCK_GRACE_MS] so timezone travel
+     * does not lock paid features. A true multi-day rollback still fails here;
+     * that only degrades entitlement, never readings or alarms.
+     */
     fun clockOk(context: Context, now: Long): Boolean {
         val prefs = context.applicationContext.getSharedPreferences("zhitang_license", Context.MODE_PRIVATE)
-        val last = prefs.getLong(KEY_LAST_SEEN, 0L)
-        if (last > 0L && now + CLOCK_GRACE_MS < last) return false
-        if (now > last) {
-            prefs.edit().putLong(KEY_LAST_SEEN, now).apply()
+        val lastWall = prefs.getLong(KEY_LAST_SEEN, 0L)
+        val lastElapsed = prefs.getLong(KEY_LAST_ELAPSED, 0L)
+        val elapsed = SystemClock.elapsedRealtime()
+
+        if (lastWall > 0L && now + CLOCK_GRACE_MS < lastWall) {
+            return false
         }
+
+        // Only advance markers while uptime moves forward (or first observation).
+        if (lastElapsed > 0L && elapsed < lastElapsed) {
+            return true
+        }
+
+        val followWall = lastWall == 0L || now >= lastWall || now + CLOCK_GRACE_MS >= lastWall
+        val editor = prefs.edit().putLong(KEY_LAST_ELAPSED, elapsed)
+        if (followWall) {
+            editor.putLong(KEY_LAST_SEEN, now)
+        }
+        editor.apply()
         return true
     }
 
@@ -44,8 +76,7 @@ internal object LicenseIntegrity {
             if (!nativeOk) return false
         }
         val digest = signingSha256(context) ?: return false
-        val expected = expectedPin()
-        return MessageDigest.isEqual(digest, expected)
+        return expectedPins().any { MessageDigest.isEqual(digest, it) }
     }
 
     private fun signingSha256(context: Context): ByteArray? = runCatching {
@@ -63,10 +94,14 @@ internal object LicenseIntegrity {
         MessageDigest.getInstance("SHA-256").digest(first.toByteArray())
     }.getOrNull()
 
-    private fun expectedPin(): ByteArray = byteArrayOf(
-        0x36, 0x4F, 0xAA.toByte(), 0x24, 0x8F.toByte(), 0xA3.toByte(), 0x2D, 0xA0.toByte(),
-        0xDA.toByte(), 0xFE.toByte(), 0x11, 0xAB.toByte(), 0x88.toByte(), 0x94.toByte(), 0x15, 0xE9.toByte(),
-        0x38, 0x8B.toByte(), 0x62, 0x9B.toByte(), 0x6E, 0x94.toByte(), 0x6D, 0x1A,
-        0x42, 0xD2.toByte(), 0x4E, 0x56, 0xC4.toByte(), 0xE6.toByte(), 0x66, 0x9D.toByte(),
-    )
+    private fun expectedPins(): List<ByteArray> =
+        ALLOWED_SIGNING_CERT_SHA256_HEX.map(::hexToBytes)
+
+    private fun hexToBytes(hex: String): ByteArray {
+        val clean = hex.trim().replace(":", "").uppercase()
+        require(clean.length % 2 == 0) { "pin hex length" }
+        return ByteArray(clean.length / 2) { i ->
+            clean.substring(i * 2, i * 2 + 2).toInt(16).toByte()
+        }
+    }
 }

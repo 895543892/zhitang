@@ -37,10 +37,7 @@ class AlarmActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (!tk.glucodata.license.FeatureGate.isEntitled()) {
-            finish()
-            return
-        }
+        // Full-screen glucose alarms stay available without a commercial license.
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         turnScreenOnAndKeyguard()

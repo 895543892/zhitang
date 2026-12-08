@@ -105,7 +105,7 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
 
     override fun onCreate() {
         super.onCreate()
-        if (!tk.glucodata.license.FeatureGate.isEntitled()) {
+        if (!tk.glucodata.license.FeatureGate.allowFloatingGlucose()) {
             // Must promote before stopSelf when started via startForegroundService.
             startForeground(81431, createForegroundNotification())
             stopSelf()
@@ -162,7 +162,7 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!tk.glucodata.license.FeatureGate.isEntitled()) {
+        if (!tk.glucodata.license.FeatureGate.allowFloatingGlucose()) {
             startForeground(81431, createForegroundNotification())
             stopSelf()
             return START_NOT_STICKY
