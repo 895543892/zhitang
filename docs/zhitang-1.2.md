@@ -84,7 +84,7 @@
 
 ### 主线 G — 新功能（六格不动）
 
-- **G1 告警安静时段**：**已有** [`QuietWindow`](../Common/src/main/java/tk/glucodata/alerts/QuietWindow.kt)（电影 / 夜间窗 + 低血糖破窗）。1.2 只做中文文案扫尾与设置入口可见性，不重做机制
+- **G1 告警安静时段**：**已有** [`QuietWindow`](../Common/src/main/java/com/zkcarl/zhitang/alerts/QuietWindow.kt)（电影 / 夜间窗 + 低血糖破窗）。1.2 只做中文文案扫尾与设置入口可见性，不重做机制
 - **G2 传感器到期提醒**：只在传感器域 + 可选本地通知；不进血糖格
 - **G3 校准过期轻提示**：默认开、可关；不弹系统轰炸
 - **G4 当前状态卡**：一键竖图（数字 + 箭头 + 相对时间 + 免责）发微信

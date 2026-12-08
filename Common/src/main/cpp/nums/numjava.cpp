@@ -101,7 +101,7 @@ extern "C" JNIEXPORT jobject JNICALL fromjava(getNumitem)(JNIEnv *env, jclass th
         if(!numdata->valid(&num))
                 return nullptr;
 //	LOGGER("getNumitem(%p,%d)={%ld,%f,%d}\n",numdata,pos,num.time,num.value,num.type);
-	static jclass  item=(jclass) env->NewGlobalRef(env->FindClass("tk/glucodata/nums/item"));
+	static jclass  item=(jclass) env->NewGlobalRef(env->FindClass("com/zkcarl/zhitang/nums/item"));
   	static jmethodID iconstruct = env->GetMethodID(item,"<init>","(JIFI)V");
 	const jlong tim= num.time;
 	return env->NewObject(item,iconstruct,tim,num.mealptr,num.value,num.type);

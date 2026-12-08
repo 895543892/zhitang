@@ -1,6 +1,6 @@
 package ist.com.sdk
 
-import tk.glucodata.drivers.anytime.AnytimeConstants
+import com.zkcarl.zhitang.drivers.anytime.AnytimeConstants
 
 enum class EDevice(
     private val nameStart: String,

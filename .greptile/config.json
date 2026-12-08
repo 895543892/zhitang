@@ -11,7 +11,7 @@
       "id": "calibrate-exactly-once",
       "rule": "A glucose value is calibrated exactly once. The BLE path can hand on a value it already calibrated: LiveReadingLanes.stock lanes are before this app's calibration and get calibrated once downstream, a LiveReadingLanes.resolved value is final. Both are in display units. Flag a changed path that calibrates a value that may already be calibrated, or that feeds an uncalibrated or raw lane to alerts, notifications, widgets or exchange outputs where siblings use the calibrated value. This caused false HIGH alarms in #431 and false LOW alarms on raw-primary AiDEX.",
       "scope": [
-        "Common/src/**/java/tk/glucodata/**"
+        "Common/src/**/java/com/zkcarl/zhitang/**"
       ],
       "severity": "high"
     },
@@ -19,7 +19,7 @@
       "id": "units-and-clocks",
       "rule": "Check units and clocks at each boundary the change touches, against the callee's actual contract rather than the variable name. Glucose moves between mg/dL and the user's display unit (mg/dL or mmol/L); ExchangeGlucosePayload carries both (primaryDisplayValue and primaryMgdl). Time is mixed seconds and milliseconds (SuperGattCallback.emitExchangeOutputs takes both `tim` in seconds and `timmsec` in milliseconds), and sensor counters are often minutes since sensor start. Flag a conversion applied twice or skipped, a threshold compared in the wrong unit, seconds passed where milliseconds are expected or the reverse, and a sensor clock mixed with the phone clock.",
       "scope": [
-        "Common/src/**/java/tk/glucodata/**",
+        "Common/src/**/java/com/zkcarl/zhitang/**",
         "Common/src/main/cpp/**"
       ],
       "severity": "high"
@@ -33,7 +33,7 @@
       "id": "driver-history-progress",
       "rule": "In driver history, replay and reconnect code, a stored record cursor or index must not move backwards over data already stored, a replay or reconnect must terminate (what ends the loop on the second pass with the same address, cursor or sensor id?), and a record must not be written under the wrong sensor or a shifted timestamp. Replay may legitimately revisit older data; the defect is lost, duplicated or corrupted records, or no forward progress.",
       "scope": [
-        "Common/src/main/java/tk/glucodata/drivers/**",
+        "Common/src/main/java/com/zkcarl/zhitang/drivers/**",
         "Common/src/main/cpp/**"
       ],
       "severity": "high"
@@ -42,9 +42,9 @@
       "id": "ble-lifecycle",
       "rule": "BLE scan, connect, bond and retry paths must be bounded by a deadline or backoff, must stop retrying an address that turned out to be the wrong device (a missing expected service or characteristic is a rejection, not a reason to reconnect), and must close GATT handles on every disconnect and error path. A late callback from a timed-out or replaced GATT operation must not complete, clear or advance a newer operation. GATT callbacks must not block, and state they share with other threads needs a consistent lock.",
       "scope": [
-        "Common/src/main/java/tk/glucodata/drivers/**",
-        "Common/src/**/java/tk/glucodata/*Gatt*",
-        "Common/src/main/java/tk/glucodata/SensorBluetooth.java"
+        "Common/src/main/java/com/zkcarl/zhitang/drivers/**",
+        "Common/src/**/java/com/zkcarl/zhitang/*Gatt*",
+        "Common/src/main/java/com/zkcarl/zhitang/SensorBluetooth.java"
       ],
       "severity": "medium"
     },
@@ -52,15 +52,15 @@
       "id": "exchange-output-contract",
       "rule": "Feeds sent from SuperGattCallback.emitExchangeOutputs (Juggluco, outbound API, xDrip/xInfuus loop feed, WearInt, Gadgetbridge) are each gated by their own destination in ExchangeOutputPolicy and send fields of one ExchangeGlucosePayload. A new or changed feed on that path must not reuse another destination's gate, must not recompute or recalibrate the payload value, and must not invent fields it has no data for. Broadcasts of glucose go to explicit packages via setPackage, as every existing sender does, never as an implicit broadcast. Feeds outside this path, such as Nightscout upload, have their own contracts; do not require them to use this one.",
       "scope": [
-        "Common/src/**/java/tk/glucodata/Exchange*",
-        "Common/src/**/java/tk/glucodata/Send*.java",
-        "Common/src/**/java/tk/glucodata/XInfuus.java",
-        "Common/src/**/java/tk/glucodata/JugglucoSend.java",
-        "Common/src/**/java/tk/glucodata/OutboundApi*",
-        "Common/src/**/java/tk/glucodata/SuperGattCallback.java",
-        "Common/src/**/java/tk/glucodata/WearInt*",
-        "Common/src/**/java/tk/glucodata/Gadgetbridge*",
-        "Common/src/**/java/tk/glucodata/watchdrip.java"
+        "Common/src/**/java/com/zkcarl/zhitang/Exchange*",
+        "Common/src/**/java/com/zkcarl/zhitang/Send*.java",
+        "Common/src/**/java/com/zkcarl/zhitang/XInfuus.java",
+        "Common/src/**/java/com/zkcarl/zhitang/JugglucoSend.java",
+        "Common/src/**/java/com/zkcarl/zhitang/OutboundApi*",
+        "Common/src/**/java/com/zkcarl/zhitang/SuperGattCallback.java",
+        "Common/src/**/java/com/zkcarl/zhitang/WearInt*",
+        "Common/src/**/java/com/zkcarl/zhitang/Gadgetbridge*",
+        "Common/src/**/java/com/zkcarl/zhitang/watchdrip.java"
       ],
       "severity": "medium"
     },
@@ -76,9 +76,9 @@
     },
     {
       "id": "jni-boundary",
-      "rule": "A Java native method and its C++ implementation (a Java_tk_glucodata_* export or a RegisterNatives table entry) must agree on class, name, parameter types and return type; a mismatch compiles and fails at the first call. Check changed JNI code for local references leaked in loops, unchecked null jstring/jarray, Java objects kept across calls or threads without a global reference, and callbacks into Java whose method signature no longer matches.",
+      "rule": "A Java native method and its C++ implementation (a Java_com_zkcarl_zhitang_* export or a RegisterNatives table entry) must agree on class, name, parameter types and return type; a mismatch compiles and fails at the first call. Check changed JNI code for local references leaked in loops, unchecked null jstring/jarray, Java objects kept across calls or threads without a global reference, and callbacks into Java whose method signature no longer matches.",
       "scope": [
-        "Common/src/**/java/tk/glucodata/Natives.java",
+        "Common/src/**/java/com/zkcarl/zhitang/Natives.java",
         "Common/src/main/cpp/**"
       ],
       "severity": "high"
@@ -87,7 +87,7 @@
       "id": "room-schema-upgrade",
       "rule": "A change to a Room @Entity, its columns or indices, or the database version needs a Migration from every version users can be on; without one the app crashes on upgrade. fallbackToDestructiveMigration is forbidden (it wipes the user's glucose history; ArchitectureGateTests keeps it at zero uses). A change to a DAO query alone does not need a migration. Flag history database access on the main thread.",
       "scope": [
-        "Common/src/**/java/tk/glucodata/data/**"
+        "Common/src/**/java/com/zkcarl/zhitang/data/**"
       ],
       "severity": "high"
     },
@@ -105,7 +105,7 @@
         "build.gradle",
         "Common/build.gradle",
         "gradle.properties",
-        "Common/src/mobile/java/tk/glucodata/update/**"
+        "Common/src/mobile/java/com/zkcarl/zhitang/update/**"
       ],
       "severity": "high"
     },
@@ -114,7 +114,7 @@
       "rule": "A new or reworded user-visible string in a values/strings.xml must also be added to values-zh for the same source set when that set ships Chinese (main and mobile). Flag a missing zh entry or a copy left in English; do not review translation quality. User-visible text in UI code comes from string resources, not literals.",
       "scope": [
         "Common/src/**/res/values*/strings.xml",
-        "Common/src/mobile/java/tk/glucodata/ui/**",
+        "Common/src/mobile/java/com/zkcarl/zhitang/ui/**",
         "Common/src/wear/java/**"
       ],
       "severity": "low"

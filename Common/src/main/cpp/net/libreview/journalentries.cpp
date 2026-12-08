@@ -1,4 +1,4 @@
-/*      Part of JugglucoNG.                                                          */
+/*      Part of Zhitang.                                                          */
 /*                                                                                   */
 /*      The journal's contribution to the LibreView measurement log.                 */
 /*                                                                                   */
@@ -27,7 +27,7 @@ bool journallookupfailed = false;
 
 std::string pendingfood, pendinginsulin, pendingnotes;
 
-constexpr const char journalclassstr[] = "tk/glucodata/LibreviewJournal";
+constexpr const char journalclassstr[] = "com/zkcarl/zhitang/LibreviewJournal";
 
 bool lookupjournalclass(JNIEnv *env) {
     if (jclass cl = env->FindClass(journalclassstr)) {
@@ -97,7 +97,7 @@ void callvoid(const char *name) {
 } // namespace
 
 //Resolves the class on the thread that loads the library (JNI_OnLoad via initlibreviewjni),
-//like tk/glucodata/Libreview. The uploads run on libreviewthread, a std::thread that getenv()
+//like com/zkcarl/zhitang/Libreview. The uploads run on libreviewthread, a std::thread that getenv()
 //attaches itself; FindClass there searches only the system class loader, never finds an app
 //class, and the lookup above then gave up for the life of the process -- so the journal only
 //reached LibreView when the first upload happened to start from a Java thread.

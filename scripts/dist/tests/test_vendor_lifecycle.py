@@ -52,7 +52,7 @@ class Lifecycle(unittest.TestCase):
                 z.writestr(dist.input_entry(name), content)
 
     def published_rebaseline(self, apk, verify=None, draft=False):
-        data = {'draft': draft, 'published_at': None if draft else '2026-10-04T00:00:00Z', 'assets': [{'browser_download_url': 'https://github.com/ctqvva/JugglucoNG/releases/download/1.2.3-Alpha/JugglucoNG-1.2.3-Alpha.apk'}]}
+        data = {'draft': draft, 'published_at': None if draft else '2026-10-04T00:00:00Z', 'assets': [{'browser_download_url': 'https://github.com/895543892/zhitang/releases/download/1.2.3-Alpha/知糖-1.2.3-Alpha.apk'}]}
         responses = [BytesIO(json.dumps(data).encode()), BytesIO(apk.read_bytes())]
         with patch.object(vendor.urllib.request, 'urlopen', side_effect=responses), patch.object(dist, 'verify_apk', side_effect=verify):
             vendor.rebaseline('1.2.3-Alpha')
@@ -173,7 +173,7 @@ class Lifecycle(unittest.TestCase):
 
         def verify(apk):
             outputs = ['Signer #1 certificate SHA-256 digest: ' + 'a' * 64,
-                       "package: name='tk.glucodata.ng' versionCode='1023' versionName='1.2.3-Alpha-phone'"]
+                       "package: name='com.zkcarl.zhitang.ng' versionCode='1023' versionName='1.2.3-Alpha-phone'"]
             with patch.object(dist, 'sdk_tool', side_effect=lambda n: n), \
                  patch.object(dist.subprocess, 'check_output', side_effect=outputs):
                 dist.verify_apk(apk, 'mobile', 'release', expected_certificate='a' * 64)
@@ -247,7 +247,7 @@ class Lifecycle(unittest.TestCase):
         cert = self.root / 'scripts/dist/production-cert.sha256'
         cert.write_text('a' * 64)
         outputs = ['Signer #1 certificate SHA-256 digest: ' + 'a' * 64,
-                   "package: name='tk.glucodata.ng' versionCode='1023' versionName='1.2.3-Alpha-phone'"]
+                   "package: name='com.zkcarl.zhitang.ng' versionCode='1023' versionName='1.2.3-Alpha-phone'"]
         with patch.object(dist, 'sdk_tool', side_effect=lambda n: n), patch.object(dist.subprocess, 'check_output', side_effect=outputs):
             with self.assertRaisesRegex(ValueError, 'Removed vendor input still packaged'):
                 dist.verify_apk(self.old_apk, 'mobile', 'release')
@@ -289,7 +289,7 @@ class RetiredNativeLibraries(unittest.TestCase):
     def verify(self, flavor, build_type):
         name, code = dist.version()
         code += 1000000 if flavor == 'wear' else 0
-        appid = 'tk.glucodata.ng' + ('.dub' if build_type == 'releasedub' else '')
+        appid = 'com.zkcarl.zhitang.ng' + ('.dub' if build_type == 'releasedub' else '')
         vn = name + ('-wear' if flavor == 'wear' else '-phone') + ('DUB' if build_type == 'releasedub' else '')
         outputs = ['Signer #1 certificate SHA-256 digest: ' + 'a' * 64,
                    f"package: name='{appid}' versionCode='{code}' versionName='{vn}'"]
@@ -356,7 +356,7 @@ class Publication(unittest.TestCase):
         root = Path(tmp.name)
         directory = root / 'build/dist/all'
         directory.mkdir(parents=True)
-        names = ['JugglucoNG-1.2.3-Alpha.apk', 'JugglucoNG-1.2.3-Alpha-dub.apk', 'JugglucoNG-1.2.3-Alpha-wear.apk', 'JugglucoNG-1.2.3-Alpha-wear-dub.apk']
+        names = ['知糖-1.2.3-Alpha.apk', '知糖-1.2.3-Alpha-dub.apk', '知糖-1.2.3-Alpha-wear.apk', '知糖-1.2.3-Alpha-wear-dub.apk']
         for name in names:
             (directory / name).write_bytes(b'validated APK fixture')
         calls = []

@@ -119,7 +119,7 @@ struct updateone {
 
   bool sendNight : 1;
   bool sendLibre : 1;
-  bool sendjugglucoid : 1;
+  bool sendDeviceId : 1;
   uint16_t startSendCalibrate;
   uint8_t NotUsed[14];
   struct changednums nums[2];
@@ -621,7 +621,7 @@ public:
     host.starttime = 0;
     host.starttimeindex = UINT16_MAX;
     host.resetdevices = false;
-    host.sendjugglucoid = false;
+    host.sendDeviceId = false;
 
     host.blueWatch = false;
     host.sendNight = false;

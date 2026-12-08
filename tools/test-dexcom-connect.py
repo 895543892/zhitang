@@ -6,9 +6,9 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'Common/src/dex/java/tk/glucodata/DexGattCallback.java').read_text()
-roster_source = (root / 'Common/src/main/java/tk/glucodata/SensorBluetooth.java').read_text()
-slot_source = (root / 'Common/src/main/java/tk/glucodata/DexcomBluetoothSlot.java').read_text()
+source = (root / 'Common/src/dex/java/com/zkcarl/zhitang/DexGattCallback.java').read_text()
+roster_source = (root / 'Common/src/main/java/com/zkcarl/zhitang/SensorBluetooth.java').read_text()
+slot_source = (root / 'Common/src/main/java/com/zkcarl/zhitang/DexcomBluetoothSlot.java').read_text()
 # The real slot store, compiled against the fake preferences below.
 slot_class = re.sub(r'^(package|import) [^\n]*\n', '', slot_source, flags=re.M)
 slot_class = re.sub(r'\bSharedPreferences\b', 'Prefs', slot_class).replace('public final class', 'final class')
@@ -57,7 +57,7 @@ fields += source[bond_start:source.index(';', bond_start) + 1]
 roster_field = re.search(r'public static final \w+<SuperGattCallback> gattcallbacks = new \w+<>\(\);', roster_source).group()
 roster_methods = method('public static ArrayList<SuperGattCallback> mygatts()', roster_source)
 body = r'''
-package tk.glucodata;
+package com.zkcarl.zhitang;
 import java.util.*;
 import java.util.concurrent.*;
 import java.lang.reflect.Method;
@@ -135,7 +135,7 @@ class BluetoothGatt {static final int GATT_CONNECTION_TIMEOUT=147,GATT_SUCCESS=0
 class BluetoothGattCharacteristic {static final int WRITE_TYPE_DEFAULT=2;void setWriteType(int t){}UUID getUuid(){return UUID.randomUUID();}}
 class BluetoothGattDescriptor {BluetoothGattCharacteristic characteristic;BluetoothGattDescriptor(BluetoothGattCharacteristic c){characteristic=c;}BluetoothGattCharacteristic getCharacteristic(){return characteristic;}byte[] getValue(){return new byte[]{0};}UUID getUuid(){return UUID.randomUUID();}}
 class Build {static class VERSION {static int SDK_INT=36;}static class VERSION_CODES {static int M=23,P=28,TIRAMISU=33;}}
-class android {static class os {static class Build extends tk.glucodata.Build {}}}
+class android {static class os {static class Build extends com.zkcarl.zhitang.Build {}}}
 class CloneSensorRegistry {static boolean clone;static boolean isCloneSensor(String s){return clone;}}
 class SensorOwnershipRuntime {static boolean blocked;static boolean blocksLocalConnection(String s){return blocked;}}
 class Natives {
@@ -582,4 +582,4 @@ with tempfile.TemporaryDirectory(prefix='dexcom-connect-') as directory:
     java = directory / 'DexGattCallback.java'
     java.write_text(body)
     subprocess.run(['javac', '-d', str(directory), str(java)], check=True)
-    subprocess.run(['java', '-cp', str(directory), 'tk.glucodata.DexGattCallback'], check=True)
+    subprocess.run(['java', '-cp', str(directory), 'com.zkcarl.zhitang.DexGattCallback'], check=True)

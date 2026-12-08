@@ -13,10 +13,10 @@ import tempfile
 
 import dist
 
-REPO = 'ctqvva/JugglucoNG'
+REPO = '895543892/zhitang'
 KEEP = 3
 TAG_PATTERN = r'nightly-(\d{4}-\d{2}-\d{2})-([0-9a-f]{12})'
-MARKER_PATTERN = r'<!-- juggluco-nightly:([0-9a-f]{40}) -->'
+MARKER_PATTERN = r'<!-- zhitang-nightly:([0-9a-f]{40}) -->'
 
 
 def api(path):
@@ -58,7 +58,7 @@ def asset_names(tag):
         raise ValueError('Invalid nightly asset tag')
     date.fromisoformat(match[1])
     return {dist.filename(flavor, build_type):
-            f"JugglucoNG-{tag}-{'phone' if flavor == 'mobile' else 'wear'}"
+            f"知糖-{tag}-{'phone' if flavor == 'mobile' else 'wear'}"
             f"{'-dub' if build_type == 'releasedub' else ''}.apk"
             for flavor, build_type in dist.TARGETS['all']}
 
@@ -90,7 +90,7 @@ def source_sha(release):
     if names != expected:
         # Existing published nightlies used version-based names. Keep their
         # provenance/change baseline and retention valid across this migration.
-        primary = [n for n in names if re.fullmatch(r'JugglucoNG-\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?\.apk', n)
+        primary = [n for n in names if re.fullmatch(r'知糖-\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?\.apk', n)
                    and not n.endswith(('-wear.apk', '-dub.apk'))]
         if len(primary) != 1:
             raise ValueError('Published nightly lacks its complete APK set')
@@ -152,7 +152,7 @@ def notes(sha, tag, previous):
     changes = (f'https://github.com/{REPO}/compare/{previous["tag_name"]}...{sha}' if previous
                else f'https://github.com/{REPO}/commit/{sha}')
     changes_label = 'Changes since the previous nightly' if previous else 'Source commit (first nightly)'
-    return f'''<!-- juggluco-nightly:{sha} -->
+    return f'''<!-- zhitang-nightly:{sha} -->
 > **Experimental nightly — for testing only.** Automatically built from merged main changes.
 > May contain untested changes affecting readings, alarms or sensor connectivity.
 > Do not rely on this build for treatment decisions or critical alarms.
@@ -204,7 +204,7 @@ def publish(tag):
     publisher = publication_helper()
     publisher.tracked_source(sha)
     source = publisher.verified_assets()
-    with tempfile.TemporaryDirectory(prefix='juggluco-nightly-notes-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='zhitang-nightly-notes-') as tmp:
         directory = stage_assets(source, Path(tmp) / 'assets', tag)
         body = Path(tmp) / 'notes.md'
         body.write_text(notes(sha, tag, previous))

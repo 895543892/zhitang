@@ -18,7 +18,7 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
-import tk.glucodata.R;
+import com.zkcarl.zhitang.R;
 
 public class AmbilWarnaDialog {
 @FunctionalInterface

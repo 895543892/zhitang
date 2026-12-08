@@ -7,8 +7,8 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-base = (root / 'Common/src/main/java/tk/glucodata/SuperGattCallback.java').read_text()
-libre = (root / 'Common/src/main/java/tk/glucodata/Libre2GattCallback.java').read_text()
+base = (root / 'Common/src/main/java/com/zkcarl/zhitang/SuperGattCallback.java').read_text()
+libre = (root / 'Common/src/main/java/com/zkcarl/zhitang/Libre2GattCallback.java').read_text()
 
 
 def method(source, signature):
@@ -64,7 +64,7 @@ libre_methods = '\n'.join(method(libre, signature) for signature in [
 # Fields and all lifecycle/entry-point methods above come from production sources.
 # Only Android/JNI calls and the glucose/authentication payload handlers are fake.
 java = r'''
-package tk.glucodata;
+package com.zkcarl.zhitang;
 import java.util.*;
 import java.util.concurrent.*;
 import android.bluetooth.BluetoothProfile;
@@ -534,6 +534,6 @@ with tempfile.TemporaryDirectory(prefix='libre2-connect-') as directory:
         'public static final int STATE_CONNECTED=2,STATE_DISCONNECTED=0;}')
     subprocess.run(['javac', '-d', str(directory), str(directory / 'Libre2GattCallback.java'),
                     str(directory / 'BluetoothProfile.java'),
-                    str(root / 'Common/src/main/java/tk/glucodata/GattConnectDeadline.java'),
-                    str(root / 'Common/src/main/java/tk/glucodata/RssiReadQueue.java')], check=True)
-    subprocess.run(['java', '-cp', str(directory), 'tk.glucodata.Libre2GattCallback'], check=True)
+                    str(root / 'Common/src/main/java/com/zkcarl/zhitang/GattConnectDeadline.java'),
+                    str(root / 'Common/src/main/java/com/zkcarl/zhitang/RssiReadQueue.java')], check=True)
+    subprocess.run(['java', '-cp', str(directory), 'com.zkcarl.zhitang.Libre2GattCallback'], check=True)

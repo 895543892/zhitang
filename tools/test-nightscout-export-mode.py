@@ -28,10 +28,10 @@ def main():
         work = Path(directory)
         sources = {
             "androidx/annotation/Keep.java": "package androidx.annotation; public @interface Keep {}",
-            "tk/glucodata/Applic.java": "package tk.glucodata; public class Applic { public static int unit; public static Object app; }",
-            "tk/glucodata/Natives.java": 'package tk.glucodata; public class Natives { public static String lastsensorname() { throw new AssertionError("unexpected current sensor lookup"); } }',
-            "tk/glucodata/SensorIdentity.java": "package tk.glucodata; public class SensorIdentity { public static String resolveAppSensorId(String id) { return id; } }",
-            "tk/glucodata/CurrentDisplaySource.java": """package tk.glucodata;
+            "com/zkcarl/zhitang/Applic.java": "package com.zkcarl.zhitang; public class Applic { public static int unit; public static Object app; }",
+            "com/zkcarl/zhitang/Natives.java": 'package com.zkcarl.zhitang; public class Natives { public static String lastsensorname() { throw new AssertionError("unexpected current sensor lookup"); } }',
+            "com/zkcarl/zhitang/SensorIdentity.java": "package com.zkcarl.zhitang; public class SensorIdentity { public static String resolveAppSensorId(String id) { return id; } }",
+            "com/zkcarl/zhitang/CurrentDisplaySource.java": """package com.zkcarl.zhitang;
 public class CurrentDisplaySource {
     public static int selectedMode = -1;
     public static int resolveViewModeForNativeExport(String id, int fallback) {
@@ -39,14 +39,14 @@ public class CurrentDisplaySource {
         return selectedMode < 0 ? fallback : selectedMode;
     }
 }""",
-            "tk/glucodata/DataSmoothing.java": """package tk.glucodata;
+            "com/zkcarl/zhitang/DataSmoothing.java": """package com.zkcarl.zhitang;
 public class DataSmoothing {
     public static int exchangeSmoothingMinutes(Object app) { return 0; }
     public static boolean shouldCollapseExchangeOutputs(Object app) { return false; }
     public static int collapseIntervalMinutes(int minutes) { return minutes; }
     public static int getMinutes(Object app) { return 0; }
 }""",
-            "tk/glucodata/CalibrationAccess.java": """package tk.glucodata;
+            "com/zkcarl/zhitang/CalibrationAccess.java": """package com.zkcarl.zhitang;
 public class CalibrationAccess {
     public static String expectedId;
     public static boolean hasActiveCalibration(boolean raw, String id) {
@@ -57,7 +57,7 @@ public class CalibrationAccess {
         return value + (raw ? -20f : 15f) / (Applic.unit == 1 ? 18.0182f : 1f);
     }
 }""",
-            "tk/glucodata/NightscoutCalibration.java": (ROOT / "Common/src/main/java/tk/glucodata/NightscoutCalibration.java").read_text(),
+            "com/zkcarl/zhitang/NightscoutCalibration.java": (ROOT / "Common/src/main/java/com/zkcarl/zhitang/NightscoutCalibration.java").read_text(),
         }
         for name, source in sources.items():
             path = work / name
@@ -153,12 +153,12 @@ int main(int argc, char **argv) {
     JavaVMInitArgs init{};
     init.version = JNI_VERSION_1_8; init.nOptions = 1; init.options = &option;
     assert(JNI_CreateJavaVM(&vm, reinterpret_cast<void**>(&javaEnv), &init) == JNI_OK);
-    exportvalueclass = nightscoutcalibrationclass = javaEnv->FindClass("tk/glucodata/NightscoutCalibration");
-    auto modeClass = javaEnv->FindClass("tk/glucodata/CurrentDisplaySource");
+    exportvalueclass = nightscoutcalibrationclass = javaEnv->FindClass("com/zkcarl/zhitang/NightscoutCalibration");
+    auto modeClass = javaEnv->FindClass("com/zkcarl/zhitang/CurrentDisplaySource");
     auto modeField = javaEnv->GetStaticFieldID(modeClass, "selectedMode", "I");
-    auto calibration = javaEnv->FindClass("tk/glucodata/CalibrationAccess");
+    auto calibration = javaEnv->FindClass("com/zkcarl/zhitang/CalibrationAccess");
     auto idField = javaEnv->GetStaticFieldID(calibration, "expectedId", "Ljava/lang/String;");
-    auto app = javaEnv->FindClass("tk/glucodata/Applic");
+    auto app = javaEnv->FindClass("com/zkcarl/zhitang/Applic");
     auto unitField = javaEnv->GetStaticFieldID(app, "unit", "I");
     assert(!javaEnv->ExceptionCheck());
     SensorGlucoseData mirror{"SIBI:0683013AQT9"};

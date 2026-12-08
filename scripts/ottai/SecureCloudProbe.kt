@@ -1,4 +1,4 @@
-package tk.glucodata.drivers.ottai
+package com.zkcarl.zhitang.drivers.ottai
 
 import java.io.File
 import java.net.HttpURLConnection
@@ -14,7 +14,7 @@ fun main() {
     val timestamp = System.currentTimeMillis()
     val headers = mapOf("deviceId" to deviceId, "appName" to "ottai", "applicationType" to "ottai_main",
         "packageName" to "com.ottai.tag", "ua" to "Android", "timestamp" to timestamp.toString())
-    val seedSource = File("Common/src/main/java/tk/glucodata/drivers/ottai/OttaiCloudClient.kt").readText()
+    val seedSource = File("Common/src/main/java/com/zkcarl/zhitang/drivers/ottai/OttaiCloudClient.kt").readText()
     val seed = requireNotNull(Regex("const val SEED\\s*=\\s*\"([^\"]+)\"").find(seedSource)).groupValues[1]
     fun raw(method: String, url: String, body: String?, headers: Map<String, String>): OttaiNetSecurity.Reply {
         val connection = URI(url).toURL().openConnection() as HttpURLConnection

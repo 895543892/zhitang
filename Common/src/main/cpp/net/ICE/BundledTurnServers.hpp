@@ -9,7 +9,7 @@
 // build-dist.sh. Optional Twilio account input is generated separately and is
 // never required for these independently provisioned static relays.
 inline constexpr juice_turn_server_t bundledTurnServers[]{
-#if defined(JUGGLUCO_DISTRIBUTION)
+#if defined(ZHITANG_DISTRIBUTION)
 #include "distribution-turn.hpp"
 #elif __has_include("turnservers.local.hpp")
 #include "turnservers.local.hpp"
@@ -19,7 +19,7 @@ inline constexpr juice_turn_server_t bundledTurnServers[]{
 };
 
 inline constexpr std::array<TurnRelayOptions, std::size(bundledTurnServers)> bundledTurnOptions{{
-#if defined(JUGGLUCO_DISTRIBUTION) && __has_include("distribution-turn-options.hpp")
+#if defined(ZHITANG_DISTRIBUTION) && __has_include("distribution-turn-options.hpp")
 #include "distribution-turn-options.hpp"
 #endif
 }};
@@ -32,7 +32,7 @@ static constexpr bool hasTurnCredentials(const juice_turn_server_t &server) {
     return turnTextPresent(server.username) && turnTextPresent(server.password);
 }
 
-#if defined(JUGGLUCO_DISTRIBUTION)
+#if defined(ZHITANG_DISTRIBUTION)
 static_assert(std::size(bundledTurnServers) > 0, "Distribution requires bundled Clone TURN relays");
 static_assert(std::size(bundledTurnServers) <= maxTurnRelayPoolSize, "Bundled TURN pool is too large");
 static_assert([] {

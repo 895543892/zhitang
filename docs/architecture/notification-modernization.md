@@ -213,33 +213,33 @@ Paths below are relative to Common/src/.
 
 The seven synchronous showoldglucose callers are:
 
-1. [DashboardViewModel.kt:1719](../../Common/src/mobile/java/tk/glucodata/ui/viewmodel/DashboardViewModel.kt#L1719),
+1. [DashboardViewModel.kt:1719](../../Common/src/mobile/java/com/zkcarl/zhitang/ui/viewmodel/DashboardViewModel.kt#L1719),
    notification-chart setting path.
-2. [DashboardViewModel.kt:2094](../../Common/src/mobile/java/tk/glucodata/ui/viewmodel/DashboardViewModel.kt#L2094),
+2. [DashboardViewModel.kt:2094](../../Common/src/mobile/java/com/zkcarl/zhitang/ui/viewmodel/DashboardViewModel.kt#L2094),
    notification-prediction refresh path.
-3. [GlucosePaletteState.kt:92](../../Common/src/mobile/java/tk/glucodata/ui/GlucosePaletteState.kt#L92),
+3. [GlucosePaletteState.kt:92](../../Common/src/mobile/java/com/zkcarl/zhitang/ui/GlucosePaletteState.kt#L92),
    refreshNotification.
-4. [ICanHealthBleManager.kt:282](../../Common/src/main/java/tk/glucodata/drivers/icanhealth/ICanHealthBleManager.kt#L282),
+4. [ICanHealthBleManager.kt:282](../../Common/src/main/java/com/zkcarl/zhitang/drivers/icanhealth/ICanHealthBleManager.kt#L282),
    foreground refresh runnable.
-5. [OutboundApiJournalSnapshot.kt:102](../../Common/src/mobile/java/tk/glucodata/OutboundApiJournalSnapshot.kt#L102),
+5. [OutboundApiJournalSnapshot.kt:102](../../Common/src/mobile/java/com/zkcarl/zhitang/OutboundApiJournalSnapshot.kt#L102),
    journal-change worker.
-6. [OutboundApiJournalSnapshot.kt:252](../../Common/src/mobile/java/tk/glucodata/OutboundApiJournalSnapshot.kt#L252),
+6. [OutboundApiJournalSnapshot.kt:252](../../Common/src/mobile/java/com/zkcarl/zhitang/OutboundApiJournalSnapshot.kt#L252),
    journal refresh path.
-7. [Applic.java:1373](../../Common/src/main/java/tk/glucodata/Applic.java#L1373),
+7. [Applic.java:1373](../../Common/src/main/java/com/zkcarl/zhitang/Applic.java#L1373),
    sensor/settings resume path.
 
 The two Notify-internal calls are separate from those seven. Some callers already
 run on workers. Guaranteeing off-main rendering for all seven belongs to N3; N1 does
 not edit drivers or perform a broad caller migration.
 
-Relevant source links: [Notify.java](../../Common/src/main/java/tk/glucodata/Notify.java),
-[UiRefreshBus.kt](../../Common/src/main/java/tk/glucodata/UiRefreshBus.kt),
-[CurrentDisplaySource.kt](../../Common/src/main/java/tk/glucodata/CurrentDisplaySource.kt),
-[DisplayDataState.kt](../../Common/src/main/java/tk/glucodata/DisplayDataState.kt),
-[NotificationHistorySource.kt](../../Common/src/main/java/tk/glucodata/NotificationHistorySource.kt),
-[HistoryRepository.kt](../../Common/src/mobile/java/tk/glucodata/data/HistoryRepository.kt),
-[GlucoseUpdateBroadcaster.kt](../../Common/src/main/java/tk/glucodata/GlucoseUpdateBroadcaster.kt),
-[WidgetDisplaySource.kt](../../Common/src/main/java/tk/glucodata/WidgetDisplaySource.kt).
+Relevant source links: [Notify.java](../../Common/src/main/java/com/zkcarl/zhitang/Notify.java),
+[UiRefreshBus.kt](../../Common/src/main/java/com/zkcarl/zhitang/UiRefreshBus.kt),
+[CurrentDisplaySource.kt](../../Common/src/main/java/com/zkcarl/zhitang/CurrentDisplaySource.kt),
+[DisplayDataState.kt](../../Common/src/main/java/com/zkcarl/zhitang/DisplayDataState.kt),
+[NotificationHistorySource.kt](../../Common/src/main/java/com/zkcarl/zhitang/NotificationHistorySource.kt),
+[HistoryRepository.kt](../../Common/src/mobile/java/com/zkcarl/zhitang/data/HistoryRepository.kt),
+[GlucoseUpdateBroadcaster.kt](../../Common/src/main/java/com/zkcarl/zhitang/GlucoseUpdateBroadcaster.kt),
+[WidgetDisplaySource.kt](../../Common/src/main/java/com/zkcarl/zhitang/WidgetDisplaySource.kt).
 
 ## Product and lifetime policy
 

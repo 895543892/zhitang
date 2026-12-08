@@ -1,7 +1,7 @@
 # Material Symbols Rounded glyphs the app uses, one per line:
 #   <symbol_name> <fill|outline> [mirrored]
 # `mirrored` flips the glyph in right-to-left layouts (arrows, trends, lists).
-# Regenerate Common/src/main/java/tk/glucodata/ui/symbols/Symbols.kt with
+# Regenerate Common/src/main/java/com/zkcarl/zhitang/ui/symbols/Symbols.kt with
 #   python3 scripts/material-symbols.py
 access_time fill
 account_circle fill

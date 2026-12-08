@@ -782,7 +782,7 @@ for(int it=0;it<len;) {
             ret=true;
             }
             break;
-#ifdef            JUGGLUCO_APP
+#ifdef            ZHITANG_APP
             case sBlueWatch:
                 {comlen=sizeof(bluewatchstruct);
                 addlen(it,comlen);
@@ -1378,7 +1378,7 @@ static Caliback  getcaliinfo(const struct fileonce_t *gegs,const uint8_t *start)
 void sethistorystart(int,int);
 void setcalibratedstart(int,int,bool);
 #ifdef WEAROS
-#include "curve/jugglucotext.hpp"
+#include "curve/zhitangtext.hpp"
  extern void setInitText(const char *message);
 static bool startedreceiving() {
        setInitText(usedtext->receivingdata.data());

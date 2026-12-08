@@ -56,16 +56,18 @@ extern std::mutex turn_server_mutex;
 constexpr const int maxconnectionunused=24*60*60;
 extern uint32_t getConnectTime(const int allindex);
 extern void setConnectTime(const int allindex,uint32_t tim);
-constexpr const std::string_view hostnames[]{
-//List of hostnames to Juggluco connect: https://github.com/j-kaltes/jugglucoconnect
-#include "jugglucoconnect.h"
+constexpr const std::string_view hostnames[1]{
+    // Placeholder; never used because nrhostnames is forced to 0.
+    std::string_view{}
 };
-constexpr int nrhostnames=std::size(hostnames);
+// Public rendezvous list intentionally empty (no juggluco.nl).
+constexpr int nrhostnames = 0;
 #include <zlib.h>
 constexpr const uLong hashfunc(const char *d, int len) {
     return crc32(0,(const unsigned char*)d,len);
     }
 int hostselect(std::string_view name) {
+    if(nrhostnames==0) return 0;
     int hash=hashfunc(name.data(),name.size())%nrhostnames;
     LOGGERICE("hostselect(%.*s)=%d %.*s\n",name.data(),name.data(),hash,hostnames[hash].size(),hostnames[hash].data());
     return hash;
@@ -115,6 +117,13 @@ ICEConnect::ICEConnect(int allindex,const passhost_t &host)
 
 void ICEConnect::reloadNetworkConfig(const passhost_t &host) {
     rendezvousEndpoints=resolveRendezvousEndpoints(host.getICEname());
+    if(rendezvousEndpoints.empty()) {
+        rendezvousHost.clear();
+        rendezvousPort=0;
+        verifyRendezvousCertificate=true;
+        useLocalDiscovery=currentICEConfig().useLocalDiscovery;
+        return;
+        }
     const auto &primary=rendezvousEndpoints.front();
     rendezvousHost=primary.host;
     rendezvousPort=primary.port;
@@ -270,7 +279,7 @@ static HTTPSRequestOptions rendezvousRequestOptions(
         };
     }
 
-// jugglucoconnect holds GET /description (≤6 min), PUT /description (≤11 min),
+// zhitangconnect holds GET /description (≤6 min), PUT /description (≤11 min),
 // GET /address and PUT /done (≤4 min) until the peer acts. Abandoning such a
 // request leaves its handler waiting; when it notices the closed socket it
 // erases the label's whole entry, and a re-PUT of the description erases it
@@ -1142,18 +1151,18 @@ class initJuice {
          };
      };
 
-#if defined(JUGGLUCO_DISTRIBUTION) && __has_include("distribution-twilio.hpp")
+#if defined(ZHITANG_DISTRIBUTION) && __has_include("distribution-twilio.hpp")
 #include "distribution-twilio.hpp"
-#define JUGGLUCO_HAS_TWILIO_TOKEN 1
-#elif !defined(JUGGLUCO_DISTRIBUTION) && __has_include("twilio.local.hpp")
+#define ZHITANG_HAS_TWILIO_TOKEN 1
+#elif !defined(ZHITANG_DISTRIBUTION) && __has_include("twilio.local.hpp")
 #include "twilio.local.hpp"
-#define JUGGLUCO_HAS_TWILIO_TOKEN 1
+#define ZHITANG_HAS_TWILIO_TOKEN 1
 #else
-#define JUGGLUCO_HAS_TWILIO_TOKEN 0
+#define ZHITANG_HAS_TWILIO_TOKEN 0
 #endif
 
 static std::vector<TurnRelay> twilioTurnRelays() {
-#if JUGGLUCO_HAS_TWILIO_TOKEN
+#if ZHITANG_HAS_TWILIO_TOKEN
     // Token issuance is optional and bounded. A failed / expired account must
     // never remove the independently provisioned static relays from the pool.
     // Construct the shared TLS context before the worker owner, so shutdown

@@ -7,7 +7,7 @@
 #include <string_view>
 
 namespace dexcom {
-inline constexpr std::string_view manualPrefix = "JUGGLUCO-MANUAL-G7:";
+inline constexpr std::string_view manualPrefix = "ZHITANG-MANUAL-G7:";
 inline constexpr int maximumStorageDays = 17; // 15-day sensor plus storage slack.
 constexpr int wearMinutes(int days) { return (days == 15 ? 15 : 10) * 24 * 60; }
 // Warm-up length by sensor model, from the 0x52 answers these sensors report:
@@ -113,7 +113,7 @@ inline std::optional<ScanIdentity> parseScan(std::string_view raw) {
             pin.size() != 4 || !digits(pin)) return std::nullopt;
 
     ScanIdentity scan;
-    // Same GTIN-based model selection and identity construction as Juggluco 10.8.0.
+    // Same GTIN-based model selection and identity construction as Zhitang 10.8.0.
     scan.days = (gtin.ends_with("4581") || gtin.ends_with("4574")) ? 15 : 10;
     std::copy(serial.begin(), serial.end(), scan.name.begin());
     const auto suffix = gtin.substr(gtin.size() - (12 - serial.size()));

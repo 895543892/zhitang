@@ -1,4 +1,4 @@
-# Refactoring direction
+﻿# Refactoring direction
 
 **Status:** plan of record. Section 1 records maintainer decisions and is not up for re-discussion inside a task PR; everything else is guidance and can be challenged in a PR that says why.
 **Date:** 2026-09-23. **Measured at:** `main` @ `5f7edd924` (1.2.1) and the open stack #373–#397.
@@ -143,7 +143,7 @@ The first batch cut the duplicate-name classes from 36 to 25 and added `NoDuplic
 
 ### 2.3 T0.3 metrics gate (#386) — rework before merging
 
-The script works, but it hard-fails on 15 grep counts, including `runcatching_swallowed`, `kotlin_object_singletons`, `volatile_fields`, `root_package_files` and `root_package_loc`. Run against the maintainer's open bug-fix PR #371 (wear multi-sensor selection), it fails on four of them. The last one means that adding any line anywhere in the root `tk.glucodata` package turns CI red. The predictable outcome is that every PR bumps the baseline and the gate stops meaning anything.
+The script works, but it hard-fails on 15 grep counts, including `runcatching_swallowed`, `kotlin_object_singletons`, `volatile_fields`, `root_package_files` and `root_package_loc`. Run against the maintainer's open bug-fix PR #371 (wear multi-sensor selection), it fails on four of them. The last one means that adding any line anywhere in the root `com.zkcarl.zhitang` package turns CI red. The predictable outcome is that every PR bumps the baseline and the gate stops meaning anything.
 
 Rework:
 
@@ -171,7 +171,7 @@ The code is careful. In the areas checked, stored types, default values and `app
 | Runtime state | snooze deadlines, last attempt / last error, BLE error history, dismissed banners, telemetry | next to the component that owns it |
 | Caches | `wear_journal_cache`, cached update metadata | wherever is convenient |
 
-Most of the 9 migrated areas are runtime state, not settings: snooze, BLE error history, readiness dismissals, backup and update bookkeeping, wear routing requests. The real sprawl is untouched. `tk.glucodata_preferences` is opened from 79 call sites that spell out the file name, plus 41 files that each declare their own constant for it, and no key is declared in one place.
+Most of the 9 migrated areas are runtime state, not settings: snooze, BLE error history, readiness dismissals, backup and update bookkeeping, wear routing requests. The real sprawl is untouched. `com.zkcarl.zhitang_preferences` is opened from 79 call sites that spell out the file name, plus 41 files that each declare their own constant for it, and no key is declared in one place.
 
 **The settings bug with evidence: defaults defined in several places.** `WearPrefsSync` mirrors 10 phone settings to the watch from a hand-kept list that repeats each key's type and default. Its own comment records the failure: the predictive-simulation toggle showed "off" on the watch while it was "on" on the phone, because the watch fell back to a different default. Today the prediction-horizon default (120) is declared separately in four files, and the carb-absorption default (35 g/h) in five. They agree right now; nothing keeps them agreeing. The watch features in D1 add more settings the watch needs from the phone: insulin types and sensitivity, the Nightscout URL and secret. Each would be one more hand-added list entry.
 
@@ -242,7 +242,7 @@ Measured on #384. "Shared callers" are files in `src/main` that reference the cl
 
 | Class | Lines | Shared callers | What the phone class is |
 |---|---:|---|---|
-| `IOB` | 131 / 29 | `Settings.java`, `JugglucoSend.java`, `ForecastIobCoverage.kt` | Legacy View screen for insulin-type settings |
+| `IOB` | 131 / 29 | `Settings.java`, `ZhitangSend.java`, `ForecastIobCoverage.kt` | Legacy View screen for insulin-type settings |
 | `Nightscout` | 297 / 28 | `Settings.java` | Legacy View screen for Nightscout and web-server settings |
 | `Meal` | 1011 / 27 | `NumberView.java` | Legacy View meal/ingredient picker |
 
@@ -303,7 +303,7 @@ These are features, not refactors, so their PRs follow the behaviour-change rule
 
 | Class | Lines | Mechanism |
 |---|---:|---|
-| `ui.ComposeHost` | 38 / 22 | `MainActivity` looks up `tk.glucodata.ui.ComposeHostKt#setComposeContent` by string |
+| `ui.ComposeHost` | 38 / 22 | `MainActivity` looks up `com.zkcarl.zhitang.ui.ComposeHostKt#setComposeContent` by string |
 
 **Recipe.** Belongs to the registration-seams track (§6, Q1). Once the string lookup is replaced by a registered interface, the two files can be renamed freely.
 
@@ -363,7 +363,7 @@ The settings registry from §2.4 lands in this track. It starts with its pilot, 
 
 **Q3. D1 watch features** (IOB/COB, standalone Nightscout, journal/meal entry), built on Q2 and following the category W recipe in §4. These are feature PRs with behaviour-change review, not refactors. Every setting these features need on the watch is declared in the settings registry with "mirrored" scope from its first PR. Secrets such as the Nightscout API secret are marked as secret: they travel only if the maintainer agrees that the watch may hold them.
 
-**Q4. Category S duplicates**, ending with `Specific`. The allow-list **ends at three by decision, not empty**: `Meal` belongs to Q3, and `ui.AlarmActivity` and `tk.glucodata.Specific` are kept deliberately -- the first because its class name is pinned by the manifests, the second because `src/main` cannot name a class in `src/mobile` or `src/wear`, so a same-named per-variant composition root is the mechanism rather than an accident (ruling in #475).
+**Q4. Category S duplicates**, ending with `Specific`. The allow-list **ends at three by decision, not empty**: `Meal` belongs to Q3, and `ui.AlarmActivity` and `com.zkcarl.zhitang.Specific` are kept deliberately -- the first because its class name is pinned by the manifests, the second because `src/main` cannot name a class in `src/mobile` or `src/wear`, so a same-named per-variant composition root is the mechanism rather than an accident (ruling in #475).
 
 **Q5. Storage-ownership document.** One owner per kind of data. For each, record its identity, authoritative writer, what counts as a duplicate, ordering, clock-rollback handling, reconciliation, and deletion. Write it against today's code: `HistoryRepository` and `CalibrationManager` own Room; the native mmap store owns Libre/Dexcom/native-backed sensors; `VirtualGlucoseSensorBridge` / `VirtualSensorNativeMirror` sit between them; clone recovery is a fourth writer. It also covers the per-sensor driver state and credentials kept in prefs files today (AiDex pair keys, iCan AES keys, MQ calibration parameters), which the settings registry deliberately excludes. This document is the precondition for any storage contract. **First pass written: [`storage-ownership.md`](storage-ownership.md).** The ownership and credentials tables in it are verified against the code; ordering, clock rollback, reconciliation and deletion are recorded as open questions, because an invented answer would be worse than an open one. Q3 should start by closing them.
 
@@ -461,20 +461,20 @@ Not decided yet. Do not build anything that depends on them.
 grep -v '^#' Common/src/test/resources/arch/duplicate-fqns-allowlist.txt | grep -c .
 
 # Room versions and schema export
-grep -n -A1 'version =' Common/src/mobile/java/tk/glucodata/data/HistoryDatabase.kt | head
-grep -n '@Database' Common/src/mobile/java/tk/glucodata/data/calibration/CalibrationDatabase.kt
+grep -n -A1 'version =' Common/src/mobile/java/com/zkcarl/zhitang/data/HistoryDatabase.kt | head
+grep -n '@Database' Common/src/mobile/java/com/zkcarl/zhitang/data/calibration/CalibrationDatabase.kt
 for t in 1.1.2-Alpha 1.1.3-Alpha 1.2.0-Alpha 1.2.1-Alpha; do
-  echo "$t $(git show $t:Common/src/mobile/java/tk/glucodata/data/HistoryDatabase.kt | grep -oE 'version *= *[0-9]+' | head -1)"
+  echo "$t $(git show $t:Common/src/mobile/java/com/zkcarl/zhitang/data/HistoryDatabase.kt | grep -oE 'version *= *[0-9]+' | head -1)"
 done
 
 # reflective lookups from shared code
 grep -rn 'Class.forName' Common/src/main/java
 
 # phone<->watch message paths
-grep -hoE '"/[a-zA-Z0-9_/-]+"' Common/src/main/java/tk/glucodata/MessageSender.kt | sort -u | wc -l
+grep -hoE '"/[a-zA-Z0-9_/-]+"' Common/src/main/java/com/zkcarl/zhitang/MessageSender.kt | sort -u | wc -l
 
 # Composables coupled to JNI / Applic / prefs
-U=Common/src/mobile/java/tk/glucodata/ui
+U=Common/src/mobile/java/com/zkcarl/zhitang/ui
 for p in 'Natives\.' 'Applic\.' 'SharedPreferences'; do echo "$p $(grep -rl "$p" $U | wc -l)"; done
 
 # a setting's default declared in several places (example: prediction horizon, carb absorption)

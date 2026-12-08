@@ -7,8 +7,8 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-gatt = (root / 'Common/src/mobile/java/tk/glucodata/GlucoseMeterGatt.java').read_text()
-pacing = (root / 'Common/src/main/java/tk/glucodata/glucosemeter/MeterSyncPacing.kt').read_text()
+gatt = (root / 'Common/src/mobile/java/com/zkcarl/zhitang/GlucoseMeterGatt.java').read_text()
+pacing = (root / 'Common/src/main/java/com/zkcarl/zhitang/glucosemeter/MeterSyncPacing.kt').read_text()
 
 
 def method(source, signature):
@@ -45,7 +45,7 @@ assert 'fun wouldWait(outcome: MeterLinkOutcome, staysOn: Boolean, minutes: Int)
 assert 'pacedDisconnectGatt = null;' in method(gatt, 'public synchronized void close(')
 
 java = r'''
-package tk.glucodata;
+package com.zkcarl.zhitang;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -243,4 +243,4 @@ with tempfile.TemporaryDirectory(prefix='meter-pacing-') as directory:
     directory = Path(directory)
     (directory / 'GlucoseMeterGatt.java').write_text(java)
     subprocess.run(['javac', '-d', str(directory), str(directory / 'GlucoseMeterGatt.java')], check=True)
-    subprocess.run(['java', '-cp', str(directory), 'tk.glucodata.GlucoseMeterGatt'], check=True)
+    subprocess.run(['java', '-cp', str(directory), 'com.zkcarl.zhitang.GlucoseMeterGatt'], check=True)

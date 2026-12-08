@@ -114,7 +114,7 @@ template <class TX,class TY> void NumDisplay::showNums(JCurve&jcurve, const TX &
 				}
 
 			int buflen=0;
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 			const bool hit=searchdata(it);
 			if(hit) {
 				nvgBeginPath(vg);

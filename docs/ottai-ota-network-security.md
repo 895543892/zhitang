@@ -121,7 +121,7 @@ To reproduce the optional anonymous production-code probe, compile these files t
   `OttaiCrypto.kt` from `drivers/ottai`;
 - `scripts/ottai/RegionalLoginProbe.kt`.
 
-Run `java -cp <probe.jar>:<org.json.jar> tk.glucodata.drivers.ottai.RegionalLoginProbeKt`.
+Run `java -cp <probe.jar>:<org.json.jar> com.zkcarl.zhitang.drivers.ottai.RegionalLoginProbeKt`.
 It performs anonymous requests to the regional API-token endpoints and prints only pass messages.
 It is not part of CI. The CN production probe is provided by dependency PR #755.
 

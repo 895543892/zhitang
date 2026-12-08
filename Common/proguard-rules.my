@@ -1,5 +1,5 @@
 
--assumenosideeffects final class tk.glucodata.showhex {
+-assumenosideeffects final class com.zkcarl.zhitang.showhex {
 	public static char[] hexstr(...);
 }
 -assumenosideeffects public final class java.lang.System {
@@ -54,40 +54,40 @@
     public void onConnectionUpdated(android.bluetooth.BluetoothGatt, int, int, int, int);
 }
 
--keep class tk.glucodata.CalibrationProfileAccess { *; }
+-keep class com.zkcarl.zhitang.CalibrationProfileAccess { *; }
 
--keep class tk.glucodata.migration.LegacyDataMigrationProvider { *; }
--keep class tk.glucodata.migration.LegacyPackageMigrator { *; }
+-keep class com.zkcarl.zhitang.migration.LegacyDataMigrationProvider { *; }
+-keep class com.zkcarl.zhitang.migration.LegacyPackageMigrator { *; }
 
 # Keep the native exported-value bridge stable. uploader.cpp and common.cpp resolve
 # these by GetStaticMethodID, which R8 cannot see as a reference: without them the
 # Nightscout uploader and the webserver silently fall back to unsmoothed,
 # uncalibrated stored values in minified builds only. The declarations also carry
 # @Keep; keep the two in sync.
--keep class tk.glucodata.NightscoutCalibration { *; }
+-keep class com.zkcarl.zhitang.NightscoutCalibration { *; }
 
 # Keep the LibreView journal bridge stable. journalentries.cpp resolves
 # LibreviewJournal by FindClass/GetStaticMethodID, so its own name and methods must
 # survive R8. It no longer resolves LibreviewJournalEntries by name -- that goes
 # through the registered LibreviewJournalEntriesBridge -- so those rules are gone.
--keep class tk.glucodata.LibreviewJournal { *; }
+-keep class com.zkcarl.zhitang.LibreviewJournal { *; }
 
 # Keep TrendEngine names and reflected members stable.
 # TrendAccess in src/main resolves these mobile-only methods by name for
 # notification/dashboard/AOD trend arrows in minified builds.
--keepnames class tk.glucodata.logic.TrendEngine
--keepclassmembers class tk.glucodata.logic.TrendEngine {
-    public static final tk.glucodata.logic.TrendEngine INSTANCE;
-    public final tk.glucodata.logic.TrendEngine$TrendResult calculateTrend(java.util.List,boolean,boolean);
+-keepnames class com.zkcarl.zhitang.logic.TrendEngine
+-keepclassmembers class com.zkcarl.zhitang.logic.TrendEngine {
+    public static final com.zkcarl.zhitang.logic.TrendEngine INSTANCE;
+    public final com.zkcarl.zhitang.logic.TrendEngine$TrendResult calculateTrend(java.util.List,boolean,boolean);
 }
 
--keepnames class tk.glucodata.logic.TrendEngine$TrendResult
--keepclassmembers class tk.glucodata.logic.TrendEngine$TrendResult {
+-keepnames class com.zkcarl.zhitang.logic.TrendEngine$TrendResult
+-keepclassmembers class com.zkcarl.zhitang.logic.TrendEngine$TrendResult {
     public final float getVelocity();
 }
 
-#-keep class tk.glucodata.watchface.WatchFaceService
-#-keep class tk.glucodata.watchface.WatchFaceService.editor.WatchFaceConfigActivity
+#-keep class com.zkcarl.zhitang.watchface.WatchFaceService
+#-keep class com.zkcarl.zhitang.watchface.WatchFaceService.editor.WatchFaceConfigActivity
 
 -whyareyoukeeping class com.google.firebase.*
 -whyareyoukeeping class com.google.android.gms.auth.api.signin.*
@@ -111,14 +111,14 @@
 # In-app updater. WorkManager instantiates the worker by class name and the PackageInstaller
 # status PendingIntent resolves the receiver by component, neither of which R8 can see as a
 # reference. Both also carry @Keep at their declaration; keep the two in sync.
--keep class tk.glucodata.update.AppUpdateCheckWorker { public <init>(...); }
--keep class tk.glucodata.update.AppUpdateInstallReceiver { public <init>(...); }
+-keep class com.zkcarl.zhitang.update.AppUpdateCheckWorker { public <init>(...); }
+-keep class com.zkcarl.zhitang.update.AppUpdateInstallReceiver { public <init>(...); }
 
 # Looked up by name from native code (g.cpp isManagedDirectStreamSensorId); R8 would otherwise rename it.
--keep class tk.glucodata.SensorIdentity { public static boolean usesNativeDirectStreamShell(java.lang.String); }
+-keep class com.zkcarl.zhitang.SensorIdentity { public static boolean usesNativeDirectStreamShell(java.lang.String); }
 
 # License JNI / native uploader look these up by name.
--keep class tk.glucodata.license.LicenseNative { *; }
--keep class tk.glucodata.license.FeatureGate {
+-keep class com.zkcarl.zhitang.license.LicenseNative { *; }
+-keep class com.zkcarl.zhitang.license.FeatureGate {
     public static boolean isEntitled();
 }

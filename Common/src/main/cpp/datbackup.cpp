@@ -981,16 +981,16 @@ int     updateone::updatenums() {
     Connect *connect=getConnect();
     if(!connect || !connect->isConnectedSender())
         return 0;
-    if(!sendjugglucoid) {
-        LOGAR("updatenums sendjugglucoid");
-        const int offset=offsetof(Tings,jugglucoID);
-        const auto *data=reinterpret_cast<const senddata_t*>(&settings->data()->jugglucoID);
-        const int len=sizeof(Tings::jugglucoID);
+    if(!sendDeviceId) {
+        LOGAR("updatenums sendDeviceId");
+        const int offset=offsetof(Tings,deviceId);
+        const auto *data=reinterpret_cast<const senddata_t*>(&settings->data()->deviceId);
+        const int len=sizeof(Tings::deviceId);
         if(!connect->senddata(getcrypt(),offset,data,len,settingsdat) )  {
-            LOGAR("updatenums sendjugglucoid error");
+            LOGAR("updatenums sendDeviceId error");
             return 0;
             }
-        sendjugglucoid=true;
+        sendDeviceId=true;
         }
     if(int did= ::updatenums(getcrypt(),connect,nums,ind))  {
         return sendCalibrate()|did;
@@ -1191,7 +1191,7 @@ void activereceivethread(int allindex,passhost_t *pass) {
             std::unique_lock<std::mutex> lck(active_receive[h]->backupmutex);
             LOGAR("R-active before lock");
     constexpr const int waitsec=
-#if defined(JUGGLUCO_APP) && !defined(WEAROS)
+#if defined(ZHITANG_APP) && !defined(WEAROS)
     70
 #else
     30
@@ -1572,8 +1572,8 @@ Backup::Backup(std::string_view base): mapdata(base,backupdat,sizeof(struct upda
    for(int i=0;i<getupdatedata()->sendnr;i++) {
        auto &host=getupdatedata()->tosend[i];
        if(settings->data()->initVersion<31) { 
-          LOGGER("%d set sendjugglucoid=false\n",i);
-          host.sendjugglucoid=false;
+          LOGGER("%d set sendDeviceId=false\n",i);
+          host.sendDeviceId=false;
 #ifndef WEAROS
           if(getupdatedata()->allhosts[host.allindex].wearos) {
               if(settings->data()->sendnumbers)

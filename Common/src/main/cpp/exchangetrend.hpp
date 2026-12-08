@@ -7,7 +7,7 @@
 // exchange payload (Nightscout, the watch server, xDrip broadcasts) — see issue #114.
 //
 // This mirrors ExchangeTrend.deriveRate() in
-// Common/src/main/java/tk/glucodata/ExchangeTrend.java. Keep the two in step; ExchangeTrendTests
+// Common/src/main/java/com/zkcarl/zhitang/ExchangeTrend.java. Keep the two in step; ExchangeTrendTests
 // pins the Java side, and the thresholds that turn a rate into a 7-state arrow live in
 // getdeltaindex() in glucose.cpp.
 #include "SensorGlucoseData.hpp"

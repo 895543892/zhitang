@@ -1,6 +1,6 @@
 # Native notification text/vector device probe
 
-Standalone package `tk.glucodata.nativeviewprobe`, notification ID `8104`.
+Standalone package `com.zkcarl.zhitang.nativeviewprobe`, notification ID `8104`.
 Synthetic values only; no CGM APIs, drivers, storage, services, or installed-app
 replacement. Uses `DecoratedCustomViewStyle`, platform notification title text
 appearance, real primary/peer TextViews, resource vectors inside RotateDrawables,
@@ -70,22 +70,22 @@ jar via `PROBE_KOTLIN_STDLIB`.
 sh tools/notification-native-view-probe/build.sh
 probe_serial='YOUR_PIXEL_SERIAL'
 adb -s "$probe_serial" install -r -g tools/notification-native-view-probe/out/native-view-probe.apk
-adb -s "$probe_serial" shell am start -S -W -n tk.glucodata.nativeviewprobe/.ProbeActivity --ez ibm false --ei step 0
-adb -s "$probe_serial" shell am broadcast -n tk.glucodata.nativeviewprobe/.ProbeReceiver --ez ibm true --ei step 0
+adb -s "$probe_serial" shell am start -S -W -n com.zkcarl.zhitang.nativeviewprobe/.ProbeActivity --ez ibm false --ei step 0
+adb -s "$probe_serial" shell am broadcast -n com.zkcarl.zhitang.nativeviewprobe/.ProbeReceiver --ez ibm true --ei step 0
 
 # Eliminate reapplication as the cause of an unchanged font.
-adb -s "$probe_serial" shell am broadcast -n tk.glucodata.nativeviewprobe/.ProbeReceiver --ez cancel true
+adb -s "$probe_serial" shell am broadcast -n com.zkcarl.zhitang.nativeviewprobe/.ProbeReceiver --ez cancel true
 sleep 1
-adb -s "$probe_serial" shell am broadcast -n tk.glucodata.nativeviewprobe/.ProbeReceiver --ez ibm true --ei step 0
+adb -s "$probe_serial" shell am broadcast -n com.zkcarl.zhitang.nativeviewprobe/.ProbeReceiver --ez ibm true --ei step 0
 
 # Synthetic update and a double arrow, then expand/reopen the shade.
-adb -s "$probe_serial" shell am broadcast -n tk.glucodata.nativeviewprobe/.ProbeReceiver --ez ibm false --ei step 3
+adb -s "$probe_serial" shell am broadcast -n com.zkcarl.zhitang.nativeviewprobe/.ProbeReceiver --ez ibm false --ei step 3
 
 # Exercise the actual production presenter/resources with synthetic inputs.
-adb -s "$probe_serial" shell am start -S -W -n tk.glucodata.nativeviewprobe/.ProbeActivity --ez production true --ei step 0
-adb -s "$probe_serial" shell am broadcast -n tk.glucodata.nativeviewprobe/.ProbeReceiver --ez production true --ei step 3
+adb -s "$probe_serial" shell am start -S -W -n com.zkcarl.zhitang.nativeviewprobe/.ProbeActivity --ez production true --ei step 0
+adb -s "$probe_serial" shell am broadcast -n com.zkcarl.zhitang.nativeviewprobe/.ProbeReceiver --ez production true --ei step 3
 adb -s "$probe_serial" logcat -d -v threadtime NativeViewProbe:I NotifContentInflater:E '*:S'
-adb -s "$probe_serial" uninstall tk.glucodata.nativeviewprobe
+adb -s "$probe_serial" uninstall com.zkcarl.zhitang.nativeviewprobe
 ```
 
 The preview was removed at the end of each check.
@@ -109,9 +109,9 @@ unmodified notification Title text appearance as Google Sans.
 The actual production presenter/resources were checked in the shade with:
 
 ```sh
-adb -s "$probe_serial" shell am start -S -W -n tk.glucodata.nativeviewprobe/.ProbeActivity --ez production true --ez ibm true --ei step 0
-adb -s "$probe_serial" shell am broadcast -n tk.glucodata.nativeviewprobe/.ProbeReceiver --ez production true --ez ibm false --ei step 0
-adb -s "$probe_serial" shell am broadcast -n tk.glucodata.nativeviewprobe/.ProbeReceiver --ez production true --ez ibm true --ei step 0
+adb -s "$probe_serial" shell am start -S -W -n com.zkcarl.zhitang.nativeviewprobe/.ProbeActivity --ez production true --ez ibm true --ei step 0
+adb -s "$probe_serial" shell am broadcast -n com.zkcarl.zhitang.nativeviewprobe/.ProbeReceiver --ez production true --ez ibm false --ei step 0
+adb -s "$probe_serial" shell am broadcast -n com.zkcarl.zhitang.nativeviewprobe/.ProbeReceiver --ez production true --ez ibm true --ei step 0
 ```
 
 Compact and expanded IBM content rendered successfully. In the expanded value
@@ -148,9 +148,9 @@ content render, and the small readout has a proportionately smaller gap. The
 separate preview was removed and the installed CGM app was unchanged.
 
 ```sh
-adb -s "$probe_serial" shell am start -S -W -n tk.glucodata.nativeviewprobe/.ProbeActivity --ez production true --ez ibm true --ei step 0 --ef scale 1.0
-adb -s "$probe_serial" shell am broadcast -n tk.glucodata.nativeviewprobe/.ProbeReceiver --ez production true --ez ibm true --ei step 0 --ef scale 0.6
-adb -s "$probe_serial" shell am broadcast -n tk.glucodata.nativeviewprobe/.ProbeReceiver --ez production true --ez ibm false --ei step 0 --ef scale 0.6
+adb -s "$probe_serial" shell am start -S -W -n com.zkcarl.zhitang.nativeviewprobe/.ProbeActivity --ez production true --ez ibm true --ei step 0 --ef scale 1.0
+adb -s "$probe_serial" shell am broadcast -n com.zkcarl.zhitang.nativeviewprobe/.ProbeReceiver --ez production true --ez ibm true --ei step 0 --ef scale 0.6
+adb -s "$probe_serial" shell am broadcast -n com.zkcarl.zhitang.nativeviewprobe/.ProbeReceiver --ez production true --ez ibm false --ei step 0 --ef scale 0.6
 ```
 
 Normal IBM:

@@ -42,7 +42,7 @@
   request. Every task below therefore **ends at a staged tree**; the `git commit` command is
   given so the work can be committed the moment that approval is granted, not as a licence to
   run it. All commits happen in the `feature/medtrum-driver-clean` worktree.
-- **Do not touch** `Common/src/main/java/tk/glucodata/drivers/medtrum/` or
+- **Do not touch** `Common/src/main/java/com/zkcarl/zhitang/drivers/medtrum/` or
   `Common/src/main/java/com/example/` — that is a parallel session's untracked WIP. The
   vendor-path removal belongs to that session (spec §9, deliverable 4).
 
@@ -259,8 +259,8 @@ Driver Session Note created in Task 8 (text only, no numbers).
 ### Task 4: Faithful float matrix ops
 
 **Files:**
-- Create: `Common/src/main/java/tk/glucodata/drivers/medtrum/native/MedtrumMatrixOps.kt`
-- Test: `Common/src/test/java/tk/glucodata/drivers/medtrum/native/MedtrumMatrixOpsTest.kt`
+- Create: `Common/src/main/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumMatrixOps.kt`
+- Test: `Common/src/test/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumMatrixOpsTest.kt`
 - Create: `~/Projects/Dia/medtrum-re/native/vectors/matrix/*.txt` (oracle inputs)
 
 **Interfaces:**
@@ -303,8 +303,8 @@ Run as in Step 3. Expected: PASS on every captured case.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add Common/src/main/java/tk/glucodata/drivers/medtrum/native/MedtrumMatrixOps.kt \
-        Common/src/test/java/tk/glucodata/drivers/medtrum/native/MedtrumMatrixOpsTest.kt
+git add Common/src/main/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumMatrixOps.kt \
+        Common/src/test/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumMatrixOpsTest.kt
 git commit -m "feat(medtrum): add faithful float matrix ops for the native predictor port"
 ```
 
@@ -313,8 +313,8 @@ git commit -m "feat(medtrum): add faithful float matrix ops for the native predi
 ### Task 5: Predictor state and window intake
 
 **Files:**
-- Create: `Common/src/main/java/tk/glucodata/drivers/medtrum/native/MedtrumGlucosePredictor.kt`
-- Test: `Common/src/test/java/tk/glucodata/drivers/medtrum/native/MedtrumGlucosePredictorTest.kt`
+- Create: `Common/src/main/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumGlucosePredictor.kt`
+- Test: `Common/src/test/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumGlucosePredictorTest.kt`
 
 **Interfaces:**
 - Consumes: `MedtrumMatrixOps` (Task 4) and the chain from Task 1.
@@ -360,8 +360,8 @@ Run as in Step 2. Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add Common/src/main/java/tk/glucodata/drivers/medtrum/native/MedtrumGlucosePredictor.kt \
-        Common/src/test/java/tk/glucodata/drivers/medtrum/native/MedtrumGlucosePredictorTest.kt
+git add Common/src/main/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumGlucosePredictor.kt \
+        Common/src/test/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumGlucosePredictorTest.kt
 git commit -m "feat(medtrum): port the native predictor window intake"
 ```
 
@@ -370,8 +370,8 @@ git commit -m "feat(medtrum): port the native predictor window intake"
 ### Task 6: Prediction read-out and reset
 
 **Files:**
-- Modify: `Common/src/main/java/tk/glucodata/drivers/medtrum/native/MedtrumGlucosePredictor.kt`
-- Modify: `Common/src/test/java/tk/glucodata/drivers/medtrum/native/MedtrumGlucosePredictorTest.kt`
+- Modify: `Common/src/main/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumGlucosePredictor.kt`
+- Modify: `Common/src/test/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumGlucosePredictorTest.kt`
 
 **Interfaces:**
 - Produces: `data class MedtrumPrediction(val current: Int, val previous: Int)` and
@@ -404,8 +404,8 @@ Run as in Step 2. Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add Common/src/main/java/tk/glucodata/drivers/medtrum/native/MedtrumGlucosePredictor.kt \
-        Common/src/test/java/tk/glucodata/drivers/medtrum/native/MedtrumGlucosePredictorTest.kt
+git add Common/src/main/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumGlucosePredictor.kt \
+        Common/src/test/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumGlucosePredictorTest.kt
 git commit -m "feat(medtrum): port the native predictor read-out and reset"
 ```
 
@@ -414,7 +414,7 @@ git commit -m "feat(medtrum): port the native predictor read-out and reset"
 ### Task 7: Differential parity test
 
 **Files:**
-- Create: `Common/src/test/java/tk/glucodata/drivers/medtrum/native/MedtrumPredictorParityTest.kt`
+- Create: `Common/src/test/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumPredictorParityTest.kt`
 
 **Interfaces:**
 - Consumes: the port (Tasks 4–6) and the corpus (Task 3).
@@ -457,7 +457,7 @@ an open divergence and stop.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add Common/src/test/java/tk/glucodata/drivers/medtrum/native/MedtrumPredictorParityTest.kt
+git add Common/src/test/java/com/zkcarl/zhitang/drivers/medtrum/native/MedtrumPredictorParityTest.kt
 git commit -m "test(medtrum): add oracle parity test for the native predictor port"
 ```
 

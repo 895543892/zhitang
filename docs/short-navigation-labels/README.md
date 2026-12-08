@@ -6,7 +6,7 @@ Material 3 1.5.0-beta01 gives top-icon items vertical padding and measures their
 
 ## Native evidence
 
-These Android 16 / API 36.1 emulator captures use a separate application ID (`tk.glucodata.navigationpreview`), the exact updated production label helper, `TabIcon`, IBM Plex typography, and the same `ShortNavigationBar` / `ShortNavigationBarItem` configuration as `MainNavigation.kt`. Label strings come from the repository resources. The fixture contains no CGM code or data.
+These Android 16 / API 36.1 emulator captures use a separate application ID (`com.zkcarl.zhitang.navigationpreview`), the exact updated production label helper, `TabIcon`, IBM Plex typography, and the same `ShortNavigationBar` / `ShortNavigationBarItem` configuration as `MainNavigation.kt`. Label strings come from the repository resources. The fixture contains no CGM code or data.
 
 - [Russian, four destinations](russian-four.png).
 - [Russian, five destinations](russian-five.png), matching the count in the reported screenshot.

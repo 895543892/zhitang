@@ -130,8 +130,8 @@ int main() {
 
 
 def gatt(directory):
-    air = (ROOT / 'Common/src/dex/java/tk/glucodata/AirGattCallback.java').read_text()
-    base = (ROOT / 'Common/src/main/java/tk/glucodata/SuperGattCallback.java').read_text()
+    air = (ROOT / 'Common/src/dex/java/com/zkcarl/zhitang/AirGattCallback.java').read_text()
+    base = (ROOT / 'Common/src/main/java/com/zkcarl/zhitang/SuperGattCallback.java').read_text()
     base_methods = '\n'.join(method(base, signature) for signature in [
         'protected final synchronized boolean acceptConnectionAttemptCallback(',
         'public void onConnectionStateChange(', 'public final boolean hasLocallyConnectedGatt('])
@@ -145,7 +145,7 @@ def gatt(directory):
         'private void afterReads(', 'private void enableDataOrBond(',
         'public void onDescriptorWrite(', 'private synchronized void writeAppIdIfCurrent('])
     fixture = r'''
-package tk.glucodata;
+package com.zkcarl.zhitang;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 @interface NonNull {}
@@ -313,7 +313,7 @@ class AirGattCallback extends SuperGattCallback {
     java = directory / 'AirGattCallback.java'
     java.write_text(fixture.replace('// PRODUCTION_BASE', base_methods).replace('// PRODUCTION_AIR', air_methods))
     run(['javac', '-d', str(directory), str(java)])
-    run(['java', '-cp', str(directory), 'tk.glucodata.AirGattCallback'])
+    run(['java', '-cp', str(directory), 'com.zkcarl.zhitang.AirGattCallback'])
 
 
 if __name__ == '__main__':

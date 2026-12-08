@@ -30,13 +30,13 @@ interval`. New presets plug in via three extension points (see §7).
 
 | File | Role |
 |---|---|
-| `Common/src/main/java/tk/glucodata/SuperGattCallback.java` (line 577) | **Producer** — calls `OutboundApi.enqueueGlucose(...)` on every new CGM reading. |
-| `Common/src/main/java/tk/glucodata/OutboundApi.kt` | **Orchestrator + worker.** Object `OutboundApi` (queue, trigger gating, rate limit, network guard), data class `Reading` (post-render fields), data class `JournalSnapshot`, and `class OutboundApiWorker` (`runOnce`, `sendTelegram`, `sendVk`, `sendJson`, HTTP plumbing). |
-| `Common/src/main/java/tk/glucodata/OutboundApiSettings.kt` | **Persistence + destination model.** `Config`, `Destination`, presets, defaults, encode/decode to JSON, legacy migration. |
-| `Common/src/main/java/tk/glucodata/OutboundApiInsulinTokens.kt` | **Per-insulin-type tokens.** Slugs a preset display name into a token family and expands it (see §5.1). |
-| `Common/src/mobile/java/tk/glucodata/OutboundApiJournalSnapshot.kt` | **Journal data source.** Builds a JSON snapshot of recent insulin / carb entries for `{journal}`, `{iob}`, `{cob}` and the per-insulin-type tokens. `mobile` flavour only. |
-| `Common/src/mobile/java/tk/glucodata/ui/OutboundApiSettingsScreen.kt` | **UI.** Compose screen, preset picker, per-destination editor, status row, test button. |
-| `Common/src/mobile/java/tk/glucodata/ui/MainNavigation.kt` | **Wiring** — registers the route into the settings nav graph. |
+| `Common/src/main/java/com/zkcarl/zhitang/SuperGattCallback.java` (line 577) | **Producer** — calls `OutboundApi.enqueueGlucose(...)` on every new CGM reading. |
+| `Common/src/main/java/com/zkcarl/zhitang/OutboundApi.kt` | **Orchestrator + worker.** Object `OutboundApi` (queue, trigger gating, rate limit, network guard), data class `Reading` (post-render fields), data class `JournalSnapshot`, and `class OutboundApiWorker` (`runOnce`, `sendTelegram`, `sendVk`, `sendJson`, HTTP plumbing). |
+| `Common/src/main/java/com/zkcarl/zhitang/OutboundApiSettings.kt` | **Persistence + destination model.** `Config`, `Destination`, presets, defaults, encode/decode to JSON, legacy migration. |
+| `Common/src/main/java/com/zkcarl/zhitang/OutboundApiInsulinTokens.kt` | **Per-insulin-type tokens.** Slugs a preset display name into a token family and expands it (see §5.1). |
+| `Common/src/mobile/java/com/zkcarl/zhitang/OutboundApiJournalSnapshot.kt` | **Journal data source.** Builds a JSON snapshot of recent insulin / carb entries for `{journal}`, `{iob}`, `{cob}` and the per-insulin-type tokens. `mobile` flavour only. |
+| `Common/src/mobile/java/com/zkcarl/zhitang/ui/OutboundApiSettingsScreen.kt` | **UI.** Compose screen, preset picker, per-destination editor, status row, test button. |
+| `Common/src/mobile/java/com/zkcarl/zhitang/ui/MainNavigation.kt` | **Wiring** — registers the route into the settings nav graph. |
 
 ---
 
@@ -162,7 +162,7 @@ state at the moment of send.
 | `{iob}` / `{journal_iob}` | Active insulin (units)                         |
 | `{cob}` / `{journal_cob}` | Active carbs (grams)                           |
 | `{journal_events}` | JSON array of recent treatments (last 12h, capped 64) |
-| `{journal}`        | Full journal JSON snapshot (`tk.glucodata.journal.snapshot.v2`) |
+| `{journal}`        | Full journal JSON snapshot (`com.zkcarl.zhitang.journal.snapshot.v2`) |
 | `{test}`           | `true` for test sends, `false` for live readings      |
 
 The full list is also exposed at runtime in

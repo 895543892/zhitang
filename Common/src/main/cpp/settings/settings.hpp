@@ -40,12 +40,12 @@ typedef NVGcolor color_t;
 #include "config.h"
 #include "countryunits.hpp"
 #include "inout.hpp"
-#if defined(JUGGLUCO_APP) && !defined(WEAROS)
+#if defined(ZHITANG_APP) && !defined(WEAROS)
 #define MAKELABELS 1
 #endif
 
 #ifdef MAKELABELS
-#include "curve/jugglucotext.hpp"
+#include "curve/zhitangtext.hpp"
 #endif
 #include "GlucoseMeter.hpp"
 #include "broadcasts.hpp"
@@ -164,7 +164,7 @@ struct Tings {
   bool crashed : 1;
   bool wakelock : 1;
   bool xdripbroadcast : 1;
-  bool jugglucobroadcast : 1;
+  bool zhitangBroadcast : 1;
   char initVersion;
   bool invertcolors : 1;
   bool dontshowalways : 1;
@@ -318,7 +318,7 @@ struct Tings {
 
   char newYuApiKey3[41];
 
-  bool hidefloatinJuggluco : 1; //*
+  bool hideFloatInApp : 1; //*
   bool floattime : 1;
   bool currentRelative : 1; //*
   bool IOB : 1;
@@ -363,7 +363,7 @@ struct Tings {
   uint32_t authend;
   authpair authdata[AUTHMAX];
   uint32_t reserved;
-  uint64_t jugglucoID;
+  uint64_t deviceId;
   uint32_t startlibretime;
 
   int32_t ComplicationArrowColor;
@@ -793,7 +793,7 @@ public:
                 if (data()->initVersion < 22) {
                   if (data()->initVersion < 20) {
                     if (data()->initVersion <
-                        18) { // set in Applic.initbroadcasts, startjuggluco and
+                        18) { // set in Applic.initbroadcasts, startZhitangNative and
                               // initinjuggluco
                       if (data()->initVersion < 17) {
                         memcpy(data()->Nightnums, data()->librenums,
@@ -861,7 +861,7 @@ public:
                               data()->xdripBroadcast.nr =
                                   data()->xdripbroadcast;
                               data()->glucodataBroadcast.nr =
-                                  data()->jugglucobroadcast;
+                                  data()->zhitangBroadcast;
                             }
 
                             data()->libreaccountIDnum = -1LL;
@@ -881,7 +881,7 @@ public:
                 }
                 movebroadcast();
               }
-#if defined(JUGGLUCO_APP) && !defined(WEAROS)
+#if defined(ZHITANG_APP) && !defined(WEAROS)
               setIOBtype();
 #endif
 #if !defined(__x86_64__) && defined(__i386__)

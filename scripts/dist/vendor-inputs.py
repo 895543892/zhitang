@@ -10,7 +10,7 @@ import urllib.request
 import zipfile
 import dist
 
-REPO = 'ctqvva/JugglucoNG'
+REPO = '895543892/zhitang'
 
 
 def write_inventory(data):
@@ -78,17 +78,17 @@ def audit_and_restore(apk=None):
 def rebaseline(tag):
     if tag != dist.version()[0]:
         raise ValueError('Baseline tag must equal current appVersionName; run after publishing that release')
-    url = f'https://github.com/{REPO}/releases/download/{tag}/JugglucoNG-{tag}.apk'
+    url = f'https://github.com/{REPO}/releases/download/{tag}/知糖-{tag}.apk'
     request = urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases/tags/{tag}',
-                                     headers={'User-Agent': 'JugglucoNG-build'})
+                                     headers={'User-Agent': 'Zhitang-build'})
     with urllib.request.urlopen(request, timeout=60) as response:
         release = json.load(response)
     if release['draft'] or not release['published_at'] or not any(a['browser_download_url'] == url for a in release['assets']):
         raise ValueError('Baseline must be a published release with its canonical phone APK')
     data = dist.inventory()
-    with tempfile.TemporaryDirectory(prefix='juggluco-baseline-') as tmp:
-        apk = Path(tmp) / f'JugglucoNG-{tag}.apk'
-        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'JugglucoNG-build'}), timeout=120) as src, apk.open('wb') as out:
+    with tempfile.TemporaryDirectory(prefix='zhitang-baseline-') as tmp:
+        apk = Path(tmp) / f'知糖-{tag}.apk'
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Zhitang-build'}), timeout=120) as src, apk.open('wb') as out:
             shutil.copyfileobj(src, out)
         # Includes production certificate, version/package, both ABIs, all desired
         # hashes and absence of removed inputs. An unrelated APK cannot become baseline.

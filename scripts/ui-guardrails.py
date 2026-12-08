@@ -26,7 +26,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "Common/src/mobile/java/tk/glucodata/ui")
+UI = os.path.join(ROOT, "Common/src/mobile/java/com/zkcarl/zhitang/ui")
 BASELINE = os.path.join(ROOT, "scripts/ui-guardrails-baseline.json")
 
 SPACING_CONTEXT = re.compile(

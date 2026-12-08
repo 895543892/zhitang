@@ -10,9 +10,11 @@
 |---|---|
 | 显示名 | 知糖 |
 | `applicationId` | `com.zkcarl.zhitang` |
-| Java / JNI 包 | `tk.glucodata`（native 符号绑定，不可改） |
+| Java / JNI 包 | `com.zkcarl.zhitang` |
 | Gradle 工程名 | `Zhitang` |
 | APK | `知糖-<version>.apk` |
+
+独立产品：广播、镜像 QR、Wear 能力名与 ICE 中继均为知糖自有协议，**不与第三方 Juggluco / JugglucoNG 互通**。
 
 ## 构建
 
@@ -20,7 +22,7 @@
 gradlew.bat :Common:assembleMobileRelease -PzhitangAbi=arm64-v8a
 ```
 
-产物：`Common/build/outputs/apk/mobile/release/知糖-1.0.apk`
+产物：`Common/build/outputs/apk/mobile/release/知糖-1.1.apk`
 
 ## 桌面悬浮窗
 
@@ -35,6 +37,4 @@ cd desktop-float
 
 ## 说明
 
-知糖（Zhitang）主仓库。上游 CGM 协议与 JNI 约定保持兼容；产品 UI、品牌与安装身份以本仓库为准。
-
-详见 `docs/zhitang-1.0.md`。
+详见 `docs/zhitang-1.0.md`、`docs/zhitang-1.1.md`。

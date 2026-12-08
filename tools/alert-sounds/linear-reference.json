@@ -134,31 +134,31 @@
   "alert_ember_notice.wav": {
     "sha256": "8753d75146b21caba4c06a43968a61b9a4b3b1f376caaaeb4e79e16ce314dbf2"
   },
-  "alert_juggluco_low.wav": {
+  "alert_zhitang_low.wav": {
     "sha256": "bea5f2e7761b9d96357185a80a84075dd553b54d2ac1c52bf9b528499cac74ff"
   },
-  "alert_juggluco_high.wav": {
+  "alert_zhitang_high.wav": {
     "sha256": "5e4a20d65632092148e53c7140607b3efd012ac012c0efd831b8668f2921484d"
   },
-  "alert_juggluco_urgent_low.wav": {
+  "alert_zhitang_urgent_low.wav": {
     "sha256": "44b7c27e61303153a8bc4547e95146f59c1190ef890c1be7dc80a05569ea9762"
   },
-  "alert_juggluco_urgent_high.wav": {
+  "alert_zhitang_urgent_high.wav": {
     "sha256": "7b019b8d35022202ac47cfc2dcaa1e4bda47894565fa9ff5e85ba7d7158d05df"
   },
-  "alert_juggluco_falling.wav": {
+  "alert_zhitang_falling.wav": {
     "sha256": "5cdf982ec90bbe7a17e9a34a174321d07fc5e807b9a3b6369d6156287eac7124"
   },
-  "alert_juggluco_rising.wav": {
+  "alert_zhitang_rising.wav": {
     "sha256": "6b871c58cffda710aa22fe73e8901cd451df10882cee2a0431a9c8fd6df3cf4d"
   },
-  "alert_juggluco_signal.wav": {
+  "alert_zhitang_signal.wav": {
     "sha256": "2bf15a645bab8dea6fa9fbf1eb376e894965ffcd3ed6be6961625b476c6a2b82"
   },
-  "alert_juggluco_reminder.wav": {
+  "alert_zhitang_reminder.wav": {
     "sha256": "c060bbd4bd622ef87e50051eb32fbac93d102bfe78363a046d97840380158edb"
   },
-  "alert_juggluco_notice.wav": {
+  "alert_zhitang_notice.wav": {
     "sha256": "2b16debf6b96892cf9ae98f60a520cbea3e5769bfdfbc90f444baf12933b87d8"
   },
   "alert_xdrip_low.wav": {

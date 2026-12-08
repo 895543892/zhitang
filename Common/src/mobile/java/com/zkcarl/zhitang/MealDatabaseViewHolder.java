@@ -1,0 +1,24 @@
+/*      This file is part of Zhitang (知糖), a proprietary Android CGM application.   */
+/*      Copyright (c) zkcarl. All rights reserved.                                   */
+/*                                                                                   */
+package com.zkcarl.zhitang;
+
+import android.view.View;
+
+import androidx.recyclerview.widget.RecyclerView;
+
+import static com.zkcarl.zhitang.Meal.shownutrients;
+
+
+public class MealDatabaseViewHolder extends RecyclerView.ViewHolder {
+    public MealDatabaseViewHolder(View view,long[] hitptr,TriConsumer<String,Float,String> give) {
+	    super(view);
+	    view.setOnClickListener(v -> {
+	    	int pos=getAbsoluteAdapterPosition();
+	    	int id=hitptr[0]==0L?pos:Natives.getfoodid(hitptr[0],pos);
+		shownutrients((MainActivity)view.getContext(),id,false,give);
+		});
+    }
+
+}
+

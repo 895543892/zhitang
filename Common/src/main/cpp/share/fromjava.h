@@ -2,4 +2,4 @@
 /*      Copyright (c) zkcarl. All rights reserved.                                   */
 /*                                                                                   */
 #include <jni.h>
-#define fromjava(x) Java_tk_glucodata_Natives_ ##x
+#define fromjava(x) Java_com_zkcarl_zhitang_Natives_ ##x

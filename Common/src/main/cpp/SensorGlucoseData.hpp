@@ -64,7 +64,7 @@ constexpr int maxdays = 46;
 constexpr const int maxdaysAccu = 15;
 constexpr const int maxdaysAir = 16;
 // Sensor kind of CareSens Air: stream libreversion, getSensorgen2() and the UI
-// kind. Upstream Juggluco uses 0x30, which is already AiDex's UI kind here.
+// kind. Upstream Zhitang uses 0x30, which is already AiDex's UI kind here.
 inline constexpr const int careSensAirKind = 0x60;
 
 // CareSens Air keeps two files next to info.dat: the sensor's calibration
@@ -337,7 +337,7 @@ public:
     uint8_t customCalIndex; // 0=12H, 1=1D, 2=2D, 3=3D, 4=5D, 5=7D, 6=10D,
                             // 7=14D, 8=18D, 9=MAX
 
-    // Upstream Juggluco keeps its air flag elsewhere; that bit is
+    // Upstream Zhitang keeps its air flag elsewhere; that bit is
     // autoResetAlgorithm here, so CareSens Air takes a reserved bit.
     bool air : 1;
     // Fourth bit of the managed family code (was reserved, so every existing
@@ -707,7 +707,7 @@ public:
     auto *info = getinfo();
     return info ? info->deviceaddress : nullptr;
   }
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 #ifdef SKIPTRIEDOFTEN
   std::vector<address_t> usedAddresses;
   uint32_t usedAddressesTime;

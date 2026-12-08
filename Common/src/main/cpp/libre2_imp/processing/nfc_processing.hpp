@@ -69,7 +69,7 @@ inline void write_numeric_configuration(Configuration &configuration,
 }
 struct NfcProcessingResult {
     bool accepted{};
-    // JugglucoNG: a BLE frame refused because the sensor is past its wear and the grace.
+    // Zhitang: a BLE frame refused because the sensor is past its wear and the grace.
     bool past_wear{};
     NumericResult numeric{};
     PersistentState state{};

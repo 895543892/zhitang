@@ -18,9 +18,9 @@ DAY = date(2026, 10, 5)
 
 
 def release(sha=OLD_SHA, day=date(2026, 10, 4), **kwargs):
-    names = ['JugglucoNG-1.2.3-Alpha' + suffix + '.apk' for suffix in ['', '-dub', '-wear', '-wear-dub']]
+    names = ['知糖-1.2.3-Alpha' + suffix + '.apk' for suffix in ['', '-dub', '-wear', '-wear-dub']]
     value = {'tag_name': nightly.nightly_tag(sha, day), 'draft': False, 'prerelease': True,
-             'published_at': str(day) + 'T01:00:00Z', 'body': f'<!-- juggluco-nightly:{sha} -->',
+             'published_at': str(day) + 'T01:00:00Z', 'body': f'<!-- zhitang-nightly:{sha} -->',
              'assets': [{'name': n, 'size': 123, 'state': 'uploaded'} for n in names + ['update-manifest.json']]}
     return dict(value, **kwargs)
 
@@ -173,7 +173,7 @@ class Publication(unittest.TestCase):
 class AssetNaming(unittest.TestCase):
     def test_each_snapshot_and_variant_has_a_distinct_filename(self):
         tag = nightly.nightly_tag(SHA, DAY)
-        expected = {f'JugglucoNG-nightly-2026-10-05-aaaaaaaaaaaa-{variant}.apk'
+        expected = {f'知糖-nightly-2026-10-05-aaaaaaaaaaaa-{variant}.apk'
                     for variant in ['phone', 'phone-dub', 'wear', 'wear-dub']}
         self.assertEqual(set(nightly.asset_names(tag).values()), expected)
         other = nightly.asset_names(nightly.nightly_tag(OLD_SHA, DAY))
@@ -203,7 +203,7 @@ class AssetNaming(unittest.TestCase):
             apk = source / nightly.dist.filename(flavor, build)
             artifacts.append({'file': apk.name, 'size': apk.stat().st_size,
                               'sha256': nightly.dist.digest(apk.read_bytes()),
-                              'applicationId': 'tk.glucodata.ng' + ('.dub' if build == 'releasedub' else '')})
+                              'applicationId': 'com.zkcarl.zhitang.ng' + ('.dub' if build == 'releasedub' else '')})
         manifest = {'schema': 1, 'versionName': '1.2.3-Alpha', 'versionCode': 1023, 'minSdk': 26,
                     'artifacts': sorted(artifacts, key=lambda a: a['file'])}
         (source / 'update-manifest.json').write_text(json.dumps(manifest))

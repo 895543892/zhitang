@@ -31,10 +31,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1033
+    appVersionCode = 1034
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.0'
+    appVersionName = '1.1'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -48,7 +48,7 @@ ext {
 android {
     buildFeatures.buildConfig = true
     buildFeatures.resValues = true
-    namespace = "tk.glucodata"
+    namespace = "com.zkcarl.zhitang"
 
 //Can be defined in ~/.gradle/gradle.properties by setting for example:
 //thepassword = IDontKnow
@@ -92,22 +92,18 @@ android {
         // armeabi-v7a stays: minSdk is 26, and 32-bit ARM handsets of that vintage are
         // exactly what people leave plugged in as a dedicated CGM receiver.
         //
-        // Build for one architecture when asked: -PzhitangAbi=arm64-v8a (-PjugglucoAbi still works).
+        // Build for one architecture when asked: -PzhitangAbi=arm64-v8a (-PzhitangAbiLegacy still works).
         // The property replaces this list rather than narrowing it, so x86_64 still builds an emulator APK.
         ndk {
             def abiProp = project.hasProperty('zhitangAbi') ? 'zhitangAbi'
-                    : project.hasProperty('jugglucoAbi') ? 'jugglucoAbi' : null
+                    : project.hasProperty('zhitangAbiLegacy') ? 'zhitangAbiLegacy' : null
             abiFilters(*(abiProp != null
                     ? project.property(abiProp).split(',').collect { it.trim() }
                     : ['arm64-v8a', 'armeabi-v7a']))
         }
 
-        // Install identity. Java/JNI stays `tk.glucodata`. Overlay-updating
-        // tk.glucodata.ng cannot follow a new applicationId, so a same-signature
-        // ContentProvider copies files/databases/prefs on first launch. Build
-        // `-PlegacyPackage` once more as a bridge APK the currently-installed
-        // old id can overlay, which is what actually exposes that provider.
-        applicationId = project.hasProperty('legacyPackage') ? "tk.glucodata.ng" : "com.zkcarl.zhitang"
+        // Install identity. Java/JNI package matches applicationId.
+        applicationId = "com.zkcarl.zhitang"
         versionName = appVersionName
         versionCode = appVersionCode
 
@@ -157,13 +153,13 @@ android {
                             !file("${project.property('distributionTurnDirectory')}/distribution-turn.hpp").isFile()) {
                         throw new GradleException('Distribution requires Clone TURN input; use scripts/build-dist.sh')
                     }
-                    cppFlags "-DJUGGLUCO_DISTRIBUTION=1"
-                    arguments "-DJUGGLUCO_DISTRIBUTION_TURN_DIR=${file(project.property('distributionTurnDirectory')).absolutePath}"
+                    cppFlags "-DZHITANG_DISTRIBUTION=1"
+                    arguments "-DZHITANG_DISTRIBUTION_TURN_DIR=${file(project.property('distributionTurnDirectory')).absolutePath}"
                 }
                 cppFlags " -DAPPID=\"quotes($applicationId)\"   -DAPPVERSION=\"quotes($versionName)\"  -DLIBRE3=1 -DSIBIONICS=1 -DDEXCOM=1 "
                 cFlags " -DAPPID=\"quotes($applicationId)\"   -DAPPVERSION=\"quotes($versionName)\"  -DLIBRE3=1 -DSIBIONICS=1 -DDEXCOM=1 "
                 // No CMakeLists reads -Dlibre3/-DDEXCOM; LIBRE3/DEXCOM reach the compiler via cppFlags/cFlags above.
-                arguments "-DJUGGLUCO_APP=TRUE -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=TRUE"
+                arguments "-DZHITANG_APP=TRUE -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=TRUE"
             }
         }
     }
@@ -341,7 +337,7 @@ android {
                 systemProperty 'robolectric.dependency.repo.id',
                     'google-maven-central'
             }
-            // tk.glucodata.Log falls back to android.util.Log whenever Applic.Nativesloaded is
+            // com.zkcarl.zhitang.Log falls back to android.util.Log whenever Applic.Nativesloaded is
             // false, which it always is under plain JVM unit tests. Without this, any test that
             // reaches a logging statement dies with "Method i in android.util.Log not mocked"
             // instead of testing anything.
@@ -512,7 +508,7 @@ dependencies {
     wearImplementation 'androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1'
     wearImplementation 'androidx.core:core-splashscreen:1.2.0'
     wearImplementation 'androidx.wear.protolayout:protolayout-external-protobuf:1.4.2'
-    // Glucose tile (tk.glucodata.tile)
+    // Glucose tile (com.zkcarl.zhitang.tile)
     wearImplementation 'androidx.wear.tiles:tiles:1.6.2'
     wearImplementation 'androidx.wear.protolayout:protolayout:1.4.2'
     wearImplementation 'androidx.concurrent:concurrent-futures:1.2.0'

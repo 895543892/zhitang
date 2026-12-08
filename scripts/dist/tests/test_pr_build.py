@@ -22,7 +22,7 @@ def module(name):
 pr_build = module('pr-build')
 request = module('request')
 SHA = 'e' * 40
-EXPECTED = {'pr_number': '547', 'source_sha': SHA, 'head_repo': 'JetFoxy/JugglucoNG'}
+EXPECTED = {'pr_number': '547', 'source_sha': SHA, 'head_repo': 'JetFoxy/zhitang'}
 PR = {'state': 'open', 'merged': False, 'mergeable': True,
       'base': {'ref': 'main', 'repo': {'full_name': pr_build.REPOSITORY}},
       'head': {'sha': SHA, 'repo': {'full_name': EXPECTED['head_repo']}}}
@@ -51,7 +51,7 @@ class PrSnapshot(unittest.TestCase):
     def test_closed_wrong_base_conflict_deleted_fork_and_invalid_sha_rejected(self):
         for mutate in [lambda p: p.update(state='closed'), lambda p: p.update(merged=True),
                        lambda p: p['base'].update(ref='develop'),
-                       lambda p: p['base']['repo'].update(full_name='evil/JugglucoNG'),
+                       lambda p: p['base']['repo'].update(full_name='evil/fork'),
                        lambda p: p.update(mergeable=False), lambda p: p['head'].update(repo=None),
                        lambda p: p['head'].update(sha='main;echo secret')]:
             pr = copy.deepcopy(PR)
@@ -140,7 +140,7 @@ class ApprovedCheckout(unittest.TestCase):
     def test_independent_verifier_receives_controller_pin_and_writes_provenance(self):
         out = self.source / 'build/dist/phone'
         out.mkdir(parents=True)
-        (out / 'JugglucoNG-1.2.3-Alpha.apk').write_bytes(b'fixture')
+        (out / '知糖-1.2.3-Alpha.apk').write_bytes(b'fixture')
         expected = dict(EXPECTED, source_sha=self.sha)
         with patch.dict(os.environ, {'GITHUB_SHA': SHA, 'GITHUB_RUN_ID': '123'}), \
              patch.object(pr_build.dist, 'ROOT', self.control), \
@@ -154,10 +154,10 @@ class ApprovedCheckout(unittest.TestCase):
         self.assertEqual(info['source_sha'], self.sha)
         self.assertEqual(info['certificate_sha256'], self.cert)
         self.assertEqual(info['controller_sha'], SHA)
-        self.assertEqual(info['apks'][0]['file'], f'JugglucoNG-test-pr547-{self.sha[:12]}-phone.apk')
+        self.assertEqual(info['apks'][0]['file'], f'知糖-test-pr547-{self.sha[:12]}-phone.apk')
         self.assertEqual(info['apks'][0]['sha256'], pr_build.dist.digest(b'fixture'))
         self.assertEqual((staged / info['apks'][0]['file']).read_bytes(), b'fixture')
-        self.assertEqual((out / 'JugglucoNG-1.2.3-Alpha.apk').read_bytes(), b'fixture')
+        self.assertEqual((out / '知糖-1.2.3-Alpha.apk').read_bytes(), b'fixture')
 
 
 if __name__ == '__main__':

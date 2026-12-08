@@ -1,6 +1,6 @@
 # iCan (SinoCare) CGM — BLE wire protocol notes
 
-Protocol notes for `Common/src/main/java/tk/glucodata/drivers/icanhealth/`, assembled from three
+Protocol notes for `Common/src/main/java/com/zkcarl/zhitang/drivers/icanhealth/`, assembled from three
 independent sources:
 
 1. the vendor Android SDK (`com.sinocare.cgm.cgm_sdk`, RU build 01.16.01.02 — plain-text dex);

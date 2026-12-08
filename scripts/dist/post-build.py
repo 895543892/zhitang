@@ -13,7 +13,7 @@ import subprocess
 
 import request
 
-REPOSITORY = 'ctqvva/JugglucoNG'
+REPOSITORY = '895543892/zhitang'
 
 
 def api(path, method=None, payload=None, paginate=False):

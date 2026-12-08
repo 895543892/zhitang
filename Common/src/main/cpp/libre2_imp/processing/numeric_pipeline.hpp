@@ -78,7 +78,7 @@ inline NumericResult evaluate_numeric(std::span<const std::uint16_t,80>trend,
     for(int i=0;i<32;++i)hq[i]=r.history_source_status[i]=r.history_raw[5*i+4];
     const unsigned latest=p.history_last_valid_index>=p.history_first_index?p.history_last_valid_index-p.history_first_index:0;
     // The native code rejected the whole result, history included, when the history moved more
-    // than 10 mg/dL/min on average over the last hour (reject_history_changes). JugglucoNG keeps
+    // than 10 mg/dL/min on average over the last hour (reject_history_changes). Zhitang keeps
     // it.
     const unsigned new_first=p.new_history_first_index?p.new_history_first_index:p.history_first_index;
     r.reference=refresh_reference_anchors(r.history_glucose.data(),hq.data(),new_first,p.history_source_offset,p.reference);

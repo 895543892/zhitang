@@ -9,7 +9,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-REPO = 'ctqvva/JugglucoNG'
+REPO = '895543892/zhitang'
 START = '<!-- download-links:start -->'
 END = '<!-- download-links:end -->'
 INFO_START = '<!-- download-info:start -->'
@@ -42,7 +42,7 @@ def links(release):
         raise ValueError('Downloads require a published versioned release')
     result = []
     for key, suffix in [('phone', ''), ('wear', '-wear'), ('phone-dub', '-dub'), ('wear-dub', '-wear-dub')]:
-        name = f'JugglucoNG-{tag}{suffix}.apk'
+        name = f'知糖-{tag}{suffix}.apk'
         url = f'https://github.com/{REPO}/releases/download/{tag}/{name}'
         matches = [a for a in release['assets'] if a['name'] == name]
         if (len(matches) != 1 or matches[0]['state'] != 'uploaded' or matches[0]['size'] <= 0
@@ -64,7 +64,7 @@ def replace_region(readme, start, end, content):
 
 def rewrite(readme, release):
     tag = release['tag_name']
-    info = (f'[![Download JugglucoNG {tag} for Android]({BUTTON_PATH}?version={tag})][download-phone] '
+    info = (f'[![Download 知糖 {tag} for Android]({BUTTON_PATH}?version={tag})][download-phone] '
             '[![Nightly builds](docs/assets/download-nightly.svg)]'
             f'(https://github.com/{REPO}/releases?q=nightly-&expanded=true)')
     readme = replace_region(readme, INFO_START, INFO_END, info)

@@ -8,7 +8,7 @@
 struct AlgorithmResults;
 struct outobj;
 namespace libre2_imp {
-// JugglucoNG: value of a state's FAKE slot when this backend saved it (the vendor path uses 0 and 1).
+// Zhitang: value of a state's FAKE slot when this backend saved it (the vendor path uses 0 and 1).
 inline constexpr int open_backend_state=2;
 bool bluetooth_supported(const data_t *info);
 bool needs_activation(const data_t *fram);

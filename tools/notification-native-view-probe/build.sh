@@ -21,15 +21,15 @@ if [ -z "$probe_stdlib" ]; then
     probe_stdlib="$(rg --files "${GRADLE_USER_HOME:-$HOME/.gradle}/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.10" -g '*.jar')"
 fi
 test -f "$probe_stdlib"
-test -f "$probe_java_classes/tk/glucodata/NotificationChartDrawer\$ValueItem.class"
-test -f "$probe_kotlin_classes/tk/glucodata/SensorVisuals.class"
+test -f "$probe_java_classes/com/zkcarl/zhitang/NotificationChartDrawer\$ValueItem.class"
+test -f "$probe_kotlin_classes/com/zkcarl/zhitang/SensorVisuals.class"
 "$probe_tools/aapt2" compile --dir "$probe_build/res" -o "$probe_build/resources.zip"
-"$probe_tools/aapt2" link -I "$probe_android" --manifest AndroidManifest.xml --java "$probe_build/generated" --extra-packages tk.glucodata -o "$probe_build/resources.apk" "$probe_build/resources.zip"
-"$probe_java/bin/javac" -source 8 -target 8 -classpath "$probe_android:$probe_java_classes:$probe_kotlin_classes:$probe_stdlib" -d "$probe_build/classes" src/tk/glucodata/nativeviewprobe/*.java src/tk/glucodata/ProductionPreview.java ../../Common/src/main/java/tk/glucodata/CustomGlucoseNotification.java ../../Common/src/main/java/tk/glucodata/NotificationValueBitmap.java ../../Common/src/main/java/tk/glucodata/TrendArrowAngle.java "$probe_build/generated/tk/glucodata/nativeviewprobe/R.java" "$probe_build/generated/tk/glucodata/R.java"
-mkdir -p "$probe_build/nest-host/tk/glucodata"
-cp "$probe_java_classes"/tk/glucodata/NotificationChartDrawer*.class "$probe_build/nest-host/tk/glucodata/"
+"$probe_tools/aapt2" link -I "$probe_android" --manifest AndroidManifest.xml --java "$probe_build/generated" --extra-packages com.zkcarl.zhitang -o "$probe_build/resources.apk" "$probe_build/resources.zip"
+"$probe_java/bin/javac" -source 8 -target 8 -classpath "$probe_android:$probe_java_classes:$probe_kotlin_classes:$probe_stdlib" -d "$probe_build/classes" src/com/zkcarl/zhitang/nativeviewprobe/*.java src/com/zkcarl/zhitang/ProductionPreview.java ../../Common/src/main/java/com/zkcarl/zhitang/CustomGlucoseNotification.java ../../Common/src/main/java/com/zkcarl/zhitang/NotificationValueBitmap.java ../../Common/src/main/java/com/zkcarl/zhitang/TrendArrowAngle.java "$probe_build/generated/com/zkcarl/zhitang/nativeviewprobe/R.java" "$probe_build/generated/com/zkcarl/zhitang/R.java"
+mkdir -p "$probe_build/nest-host/com/zkcarl/zhitang"
+cp "$probe_java_classes"/com/zkcarl/zhitang/NotificationChartDrawer*.class "$probe_build/nest-host/com/zkcarl/zhitang/"
 "$probe_java/bin/jar" --create --file "$probe_build/nest-host.jar" -C "$probe_build/nest-host" .
-"$probe_tools/d8" --lib "$probe_android" --classpath "$probe_build/nest-host.jar" --min-api 26 --output "$probe_build/dex" "$probe_build"/classes/tk/glucodata/nativeviewprobe/*.class "$probe_build"/classes/tk/glucodata/*.class "$probe_java_classes/tk/glucodata/NotificationChartDrawer\$ValueItem.class" "$probe_kotlin_classes"/tk/glucodata/SensorVisuals*.class "$probe_stdlib"
+"$probe_tools/d8" --lib "$probe_android" --classpath "$probe_build/nest-host.jar" --min-api 26 --output "$probe_build/dex" "$probe_build"/classes/com/zkcarl/zhitang/nativeviewprobe/*.class "$probe_build"/classes/com/zkcarl/zhitang/*.class "$probe_java_classes/com/zkcarl/zhitang/NotificationChartDrawer\$ValueItem.class" "$probe_kotlin_classes"/com/zkcarl/zhitang/SensorVisuals*.class "$probe_stdlib"
 cp "$probe_build/resources.apk" "$probe_build/probe-unsigned.apk"
 (cd "$probe_build/dex" && zip -q -u ../probe-unsigned.apk classes.dex)
 "$probe_tools/zipalign" -f 4 "$probe_build/probe-unsigned.apk" "$probe_build/probe-aligned.apk"

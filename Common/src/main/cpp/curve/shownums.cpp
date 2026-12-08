@@ -96,7 +96,7 @@ inline int datestr2(const time_t tim,char *buf) {
    return len;
 	}
 
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 template<typename T>   bool searchhit(const T *ptr); 
 extern template   bool searchhit<Num>(const Num *ptr); 
 #endif
@@ -110,7 +110,7 @@ void	JCurve::shower(NVGcontext* vg,const Num *num,const float xpos,const float x
 		nvgText(vg, (xpos+xend)/2,ypos,deleted,deleted+dellen);
 		return;
 		}
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 	if(searchhit(num)) {
 		float ry=smallfontlineheight/2;
 		int xmid=(xpos+xend)/2;

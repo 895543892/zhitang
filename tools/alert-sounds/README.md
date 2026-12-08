@@ -1,14 +1,14 @@
-# JugglucoNG sound collections
+# Zhitang sound collections
 
 Seven collections, nine cues each: **Contour**, **Porcelain**, **Halo**, **Timber**,
-**Ember**, **Juggluco**, and **xDrip-style**. The original 27 synthesized sounds keep their names and URIs.
-Timber and Ember add 18 recorded-acoustic cues; Juggluco remasters the nine original
+**Ember**, **Zhitang**, and **xDrip-style**. The original 27 synthesized sounds keep their names and URIs.
+Timber and Ember add 18 recorded-acoustic cues; Zhitang remasters the nine original
 MP3/OGG recordings with the same melodies and durations: one linear gain to the
 shared mastering targets, DC removal, fixed hot peaks and click-free endpoints.
 All 63 cues ship as compact
 AAC-LC 160 kbps mono 48 kHz M4A assets (about 5 MB total instead of ~26 MB of WAV)
 under the same `alert_<style>_<cue>` resource names, so saved selections keep working.
-Select a collection in an alert's sound picker; the alert determines the cue. xDrip-style is listed first, directly above Juggluco;
+Select a collection in an alert's sound picker; the alert determines the cue. xDrip-style is listed first, directly above Zhitang;
 tapping a row confirms it immediately (Cancel dismisses without changing anything). Global **Apply to all** selects the matching cue
 for each standard and custom glucose alert. **Ember is the app default** for unset sounds, including Wear playback. Explicit collection,
 external, system-default and saved native sound choices are retained. Choosing App Default
@@ -26,7 +26,7 @@ with a one-second separator in addition to each cue's release.
 - [Halo](halo-preview.wav): FM, pulse modulation, compact phrases and rhythmic echoes.
 - [Timber](timber-preview.wav): soft recorded marimba, vibraphone, woodblock and piano.
 - [Ember](ember-preview.wav): lower recorded bodies with separate crisp strikes; app default.
-- [Juggluco](juggluco-preview.wav): the familiar siren, classic, ghost, nudge, elves, verylow, veryhigh, lowsoon and highsoon melodies, remastered.
+- [Zhitang](zhitang-preview.wav): the familiar siren, classic, ghost, nudge, elves, verylow, veryhigh, lowsoon and highsoon melodies, remastered.
 
 [Original alert-type comparison](alert-identities-preview.wav) demonstrates all nine Halo cues.
 The [acoustic study](acoustic-study/README.md) and [low/high A/B](acoustic-study/body-crisp/README.md)
@@ -55,7 +55,7 @@ preview reels are outside Android resources and do not add to the APK.
 
 ## Duration and mastering
 
-Timber, Ember and the Juggluco remasters match the decoded 48 kHz frame count of each
+Timber, Ember and the Zhitang remasters match the decoded 48 kHz frame count of each
 original cue. [original-reference.json](original-reference.json) records source hashes,
 durations and measured electrical levels (mono afconvert decode). Mapping: low=siren,
 high=classic, notice=ghost, reminder=nudge, signal=elves, urgent low=verylow,
@@ -72,15 +72,15 @@ waveshaping, compression or saturation. This preserves recorded transients inste
 forcing them into a loudness target. Active RMS excludes samples below 1% of peak and
 is not a claim of matched perceived loudness. The longer arrangements and releases remain.
 
-The Juggluco remasters decode those same MP3/OGG sources to the exact reference
+The Zhitang remasters decode those same MP3/OGG sources to the exact reference
 frame counts, then apply one linear peak-normalizing gain (-1 dBFS PCM ceiling),
 DC removal, the existing 5 ms fades and zero endpoints.
 Interior samples match the originals up to that single gain (≤0.001 full scale):
 no compression, saturation, pitch or time changes. This fixes the hot masters
 (nudge peaked at -1.9 dBFS), the click-prone onsets (elves, ghost), the DC offset
 (highsoon) and the level spread, while keeping every cue exactly recognizable. The legacy
-MP3/OGG files stay packaged so previously saved Juggluco choices keep playing;
-those saved URIs still read as Juggluco and remap to the matching remaster on
+MP3/OGG files stay packaged so previously saved choices keep playing;
+those saved URIs remap to the matching Zhitang remaster on
 **Apply to all**. The existing user-configured alarm duration still controls playback and may stop a cue
 before its recorded ending; this change does not extend or override alarm timers.
 
@@ -102,7 +102,7 @@ settings; the JVM suite checks the manifest against `res/raw`.
 
 The unchanged synthesized collections were composed with modal/additive/FM synthesis at
 96 kHz before filtered conversion to 48 kHz, without recordings or third-party loops.
-Their loose connection to Juggluco is its short tonal vocabulary, not copied melodies or audio.
+Their loose connection to the original alerts is a short tonal vocabulary, not copied melodies or audio.
 Those files and the renderers use the repository's GPL-3.0-or-later license.
 
 **The 18 `alert_timber_*.wav` and `alert_ember_*.wav` files and their preview reels are CC0.**
@@ -112,13 +112,13 @@ and the upstream CC0 license are preserved in [acoustic-study](acoustic-study/RE
 No recordings are fetched during an Android build. The original stereo samples are downmixed
 and resampled by macOS afconvert, then trimmed, gently filtered, arranged and level-balanced.
 
-The nine `alert_juggluco_*.m4a` cues encode the repository's own remastered
+The nine `alert_zhitang_*.m4a` cues encode the repository's own remastered
 originals, so they use the repository's GPL-3.0-or-later license like the synthesized
 collections.
 
 ## Reproduce and verify
 
-Python 3 and NumPy (authored with 2.3.5); acoustic, Juggluco and encode steps also require macOS afconvert.
+Python 3 and NumPy (authored with 2.3.5); acoustic, Zhitang and encode steps also require macOS afconvert.
 The canonical check renders everything and verifies the committed AAC byte for byte:
 
 ```sh
@@ -131,13 +131,13 @@ the AAC encode plus the manifest. Per-group debugging stays available:
 ```sh
 python3 tools/alert-sounds/render.py --check --wav-dir /tmp/c
 python3 tools/alert-sounds/render_acoustic.py --check --wav-dir /tmp/a
-python3 tools/alert-sounds/render_juggluco.py --check --wav-dir /tmp/j
+python3 tools/alert-sounds/render_zhitang.py --check --wav-dir /tmp/j
 ```
 
 Each renderer writes only its own resources. Checks cover exact PCM/reel reproduction, source hashes, peaks, DC offset,
 zero endpoints, encoded durations and measurements. The short studies remain separate, unchanged artifacts. Exact bytes can depend on NumPy/platform and sample-rate-converter
 versions. Measurements are in `measurements.json` (original 27), `acoustic-measurements.json`
-(acoustic 18) and `juggluco-measurements.json` (remastered 9); `asset-manifest.json`
+(acoustic 18) and `zhitang-measurements.json` (remastered 9); `asset-manifest.json`
 pins the shipped files. Android builds use the committed M4A and do not require Python or afconvert.
 
 Selections use `android.resource://<applicationId>/raw/<name>` so numeric resource-ID changes
@@ -183,7 +183,7 @@ recordings rather than transcoding the previous AAC. Ember uses a -0.75 dBFS PCM
 ceiling; the other collections use -1 dBFS. Relative to the preceding version,
 source gains range from +0.75–1.54 dB for Ember, +2–5.23 dB for Timber,
 +5.48–10.51 dB for Contour, +2.93–8.18 dB for Porcelain, +2.96–8.13 dB for Halo,
-+2–6.46 dB for Juggluco remasters, and +5.01–7.12 dB for xDrip-style. Ember has
++2–6.46 dB for Zhitang remasters, and +5.01–7.12 dB for xDrip-style. Ember has
 less unused headroom; no EQ, new envelopes or baked-in compressor is used to force
 it higher. Legacy originals remain byte-identical.
 
@@ -196,7 +196,7 @@ envelopes or nonlinear processing in the masters. `verify_loudness.py` checks al
 for inter-sample overshoot. These digital checks do not establish physical-speaker
 loudness or subjective listening quality, especially at boosted settings.
 
-**xDrip-style**, immediately above Juggluco in the picker, is a new original
+**xDrip-style**, immediately above Zhitang in the picker, is a new original
 synthesis: sustained descending low sirens, a faster urgent-low siren, alternating
 high beeps, directional sweeps, and distinct signal/reminder/notice patterns.
 `render_xdrip.py` generates every sample from oscillators with smooth edges; it

@@ -10,7 +10,7 @@ inline constexpr unsigned minutes_per_day = 24 * 60;
 inline constexpr std::uint16_t libre_wear_minutes = 14 * minutes_per_day;
 inline constexpr std::uint16_t libre_plus_wear_minutes = 15 * minutes_per_day;
 
-// These are the generation ranges Juggluco uses to select its NFC and BLE
+// These are the generation ranges Zhitang uses to select its NFC and BLE
 // exchanges. The region and manufacturer bytes may vary within a generation.
 inline constexpr int libre_security_generation(std::uint8_t type) {
     switch (type >> 4) {

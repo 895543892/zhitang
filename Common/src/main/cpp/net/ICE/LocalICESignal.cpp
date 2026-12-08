@@ -48,7 +48,7 @@ bool multicastLease(bool acquire) {
 extern "C" void initializeLocalICEMulticast(JNIEnv *env) {
     const std::lock_guard<std::mutex> lock(multicastBridgeMutex);
     if (multicastClass) return;
-    auto cls = env->FindClass("tk/glucodata/CloneMulticastLock");
+    auto cls = env->FindClass("com/zkcarl/zhitang/CloneMulticastLock");
     if (cls) {
         multicastAcquire = env->GetStaticMethodID(cls, "acquire", "()Z");
         if (!env->ExceptionCheck())

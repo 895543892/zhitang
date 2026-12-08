@@ -40,7 +40,7 @@ def version():
 
 def filename(flavor, build_type):
     name, _ = version()
-    return f"JugglucoNG-{name}{'-wear' if flavor == 'wear' else ''}{'-dub' if build_type == 'releasedub' else ''}.apk"
+    return f"知糖-{name}{'-wear' if flavor == 'wear' else ''}{'-dub' if build_type == 'releasedub' else ''}.apk"
 
 
 def abis():
@@ -103,10 +103,10 @@ def input_entry(path):
 
 @contextmanager
 def source_archive(data, apk=None):
-    with tempfile.TemporaryDirectory(prefix='juggluco-inputs-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='zhitang-inputs-') as tmp:
         archive = Path(apk) if apk else Path(tmp) / 'source.apk'
         if not apk:
-            request = urllib.request.Request(data['source']['url'], headers={'User-Agent': 'JugglucoNG-build'})
+            request = urllib.request.Request(data['source']['url'], headers={'User-Agent': 'Zhitang-build'})
             with urllib.request.urlopen(request, timeout=120) as src, archive.open('wb') as out:
                 shutil.copyfileobj(src, out)
         if digest(archive.read_bytes()) != data['source']['sha256']:
@@ -182,7 +182,7 @@ def verify_apk(apk, flavor, build_type, expected_certificate=None):
     badging = subprocess.check_output([sdk_tool('aapt2'), 'dump', 'badging', str(apk)], text=True)
     package = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", badging)
     name, code = version()
-    appid = 'tk.glucodata.ng' + ('.dub' if build_type == 'releasedub' else '')
+    appid = 'com.zkcarl.zhitang.ng' + ('.dub' if build_type == 'releasedub' else '')
     code += 1000000 if flavor == 'wear' else 0
     vn = name + ('-wear' if flavor == 'wear' else '-phone') + ('DUB' if build_type == 'releasedub' else '')
     if not package or package.groups() != (appid, str(code), vn):
@@ -249,7 +249,7 @@ def stage_test_assets(directory, target, sha, pr_number=None, expected_certifica
         for flavor, build_type in TARGETS[target]:
             variant = ('phone' if flavor == 'mobile' else 'wear') + ('-dub' if build_type == 'releasedub' else '')
             original = directory / filename(flavor, build_type)
-            copied = Path(tmp) / f'JugglucoNG-test-{source}-{sha[:12]}-{variant}.apk'
+            copied = Path(tmp) / f'知糖-test-{source}-{sha[:12]}-{variant}.apk'
             shutil.copyfile(original, copied)
             if digest(original.read_bytes()) != digest(copied.read_bytes()):
                 raise ValueError('Test APK bytes changed while staging')
@@ -273,7 +273,7 @@ def manifest(directory):
         if not apk.is_file():
             raise ValueError(f'Missing manifest APK: {apk}')
         verify_apk(apk, flavor, build_type)
-        artifacts.append({'applicationId': 'tk.glucodata.ng' + ('.dub' if build_type == 'releasedub' else ''),
+        artifacts.append({'applicationId': 'com.zkcarl.zhitang.ng' + ('.dub' if build_type == 'releasedub' else ''),
                           'file': apk.name, 'size': apk.stat().st_size, 'sha256': digest(apk.read_bytes())})
     return {'schema': 1, 'versionName': name, 'versionCode': code, 'minSdk': 26, 'artifacts': sorted(artifacts, key=lambda a: a['file'])}
 

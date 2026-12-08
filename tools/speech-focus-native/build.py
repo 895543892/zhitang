@@ -37,7 +37,7 @@ def main():
         '-o', output/'unsigned.apk', output/'resources.zip')
     classes = output/'classes'
     classes.mkdir(exist_ok=True)
-    source = ROOT/'Common/src/main/java/tk/glucodata'
+    source = ROOT/'Common/src/main/java/com/zkcarl/zhitang'
     run(java/'javac', '-source', '8', '-target', '8', '-cp', platform, '-d', classes,
         source/'SpeechFocus.java', source/'SpeechAudioFocus.java', HERE/'Applic.java', HERE/'FocusPlaybackActivity.java')
     dex = output/'dex'

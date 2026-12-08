@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render original JugglucoNG earcons with Python 3 and NumPy, without samples.
+"""Render the original synthesized earcons with Python 3 and NumPy, without samples.
 --check verifies committed PCM against the deterministic scores.
 """
 import argparse

@@ -1,4 +1,4 @@
-# Signal noise in the xDrip-compatible broadcast
+﻿# Signal noise in the xDrip-compatible broadcast
 
 JugglucoNG sends every live reading as xDrip's `com.eveningoutpost.dexdrip.BgEstimate`
 broadcast. Alongside the value, trend and timestamp, it now carries its own signal-noise
@@ -19,7 +19,7 @@ its number can differ from the wire value and from an independently smoothed exc
 |---|---|---|---|
 | `com.eveningoutpost.dexdrip.Extras.Noise` | `double` | mg/dL² | xDrip's own `EXTRA_NOISE`: unbiased error variance `SSE / (n - 3)` |
 | `com.eveningoutpost.dexdrip.Extras.NsNoiseLevel` | `String` | none | Nightscout/Dexcom category, `"1"`–`"4"` |
-| `tk.glucodata.Extras.NoiseSigmaMgdl` | `double` | mg/dL | Square root of the variance (Juggluco extension) |
+| `com.zkcarl.zhitang.Extras.NoiseSigmaMgdl` | `double` | mg/dL | Square root of the variance (Juggluco extension) |
 
 `NsNoiseLevel` uses the same strict thresholds as xDrip's `BgReading.injectNoise`:
 

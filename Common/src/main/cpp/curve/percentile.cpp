@@ -12,7 +12,7 @@
 #include "sensoren.hpp"
 #include "curve.hpp"
 #include "bino.hpp"
-#include "jugglucotext.hpp"
+#include "zhitangtext.hpp"
 
 #include "JCurve.hpp"
 using namespace std::literals;
@@ -104,14 +104,14 @@ roundtype f0,f10,f25;
 uint16_t *m50=nullptr;
 uint32_t pollstart,polllast;
 uint32_t startday,endday;
-const jugglucotext *usedtext;
+const zhitangtext *usedtext;
 public:
 persgegs & operator= (const persgegs &) = delete;
 persgegs & operator= ( persgegs &&) = delete;
 persgegs( persgegs & ) = delete;    
 persgegs( persgegs && ) = delete;    
 // persgegs() {}
- persgegs(uint16_t *dat,int *l,int days,int nr,uint32_t pollstart,uint32_t polllast,const jugglucotext *text):data(dat),lens(l),days(days),idnr(nr),pollstart(pollstart), polllast(polllast),usedtext(text) {}
+ persgegs(uint16_t *dat,int *l,int days,int nr,uint32_t pollstart,uint32_t polllast,const zhitangtext *text):data(dat),lens(l),days(days),idnr(nr),pollstart(pollstart), polllast(polllast),usedtext(text) {}
  void remove(roundtype &var) {
      delete var.first;
      delete var.second;
@@ -448,9 +448,9 @@ struct persgegs *globalpercptr=nullptr;
 
 
 #include "stats.hpp"
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 std::unique_ptr<struct stats> statptr;
-extern void showstats(NVGcontext* vg,JCurve&,stats *stat,const jugglucotext *text) ;
+extern void showstats(NVGcontext* vg,JCurve&,stats *stat,const zhitangtext *text) ;
 
 bool showsummarygraph=false;
 void showpercentiles(NVGcontext* vg) {
@@ -467,7 +467,7 @@ void showpercentiles(NVGcontext* vg) {
 //constexpr const int maxdays=50;
 //uint16_t alldata[measuresperday*maxdays];
 
-static struct persgegs *matchedminutes( std::vector<pair<const ScanData*,const ScanData*>> *polldataptr,uint32_t starttime,uint32_t endtime,const jugglucotext *text) {
+static struct persgegs *matchedminutes( std::vector<pair<const ScanData*,const ScanData*>> *polldataptr,uint32_t starttime,uint32_t endtime,const zhitangtext *text) {
     std::vector<pair<const ScanData*,const ScanData*>> &polldata=*polldataptr;
     const int days=ceilf(((float)(endtime-starttime))/seconds_in_day)+10;
     uint16_t  *uitdata=new uint16_t[measuresperday*days]();
@@ -545,7 +545,7 @@ static struct persgegs *matchedminutes( std::vector<pair<const ScanData*,const S
     return new persgegs(uitdata,lens,days,maxid,pollstart,polllast,text);
     }
 
-static struct persgegs * sortedmatched( std::vector<pair<const ScanData*,const ScanData*>> *polldataptr,const uint32_t start,const uint32_t endt,const jugglucotext *text) {
+static struct persgegs * sortedmatched( std::vector<pair<const ScanData*,const ScanData*>> *polldataptr,const uint32_t start,const uint32_t endt,const zhitangtext *text) {
     persgegs *datastructptr=matchedminutes(polldataptr,start,endt,text) ;
     if(!datastructptr)     {
         return nullptr;
@@ -573,7 +573,7 @@ static struct persgegs * sortedmatched( std::vector<pair<const ScanData*,const S
 
 extern std::vector<pair<const ScanData*,const ScanData*>> getsensorranges(uint32_t start,uint32_t endt,bool calibrated,bool allvalues,bool calibratePast,std::vector<std::unique_ptr<ScanData []>> &calibrates ) ;
 //extern std::vector<pair<const ScanData*,const ScanData*>> getsensorranges(uint32_t start,uint32_t endt) ;
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 extern void visiblebutton();
 void makesummarygraph(std::vector<pair<const ScanData*,const ScanData*>> *polldataptr,uint32_t start,uint32_t endt) {
     if(globalpercptr!=nullptr)
@@ -617,7 +617,7 @@ static std::pair<uint32_t,uint32_t> percStartEnd(uint32_t endt,int days) {
     return {start,endt};
     }
 
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 static uint32_t statisticsendtime;
 static std::vector<std::unique_ptr<ScanData []>> globalcalibrates;
 bool mkpercentiles(int days) {
@@ -729,7 +729,7 @@ constexpr const NVGcolor cols[]={orange,yellow,mediumseagreen,redinit,brown};
     }
 
 
-void stats::otherstats(NVGcontext* vg,JCurve &jcurve,const jugglucotext *usedtext) {
+void stats::otherstats(NVGcontext* vg,JCurve &jcurve,const zhitangtext *usedtext) {
      auto  statusbarleft=  jcurve.statusbarleft;
      auto  statusbarright=  jcurve.statusbarright;
 
@@ -774,7 +774,7 @@ void stats::otherstats(NVGcontext* vg,JCurve &jcurve,const jugglucotext *usedtex
     len=snprintf(buf,maxbuf,usedtext->glucose_variability,vc*100);
     nvgText(vg, xpos,ypos,buf,buf+len);
     }
-void showstats(NVGcontext* vg,JCurve &jcurve,stats *stat,const jugglucotext *text) {
+void showstats(NVGcontext* vg,JCurve &jcurve,stats *stat,const zhitangtext *text) {
     stat->showbar(vg,jcurve);
     stat->otherstats(vg,jcurve,text) ;
 }
@@ -833,7 +833,7 @@ bool savepercentiles(int days) {
     calccurvegegs();
     appcurve.initfont(::genVG);    
     unsigned char *rgba = nvgReadPixelsRT(vg);
-    stbi_write_png("/data/data/tk.glucodata/files/logs/stats.png", winWidth, winHeight, 4, rgba, winWidth * 4);
+    stbi_write_png("/data/data/com.zkcarl.zhitang/files/logs/stats.png", winWidth, winHeight, 4, rgba, winWidth * 4);
   //  nvgDeleteRT(vg);
     return true;
     } */

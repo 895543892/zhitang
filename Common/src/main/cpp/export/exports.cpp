@@ -375,7 +375,7 @@ bool savemeals(FILE * handle,uint32_t starttime,uint32_t endtime) {
 	}
 #endif
 
-#ifdef JUGGLUCO_APP
+#ifdef ZHITANG_APP
 extern bool libreviewexport(int handle,uint32_t starttime,uint32_t endtime)  ;
 bool  exportdata(uint32_t starttimein, uint32_t duration,int type,int fd,float days) {
 	uint32_t endtime=std::min(starttimein+duration,(uint32_t)time(nullptr));

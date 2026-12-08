@@ -1020,7 +1020,7 @@ extern JNIEnv *getenv();
 
 Backup::condvar_t librecondition;
 void initlibreviewjni(JNIEnv *env) {
-  const char librclassstr[] = "tk/glucodata/Libreview";
+  const char librclassstr[] = "com/zkcarl/zhitang/Libreview";
   if (jclass cl = env->FindClass(librclassstr)) {
     LOGGER("found %s\n", librclassstr);
     libreviewclass = (jclass)env->NewGlobalRef(cl);

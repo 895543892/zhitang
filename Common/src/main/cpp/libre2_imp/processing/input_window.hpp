@@ -9,7 +9,7 @@ inline constexpr std::uint16_t wear_grace_minutes=12*60;
 inline constexpr std::uint16_t processing_wear_minutes(std::uint16_t nominal,unsigned grace=wear_grace_minutes){
     return std::uint16_t(std::min(nominal+grace,0xffffu));
 }
-// JugglucoNG: the native code used nothing before elapsed minute 45 and showed nothing before
+// Zhitang: the native code used nothing before elapsed minute 45 and showed nothing before
 // the 60-minute warm-up. Ten minutes settle the sensor's currents; from then on a reading that
 // looks like glucose is shown (numeric_pipeline.hpp checks it during the warm-up).
 inline constexpr unsigned settle_minutes=10;
@@ -36,7 +36,7 @@ inline InputWindow eligible_input_window(bool history,unsigned latest_index,
 // Native 0x259174. Input records have five uint16 words. Outside the eligible
 // interval status is replaced with 8000, not OR-ed. The native code also let
 // trend status bits 0, 2 or 6 on any one record invalidate the whole 16-minute
-// trend window, current minute included. JugglucoNG keeps that flag on its own
+// trend window, current minute included. Zhitang keeps that flag on its own
 // record: slope estimates that use it fail and leave the rate unknown.
 inline void qualify_input_window(bool history,unsigned latest_index,unsigned maximum_index,
         std::uint16_t* records,std::uint16_t sensor_minute,std::uint32_t elapsed_minute,std::uint16_t wear_minutes){

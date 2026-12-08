@@ -720,7 +720,7 @@ Implemented:
   starts at 0, not at its previous output. Result: all 200 fixture samples match
   (`worst error 5.8e-6`, float noise), `k=0..3` match on every dumped field
   (state + both globals buffers). Landed in the repo:
-  `Common/src/main/java/tk/glucodata/drivers/anytime/AnytimeNativeAlgorithm.kt`
+  `Common/src/main/java/com/zkcarl/zhitang/drivers/anytime/AnytimeNativeAlgorithm.kt`
   + `Common/src/test/java/.../AnytimeNativeCt3Tests.kt` (12 golden samples from
   the oracle). **Not yet wired** into `AnytimeAlgorithm.compute` (CT3-P4).
   Drafts/harness remain in the work dir (`emu_ct3*.py`).
@@ -731,7 +731,7 @@ Implemented:
   `AnytimeRegistry` (`encode/decode` of state+globals+smooth), and the source is
   shown in `getAlgorithmDiagnostics()` as "CT3 native port (no vendor .so)".
   All `AnytimeNativeCt3Tests` pass, including the state round-trip; the
-  `tk.glucodata.drivers.anytime.*` suite is green. Remaining for CT3: P5 live
+  `com.zkcarl.zhitang.drivers.anytime.*` suite is green. Remaining for CT3: P5 live
   validation against a real SN16 capture (oracle replay is already done).
 - 2026-09-18: **CT3/CT4 native stage diff + CT2.5 mapping; CT3 paused pending sensor.**
   Decompiled the full shipped CT4 chain via Ghidra headless (`scripts/DecompPair.java`;

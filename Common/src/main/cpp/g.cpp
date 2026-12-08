@@ -60,9 +60,9 @@ extern void setusedsensors();
 #include "debugclone.hpp"
 extern int timestr(char *buf, time_t tim);
 extern lastscan_t scantoshow;
-// JNIEXPORT void JNICALL Java_tk_glucodata_Glucose_nfcdata(JNIEnv *env, jobject
+// JNIEXPORT void JNICALL Java_com_zkcarl_zhitang_Glucose_nfcdata(JNIEnv *env, jobject
 // thiz, jbyteArray uid, jbyteArray info,jbyteArray data) { JNIEXPORT int
-// JNICALL Java_tk_glucodata_Natives_nfcdata(JNIEnv *env, jclass thiz,
+// JNICALL Java_com_zkcarl_zhitang_Natives_nfcdata(JNIEnv *env, jclass thiz,
 // jbyteArray uid, jbyteArray info,jbyteArray data) {
 #if defined(SCANLOG) //|| defined(__arm__)
 
@@ -383,7 +383,7 @@ extern "C" JNIEXPORT jint JNICALL fromjava(nfcdata)(JNIEnv *env, jclass thiz,
 
 extern Sensoren *sensors;
 
-// #define fromjava(x) Java_tk_glucodata_Natives_ ##x
+// #define fromjava(x) Java_com_zkcarl_zhitang_Natives_ ##x
 // extern data_t * unlockKeySensor(const SensorGlucoseData *usedhist) ;
 extern data_t *unlockKeySensor(SensorGlucoseData *usedhist,
                                scanstate *stateptr);
@@ -1491,9 +1491,9 @@ static bool isManagedDirectStreamSensorId(JNIEnv *env, const char *sensorId) {
   static jclass sensorIdentityClass = nullptr;
   static jmethodID usesNativeDirectStreamShellMethod = nullptr;
   if (!sensorIdentityClass) {
-    jclass localClass = env->FindClass("tk/glucodata/SensorIdentity");
+    jclass localClass = env->FindClass("com/zkcarl/zhitang/SensorIdentity");
     if (!localClass) {
-      LOGSTRING("FindClass(tk/glucodata/SensorIdentity) failed\n");
+      LOGSTRING("FindClass(com/zkcarl/zhitang/SensorIdentity) failed\n");
       env->ExceptionClear();
       return false;
     }

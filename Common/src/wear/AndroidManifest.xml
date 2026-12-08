@@ -41,7 +41,7 @@
 
 
         <service
-            android:name="tk.glucodata.watchface.WatchFaceService"
+            android:name="com.zkcarl.zhitang.watchface.WatchFaceService"
             android:directBootAware="true"
             android:exported="true"
             android:label="@string/watch_face_name"
@@ -71,7 +71,7 @@
         </service>
 
         <activity
-            android:name="tk.glucodata.watchface.editor.WatchFaceConfigActivity"
+            android:name="com.zkcarl.zhitang.watchface.editor.WatchFaceConfigActivity"
             android:exported="true"
             android:label="@string/title_activity_watch_face_config"
 	    >
@@ -115,7 +115,7 @@
 
       <!--  android:icon="@drawable/ic_launcher" -->
   <service
-            android:name="tk.glucodata.tile.GlucoseTileService"
+            android:name="com.zkcarl.zhitang.tile.GlucoseTileService"
             android:exported="true"
             android:label="@string/wear_glucose_tile_label"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">

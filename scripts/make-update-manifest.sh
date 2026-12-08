@@ -42,10 +42,10 @@ sha256() {
 application_id_for() {
   case "$1" in
     *-wear*)    echo "" ;;
-    *-dub2.apk) echo "tk.glucodata.ng.dub2" ;;
-    *-dub.apk)  echo "tk.glucodata.ng.dub" ;;
+    *-dub2.apk) echo "com.zkcarl.zhitang.ng.dub2" ;;
+    *-dub.apk)  echo "com.zkcarl.zhitang.ng.dub" ;;
     *-debug*)   echo "" ;;
-    JugglucoNG-*.apk) echo "tk.glucodata.ng" ;;
+    JugglucoNG-*.apk) echo "com.zkcarl.zhitang.ng" ;;
     *) echo "" ;;
   esac
 }
