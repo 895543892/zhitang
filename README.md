@@ -54,8 +54,8 @@ scripts/gen-dev-keystore.sh
 
 详见 `docs/zhitang-1.0.md`、`docs/zhitang-1.1.md`。
 
-`.gitattributes` 已声明 `tools/alert-sounds/*.wav` 走 LFS；历史对象仍是普通 blob。若要瘦仓库，需显式执行（会改写历史，确认无人基于旧 commit 开发后再做）：
+`.gitattributes` 已声明 `tools/alert-sounds/**/*.wav` 走 LFS；WAV 已迁入 Git LFS（含 acoustic-study 子目录）。新克隆需安装 git-lfs 并 `git lfs pull`。
 
 ```bash
-git lfs migrate import --include="tools/alert-sounds/*.wav"
+git lfs migrate import --include="tools/alert-sounds/**/*.wav"
 ```
