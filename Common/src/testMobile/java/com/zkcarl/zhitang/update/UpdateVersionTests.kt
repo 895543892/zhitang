@@ -73,6 +73,20 @@ class UpdateVersionTests {
     }
 
     @Test
+    fun `ascii zhitang prefix is accepted for github uploads`() {
+        val assets = listOf(
+            "zhitang-1.2.5.apk",
+            "zhitang-1.2.5-wear.apk",
+            "update-manifest.json"
+        )
+        assertEquals(
+            "zhitang-1.2.5.apk",
+            UpdateArtifacts.selectAssetName(assets, "com.zkcarl.zhitang")
+        )
+        assertNull(UpdateArtifacts.selectAssetName(assets, "com.zkcarl.zhitang.dub"))
+    }
+
+    @Test
     fun `dub variants pick their own apk`() {
         val assets = listOf(
             "知糖-1.1.0-Alpha.apk",

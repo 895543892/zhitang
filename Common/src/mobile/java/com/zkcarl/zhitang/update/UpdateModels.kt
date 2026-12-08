@@ -196,13 +196,16 @@ object AppVersion {
  * Maps this build's applicationId onto the release-asset naming scheme produced by
  * `Common/build.gradle` (`知糖-<version>[-wear][-<build type>].apk`).
  *
+ * GitHub uploads from some Windows shells strip the Chinese product prefix, so releases also
+ * ship ASCII names (`zhitang-<version>…apk`). Both prefixes identify the same artifact family.
+ *
  * Offering the wrong artifact is not a cosmetic bug: a `-dub` APK carries a different
  * applicationId and would install as a *second* app rather than an update, and a `-wear` APK
  * would simply fail. So the match is exact on the variant tokens, not a "contains" guess.
  */
 object UpdateArtifacts {
 
-    private const val PREFIX = "知糖-"
+    private val PREFIXES = listOf("知糖-", "zhitang-")
     private const val SUFFIX = ".apk"
 
     /** Tokens the filename builder can append. Anything else in the name is version text. */
@@ -222,8 +225,11 @@ object UpdateArtifacts {
 
     /** Variant tokens actually present in an asset filename, or null if it is not one of ours. */
     fun tokensOf(assetName: String): Set<String>? {
-        if (!assetName.startsWith(PREFIX) || !assetName.endsWith(SUFFIX)) return null
-        val body = assetName.removeSuffix(SUFFIX)
+        if (!assetName.endsWith(SUFFIX)) return null
+        val prefix = PREFIXES.firstOrNull { candidate ->
+            assetName.regionMatches(0, candidate, 0, candidate.length, ignoreCase = candidate[0] == 'z')
+        } ?: return null
+        val body = assetName.substring(prefix.length).removeSuffix(SUFFIX)
         return body.split('-').filterTo(mutableSetOf()) { it.lowercase() in VARIANT_TOKENS }
     }
 
