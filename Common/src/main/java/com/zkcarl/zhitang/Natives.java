@@ -5,8 +5,6 @@ package com.zkcarl.zhitang;
 
 import android.os.Build;
 
-import com.eveningoutpost.dexdrip.services.broadcastservice.models.GraphLine;
-
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 
@@ -1116,9 +1114,6 @@ public class Natives {
         public static native void setwatchdrip(boolean val);
 
         public static native boolean getwatchdrip();
-
-        public static native boolean mkWearIntgraph(long start, long end, GraphLine low, GraphLine within,
-                        GraphLine high);
 
         public static native void isGalaxyWatch(boolean val);
 

@@ -24,12 +24,15 @@ ROOT = Path(__file__).resolve().parents[2]
 GRADLE = ROOT / 'Common' / 'build.gradle'
 LICENSE_INTEGRITY = ROOT / 'Common' / 'src' / 'main' / 'java' / 'com' / 'zkcarl' / 'zhitang' / 'license' / 'LicenseIntegrity.kt'
 DEFAULT_KEYSTORE = ROOT / 'Common' / 'everyone.keystore'
-LAST_PUBLISHED_NAME = '1.1'
-LAST_PUBLISHED_CODE = 1034
+LAST_PUBLISHED_NAME = '1.2'
+LAST_PUBLISHED_CODE = 1035
 APP_ID = 'com.zkcarl.zhitang'
 APK_PREFIX = '知糖-'
 # Strings that must not appear in product source (de-Juggluco C-layer).
 FORBIDDEN_IDENTITY = (
+    'eveningoutpost',
+    'BgEstimate',
+    'SendLikexDrip',
     'Juggluco',
     'juggluco.nl',
     'tk.glucodata',
@@ -57,6 +60,7 @@ FORBIDDEN_LINE_ALLOW = (
     '"Juggluco"',  # bundled alert sound preference stem mapping
     'legacy Juggluco',
     'no juggluco.nl',
+    'cutting the eveningoutpost',
 )
 
 

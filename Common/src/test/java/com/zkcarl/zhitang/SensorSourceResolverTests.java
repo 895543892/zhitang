@@ -22,25 +22,6 @@ public class SensorSourceResolverTests {
     }
 
     @Test
-    public void xdripSourceInfoNamesEachSensor() {
-        assertEquals("Libre2", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_LIBRE2, false));
-        assertEquals("Libre3", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_LIBRE3, false));
-        assertEquals("G7", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_DEXCOM, false));
-        assertEquals("Sibionics", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_SIBIONICS, false));
-        assertEquals("AccuChek", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_ACCUCHEK, false));
-        assertEquals("AidexX", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_AIDEX, false));
-        assertEquals("Ottai", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_OTTAI, false));
-        assertEquals("iCan", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_ICAN, false));
-        assertEquals("Anytime", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_ANYTIME, false));
-        assertEquals("MQ", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_MQ, false));
-        assertEquals("Nightscout", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_NIGHTSCOUT, false));
-        assertEquals("Medtrum", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_MEDTRUM, false));
-        // The API source relays another app's readings; it must not default to Libre 2.
-        assertEquals("Unknown", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_EXTERNAL, false));
-        assertEquals("Libre2", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_EXTERNAL, true));
-    }
-
-    @Test
     public void genericFamilyHasNoKindOfItsOwn() {
         assertEquals(SensorSourceResolver.SENSOR_KIND_UNKNOWN,
                 SensorSourceResolver.kindForManagedFamily(com.zkcarl.zhitang.drivers.ManagedSensorUiFamily.GENERIC));
@@ -48,23 +29,6 @@ public class SensorSourceResolverTests {
                 SensorSourceResolver.kindForManagedFamily(com.zkcarl.zhitang.drivers.ManagedSensorUiFamily.NIGHTSCOUT));
         assertEquals(SensorSourceResolver.SENSOR_KIND_MEDTRUM,
                 SensorSourceResolver.kindForManagedFamily(com.zkcarl.zhitang.drivers.ManagedSensorUiFamily.MEDTRUM));
-    }
-
-    @Test
-    public void unresolvedXdripSourceInfoStaysLibreFamilyLikeUpstream() {
-        // Native kind 0 and an unresolved reading are the Libre family by elimination.
-        assertEquals("Libre2", SensorSourceResolver.xdripSourceInfoForKind(0, false));
-        assertEquals("Libre2", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_UNKNOWN, false));
-    }
-
-    @Test
-    public void reportAsLibre2ClaimsLibre2OnlyWhenAsked() {
-        assertEquals("Libre2", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_AIDEX, true));
-        assertEquals("Libre2", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_SIBIONICS, true));
-        assertEquals("Libre2", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_OTTAI, true));
-        // Sources AAPS already trusts keep their own name.
-        assertEquals("Libre3", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_LIBRE3, true));
-        assertEquals("G7", SensorSourceResolver.xdripSourceInfoForKind(SensorSourceResolver.SENSOR_KIND_DEXCOM, true));
     }
 
     @Test
@@ -89,11 +53,5 @@ public class SensorSourceResolverTests {
                 SensorSourceResolver.kindForSnapshot(SensorSourceResolver.SENSOR_KIND_LIBRE2, 0));
         assertEquals(SensorSourceResolver.SENSOR_KIND_DEXCOM,
                 SensorSourceResolver.kindForSnapshot(SensorSourceResolver.SENSOR_KIND_DEXCOM, 0));
-    }
-
-    @Test
-    public void xdripSourceInfoNamesCareSensAirLikeUpstream() {
-        assertEquals("CareSenseAir",
-                SensorSourceResolver.resolveXdripSourceInfo(null, SensorSourceResolver.SENSOR_KIND_CARESENS_AIR));
     }
 }

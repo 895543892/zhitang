@@ -1,5 +1,10 @@
 package com.zkcarl.zhitang.data.journal
 
+private const val STATUS_LINE_SOURCE_PREFIX = "aaps:statusline:tbr:"
+
+private fun isStatusLineRecord(sourceRecordId: String?): Boolean =
+    sourceRecordId?.startsWith(STATUS_LINE_SOURCE_PREFIX) == true
+
 /**
  * When each AAPS temp basal actually stopped running. A new temp basal replaces the running
  * one, and the replaced record does not always come back shortened, so a segment ends at its
@@ -18,7 +23,7 @@ package com.zkcarl.zhitang.data.journal
 fun tempBasalEndsMillis(entries: List<JournalEntry>): Map<Long, Long> {
     val all = entries.filter { it.type == JournalEntryType.TEMP_BASAL }
     val statusLine = all
-        .filter { AapsStatusLine.isStatusLineRecord(it.sourceRecordId) }
+        .filter { isStatusLineRecord(it.sourceRecordId) }
         .sortedBy { it.timestamp }
     // Both sources keep their whole history, so the coverage test is a binary search, not a
     // scan of every status line segment per Nightscout row. statusLineReach[i] is the latest
@@ -47,7 +52,7 @@ fun tempBasalEndsMillis(entries: List<JournalEntry>): Map<Long, Long> {
     }
     val tempBasals = all
         .filter { entry ->
-            AapsStatusLine.isStatusLineRecord(entry.sourceRecordId) || !coveredByStatusLine(entry.timestamp)
+            isStatusLineRecord(entry.sourceRecordId) || !coveredByStatusLine(entry.timestamp)
         }
         .sortedWith(compareBy({ it.timestamp }, { it.id }))
     return buildMap {

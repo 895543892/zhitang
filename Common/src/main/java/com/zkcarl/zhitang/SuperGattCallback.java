@@ -46,7 +46,6 @@ import static com.zkcarl.zhitang.SensorBluetooth.blueone;
 public abstract class SuperGattCallback extends BluetoothGattCallback {
     volatile protected boolean stop = false;
     private volatile boolean retired;
-    public static boolean doWearInt = false;
     public static boolean doGadgetbridge = false;
     private static final String LOG_ID = "SuperGattCallback";
     static final private int use_priority = CONNECTION_PRIORITY_HIGH;
@@ -1035,8 +1034,7 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
 
     /**
      * Every outbound use of a reading: broadcasts, the outbound API, Nightscout
-     * and LibreView through numdata, the widget, and the xDrip / Gadgetbridge /
-     * WearInt targets.
+     * and LibreView through numdata, the widget, and Gadgetbridge.
      *
      * Split out of {@link #dowithglucose} so a reading that arrived from the
      * watch can travel exactly the same way. When the watch holds the sensor the
@@ -1059,23 +1057,19 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
         final boolean outboundApiEnabled = OutboundApiSettings.isEnabled(app);
         // Credentials and the pending queue live on the phone, so the watch never sends.
         final boolean dexcomShareEnabled = !isWearable && DexcomShareSettings.isEnabled(app);
-        final boolean followerFeedEnabled = !isWearable && XdripFollowerSend.isEnabled(app);
-        final boolean loopFeedEnabled = Natives.getxbroadcast() || (!isWearable && Natives.getlibrelinkused());
+        final boolean libreBroadcastEnabled = !isWearable && Natives.getlibrelinkused();
         final boolean shouldResolveExchangePayload =
                 Natives.getZhitangBroadcast()
                 || outboundApiEnabled
                 || dexcomShareEnabled
                 || (shouldBroadcastMinuteUpdate && (
-                        loopFeedEnabled
-                        || followerFeedEnabled
-                        || doWearInt
+                        libreBroadcastEnabled
                         || doGadgetbridge));
         final ExchangeGlucosePayload exchangePayload = shouldResolveExchangePayload
                 ? ExchangeGlucosePayload.resolve(SerialNumber, gl, rate, timmsec, sensorgen, primaryText)
                 : null;
-        // "Collapse into chunks" thins how often every exchange destination is fed, including the
-        // xDrip/xInfuus loop feed AAPS doses from. The payload is always the newest reading under
-        // its own timestamp, never the last point of a completed chunk (see ExchangeUpdateGate).
+        // "Collapse into chunks" thins how often every exchange destination is fed. The payload is
+        // always the newest reading under its own timestamp (see ExchangeUpdateGate).
         final int exchangeIntervalMinutes = DataSmoothing.exchangeThrottleIntervalMinutes(app);
         final ExchangeOutputPolicy.Decision exchangeOutputDecision = exchangeOutputPolicy.decide(
                 exchangePayload != null ? exchangePayload.getSensorId() : null,
@@ -1084,16 +1078,8 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
                 shouldBroadcastMinuteUpdate,
                 Natives.getZhitangBroadcast(),
                 outboundApiEnabled,
-                !isWearable && doWearInt,
                 !isWearable && doGadgetbridge,
-                loopFeedEnabled,
-                dexcomShareEnabled,
-                followerFeedEnabled);
-        // The loop feed shares the same payload ZHITANG/OUTBOUND_API get: it is resolved from the
-        // same gl/rate/timmsec this call received, so reusing it can never carry a stale timestamp.
-        final ExchangeGlucosePayload loopFeedPayload = exchangeOutputDecision.getSendLoopFeed()
-                ? exchangePayload
-                : null;
+                dexcomShareEnabled);
 
         if (exchangeOutputDecision.getSendZhitang())
             ZhitangSend.broadcastglucose(SerialNumber, exchangePayload, alarm);
@@ -1135,25 +1121,8 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
         if (shouldBroadcastMinuteUpdate) {
             nexttime = tim + mininterval;
             if (!isWearable) {
-                if (Natives.getlibrelinkused() && loopFeedPayload != null)
-                    XInfuus.sendGlucoseBroadcast(loopFeedPayload.getSensorId(), loopFeedPayload.getPrimaryMgdl(), loopFeedPayload.getRate(), loopFeedPayload.getTimeMillis(), sensorstartmsec);
-                if (exchangeOutputDecision.getSendXdripFollower())
-                    XdripFollowerSend.broadcastGlucose(app, exchangePayload);
-            }
-            if (Natives.getxbroadcast() && loopFeedPayload != null) {
-                if (doLog)
-                    Log.i(LOG_ID, "xdrip send intervalMin=" + DataSmoothing.exchangeThrottleIntervalMinutes(app)
-                            + " smoothMin=" + DataSmoothing.getMinutes(app)
-                            + " targets=" + DataSmoothing.targets(app)
-                            + " payloadAgeMs=" + (System.currentTimeMillis() - loopFeedPayload.getTimeMillis()));
-                SendLikexDrip.broadcastglucose(loopFeedPayload, sensorstartmsec);
-                XdripBackfill.recordLiveSent(loopFeedPayload.getSensorId(), loopFeedPayload.getTimeMillis(),
-                        loopFeedPayload.getSensorGen(), sensorstartmsec);
-            }
-            if (!isWearable) {
-                if (exchangeOutputDecision.getSendWearInt())
-                    com.zkcarl.zhitang.WearInt.sendglucose(exchangePayload, alarm);
-
+                if (libreBroadcastEnabled && exchangePayload != null)
+                    XInfuus.sendGlucoseBroadcast(exchangePayload.getSensorId(), exchangePayload.getPrimaryMgdl(), exchangePayload.getRate(), exchangePayload.getTimeMillis(), sensorstartmsec);
                 if (exchangeOutputDecision.getSendGadgetbridge())
                     Gadgetbridge.sendglucose(exchangePayload);
             }

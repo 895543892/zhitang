@@ -74,7 +74,7 @@ class TempBasalSegmentsTests {
     }
 
     private fun statusLine(id: Long, atMinute: Int, durationMinutes: Int) =
-        entry(id, atMinute, durationMinutes, sourceRecordId = AapsStatusLine.SOURCE_RECORD_PREFIX + minutes(atMinute))
+        entry(id, atMinute, durationMinutes, sourceRecordId = "aaps:statusline:tbr:" + minutes(atMinute))
 
     /**
      * The status line runs 10:00–11:00 as one row; Nightscout has the same basal as a

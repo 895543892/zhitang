@@ -7,31 +7,20 @@ package com.zkcarl.zhitang
  * is not eligible on this callback because it is behind the minute gate, must not advance any
  * other destination's interval. This matters when a fast destination resolves a payload before a
  * minute-gated destination gets its next callback.
- *
- * LOOP_FEED (xDrip broadcast, xInfuus) used to be exempt from collapse entirely, because the old
- * design resolved its payload from the last point of a completed chunk — up to two intervals old.
- * ExchangeUpdateGate fixed that by always carrying the newest reading under its own timestamp, so
- * the exemption is no longer needed: LOOP_FEED collapses the same as every other destination.
  */
 class ExchangeOutputPolicy {
     data class Decision(
         val sendZhitang: Boolean,
         val sendOutboundApi: Boolean,
-        val sendWearInt: Boolean,
         val sendGadgetbridge: Boolean,
-        val sendLoopFeed: Boolean,
         val sendDexcomShare: Boolean,
-        val sendXdripFollower: Boolean
     )
 
     private enum class Destination {
         ZHITANG,
         OUTBOUND_API,
-        WEAR_INT,
         GADGETBRIDGE,
-        LOOP_FEED,
         DEXCOM_SHARE,
-        XDRIP_FOLLOWER
     }
 
     private val gates = Destination.values().associateWith { ExchangeUpdateGate() }
@@ -43,11 +32,8 @@ class ExchangeOutputPolicy {
         shouldBroadcastMinuteUpdate: Boolean,
         zhitangBroadcastEnabled: Boolean,
         outboundApiEnabled: Boolean,
-        wearIntEnabled: Boolean,
         gadgetbridgeEnabled: Boolean,
-        loopFeedEnabled: Boolean,
         dexcomShareEnabled: Boolean = false,
-        xdripFollowerEnabled: Boolean = false
     ): Decision = Decision(
         sendZhitang = shouldEmit(
             Destination.ZHITANG, zhitangBroadcastEnabled, true, sensorId, payloadTimeMs, intervalMinutes
@@ -55,16 +41,8 @@ class ExchangeOutputPolicy {
         sendOutboundApi = shouldEmit(
             Destination.OUTBOUND_API, outboundApiEnabled, true, sensorId, payloadTimeMs, intervalMinutes
         ),
-        sendWearInt = shouldEmit(
-            Destination.WEAR_INT, wearIntEnabled, shouldBroadcastMinuteUpdate,
-            sensorId, payloadTimeMs, intervalMinutes
-        ),
         sendGadgetbridge = shouldEmit(
             Destination.GADGETBRIDGE, gadgetbridgeEnabled, shouldBroadcastMinuteUpdate,
-            sensorId, payloadTimeMs, intervalMinutes
-        ),
-        sendLoopFeed = shouldEmit(
-            Destination.LOOP_FEED, loopFeedEnabled, shouldBroadcastMinuteUpdate,
             sensorId, payloadTimeMs, intervalMinutes
         ),
         // Like OUTBOUND_API, Share is eligible on every reading: it is a five-minute stream with
@@ -72,10 +50,6 @@ class ExchangeOutputPolicy {
         sendDexcomShare = shouldEmit(
             Destination.DEXCOM_SHARE, dexcomShareEnabled, true, sensorId, payloadTimeMs, intervalMinutes
         ),
-        sendXdripFollower = shouldEmit(
-            Destination.XDRIP_FOLLOWER, xdripFollowerEnabled, shouldBroadcastMinuteUpdate,
-            sensorId, payloadTimeMs, intervalMinutes
-        )
     )
 
     private fun shouldEmit(

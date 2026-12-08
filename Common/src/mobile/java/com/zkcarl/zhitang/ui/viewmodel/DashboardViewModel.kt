@@ -275,23 +275,14 @@ class DashboardViewModel(
     private val _sensorProgress = MutableStateFlow(0f)
     val sensorProgress = _sensorProgress.asStateFlow()
 
-    private val _xDripBroadcastEnabled = MutableStateFlow(false)
-    val xDripBroadcastEnabled = _xDripBroadcastEnabled.asStateFlow()
-
     private val _patchedLibreBroadcastEnabled = MutableStateFlow(false)
     val patchedLibreBroadcastEnabled = _patchedLibreBroadcastEnabled.asStateFlow()
 
     private val _glucodataBroadcastEnabled = MutableStateFlow(false)
     val glucodataBroadcastEnabled = _glucodataBroadcastEnabled.asStateFlow()
 
-    private val _xdripFollowerEnabled = MutableStateFlow(false)
-    val xdripFollowerEnabled = _xdripFollowerEnabled.asStateFlow()
-
     private val _broadcastComputedTrend = MutableStateFlow(false)
     val broadcastComputedTrend = _broadcastComputedTrend.asStateFlow()
-
-    private val _xdripReportAsLibre2 = MutableStateFlow(false)
-    val xdripReportAsLibre2 = _xdripReportAsLibre2.asStateFlow()
 
     /**
      * The chart's line: every sensor that covers the visible window, merged.
@@ -962,12 +953,9 @@ class DashboardViewModel(
         _targetHigh.value = Natives.targethigh()
         _veryLowThreshold.value = Natives.alarmverylow()
         _veryHighThreshold.value = Natives.alarmveryhigh()
-        _xDripBroadcastEnabled.value = Natives.getxbroadcast()
         _patchedLibreBroadcastEnabled.value = Natives.getlibrelinkused()
         _glucodataBroadcastEnabled.value = Natives.getZhitangBroadcast()
-        _xdripFollowerEnabled.value = com.zkcarl.zhitang.XdripFollowerSend.isEnabled(context)
         _broadcastComputedTrend.value = prefs.getBoolean(com.zkcarl.zhitang.BroadcastTrendRate.PREF_KEY, false)
-        _xdripReportAsLibre2.value = prefs.getBoolean(com.zkcarl.zhitang.XdripReportAsLibre2.PREF_KEY, false)
 
         _hasLowAlarm.value = Natives.hasalarmlow()
         _lowAlarmThreshold.value = Natives.alarmlow()
@@ -1691,21 +1679,6 @@ class DashboardViewModel(
         refreshData()
     }
 
-    fun toggleXDripBroadcast(enabled: Boolean) {
-        val context = com.zkcarl.zhitang.Applic.app
-        if (enabled) {
-             val intent = android.content.Intent("com.eveningoutpost.dexdrip.BgEstimate")
-             val receivers = context.packageManager.queryBroadcastReceivers(intent, 0)
-             val names = receivers.mapNotNull { it.activityInfo?.packageName }.toTypedArray()
-             Natives.setxdripRecepters(names)
-             com.zkcarl.zhitang.SendLikexDrip.setreceivers()
-        } else {
-             Natives.setxdripRecepters(emptyArray())
-             com.zkcarl.zhitang.SendLikexDrip.setreceivers()
-        }
-        _xDripBroadcastEnabled.value = Natives.getxbroadcast()
-    }
-
     fun togglePatchedLibreBroadcast(enabled: Boolean) {
         val context = com.zkcarl.zhitang.Applic.app
         if (enabled) {
@@ -1728,13 +1701,6 @@ class DashboardViewModel(
         _broadcastComputedTrend.value = enabled
     }
 
-    fun setXdripReportAsLibre2(enabled: Boolean) {
-        val context = com.zkcarl.zhitang.Applic.app
-        val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", android.content.Context.MODE_PRIVATE)
-        prefs.edit().putBoolean(com.zkcarl.zhitang.XdripReportAsLibre2.PREF_KEY, enabled).apply()
-        _xdripReportAsLibre2.value = enabled
-    }
-
     fun toggleGlucodataBroadcast(enabled: Boolean) {
         val context = com.zkcarl.zhitang.Applic.app
         if (enabled) {
@@ -1748,11 +1714,6 @@ class DashboardViewModel(
              com.zkcarl.zhitang.ZhitangSend.setreceivers()
         }
         _glucodataBroadcastEnabled.value = Natives.getZhitangBroadcast()
-    }
-
-    fun setXdripFollowerEnabled(enabled: Boolean) {
-        com.zkcarl.zhitang.XdripFollowerSend.setEnabled(com.zkcarl.zhitang.Applic.app, enabled)
-        _xdripFollowerEnabled.value = enabled
     }
 
     fun toggleNotificationChart(enabled: Boolean) {

@@ -8,7 +8,7 @@ import com.zkcarl.zhitang.ExchangeTrend
  * A stored rate of exactly 0 is not a flat trend: it is the "no rate" placeholder the native
  * history import writes (`HistoryRepository.backfillSensor`). Reading it as a rate would send a
  * confident Flat arrow for every reading of a gap, however fast glucose was moving, which is worse
- * than sending no arrow. So 0 counts as missing, the same rule [com.zkcarl.zhitang.XdripBackfill] follows,
+ * than sending no arrow. So 0 counts as missing, the same rule [com.zkcarl.zhitang.ExchangeHistoryDisplay] follows,
  * and the trend is derived from the nearest earlier reading far enough back for
  * [ExchangeTrend.deriveRate] to accept (minute-spaced rows are too close to say anything).
  */

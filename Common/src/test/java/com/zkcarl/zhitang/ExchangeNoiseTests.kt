@@ -188,13 +188,4 @@ class ExchangeNoiseTests {
         }
     }
 
-    @Test fun serializingPayloadNeverRequeriesNoiseProvider() {
-        val captured = reading(points(true), 1)
-        val payload = payload(captured)
-        NoiseAccess.register { _, _, _ -> error("serializer must use captured noise") }
-        val extras = SendLikexDrip.mkGlucosebundle(payload, 0L)
-        assertEquals(payload.primaryMgdl.toDouble(), extras.getDouble("com.eveningoutpost.dexdrip.Extras.BgEstimate"), 0.0)
-        assertEquals(payload.timeMillis, extras.getLong("com.eveningoutpost.dexdrip.Extras.Time"))
-        assertEquals(payload.noise.varianceMgdl2.toDouble(), extras.getDouble("com.eveningoutpost.dexdrip.Extras.Noise"), 0.0)
-    }
 }

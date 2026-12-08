@@ -48,12 +48,9 @@ internal object SettingsSearchAnchors {
     const val NOTIFICATION_CHART = "notification/chart"
     const val NOTIFICATION_DELTA = "notification/delta"
     const val NOTIFICATION_IOB = "notification/iob"
-    const val XDRIP = "phone-apps/xdrip"
-    const val XDRIP_FOLLOWER = "phone-apps/xdrip-follower"
     const val PATCHED_LIBRE = "phone-apps/patched-libre"
     const val GLUCODATA = "phone-apps/glucodata"
     const val HEALTH_CONNECT = "phone-apps/health-connect"
-    const val LIBRE2_IDENTITY = "phone-apps/libre2-identity"
     const val APP_TREND = "phone-apps/app-trend"
     const val HANDOVER = "connection/handover"
     const val IGNORE_EXPIRY = "connection/ignore-expiry"
@@ -93,7 +90,7 @@ internal enum class SettingsSearchTone { PRIMARY, SECONDARY, TERTIARY, NEUTRAL, 
  * a result never opens a screen that lacks it.
  */
 internal enum class SettingsSearchCondition {
-    LIBREVIEW, DEXCOM_SHARE, MQ_ACCOUNT, OTTAI, HEALTH_CONNECT, LIBRE2_IDENTITY, APP_TREND,
+    LIBREVIEW, DEXCOM_SHARE, MQ_ACCOUNT, OTTAI, HEALTH_CONNECT, APP_TREND,
 
     /** Nightscout's upload options: its Follow mode has no such rows. */
     NIGHTSCOUT_UPLOAD,
@@ -579,19 +576,11 @@ internal object SettingsSearchIndex {
             terms = listOf("xDrip", "patched Libre", "LibreLink", "broadcast"),
             condition = SettingsSearchCondition.PHONE_BROADCAST_ADVANCED,
             anchor = SettingsSearchAnchors.PATCHED_LIBRE),
-        SettingsSearchEntry(R.string.settings_xdrip_broadcast_title, PHONE_APPS, Symbols.Radio, T,
-            route("settings/phone-apps"), terms = listOf("AAPS", "AndroidAPS"), anchor = SettingsSearchAnchors.XDRIP),
-        SettingsSearchEntry(R.string.xdrip_follower_title, PHONE_APPS, Symbols.SyncFilled, T,
-            route("settings/phone-apps"), terms = listOf("xDrip", "Follower", "NSClient"),
-            anchor = SettingsSearchAnchors.XDRIP_FOLLOWER),
         SettingsSearchEntry(R.string.settings_glucodata_title, PHONE_APPS, Symbols.SendFilled, T,
             route("settings/phone-apps"), terms = listOf("GlucoDataHandler", "GDH"), anchor = SettingsSearchAnchors.GLUCODATA),
         SettingsSearchEntry(R.string.health_connect_title, PHONE_APPS, Symbols.HealthAndSafetyFilled, T,
             route("settings/phone-apps"), condition = SettingsSearchCondition.HEALTH_CONNECT,
             anchor = SettingsSearchAnchors.HEALTH_CONNECT),
-        SettingsSearchEntry(R.string.xdrip_report_as_libre2_title, PHONE_APPS, Symbols.BadgeFilled, T,
-            route("settings/phone-apps"), terms = listOf("SMB", "AAPS"),
-            condition = SettingsSearchCondition.LIBRE2_IDENTITY, anchor = SettingsSearchAnchors.LIBRE2_IDENTITY),
         SettingsSearchEntry(R.string.settings_app_trend_title, PHONE_APPS, Symbols.TrendingUp, T,
             route("settings/phone-apps"), keywords = listOf(R.string.settings_app_trend_desc),
             condition = SettingsSearchCondition.APP_TREND, anchor = SettingsSearchAnchors.APP_TREND),

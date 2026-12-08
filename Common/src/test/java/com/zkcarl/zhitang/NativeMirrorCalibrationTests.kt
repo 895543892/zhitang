@@ -81,9 +81,9 @@ class NativeMirrorCalibrationTests {
                 // This shared method receives stock lane values. Native final
                 // values bypass it at the native export call site instead.
                 assertEquals(130, NightscoutCalibration.resolveExportedValueMgdl(sensor, 0, 115, 0, 1L))
-                val row = XdripBackfill.Row(1_760_000_000_000L, 115f, 90f, null)
-                assertEquals(130.0, XdripBackfill.candidates(sensor, listOf(row), 0, 0).single().mgdl, 0.001)
-                assertEquals(130, XdripBackfill.displayedRows(sensor, listOf(row), 0, 0, null).single().mgdl)
+                val row = ExchangeHistoryDisplay.Row(1_760_000_000_000L, 115f, 90f, null)
+                assertEquals(130.0, ExchangeHistoryDisplay.candidates(sensor, listOf(row), 0, 0).single().mgdl, 0.001)
+                assertEquals(130, ExchangeHistoryDisplay.displayedRows(sensor, listOf(row), 0, 0, null).single().mgdl)
             }
         }
         assertEquals(24, calibrationCalls)

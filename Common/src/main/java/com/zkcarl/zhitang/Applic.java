@@ -1216,7 +1216,7 @@ public class Applic extends Application implements androidx.work.Configuration.P
         ;
         var newinitscreenwidth = Math.max(GlucoseCurve.metrics.heightPixels, GlucoseCurve.metrics.widthPixels);
         boolean ret;
-        menufontsize = res.getDimension(R.dimen.abc_text_size_menu_material);
+        menufontsize = res.getDimension(androidx.appcompat.R.dimen.abc_text_size_menu_material);
         final double screensize = (newinitscreenwidth / menufontsize);
         final boolean smallsize = screensize < 34.0;
         if (smallsize != NumberView.smallScreen) {
@@ -1249,11 +1249,11 @@ public class Applic extends Application implements androidx.work.Configuration.P
             ;
         }
         ;
-        headfontsize = res.getDimension(R.dimen.abc_text_size_display_4_material);
+        headfontsize = res.getDimension(androidx.appcompat.R.dimen.abc_text_size_display_4_material);
         Notify.glucosesize = headfontsize * .35f;
-        smallfontsize = res.getDimension(R.dimen.abc_text_size_small_material);
-        largefontsize = res.getDimension(R.dimen.abc_text_size_large_material);
-        mediumfontsize = res.getDimension(R.dimen.abc_text_size_medium_material);
+        smallfontsize = res.getDimension(androidx.appcompat.R.dimen.abc_text_size_small_material);
+        largefontsize = res.getDimension(androidx.appcompat.R.dimen.abc_text_size_large_material);
+        mediumfontsize = res.getDimension(androidx.appcompat.R.dimen.abc_text_size_medium_material);
         // Natives.setfontsize(smallfontsize, menufontsize,
         // GlucoseCurve.metrics.density, headfontsize);
         Notify.mkpaint();
@@ -1446,7 +1446,6 @@ public class Applic extends Application implements androidx.work.Configuration.P
         setjavahour24(Natives.gethour24());
         XInfuus.setlibrenames();
         ZhitangSend.setreceivers();
-        SendLikexDrip.setreceivers();
     }
 
     private static boolean hasLegacyDefaultChartRange() {

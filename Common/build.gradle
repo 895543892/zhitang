@@ -31,10 +31,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1034
+    appVersionCode = 1035
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.1'
+    appVersionName = '1.2'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -69,11 +69,19 @@ android {
                 storePassword = "$thepassword"
                 keyAlias = "$thekeyalias"
                 keyPassword = "$thekeypassword"
-            } else {
+            } else if (file("everyone.keystore").exists()) {
                 storeFile = file("everyone.keystore")
                 storePassword = "IDontKnow"
                 keyAlias = "thealias"
                 keyPassword = "IDontKnow"
+            } else {
+                // Fresh clones have no everyone.keystore (gitignored). Fall back to debug
+                // so assembleMobileDebug / local assemble still works; CI/release must
+                // pass -Pthekey* or ship everyone.keystore.
+                storeFile = signingConfigs.debug.storeFile
+                storePassword = signingConfigs.debug.storePassword
+                keyAlias = signingConfigs.debug.keyAlias
+                keyPassword = signingConfigs.debug.keyPassword
             }
             // Xiaomi's installer parse (error 33, packageInfo is null) still
             // expects a JAR signature; AGP 9 defaults v1 off.
@@ -130,7 +138,9 @@ android {
         // project files URL; empty disables the fallback. Forks change or clear it here.
         buildConfigField 'String', 'UPDATE_BACKUP_SOURCE', '""'
 
-        buildConfigField 'String', 'BUILD_TIME', 'new java.text.SimpleDateFormat("HH:mm:ss dd-MMM-yyyy").format(new java.util.Date(' + System.currentTimeMillis() + 'L))'
+        def buildEpoch = System.getenv('SOURCE_DATE_EPOCH') ?: '0'
+        def buildTimeMs = (buildEpoch == '0') ? 0L : (buildEpoch as long) * 1000L
+        buildConfigField 'String', 'BUILD_TIME', 'new java.text.SimpleDateFormat("HH:mm:ss dd-MMM-yyyy").format(new java.util.Date(' + buildTimeMs + 'L))'
         buildConfigField 'int', 'isRelease', '0'
         buildConfigField 'int', 'isReleaseID', '0'
 
@@ -199,7 +209,7 @@ android {
             minifyEnabled = true
             shrinkResources = true
 
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-rules.my', 'proguard-rules.log'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-rules.my'
 
             buildConfigField 'int', 'isRelease', '1'
             buildConfigField 'int', 'isReleaseID', '1'
@@ -219,7 +229,7 @@ android {
             signingConfig = signingConfigs.alg
             minifyEnabled = true
             shrinkResources = true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-rules.my', 'proguard-rules.log'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-rules.my'
             jniDebuggable = false
             debuggable = false
 
@@ -238,7 +248,7 @@ android {
             signingConfig = signingConfigs.alg
             minifyEnabled = true
             shrinkResources = true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-rules.my', 'proguard-rules.log'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-rules.my'
             jniDebuggable = false
             debuggable = false
 

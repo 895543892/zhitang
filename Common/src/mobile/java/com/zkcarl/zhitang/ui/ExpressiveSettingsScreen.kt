@@ -148,10 +148,7 @@ fun ExpressiveSettingsScreen(
     val freezeDisplayedValues by CalibrationManager.freezeDisplayedValues.collectAsStateWithLifecycle()
     val sealGraceHours by CalibrationManager.displaySealGraceHours.collectAsStateWithLifecycle()
     val patchedLibreEnabled by viewModel.patchedLibreBroadcastEnabled.collectAsStateWithLifecycle()
-    val xdripEnabled by viewModel.xDripBroadcastEnabled.collectAsStateWithLifecycle()
     val glucodataBroadcastEnabled by viewModel.glucodataBroadcastEnabled.collectAsStateWithLifecycle()
-    val xdripFollowerEnabled by viewModel.xdripFollowerEnabled.collectAsStateWithLifecycle()
-    val xdripReportAsLibre2 by viewModel.xdripReportAsLibre2.collectAsStateWithLifecycle()
     val broadcastComputedTrend by viewModel.broadcastComputedTrend.collectAsStateWithLifecycle()
 
     // Rows that carry a master switch read the same state their own screen reads. The
@@ -213,10 +210,8 @@ fun ExpressiveSettingsScreen(
     val searching = searchQuery.isNotBlank()
     val focusManager = LocalFocusManager.current
     val searchLocales = LocalConfiguration.current.locales
-    val showLibre2Identity = phoneBroadcastAdvanced &&
-        PhoneAppsSettings.showsLibre2Identity(xdripEnabled, xdripReportAsLibre2)
     val showAppTrend = PhoneAppsSettings.showsAppTrend(
-        xdripEnabled, patchedLibreEnabled, glucodataBroadcastEnabled, broadcastComputedTrend, otherTrendConsumer
+        patchedLibreEnabled, glucodataBroadcastEnabled, broadcastComputedTrend, otherTrendConsumer
     )
     // Read once per visit: the mode only changes on the Nightscout screen, and coming back
     // from there composes this screen afresh.
@@ -234,8 +229,8 @@ fun ExpressiveSettingsScreen(
     val hiddenRows = remember(context) { SettingsSearchIndex.hiddenRows(context) }
     val doseHints by viewModel.stateDoseHintEnabled.collectAsStateWithLifecycle()
     val searchCandidates = remember(
-        context, searchLocales, showLibreView, showDexcomShare, showMqAccount, showOttaiSettings,
-        showLibre2Identity, showAppTrend, nightscoutUploadMode, journalEnabled, journalQuickAddButton,
+        context, searchLocales,         showLibreView, showDexcomShare, showMqAccount, showOttaiSettings,
+        showAppTrend, nightscoutUploadMode, journalEnabled, journalQuickAddButton,
         phoneBroadcastAdvanced, notificationChartEnabled, doseHints
     ) {
         SettingsSearchIndex.resolve(context) { condition ->
@@ -246,7 +241,6 @@ fun ExpressiveSettingsScreen(
                 SettingsSearchCondition.MQ_ACCOUNT -> showMqAccount
                 SettingsSearchCondition.OTTAI -> showOttaiSettings
                 SettingsSearchCondition.HEALTH_CONNECT -> PhoneAppsSettings.healthConnectSupported
-                SettingsSearchCondition.LIBRE2_IDENTITY -> showLibre2Identity
                 SettingsSearchCondition.APP_TREND -> showAppTrend
                 SettingsSearchCondition.NIGHTSCOUT_UPLOAD -> nightscoutUploadMode
                 SettingsSearchCondition.NIGHTSCOUT_FOLLOW -> !nightscoutUploadMode
@@ -308,8 +302,6 @@ fun ExpressiveSettingsScreen(
     // Names of the apps on this phone that currently receive readings, so the row
     // answers "who gets my glucose?" without opening it.
     val phoneAppsLabel = buildList {
-        if (xdripEnabled) add(stringResource(R.string.settings_app_name_xdrip))
-        if (xdripFollowerEnabled) add(stringResource(R.string.xdrip_follower_title))
         if (phoneBroadcastAdvanced && patchedLibreEnabled) {
             add(stringResource(R.string.settings_app_name_patched_libre))
         }
@@ -526,16 +518,6 @@ fun ExpressiveSettingsScreen(
                     },
                     onClick = { navController.navigate("settings/nightscout") },
                     icon = Symbols.CloudUpload,
-                    iconTint = everydayColor,
-                    position = CardPosition.MIDDLE
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.settings_xdrip_broadcast_title),
-                    subtitle = stringResource(R.string.settings_xdrip_broadcast_desc),
-                    checked = xdripEnabled,
-                    onCheckedChange = { viewModel.toggleXDripBroadcast(it) },
-                    onClick = { navController.navigate("settings/phone-apps") },
-                    icon = Symbols.Radio,
                     iconTint = everydayColor,
                     position = CardPosition.BOTTOM
                 )

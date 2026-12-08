@@ -63,9 +63,6 @@ public    void handlealarm() {
                         wastime=lasttime;
                     // A suppressed outage remains pending for the next scheduled check.
                     saidloss = Notify.onenot.lossalarm(wastime);
-                     if(saidloss && SuperGattCallback.doWearInt)  {
-                        WearInt.missingalarm(nu /*SIC, that what xDrip is doing*/);
-                        }
                     }
                  else {
                     Notify.onenot.oldnotification(wastime);

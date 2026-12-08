@@ -38,7 +38,6 @@ import com.zkcarl.zhitang.Layout;
 import com.zkcarl.zhitang.MainActivity;
 import com.zkcarl.zhitang.Natives;
 import com.zkcarl.zhitang.R;
-import com.zkcarl.zhitang.SendLikexDrip;
 import com.zkcarl.zhitang.XInfuus;
 
 public class Broadcasts {
@@ -194,20 +193,6 @@ static public void setlibrereceivers(MainActivity context,View settingsview,Chec
 		);
 	
 	}
-static public void setxdripreceivers(MainActivity context,View settingsview,CheckBox box,boolean[] dont) {
-	var selected= Natives.xdripRecepters();
-	var all=actionListeners(SendLikexDrip.ACTION);
- 	getselected(context,settingsview,"xDrip",selected, all,newselected-> {
-			if(newselected!=null) {
-				Natives.setxdripRecepters(newselected);
-				SendLikexDrip.setreceivers();
-				box.setChecked(newselected.length>0);
-				}
-			dont[0]=false;
-			}
-		);
-	}
-
 static public void setglucodatareceivers(MainActivity context,View settingsview,CheckBox box,boolean[] dont) {
 	var all=actionListeners(ZhitangSend.ACTION);
 	var selected= Natives.glucodataRecepters();
@@ -223,10 +208,6 @@ static public void setglucodatareceivers(MainActivity context,View settingsview,
 	}
 
 static public void updateall() {
-	if(Natives.getxbroadcast()) {
-		var xlis=actionListeners(SendLikexDrip.ACTION);
-		Natives.setxdripRecepters(xlis.toArray(new String[xlis.size()]));
-		}
 	if(getZhitangBroadcast()) {
 		var juglis=actionListeners(ZhitangSend.ACTION);
 		Natives.setglucodataRecepters(juglis.toArray(new String[juglis.size()]));

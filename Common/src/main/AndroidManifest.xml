@@ -50,24 +50,13 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <!-- Needed only if your app communicates with already-paired Bluetooth devices.  -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-<!--    <queries>
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE"/>
-        </intent>
-    </queries> -->
 <permission
     android:name="com.zkcarl.zhitang.permission.READ_LEGACY_DATA"
     android:protectionLevel="signature" />
 <uses-permission android:name="com.zkcarl.zhitang.permission.READ_LEGACY_DATA" />
 
 <queries> <package android:name="com.google.android.apps.healthdata" /> </queries>
-    <queries>
-
-
-
-    </queries>
-
-    <queries>
+<queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
@@ -75,8 +64,6 @@
 
 
     <queries> <intent> <action android:name="android.nfc.action.TECH_DISCOVERED" /> </intent> </queries>
-
-    <queries> <intent> <action android:name="com.eveningoutpost.dexdrip.BgEstimate" /> </intent> </queries>
 
     <queries> <intent> <action android:name="com.zkcarl.zhitang.glucose.Minute" /> </intent> </queries>
 
@@ -93,7 +80,6 @@
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:persistent="true"
         android:usesCleartextTraffic="true"
         android:pageSizeCompat="enabled"
         tools:ignore="HardcodedDebugMode">

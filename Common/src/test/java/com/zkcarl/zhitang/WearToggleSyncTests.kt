@@ -51,10 +51,10 @@ class WearToggleSyncTests {
     fun aLineWithoutAUsableBooleanIsSkipped() {
         // "maybe" is not a state; applying it as false would silently turn
         // something off.
-        val payload = "x:gadgetbridge=maybe\nx:xdrip_broadcast=true\n".toByteArray()
+        val payload = "x:gadgetbridge=maybe\nx:libreview=true\n".toByteArray()
         val decoded = WearToggleSync.decode(payload)
         assertEquals(1, decoded.size)
-        assertEquals(ExchangeToggles.ID_XDRIP_BROADCAST, decoded[0].id)
+        assertEquals(ExchangeToggles.ID_LIBREVIEW, decoded[0].id)
         assertTrue(decoded[0].enabled)
     }
 
@@ -75,10 +75,8 @@ class WearToggleSyncTests {
         listOf(
             ExchangeToggles.ID_LIBREVIEW,
             ExchangeToggles.ID_PATCHED_LIBRE,
-            ExchangeToggles.ID_XDRIP_BROADCAST,
             ExchangeToggles.ID_GLUCODATA,
             ExchangeToggles.ID_GADGETBRIDGE,
-            ExchangeToggles.ID_WATCHDRIP,
             ExchangeToggles.ID_XDRIP_WEBSERVER,
             ExchangeToggles.ID_SEPARATE,
         ).forEach { assertTrue("missing $it", ids.contains(it)) }
