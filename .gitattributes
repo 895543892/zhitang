@@ -1,2 +1,1 @@
-tools/alert-sounds/*.wav filter=lfs diff=lfs merge=lfs -text
 tools/alert-sounds/**/*.wav filter=lfs diff=lfs merge=lfs -text
