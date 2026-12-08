@@ -1157,20 +1157,19 @@ fun DashboardScreen(
                 }
             }
 
-            // Same gutter as Tab screens (AppSpace.page) — one horizontal rhythm.
+            // Same gutter as the tab screens — one horizontal rhythm.
             val contentHorizontalPadding = when (adaptiveMetrics.layoutDensity) {
-                AdaptiveLayoutDensity.Compact -> AppSpace.page
-                AdaptiveLayoutDensity.Regular -> AppSpace.page
-                AdaptiveLayoutDensity.Comfortable -> AppSpace.page + 4.dp
+                AdaptiveLayoutDensity.Compact -> AppSpace.gutter
+                AdaptiveLayoutDensity.Regular -> AppSpace.gutter
+                AdaptiveLayoutDensity.Comfortable -> AppSpace.gutter + 4.dp
             }
             val contentGap = contentHorizontalPadding
             // Spotlight glucose only — metrics sit below the chart, so collapse
             // distance no longer reserves three equal-height tiles.
             val heroFallbackHeight = 84.dp
-            val dashboardListTopPadding = 12.dp
-            // Tight gap under the spotlight hero so the chart sits closer.
-            // Extra breath under the spotlight hero so glucose → chart reads as two planes.
-            val dashboardItemSpacing = 14.dp
+            val dashboardListTopPadding = AppSpace.row
+            // Section gap between home groups (hero, chart, readings, metrics).
+            val dashboardItemSpacing = AppSpace.section
             val voiceReadingsStatus = rememberVoiceReadingsStatus()
             val readingsTopSpacing = 0.dp
             val collapsedChartHorizontalPadding = contentHorizontalPadding
@@ -1655,13 +1654,13 @@ fun DashboardScreen(
                     DashboardCgmReadinessBanner(onOpenReadiness = onNavigateToReadiness)
                     if (appUpdateBannerVisible) {
                         DashboardAppUpdateBanner(
-                            modifier = Modifier.padding(top = 12.dp),
+                            modifier = Modifier.padding(top = AppSpace.row),
                             onOpenAppUpdates = onNavigateToAppUpdates
                         )
                     }
                     if (stateDoseHintProfileNoticeDue) {
                         StateDoseHintProfileBanner(
-                            modifier = Modifier.padding(top = 12.dp),
+                            modifier = Modifier.padding(top = AppSpace.row),
                             onAcknowledge = { viewModel.acknowledgeStateDoseHintProfileNotice() },
                             onOpenModelProfile = onNavigateToPredictionModelProfile
                         )
@@ -1680,8 +1679,8 @@ fun DashboardScreen(
                 // Left Pane: Status + Info + History (Scrollable)
                 LazyColumn(
                     modifier = Modifier.weight(0.25f).fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp)
+                    verticalArrangement = Arrangement.spacedBy(AppSpace.row),
+                    contentPadding = PaddingValues(top = AppSpace.gutter, bottom = AppSpace.gutter)
                 ) {
                      item(key = "landscape-hero") {
                         FontScaleCap {
@@ -1756,6 +1755,7 @@ fun DashboardScreen(
                                 entries = scopedJournalEntries,
                                 presetsById = journalPresetsById,
                                 showEiob = journalEiobDisplayEnabled,
+                                paperCards = true,
                                 isMmol = isMmolUnit,
                                 hiddenChartTypes = journalDashboardHiddenTypes,
                                 onToggleChartType = { type ->
@@ -2042,7 +2042,7 @@ fun DashboardScreen(
                         .zIndex(2f)
                         .fillMaxWidth()
                         .padding(horizontal = contentHorizontalPadding)
-                        .padding(top = dashboardListTopPadding, bottom = 8.dp)
+                        .padding(top = dashboardListTopPadding, bottom = AppSpace.tile)
                         .onSizeChanged { measuredHeaderHeightPx = it.height }
                 ) {
                     FontScaleCap {
@@ -2145,7 +2145,7 @@ fun DashboardScreen(
                     .nestedScroll(nestedScrollConnection),
                 state = listState,
                 verticalArrangement = Arrangement.spacedBy(dashboardItemSpacing),
-                contentPadding = PaddingValues(bottom = 12.dp)
+                contentPadding = PaddingValues(bottom = AppSpace.row)
             ) {
                 if (showSensorReachPrompt) {
                     item(key = "sensor-reach") {
@@ -2357,6 +2357,7 @@ fun DashboardScreen(
                                 entries = scopedJournalEntries,
                                 presetsById = journalPresetsById,
                                 showEiob = journalEiobDisplayEnabled,
+                                paperCards = true,
                                 compact = true,
                                 auxiliaryStrip = true,
                                 isMmol = isMmolUnit,

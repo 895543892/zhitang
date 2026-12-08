@@ -33,15 +33,27 @@ object AppRadii {
 }
 
 /**
- * 8 pt grid with extra breath: page gutter + section gaps pull modules apart so
- * hierarchy reads before decoration does.
+ * Paper-instrument spacing. Hierarchy is the gap, not a border:
+ * [gutter] insets the page, [section] separates groups, [tile] packs a group,
+ * [row] spaces inline elements.
  */
 object AppSpace {
     val grid = 8.dp
-    val page = 20.dp
+    /** Page left/right inset. */
+    val gutter = 16.dp
+    /** Space between section groups. */
+    val section = 24.dp
+    /** Space within a group — chips, stacked tiles, in-card clusters. */
+    val tile = 8.dp
+    /** Inline gap between elements in a row. */
+    val row = 12.dp
+
+    /** Alias of [gutter]. Older call sites stay on the page inset. */
+    val page = gutter
     val cardGap = 16.dp
     val cardPad = 18.dp
     val metricPad = 14.dp
+    /** Kept for screens outside the paper pass; wider than [section]. */
     val sectionGap = 28.dp
     val stroke = 1.dp
     /** Minimum comfortable tap spacing between bezelless controls. */

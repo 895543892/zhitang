@@ -154,6 +154,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.AppTokens
 import com.zkcarl.zhitang.ui.theme.labelLargeExpressive
 import com.zkcarl.zhitang.ui.symbols.Symbols
@@ -346,12 +347,12 @@ fun StatsScreen(
 
             if (showLoadingPlaceholder) {
                 item {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(AppSpace.section))
                     LoadingCard()
                 }
             } else if (!uiState.hasSensor) {
                 item {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(AppSpace.section))
                     com.zkcarl.zhitang.ui.components.PaperEmptyState(
                         title = stringResource(R.string.start_tracking),
                         subtitle = stringResource(R.string.no_active_sensor_selected),
@@ -360,7 +361,7 @@ fun StatsScreen(
                 }
             } else if (uiState.summary.readingCount == 0) {
                 item {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(AppSpace.section))
                     com.zkcarl.zhitang.ui.components.PaperEmptyState(
                         title = stringResource(R.string.start_tracking),
                         subtitle = stringResource(R.string.stats_no_readings_in_range),
@@ -374,8 +375,8 @@ fun StatsScreen(
                         enter = fadeIn(tween(180)) + expandVertically(),
                         exit = fadeOut(tween(180)) + shrinkVertically()
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Spacer(modifier = Modifier.height(12.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(AppSpace.row)) {
+                            Spacer(modifier = Modifier.height(AppSpace.row))
                             RangeLoadingCard()
                         }
                     }
@@ -413,7 +414,7 @@ fun StatsScreen(
                     ) {
                         Spacer(
                             // H4: first card hugs the range control; later cards get a full grid step.
-                            modifier = Modifier.height(if (index == 0) 8.dp else 16.dp)
+                            modifier = Modifier.height(if (index == 0) AppSpace.tile else AppSpace.section)
                         )
                         StatsCardContent(
                             card = card,
@@ -428,7 +429,7 @@ fun StatsScreen(
                 }
 
                 item {
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(AppSpace.section))
                     StatsEditLayoutButton(onClick = { StatsArrangeMode.open() })
                 }
             }
@@ -464,8 +465,8 @@ fun StatsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(horizontal = AppSpace.gutter, vertical = AppSpace.tile),
+                    verticalArrangement = Arrangement.spacedBy(AppSpace.row)
                 ) {
                     Text(
                         text = stringResource(R.string.export_history_title),
@@ -539,7 +540,7 @@ fun StatsScreen(
                     AnimatedVisibility(visible = showPatientInfo) {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
                         ) {
                             Text(
                                 text = stringResource(R.string.patient_info_optional),
@@ -814,7 +815,7 @@ private fun ArrangeSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 24.dp, end = 16.dp, bottom = 12.dp),
+                    .padding(start = AppSpace.section, end = AppSpace.gutter, bottom = AppSpace.row),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -828,7 +829,7 @@ private fun ArrangeSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(AppSpace.row))
                 Button(onClick = onDismiss, shapes = ButtonDefaults.shapes(), contentPadding = ButtonDefaults.ContentPadding) {
                     Icon(
                         imageVector = Symbols.CheckFilled,
@@ -844,7 +845,7 @@ private fun ArrangeSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = AppSpace.gutter)
                     .padding(bottom = 28.dp)
             ) {
                 StatsLayoutEditor(
@@ -979,15 +980,15 @@ private fun ReportExportConfirmation(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         color = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-        shadowElevation = 8.dp
+        shadowElevation = 2.dp
     ) {
         Row(
-            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = AppSpace.gutter, top = AppSpace.tile, end = AppSpace.row, bottom = AppSpace.tile),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(AppSpace.row)
         ) {
             Icon(
                 imageVector = Symbols.CheckCircleFilled,
@@ -1012,7 +1013,7 @@ private fun ReportExportConfirmation(
                     Box(
                         modifier = Modifier
                             .height(48.dp)
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = AppSpace.gutter),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -1099,7 +1100,7 @@ private fun PdfVisualStylePicker(
     val styles = remember { StatsReportExporter.PdfVisualStyle.entries.toList() }
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(AppSpace.tile)
     ) {
         styles.forEach { style ->
             val selected = style == selectedStyle
@@ -1117,13 +1118,13 @@ private fun PdfVisualStylePicker(
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
-                tonalElevation = if (selected) 3.dp else 0.dp
+                tonalElevation = 0.dp
             ) {
                 Column(
                     modifier = Modifier
                         .widthIn(min = 146.dp)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
                 ) {
                     Box(
                         modifier = Modifier
@@ -1241,11 +1242,11 @@ private fun RangeLoadingCard() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = AppSpace.gutter, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
         ) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(AppSpace.tile),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -1280,7 +1281,7 @@ private fun EmptyStateCard(title: String, subtitle: String) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(AppSpace.tile),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
@@ -1318,7 +1319,7 @@ internal fun PatternsHeader(subtitle: String, primary: String, secondary: String
                 Text(
                     text = primary,
                     style = MaterialTheme.typography.titleMediumEmphasized.copy(
-                        fontFeatureSettings = "tnum"
+                        fontFeatureSettings = "tnum, lnum"
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.End,
@@ -1326,7 +1327,7 @@ internal fun PatternsHeader(subtitle: String, primary: String, secondary: String
                 )
                 Text(
                     text = secondary,
-                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum, lnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     textAlign = TextAlign.End,
                     maxLines = 2
@@ -1514,7 +1515,7 @@ private fun PatternsCard(
                     unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = AppSpace.gutter)
                 )
             }
 
@@ -1567,7 +1568,7 @@ private fun PatternsCard(
                                 selectedHour = selectedAgpHour,
                                 onSelectedHourChange = { selectedAgpHour = it },
                                 contentDescription = stringResource(R.string.stats_hourly_exposure),
-                                modifier = Modifier.padding(horizontal = 16.dp)
+                                modifier = Modifier.padding(horizontal = AppSpace.gutter)
                             )
                             DayPartPatterns(
                                 dayParts = dayParts,
@@ -1682,7 +1683,7 @@ private fun AgpChart(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
     ) {
         Box(
             modifier = Modifier
@@ -1892,7 +1893,7 @@ private fun AgpChart(
                     val yPx = yOffsetFor(value)
                     Text(
                         text = formatMgDl(value, unit),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .align(Alignment.TopStart)
@@ -1911,7 +1912,7 @@ private fun AgpChart(
             tickHours.forEach { hour ->
                 Text(
                     text = String.format(Locale.getDefault(), "%02d:00", hour),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -2019,7 +2020,7 @@ private fun DailyTrendSparkline(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
     ) {
         Box(
             modifier = Modifier
@@ -2147,7 +2148,7 @@ private fun DailyTrendSparkline(
                     val yPx = yOffsetFor(value)
                     Text(
                         text = formatMgDl(value, unit),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .align(Alignment.TopStart)
@@ -2175,7 +2176,7 @@ private fun DailyTrendSparkline(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = AppSpace.gutter),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             LegendDot(color = tirHeatColor(85f), label = "≥${formatLocalePercent(70f)}")
@@ -2218,7 +2219,7 @@ private fun TemperatureOverviewCard(temperaturePoints: List<TemperaturePoint>) {
         Column(
             modifier = Modifier
                 .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
         ) {
             Row(
                 modifier = Modifier
@@ -2245,7 +2246,7 @@ private fun TemperatureOverviewCard(temperaturePoints: List<TemperaturePoint>) {
                 Text(
                     text = "${String.format(Locale.getDefault(), "%.1f", selected.temperatureCelsius)} °C",
                     style = MaterialTheme.typography.headlineMediumEmphasized.copy(
-                        fontFeatureSettings = "tnum"
+                        fontFeatureSettings = "tnum, lnum"
                     ),
                     color = selectedTone
                 )
@@ -2266,16 +2267,16 @@ private fun TemperatureOverviewCard(temperaturePoints: List<TemperaturePoint>) {
                     timeLabel,
                     String.format(Locale.getDefault(), "%.1f", selected.temperatureCelsius - avg)
                 ),
-                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum, lnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp)
+                modifier = Modifier.padding(horizontal = AppSpace.gutter)
             )
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(horizontal = AppSpace.gutter),
+                horizontalArrangement = Arrangement.spacedBy(AppSpace.tile)
             ) {
                 TemperatureStat(
                     label = stringResource(R.string.min),
@@ -2461,7 +2462,7 @@ private fun TemperatureStat(label: String, value: String, modifier: Modifier = M
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum, lnum"),
             color = MaterialTheme.colorScheme.onSurface
         )
     }
@@ -2632,7 +2633,7 @@ private fun PostMealReviewRow(
                 else Color.Transparent
             )
             .padding(vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppSpace.tile),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -2688,7 +2689,7 @@ private fun PostMealReviewSheetContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = AppSpace.gutter, vertical = 8.dp)
             .navigationBarsPadding()
             .padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -2722,7 +2723,7 @@ private fun PostMealReviewSheetContent(
                     (review.peakMgdl?.let { " · 峰值 ${fmt(it)}" } ?: "") +
                     (review.peakMinutes?.let { " · ${it}′" } ?: "") +
                     (review.tirPercent?.let { " · 餐后 TIR ${it.toInt()}%" } ?: ""),
-                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum, lnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (sparkPoints.size >= 2) {
@@ -2747,7 +2748,7 @@ private fun PostMealReviewSheetContent(
                     }
                     "${snap.hours}h $value"
                 },
-                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum, lnum"),
                 color = MaterialTheme.colorScheme.onSurface,
             )
             review.iobResidualHint?.let { hint ->
@@ -2925,7 +2926,7 @@ private fun downsampleTemperaturePoints(
 private fun LegendDot(color: Color, label: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(AppSpace.tile)
     ) {
         Box(
             modifier = Modifier

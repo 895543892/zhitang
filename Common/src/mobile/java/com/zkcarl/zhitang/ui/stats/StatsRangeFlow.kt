@@ -317,7 +317,7 @@ internal fun GlycemicOverviewCard(
                             formatSignedNumber(avgDelta),
                             formatSignedNumber(cmp.cvDelta)
                         ),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -427,8 +427,8 @@ private fun DayPartStrip(
     onToggle: (DayPart) -> Unit
 ) {
     val inRangeWord = stringResource(R.string.in_range)
-    val labelStyle = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum")
-    val labelStyleChecked = MaterialTheme.typography.labelLargeEmphasized.copy(fontFeatureSettings = "tnum")
+    val labelStyle = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum, lnum")
+    val labelStyleChecked = MaterialTheme.typography.labelLargeEmphasized.copy(fontFeatureSettings = "tnum, lnum")
     // 32dp, the extra-small button height, unless a larger font needs more for its line.
     val stripHeight = maxOf(32.dp, with(LocalDensity.current) { labelStyle.lineHeight.toDp() } + 12.dp)
     Row(
@@ -561,7 +561,7 @@ private fun TimeWindowControl(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = formatWindow(mask),
-                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum, lnum"),
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -907,7 +907,7 @@ private fun BandRow(
         JoinedOrStackedText(
             first = row.rangeLabel,
             second = time,
-            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum, lnum"),
             firstColor = rangeColor,
             color = if (row.empty) quiet else MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -954,7 +954,7 @@ private fun BandRow(
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
                             text = percentText,
-                            style = MaterialTheme.typography.headlineMediumEmphasized.copy(fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.headlineMediumEmphasized.copy(fontFeatureSettings = "tnum, lnum"),
                             color = if (noData) quiet else tirHeatColor(row.percent),
                             maxLines = 1,
                             softWrap = false
@@ -977,7 +977,7 @@ private fun BandRow(
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = percentText,
-                    style = bandStyle.copy(fontFeatureSettings = "tnum"),
+                    style = bandStyle.copy(fontFeatureSettings = "tnum, lnum"),
                     color = percentColor ?: textColor,
                     maxLines = 1,
                     softWrap = false,
@@ -1198,7 +1198,7 @@ private fun InRangeDelta(delta: Float) {
         )
         Text(
             text = abs(delta).roundToInt().toString(),
-            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum, lnum"),
             color = tone,
             maxLines = 1
         )
@@ -1303,11 +1303,11 @@ private fun RangeRing(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val labelStyle = MaterialTheme.typography.titleSmall
-    val detailStyle = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum")
+    val detailStyle = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum, lnum")
     val separator = " · "
     val needs = remember(rows, times, density, labelStyle, detailStyle) {
         fun w(text: String, style: TextStyle) = measurer.measure(text, style, maxLines = 1, softWrap = false).size.width
-        val percentWidth = w(String.format(Locale.getDefault(), "%.1f%%", 100f), labelStyle.copy(fontFeatureSettings = "tnum"))
+        val percentWidth = w(String.format(Locale.getDefault(), "%.1f%%", 100f), labelStyle.copy(fontFeatureSettings = "tnum, lnum"))
         // The row's 12dp padding either side and the 12dp before its percentage.
         val chrome = with(density) { 36.dp.roundToPx() }
         fun need(withTimes: Boolean) = rows.indices.maxOf { i ->
@@ -1467,7 +1467,7 @@ private fun RingDial(
         MaterialTheme.typography.labelMedium,
         MaterialTheme.typography.labelSmall
     )
-    val deltaStyle = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
+    val deltaStyle = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum, lnum")
     val deltaSlot = with(density) { maxOf(16.dp, deltaStyle.lineHeight.toDp()) }
     // The largest headline and caption whose block fits inside the hole; the caption gives
     // way first, since the number is what the ring is for. The change never costs them a
@@ -1481,7 +1481,7 @@ private fun RingDial(
             with(density) { 16.dp.toPx() }
         val pairs = styles.flatMap { style -> captions.map { style to it } }
         val sizes = pairs.map { (style, captionStyle) ->
-            val number = measurer.measure(value, style.copy(fontFeatureSettings = "tnum"), maxLines = 1).size
+            val number = measurer.measure(value, style.copy(fontFeatureSettings = "tnum, lnum"), maxLines = 1).size
             val label = measurer.measure(caption, captionStyle, maxLines = 1).size
             maxOf(number.width, label.width) / 2f to (number.height + label.height) / 2f
         }
@@ -1594,7 +1594,7 @@ private fun RingDial(
                         val at = if (number.isEmpty()) -1 else value.indexOf(number)
                         if (at >= 0) addStyle(SpanStyle(color = tone), at, at + number.length)
                     },
-                    style = valueStyle.copy(fontFeatureSettings = "tnum"),
+                    style = valueStyle.copy(fontFeatureSettings = "tnum, lnum"),
                     color = muted,
                     maxLines = 1,
                     softWrap = false

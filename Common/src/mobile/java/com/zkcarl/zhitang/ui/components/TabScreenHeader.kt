@@ -26,8 +26,8 @@ import com.zkcarl.zhitang.ui.util.rememberAdaptiveWindowMetrics
  * starting and ending in the same place.
  */
 object TabScreenDefaults {
-    /** Screen gutter — same as [com.zkcarl.zhitang.ui.theme.AppSpace.page] (8 pt grid). */
-    val Gutter: Dp = AppSpace.page
+    /** Screen gutter — [com.zkcarl.zhitang.ui.theme.AppSpace.gutter]. */
+    val Gutter: Dp = AppSpace.gutter
 
     /** Clearance under the last item, so it can scroll clear of the screen edge. */
     val BottomPadding: Dp = 40.dp
@@ -61,7 +61,7 @@ fun TabScreenHeader(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val compact = rememberAdaptiveWindowMetrics().isCompact
-    val bottom = bottomSpacing ?: if (compact) 16.dp else 24.dp
+    val bottom = bottomSpacing ?: if (compact) AppSpace.gutter else AppSpace.section
     Row(
         modifier = modifier
             .fillMaxWidth()

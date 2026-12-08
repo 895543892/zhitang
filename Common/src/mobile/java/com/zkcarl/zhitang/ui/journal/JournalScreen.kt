@@ -613,6 +613,8 @@ internal fun JournalMetricsPanel(
      * Prefer this over embedding glucose in the old equal-height six-grid.
      */
     auxiliaryStrip: Boolean = false,
+    /** Home strip: white tiles, no tinted edge. The journal page keeps its edge. */
+    paperCards: Boolean = false,
     hiddenChartTypes: Set<JournalEntryType> = emptySet(),
     onToggleChartType: ((JournalEntryType) -> Unit)? = null,
     onAddType: ((JournalEntryType) -> Unit)? = null,
@@ -776,7 +778,7 @@ internal fun JournalMetricsPanel(
     val glucoseUnit = stringResource(if (isMmol) R.string.mmolL else R.string.mgdL)
     val cobGrams = rememberJournalCob(nowMillis, entries)
     val tileCompact = compact || auxiliaryStrip
-    val stripGap = if (auxiliaryStrip) 8.dp else AppSpace.cardGap
+    val stripGap = if (auxiliaryStrip || paperCards) AppSpace.tile else AppSpace.cardGap
     val iobCard: @Composable RowScope.() -> Unit = {
         JournalMetricCard(
             title = stringResource(R.string.journal_metric_iob),
@@ -799,6 +801,7 @@ internal fun JournalMetricsPanel(
             type = JournalEntryType.INSULIN,
             compact = tileCompact,
             quiet = auxiliaryStrip,
+            edged = !paperCards,
             modifier = Modifier.weight(1f),
             expanded = shownPanel == JournalMetricPanel.IOB,
             onClick = if (activeInsulin != null) {
@@ -844,6 +847,7 @@ internal fun JournalMetricsPanel(
             type = JournalEntryType.CARBS,
             compact = tileCompact,
             quiet = auxiliaryStrip,
+            edged = !paperCards,
             modifier = Modifier.weight(1f),
             chartVisible = JournalEntryType.CARBS !in hiddenChartTypes,
             showChartToggle = toggleChartType != null && !auxiliaryStrip,
@@ -870,6 +874,7 @@ internal fun JournalMetricsPanel(
             type = JournalEntryType.FINGERSTICK,
             compact = tileCompact,
             quiet = auxiliaryStrip,
+            edged = !paperCards,
             modifier = Modifier.weight(1f),
             chartVisible = JournalEntryType.FINGERSTICK !in hiddenChartTypes,
             showChartToggle = toggleChartType != null && !auxiliaryStrip,
@@ -887,6 +892,7 @@ internal fun JournalMetricsPanel(
             type = JournalEntryType.INSULIN,
             compact = tileCompact,
             quiet = auxiliaryStrip,
+            edged = !paperCards,
             modifier = Modifier.weight(1f),
             chartVisible = JournalEntryType.INSULIN !in hiddenChartTypes,
             showChartToggle = toggleChartType != null && !auxiliaryStrip,
@@ -904,6 +910,7 @@ internal fun JournalMetricsPanel(
             type = JournalEntryType.ACTIVITY,
             compact = tileCompact,
             quiet = auxiliaryStrip,
+            edged = !paperCards,
             modifier = Modifier.weight(1f),
             chartVisible = JournalEntryType.ACTIVITY !in hiddenChartTypes,
             showChartToggle = toggleChartType != null && !auxiliaryStrip,
@@ -1227,7 +1234,7 @@ private fun JournalTodayMetricRows(
             ) {
                 Text(
                     text = row.time,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum, lnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
@@ -1314,6 +1321,7 @@ private fun JournalMetricCard(
     chartVisible: Boolean = true,
     showChartToggle: Boolean = false,
     expanded: Boolean = false,
+    edged: Boolean = true,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null
 ) {
@@ -1363,7 +1371,7 @@ private fun JournalMetricCard(
             ),
         shape = RoundedCornerShape(AppRadii.tile),
         color = containerColor,
-        border = BorderStroke(AppSpace.stroke, borderColor),
+        border = if (edged) BorderStroke(AppSpace.stroke, borderColor) else null,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1383,14 +1391,14 @@ private fun JournalMetricCard(
                 modifier = Modifier
                     .then(if (compact || quiet) Modifier.fillMaxHeight() else Modifier)
                     .padding(
-                        start = if (compact || quiet) 8.dp else AppSpace.cardPad,
-                        end = if (compact || quiet) 8.dp else AppSpace.cardPad,
+                        start = if (compact || quiet) AppSpace.tile else AppSpace.cardPad,
+                        end = if (compact || quiet) AppSpace.tile else AppSpace.cardPad,
                         top = if (compact || quiet) 6.dp else AppSpace.cardPad,
                         bottom = if (compact || quiet) 6.dp else AppSpace.cardPad
                     )
                     .padding(start = if (showChartToggle) 4.dp else 0.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(if (compact || quiet) 8.dp else 10.dp)
+                horizontalArrangement = Arrangement.spacedBy(if (compact || quiet) AppSpace.tile else 10.dp)
             ) {
                 val dualCompact = compact && secondaryValue.isNotBlank()
                 val valueColor = when {
@@ -1487,7 +1495,7 @@ private fun JournalMetricCard(
                     if (trailingMeta.isNotBlank()) {
                         Text(
                             text = trailingMeta,
-                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum, lnum"),
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
                             maxLines = 1,
                         )

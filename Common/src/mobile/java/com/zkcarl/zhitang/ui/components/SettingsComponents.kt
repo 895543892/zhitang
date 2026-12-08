@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.AppSpace
 
 /**
  * A settings row that opens its own content underneath, inside the same card:
@@ -68,7 +69,7 @@ fun ExpandableSettingsCard(
                     .fillMaxWidth()
                     .clickable { onExpandedChange(!expanded) }
                     .heightIn(min = 72.dp)
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                    .padding(horizontal = AppSpace.gutter, vertical = 16.dp),
                 trailingContent = {
                     Icon(
                         imageVector = Symbols.ExpandMoreFilled,
@@ -80,7 +81,7 @@ fun ExpandableSettingsCard(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconTile(icon = icon, tint = tint)
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(AppSpace.row))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = title, style = MaterialTheme.typography.titleMedium)
                         if (summary.isNotBlank()) Text(
@@ -103,7 +104,7 @@ fun ExpandableSettingsCard(
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Column(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        modifier = Modifier.padding(horizontal = AppSpace.gutter, vertical = AppSpace.row),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         content()
@@ -144,14 +145,14 @@ fun DisclosingSwitchCard(
                     .fillMaxWidth()
                     .clickable(enabled = enabled) { onCheckedChange(!checked) }
                     .heightIn(min = 72.dp)
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                    .padding(horizontal = AppSpace.gutter, vertical = 16.dp),
                 trailingContent = {
                     StyledSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
                 }
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconTile(icon = icon, tint = tint)
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(AppSpace.row))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = title, style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -174,7 +175,7 @@ fun DisclosingSwitchCard(
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Column(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        modifier = Modifier.padding(horizontal = AppSpace.gutter, vertical = AppSpace.row),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         content()
@@ -186,13 +187,22 @@ fun DisclosingSwitchCard(
 }
 
 @Composable
-fun SectionLabel(text: String, isError: Boolean = false, topPadding: Dp = 32.dp, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.padding(top = topPadding, bottom = 8.dp)) {
-        HorizontalDivider(
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant
-        )
-        Spacer(modifier = Modifier.height(12.dp))
+fun SectionLabel(
+    text: String,
+    isError: Boolean = false,
+    topPadding: Dp = 32.dp,
+    modifier: Modifier = Modifier,
+    /** Full-width rule above the label. The main settings page groups by [AppSpace.section] instead. */
+    divided: Boolean = true,
+) {
+    Column(modifier = modifier.padding(top = topPadding, bottom = AppSpace.tile)) {
+        if (divided) {
+            HorizontalDivider(
+                thickness = AppSpace.stroke,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            Spacer(modifier = Modifier.height(AppSpace.row))
+        }
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
@@ -302,7 +312,7 @@ fun SettingsItem(
         AdaptiveTrailingRow(
             modifier = Modifier
                 .heightIn(min = 72.dp) // M3 Two-line item standard
-                .padding(horizontal = 16.dp, vertical = 16.dp), // Coherent spacing
+                .padding(horizontal = AppSpace.gutter, vertical = 16.dp), // Coherent spacing
             trailingContent = {
                 if (trailingContent != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) { trailingContent() }
@@ -374,12 +384,12 @@ fun SettingsNavSwitchItem(
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(AppSpace.tile))
             VerticalDivider(
                 modifier = Modifier.height(30.dp),
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(AppSpace.tile))
             StyledSwitch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
@@ -439,6 +449,7 @@ fun MasterSwitchCard(
     modifier: Modifier = Modifier,
     iconTint: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true,
+    bordered: Boolean = true,
 ) {
     val containerColor by animateColorAsState(
         targetValue = if (checked) {
@@ -452,12 +463,16 @@ fun MasterSwitchCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(
-            1.dp,
-            if (checked) MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
-            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-        ),
+        shape = RoundedCornerShape(AppRadii.card),
+        border = if (bordered) {
+            BorderStroke(
+                AppSpace.stroke,
+                if (checked) MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
+                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+            )
+        } else {
+            null
+        },
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         AdaptiveTrailingRow(
@@ -465,7 +480,7 @@ fun MasterSwitchCard(
                 .fillMaxWidth()
                 .heightIn(min = 84.dp)
                 .clickable(enabled = enabled) { onCheckedChange(!checked) }
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = AppSpace.gutter, vertical = 16.dp),
             trailingContent = {
                 StyledSwitch(
                     checked = checked,
@@ -524,8 +539,8 @@ fun SettingsControlsCard(
         Column(
             modifier = Modifier
                 .animateContentSize()
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(start = AppSpace.gutter, end = AppSpace.gutter, top = 16.dp, bottom = AppSpace.tile),
+            verticalArrangement = Arrangement.spacedBy(AppSpace.tile),
             content = content
         )
     }
@@ -603,7 +618,7 @@ fun <T> SettingsChoice(
             .fillMaxWidth()
             .settingsSearchAnchor(searchAnchor, SearchAnchorInCardShape, outset = SearchAnchorInCardOutset)
             .padding(bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(AppSpace.row)
     ) {
         if (titleTrailingContent == null) {
             Text(title, style = MaterialTheme.typography.titleMedium)
@@ -617,7 +632,7 @@ fun <T> SettingsChoice(
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppSpace.tile)) {
             options.chunked(maxItemsPerRow).forEach { row ->
                 com.zkcarl.zhitang.ui.util.ConnectedButtonGroup(
                     options = row,
@@ -674,11 +689,11 @@ fun DangerItem(
         Row(
             modifier = Modifier
                 .heightIn(min = 72.dp)
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = AppSpace.gutter, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconTile(icon = icon, tint = iconColor)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(AppSpace.row))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     title,

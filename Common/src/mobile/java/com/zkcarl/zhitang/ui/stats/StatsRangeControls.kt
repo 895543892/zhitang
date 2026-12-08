@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui.stats
 
+import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import com.zkcarl.zhitang.ui.components.AdaptiveButtonRow
@@ -189,13 +190,13 @@ fun StatsRangeSelectorControl(
 
     androidx.compose.foundation.layout.Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
     ) {
         // The count and coverage take two lines before the date chip gives up its place
         // beside them: a chip pushed onto a line of its own left a gap under the count.
         BesideOrBelow(
             modifier = Modifier.fillMaxWidth(),
-            stackGap = 12.dp,
+            stackGap = AppSpace.row,
             trailing = {
                 Surface(
                     modifier = Modifier.heightIn(min = 36.dp),
@@ -248,7 +249,7 @@ fun StatsRangeSelectorControl(
                         second = coveragePercent?.let {
                             stringResource(R.string.stats_coverage_active, it.roundToInt()).replace(' ', '\u00A0')
                         },
-                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum, lnum"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 16.dp)
                     )
@@ -392,7 +393,7 @@ fun StatsDateRangeSheet(
                     } else {
                         stringResource(R.string.stats_custom_range_hint)
                     },
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum, lnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

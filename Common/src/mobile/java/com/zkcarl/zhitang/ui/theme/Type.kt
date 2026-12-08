@@ -183,6 +183,8 @@ val AppUiFontFamily: FontFamily = FontFamily(
     Font(CjkRegularFile, weight = FontWeight.W300),
     Font(CjkRegularFile, weight = FontWeight.W400),
     Font(CjkMediumFile, weight = FontWeight.W500),
+    // Noto Sans SC ships regular and medium only. These slots point at the medium
+    // file so a leftover SemiBold/Bold cannot synthesize a faux bold.
     Font(CjkMediumFile, weight = FontWeight.W600),
     Font(CjkMediumFile, weight = FontWeight.W700),
 )
@@ -190,6 +192,9 @@ val AppUiFontFamily: FontFamily = FontFamily(
 // ============================================================================
 //  TYPOGRAPHY DEFINITION
 // ============================================================================
+
+/** Tabular lining figures — digit columns share one width. */
+private const val TabularFigures = "tnum, lnum"
 
 private val BaseTypography = Typography(
     displayLarge = TextStyle(
@@ -253,7 +258,8 @@ private val BaseTypography = Typography(
         fontWeight = FontWeight(TitleSmall_Weight),
         fontSize = 14.sp,
         lineHeight = 20.sp,
-        letterSpacing = TitleSmall_Space.sp
+        letterSpacing = TitleSmall_Space.sp,
+        fontFeatureSettings = TabularFigures
     ),
     bodyLarge = TextStyle(
         fontFamily = AppUiFontFamily,
@@ -274,21 +280,24 @@ private val BaseTypography = Typography(
         fontWeight = FontWeight(BodySmall_Weight),
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = BodySmall_Space.sp
+        letterSpacing = BodySmall_Space.sp,
+        fontFeatureSettings = TabularFigures
     ),
     labelLarge = TextStyle(
         fontFamily = AppUiFontFamily,
         fontWeight = FontWeight(LabelLarge_Weight),
         fontSize = 14.sp,
         lineHeight = 20.sp,
-        letterSpacing = LabelLarge_Space.sp
+        letterSpacing = LabelLarge_Space.sp,
+        fontFeatureSettings = TabularFigures
     ),
     labelMedium = TextStyle(
         fontFamily = AppUiFontFamily,
         fontWeight = FontWeight(LabelMedium_Weight),
         fontSize = 13.sp,
         lineHeight = 16.sp,
-        letterSpacing = LabelMedium_Space.sp
+        letterSpacing = LabelMedium_Space.sp,
+        fontFeatureSettings = TabularFigures
     ),
     // HIG accessibility.md: mobile minimum 11 pt — keep above the floor with Medium for small UI.
     labelSmall = TextStyle(
@@ -296,7 +305,8 @@ private val BaseTypography = Typography(
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
-        letterSpacing = LabelSmall_Space.sp
+        letterSpacing = LabelSmall_Space.sp,
+        fontFeatureSettings = TabularFigures
     )
 )
 
@@ -316,7 +326,7 @@ val Typography.glucoseValue: TextStyle
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.6).sp,
         // Tabular lining figures: decimal columns align like a precision instrument.
-        fontFeatureSettings = "tnum, lnum"
+        fontFeatureSettings = TabularFigures
     )
 
 /** Trend caption under the glucose value (缓慢上升 / 稳定 / …). */
@@ -325,7 +335,8 @@ val Typography.trendCaption: TextStyle
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.15.sp
+        letterSpacing = 0.15.sp,
+        fontFeatureSettings = TabularFigures
     )
 
 /** IOB, COB, carbs — secondary figures. */
@@ -335,7 +346,7 @@ val Typography.metricValue: TextStyle
         lineHeight = 24.sp,
         fontWeight = FontWeight.Medium,
         letterSpacing = (-0.2).sp,
-        fontFeatureSettings = "tnum, lnum"
+        fontFeatureSettings = TabularFigures
     )
 
 /** Section eyebrow / meta under a card title — quieter so titles carry the hierarchy. */
@@ -350,7 +361,7 @@ val Typography.sectionMeta: TextStyle
 // Status Indicators
 val Typography.labelSmallPrim: TextStyle
     get() = labelSmall.copy(
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         letterSpacing = 0.5.sp
     )
 
@@ -362,13 +373,14 @@ val Typography.labelLargeExpressive: TextStyle
     )
 
 /**
- * One weight step up for the emphasized styles: Medium for the display styles, which are already
- * large enough to carry it, SemiBold for everything else. material3 1.5 reads these from the
- * Typography (titleMediumEmphasized and friends); left unset they fall back to the library's
- * baseline styles in its default font, not Noto Sans SC.
+ * Emphasized styles stay on Medium. Headlines, titles, and labels are Noto Sans SC, which
+ * only has regular and medium — SemiBold would be a synthetic bold. Inter display figures
+ * that need a heavier cut set it on the style itself (see [glucoseValue]).
+ * material3 1.5 reads these from the Typography (titleMediumEmphasized and friends); left
+ * unset they fall back to the library's baseline styles in its default font, not Noto Sans SC.
  */
 private fun TextStyle.emphasized(): TextStyle =
-    copy(fontWeight = if ((fontSize.value) >= 36f) FontWeight.Medium else FontWeight.SemiBold)
+    copy(fontWeight = FontWeight.Medium)
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 val AppTypography = Typography(

@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import com.zkcarl.zhitang.ui.theme.AppSpace
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -107,8 +108,8 @@ internal fun RiskIndexCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { expanded = !expanded }
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(AppSpace.row),
+            verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -142,7 +143,7 @@ internal fun RiskIndexCard(
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         text = String.format(Locale.getDefault(), "%.0f", gri.value),
-                        style = MaterialTheme.typography.displaySmallEmphasized.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.displaySmallEmphasized.copy(fontFeatureSettings = "tnum, lnum"),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
@@ -175,7 +176,7 @@ internal fun RiskIndexCard(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpace.tile)) {
                 ComponentSplitBar(lowShare = gri.hypoComponent, highShare = gri.hyperComponent)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -216,7 +217,7 @@ internal fun RiskIndexCard(
                 enter = fadeIn(tween(180)) + expandVertically(tween(220)),
                 exit = fadeOut(tween(140)) + shrinkVertically(tween(180))
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AppSpace.tile)) {
                     Text(
                         text = stringResource(R.string.gri_description),
                         style = MaterialTheme.typography.bodySmall,
@@ -262,7 +263,7 @@ private fun RiskIndexRow(
                 style = MaterialTheme.typography.titleSmall,
                 color = tone
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppSpace.tile)) {
                 Text(
                     text = status,
                     style = MaterialTheme.typography.labelMedium,
@@ -270,7 +271,7 @@ private fun RiskIndexRow(
                 )
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.titleSmallEmphasized.copy(fontFeatureSettings = "tnum")
+                    style = MaterialTheme.typography.titleSmallEmphasized.copy(fontFeatureSettings = "tnum, lnum")
                 )
             }
         }
@@ -331,8 +332,8 @@ internal fun EpisodesCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(AppSpace.row),
+            verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
@@ -348,7 +349,7 @@ internal fun EpisodesCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(AppSpace.row)
             ) {
                 EpisodeTile(
                     title = stringResource(R.string.episodes_lows),
@@ -426,11 +427,11 @@ private fun EpisodeTile(
             style = MaterialTheme.typography.labelLarge,
             color = tone
         )
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(AppSpace.tile)) {
             Text(
                 text = summary.count.toString(),
                 style = MaterialTheme.typography.headlineMediumEmphasized.copy(
-                    fontFeatureSettings = "tnum"
+                    fontFeatureSettings = "tnum, lnum"
                 )
             )
             if (summary.severeCount > 0) {
@@ -490,7 +491,7 @@ private fun EpisodeStatLine(label: String, value: String) {
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum"),
             color = MaterialTheme.colorScheme.onSurface
         )
     }
@@ -507,7 +508,7 @@ private fun EpisodeRow(episode: GlucoseEpisode, unit: GlucoseUnit) {
             .fillMaxWidth()
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(AppSpace.tile)
     ) {
         Box(
             modifier = Modifier
@@ -517,7 +518,7 @@ private fun EpisodeRow(episode: GlucoseEpisode, unit: GlucoseUnit) {
         )
         Text(
             text = formatter.format(start),
-            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum, lnum"),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
             maxLines = 1,
@@ -525,12 +526,12 @@ private fun EpisodeRow(episode: GlucoseEpisode, unit: GlucoseUnit) {
         )
         Text(
             text = formatMgDl(episode.extremeMgDl, unit),
-            style = MaterialTheme.typography.labelLargeEmphasized.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.labelLargeEmphasized.copy(fontFeatureSettings = "tnum, lnum"),
             color = tone
         )
         Text(
             text = durationText(episode.durationMinutes),
-            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum, lnum"),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.width(64.dp),
             textAlign = TextAlign.End
@@ -580,8 +581,8 @@ internal fun DayByDayCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(AppSpace.row),
+            verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -596,7 +597,7 @@ internal fun DayByDayCard(
                     focusSteps?.takeIf { it > 0L }?.let { steps ->
                         Text(
                             text = stringResource(R.string.stats_day_steps_summary, steps),
-                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum, lnum"),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -710,9 +711,9 @@ internal fun DayDetailSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = AppSpace.gutter)
                 .padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(AppSpace.section)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -727,7 +728,7 @@ internal fun DayDetailSheet(
                 Text(
                     text = String.format(Locale.getDefault(), "%.0f%%", day.tir.inRangePercent),
                     style = MaterialTheme.typography.headlineSmallEmphasized.copy(
-                        fontFeatureSettings = "tnum"
+                        fontFeatureSettings = "tnum, lnum"
                     ),
                     color = tirHeatColor(day.tir.inRangePercent)
                 )
@@ -737,7 +738,7 @@ internal fun DayDetailSheet(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(AppSpace.tile)
             ) {
                 DaySheetStat(
                     label = stringResource(R.string.average_glucose),
@@ -782,7 +783,7 @@ internal fun DayDetailSheet(
                 listOf(0, 6, 12, 18, 24).forEach { hour ->
                     Text(
                         text = formatHour(hour),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -800,7 +801,7 @@ internal fun DayDetailSheet(
 
             if (hourly.any { it.sampleCount > 0 }) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AppSpace.tile)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -822,7 +823,7 @@ internal fun DayDetailSheet(
                                     hour.tir.inRangePercent,
                                     stringResource(R.string.tir)
                                 ),
-                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum, lnum"),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -879,7 +880,7 @@ private fun DaySheetStat(
             style = if (valueMuted) {
                 MaterialTheme.typography.bodySmall
             } else {
-                MaterialTheme.typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum")
+                MaterialTheme.typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum, lnum")
             },
             color = if (valueMuted) {
                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
@@ -907,8 +908,8 @@ internal fun DayPartPatterns(
     }
     val best = dayParts.filter { it.readingCount > 0 }.maxByOrNull { it.tir.inRangePercent }
     Column(
-        modifier = modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = modifier.padding(horizontal = AppSpace.gutter),
+        verticalArrangement = Arrangement.spacedBy(AppSpace.row)
     ) {
         dayParts.forEach { part ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -927,7 +928,7 @@ internal fun DayPartPatterns(
                         part.part.startHour + 6,
                         part.tir.inRangePercent
                     ),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 84.dp)
                 )
@@ -950,8 +951,8 @@ internal fun WeekdayPatterns(
     }
     val best = withData.maxByOrNull { it.tir.inRangePercent }
     Column(
-        modifier = modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = modifier.padding(horizontal = AppSpace.gutter),
+        verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
     ) {
         weekdays.forEach { weekday ->
             TirDistributionRow(

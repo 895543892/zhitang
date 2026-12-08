@@ -1,6 +1,7 @@
 package com.zkcarl.zhitang.ui.stats
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -343,7 +344,7 @@ internal fun ScoreTile(
                 Text(
                     text = meta,
                     style = MaterialTheme.typography.labelMedium.copy(
-                        fontFeatureSettings = "tnum",
+                        fontFeatureSettings = "tnum, lnum",
                         lineHeight = 18.sp
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.74f),
@@ -409,12 +410,12 @@ private fun TileTitle(
 /** A tile's number at full size. */
 @Composable
 internal fun scoreTileValueStyle(): TextStyle =
-    MaterialTheme.typography.titleLargeEmphasized.copy(fontFeatureSettings = "tnum")
+    MaterialTheme.typography.titleLargeEmphasized.copy(fontFeatureSettings = "tnum, lnum")
 
 /** One step down, for a number that only just misses its label's line. */
 @Composable
 private fun scoreTileCompactValueStyle(): TextStyle =
-    MaterialTheme.typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum")
+    MaterialTheme.typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum, lnum")
 
 /** True when the label and the value cannot share a line. */
 private fun titleOverflows(
@@ -1222,7 +1223,7 @@ internal fun PinnedMetricChip(
 /** A chip's value. [PinnedStatsStrip] measures with it to size the chips. */
 @Composable
 private fun pinnedMetricValueStyle(): TextStyle = MaterialTheme.typography.titleSmallEmphasized.copy(
-    fontFeatureSettings = "tnum"
+    fontFeatureSettings = "tnum, lnum"
 )
 
 private fun TextStyle.scalePinnedStyle(scale: Float): TextStyle = copy(
@@ -1703,9 +1704,9 @@ private fun PinnedMetricPickerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = AppSpace.gutter)
                     .padding(bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
             ) {
                 StatsMetric.entries.forEach { metric ->
                     val selected = metric == current
@@ -1753,9 +1754,9 @@ private fun MetricSheetRow(
             .clip(statsCardShape(20.dp, 12.dp))
             .background(container)
             .clickable(onClick = onClick)
-            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = AppSpace.gutter, end = AppSpace.tile, top = AppSpace.tile, bottom = AppSpace.tile),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(AppSpace.tile)
     ) {
         Text(
             text = spec.title,
@@ -1772,7 +1773,7 @@ private fun MetricSheetRow(
         Text(
             text = spec.value,
             style = MaterialTheme.typography.titleMediumEmphasized.copy(
-                fontFeatureSettings = "tnum"
+                fontFeatureSettings = "tnum, lnum"
             ),
             color = spec.tone.copy(alpha = if (selected) 1f else 0.55f),
             maxLines = 1
@@ -1802,7 +1803,7 @@ private fun MetricSheetRow(
 /** The window pill's label. [PinnedStatsStrip] measures with it to size the pill. */
 @Composable
 private fun pinnedWindowLabelStyle(): TextStyle = MaterialTheme.typography.labelMediumEmphasized.copy(
-    fontFeatureSettings = "tnum"
+    fontFeatureSettings = "tnum, lnum"
 )
 
 @Composable

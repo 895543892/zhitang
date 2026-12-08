@@ -387,7 +387,7 @@ internal fun HourlyExposureRibbon(
                 Text(
                     text = String.format(Locale.getDefault(), "%02d", hour),
                     modifier = Modifier.weight(if (index == 0 || index == 4) 0.5f else 1f),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     textAlign = when (index) {
                         0 -> TextAlign.Start
@@ -474,7 +474,7 @@ internal fun CalendarHeatGrid(
                             Text(
                                 text = date.dayOfMonth.toString(),
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontFeatureSettings = "tnum"
+                                    fontFeatureSettings = "tnum, lnum"
                                 ),
                                 color = if (day != null) {
                                     MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f)
@@ -615,7 +615,7 @@ internal fun TirDistributionRow(
         }
         Text(
             text = valueLabel,
-            style = MaterialTheme.typography.labelLargeEmphasized.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.labelLargeEmphasized.copy(fontFeatureSettings = "tnum, lnum"),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.width(58.dp),
             textAlign = TextAlign.End,
@@ -682,7 +682,7 @@ internal fun StatsChip(
         )
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum, lnum"),
             color = color
         )
     }

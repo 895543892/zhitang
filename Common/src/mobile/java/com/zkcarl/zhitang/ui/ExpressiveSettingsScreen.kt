@@ -82,6 +82,7 @@ import com.zkcarl.zhitang.drivers.ManagedSensorRuntime
 import com.zkcarl.zhitang.drivers.nightscout.NightscoutFollowerRegistry
 import com.zkcarl.zhitang.drivers.nightscout.NightscoutModePreference
 import com.zkcarl.zhitang.ui.components.StyledSwitch
+import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.labelLargeExpressive
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
@@ -393,7 +394,7 @@ fun ExpressiveSettingsScreen(
                 com.zkcarl.zhitang.ui.restricted.RestrictedFullModeCard()
             }
             item(key = "restricted_allowed_label") {
-                SectionLabel(stringResource(R.string.restricted_section_available))
+                PaperSectionLabel(stringResource(R.string.restricted_section_available))
             }
             item(key = "restricted_allowed_group") {
                 com.zkcarl.zhitang.ui.restricted.RestrictedAllowedSettings(
@@ -416,7 +417,7 @@ fun ExpressiveSettingsScreen(
             SettingsSearchField(
                 query = searchQuery,
                 onQueryChange = { searchQuery = it },
-                modifier = Modifier.padding(bottom = 16.dp)
+                modifier = Modifier.padding(bottom = AppSpace.tile)
             )
         }
 
@@ -455,7 +456,7 @@ fun ExpressiveSettingsScreen(
             )
         }
 
-        item(key = "core_label") { SectionLabel(stringResource(R.string.settings_section_core)) }
+        item(key = "core_label") { PaperSectionLabel(stringResource(R.string.settings_section_core)) }
         item(key = "everyday_group") {
             val everydayColor = MaterialTheme.colorScheme.primary
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -510,7 +511,7 @@ fun ExpressiveSettingsScreen(
         }
 
         // === DISPLAY ===
-        item(key = "display_label") { SectionLabel(stringResource(R.string.settings_section_display)) }
+        item(key = "display_label") { PaperSectionLabel(stringResource(R.string.settings_section_display)) }
 
         item(key = "display_group") {
             val displayColor = MaterialTheme.colorScheme.secondary
@@ -591,7 +592,7 @@ fun ExpressiveSettingsScreen(
         }
 
         // === SHARING === apps on this phone first, then the network
-        item(key = "sharing_label") { SectionLabel(stringResource(R.string.settings_section_sharing)) }
+        item(key = "sharing_label") { PaperSectionLabel(stringResource(R.string.settings_section_sharing)) }
 
         item(key = "sharing_group") {
             val sharingColor = MaterialTheme.colorScheme.tertiary
@@ -626,7 +627,7 @@ fun ExpressiveSettingsScreen(
         }
 
         // === DEVICES ===
-        item(key = "devices_label") { SectionLabel(stringResource(R.string.settings_section_devices)) }
+        item(key = "devices_label") { PaperSectionLabel(stringResource(R.string.settings_section_devices)) }
 
         item(key = "devices_group") {
             val devicesColor = MaterialTheme.colorScheme.primary
@@ -661,7 +662,7 @@ fun ExpressiveSettingsScreen(
         }
 
         // === BACKUP AND RESTORE ===
-        item(key = "backup_label") { SectionLabel(stringResource(R.string.settings_section_backup)) }
+        item(key = "backup_label") { PaperSectionLabel(stringResource(R.string.settings_section_backup)) }
 
         item(key = "backup_group") {
             val backupColor = MaterialTheme.colorScheme.secondary
@@ -694,7 +695,7 @@ fun ExpressiveSettingsScreen(
         }
 
         // === ADVANCED ===
-        item(key = "advanced_label") { SectionLabel(stringResource(R.string.advanced_title)) }
+        item(key = "advanced_label") { PaperSectionLabel(stringResource(R.string.advanced_title)) }
 
         item(key = "advanced_group") {
             val advancedColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -769,7 +770,7 @@ fun ExpressiveSettingsScreen(
             }
         }
 
-        item(key = "appearance_label") { SectionLabel(stringResource(R.string.appearance)) }
+        item(key = "appearance_label") { PaperSectionLabel(stringResource(R.string.appearance)) }
         item(key = "appearance_group") {
             val appearanceColor = MaterialTheme.colorScheme.primary
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -806,7 +807,7 @@ fun ExpressiveSettingsScreen(
         }
 
         // === DANGER ===
-        item(key = "danger_label") { SectionLabel(stringResource(R.string.danger_zone), isError = true) }
+        item(key = "danger_label") { PaperSectionLabel(stringResource(R.string.danger_zone), isError = true) }
 
         item(key = "danger_group") {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1019,6 +1020,20 @@ fun ExpressiveSettingsScreen(
 
 
 @Composable
+private fun PaperSectionLabel(
+    text: String,
+    isError: Boolean = false,
+    topPadding: Dp = AppSpace.section,
+) {
+    SectionLabel(
+        text = text,
+        isError = isError,
+        topPadding = topPadding,
+        divided = false,
+    )
+}
+
+@Composable
 fun PredictiveSimulationSettingsScreen(
     navController: NavController,
     viewModel: DashboardViewModel
@@ -1065,8 +1080,8 @@ fun PredictiveSimulationSettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(start = AppSpace.gutter, end = AppSpace.gutter, top = AppSpace.tile, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(AppSpace.section)
         ) {
             item(key = "master") {
                 MasterSwitchCard(
@@ -1075,7 +1090,8 @@ fun PredictiveSimulationSettingsScreen(
                     checked = predictiveSimulationEnabled,
                     onCheckedChange = { viewModel.setPredictiveSimulationEnabled(it) },
                     icon = Symbols.ShowChart,
-                    iconTint = MaterialTheme.colorScheme.primary
+                    iconTint = MaterialTheme.colorScheme.primary,
+                    bordered = false,
                 )
             }
 
@@ -1170,7 +1186,7 @@ internal fun PredictionAnalysisSettingsGroup(
     predictionEnabled: Boolean,
 ) {
     Column {
-        SectionLabel(stringResource(R.string.prediction_analysis_section), topPadding = 12.dp)
+        PaperSectionLabel(stringResource(R.string.prediction_analysis_section), topPadding = 0.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             SettingsSwitchItem(
                 title = stringResource(R.string.prediction_analysis_record),
@@ -1216,7 +1232,7 @@ internal fun PredictionAnalysisSettingsGroup(
             text = stringResource(R.string.prediction_adaptive_caption),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            modifier = Modifier.padding(start = AppSpace.gutter, end = AppSpace.gutter, top = AppSpace.tile)
         )
     }
 }
@@ -1254,7 +1270,7 @@ private fun PredictiveSimulationSettingsCard(
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = AppSpace.gutter, vertical = AppSpace.tile),
             content = content
         )
     }

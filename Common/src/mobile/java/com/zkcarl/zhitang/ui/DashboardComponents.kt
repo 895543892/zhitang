@@ -5,7 +5,6 @@ package com.zkcarl.zhitang.ui
 import android.view.HapticFeedbackConstants
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.animation.core.Spring
@@ -39,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.zkcarl.zhitang.ui.theme.AppElevation
+import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.displayLargeExpressive
 import com.zkcarl.zhitang.ui.theme.glucoseValue
 import com.zkcarl.zhitang.ui.theme.labelSmallPrim
@@ -47,8 +47,6 @@ import com.zkcarl.zhitang.ui.theme.metricValue
 import com.zkcarl.zhitang.ui.theme.trendCaption
 import com.zkcarl.zhitang.ui.components.CompactSheetDragHandle
 import com.zkcarl.zhitang.ui.components.StableModalBottomSheet
-import com.zkcarl.zhitang.ui.components.paperEdgeBorder
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -515,7 +513,7 @@ fun DashboardCombinedHeader(
         if (stacked || spotlight) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(if (spotlight) 14.dp else 10.dp)
+                verticalArrangement = Arrangement.spacedBy(if (spotlight) AppSpace.row else AppSpace.tile)
             ) {
                 heroCard(Modifier.fillMaxWidth())
                 if (showSensorCard) {
@@ -666,7 +664,7 @@ private fun resolveHeroLayout(
         homeTiles -> typography.glucoseValue.centerInHomeTile()
         compact -> typography.displayMedium
         else -> typography.displayLargeExpressive
-    }.copy(fontFeatureSettings = "tnum")
+    }.copy(fontFeatureSettings = "tnum, lnum")
     val measuredContentMinHeight = remember(fullPrimaryStyle, density, singleVerticalPadding, spotlight) {
         with(density) {
             textMeasurer.measure("0,0", style = fullPrimaryStyle, maxLines = 1).size.height.toDp()
@@ -690,25 +688,25 @@ private fun resolveHeroLayout(
         widthClass == AdaptiveContentWidthClass.Compact -> typography.headlineSmall
         widthClass == AdaptiveContentWidthClass.Medium -> typography.headlineMedium
         else -> typography.headlineLarge
-    }.copy(fontFeatureSettings = "tnum").scaleForHero(peerScale)
+    }.copy(fontFeatureSettings = "tnum, lnum").scaleForHero(peerScale)
     val secondaryStackStyle = when (widthClass) {
         AdaptiveContentWidthClass.Compact -> typography.titleLarge.copy(letterSpacing = 0.18.sp, lineHeight = 24.sp)
         AdaptiveContentWidthClass.Medium -> typography.headlineMedium.copy(letterSpacing = 0.10.sp, lineHeight = 34.sp)
         AdaptiveContentWidthClass.Expanded -> typography.headlineLarge.copy(letterSpacing = 0.06.sp, lineHeight = 40.sp)
-    }.copy(fontFeatureSettings = "tnum").scaleForHero(peerScale)
+    }.copy(fontFeatureSettings = "tnum, lnum").scaleForHero(peerScale)
     val tertiaryStackStyle = when (widthClass) {
         AdaptiveContentWidthClass.Compact -> typography.titleSmall.copy(letterSpacing = 0.22.sp, lineHeight = 18.sp)
         AdaptiveContentWidthClass.Medium -> typography.titleMedium.copy(letterSpacing = 0.16.sp, lineHeight = 24.sp)
         AdaptiveContentWidthClass.Expanded -> typography.titleLarge.copy(letterSpacing = 0.10.sp, lineHeight = 30.sp)
-    }.copy(fontFeatureSettings = "tnum").scaleForHero(peerScale)
+    }.copy(fontFeatureSettings = "tnum, lnum").scaleForHero(peerScale)
     val statusTitleStyle = when (widthClass) {
         AdaptiveContentWidthClass.Compact -> typography.titleMedium
         AdaptiveContentWidthClass.Medium -> typography.titleLarge
         AdaptiveContentWidthClass.Expanded -> typography.headlineSmall
-    }.copy(fontFeatureSettings = "tnum")
+    }.copy(fontFeatureSettings = "tnum, lnum")
 
-    val besideValueDeltaStyle = typography.bodyLarge.copy(fontFeatureSettings = "tnum")
-    val underArrowDeltaStyle = typography.bodySmall.copy(fontFeatureSettings = "tnum")
+    val besideValueDeltaStyle = typography.bodyLarge.copy(fontFeatureSettings = "tnum, lnum")
+    val underArrowDeltaStyle = typography.bodySmall.copy(fontFeatureSettings = "tnum, lnum")
     // Only the single-value layout places the delta beside the value, and only when the
     // whole line fits. Two and three values keep it beneath the trend arrow.
     val deltaFitsBesideValue = reading.isSingleValue && reading.deltaText?.let { delta ->
@@ -810,7 +808,6 @@ private fun DashboardHeroCard(
             colors = colors,
             elevation = elevationSpec,
             shape = shape,
-            border = paperEdgeBorder(),
         ) {
             HeroNoSensorContent(
                 statusCopy.title, layout, reading.contentColor, isLandscape, widthPx, onAddSensorClick, contentModifier
@@ -823,7 +820,6 @@ private fun DashboardHeroCard(
             colors = colors,
             elevation = elevationSpec,
             shape = shape,
-            border = paperEdgeBorder(),
         ) {
             HeroStatusContent(statusCopy, layout, reading.contentColor, contentModifier)
         }
@@ -836,7 +832,6 @@ private fun DashboardHeroCard(
             colors = colors,
             elevation = elevationSpec,
             shape = shape,
-            border = paperEdgeBorder(),
         ) {
             Column(
                 modifier = contentModifier,
@@ -1041,7 +1036,7 @@ private fun HeroStackedReadingContent(
                     Text(
                         text = range,
                         style = MaterialTheme.typography.labelMedium
-                            .copy(fontFeatureSettings = "tnum"),
+                            .copy(fontFeatureSettings = "tnum, lnum"),
                         color = reading.valueColor.copy(alpha = 0.55f),
                         maxLines = 1,
                         softWrap = false,
@@ -1074,7 +1069,7 @@ private fun HeroStackedReadingContent(
                 )
                 Text(
                     text = "·",
-                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum, lnum"),
                     color = reading.contentColor.copy(alpha = 0.40f),
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
@@ -1152,7 +1147,7 @@ private fun SpotlightHeroReadingContent(
                     if (delta != null) {
                         Text(
                             text = delta,
-                            style = MaterialTheme.typography.trendCaption.copy(fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.trendCaption.copy(fontFeatureSettings = "tnum, lnum"),
                             color = reading.contentColor.copy(alpha = 0.45f),
                             maxLines = 1,
                         )
@@ -1163,7 +1158,7 @@ private fun SpotlightHeroReadingContent(
         reading.rangeText?.let { range ->
             Text(
                 text = range,
-                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum"),
                 color = reading.valueColor.copy(alpha = 0.45f),
                 maxLines = 1,
                 softWrap = false,
@@ -1388,7 +1383,7 @@ internal fun DashboardHeroSensorPair(
         label = "HeroSensorSelection"
     ) { shown ->
         val range = shown.range.takeIf { showUncertainty }
-        val rangeStyle = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
+        val rangeStyle = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum, lnum")
         val support = shown.secondary?.let { " · $it" }
         val peerSupport = shown.peer.secondaryStr?.let { " · $it" }
         val peerSupportStyle = peerStyle.scaleForHero(0.72f)
@@ -1533,7 +1528,7 @@ private fun DashboardHeroPeerStrip(
                 Column {
                     Text(
                         text = peer.primaryStr,
-                        style = valueStyle ?: MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                        style = valueStyle ?: MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum, lnum"),
                         color = textColor,
                         softWrap = false,
                         maxLines = 1
@@ -1554,7 +1549,7 @@ private fun DashboardHeroPeerStrip(
                     peer.secondaryStr?.let { secondary ->
                         Text(
                             text = " · $secondary",
-                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum, lnum"),
                             color = textColor.copy(alpha = 0.72f),
                             softWrap = false,
                             maxLines = 1
@@ -1674,8 +1669,8 @@ private fun DashboardHeroValueCluster(
     val stackDotDiameter = HeroSeparatorDot.diameter(secondaryStackStyle)
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val pairDeltaStyle = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum")
-    val loneDeltaStyle = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum")
+    val pairDeltaStyle = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum, lnum")
+    val loneDeltaStyle = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum, lnum")
     var availableWidthPx by remember { mutableStateOf(0) }
 
     Box(
@@ -1965,7 +1960,6 @@ fun RecentReadingsCard(
             // User Request: "readings row card 2 bottom edges 4dp radius"
             // Top: card radius, Bottom: 4dp (Continuity)
             shape = RoundedCornerShape(topStart = AppRadii.card, topEnd = AppRadii.card, bottomStart = 4.dp, bottomEnd = 4.dp),
-            border = paperEdgeBorder(),
             elevation = CardDefaults.cardElevation(defaultElevation = AppElevation.log)
         ) {
             Column {
@@ -1982,7 +1976,7 @@ fun RecentReadingsCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onViewHistory() }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .padding(horizontal = AppSpace.row, vertical = AppSpace.tile),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -1991,7 +1985,7 @@ fun RecentReadingsCard(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(AppSpace.tile))
                         Text(
                             text = footerLabel,
                             style = MaterialTheme.typography.labelLarge,
@@ -2168,7 +2162,7 @@ fun CalibrationsCard(
             onClick = onAddCalibration,
             enabled = isCalibrationEnabled,
             modifier = Modifier.fillMaxWidth(),
-            shapes = androidx.compose.material3.ButtonDefaults.shapes(shape = RoundedCornerShape(28.dp)),
+            shapes = com.zkcarl.zhitang.ui.theme.paperButtonShapes(),
             contentPadding = androidx.compose.material3.ButtonDefaults.ContentPadding,
 //            elevation = androidx.compose.material3.ButtonDefaults.filledTonalButtonElevation(defaultElevation = 2.dp)
         ) {
@@ -2193,7 +2187,6 @@ fun CalibrationsCard(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         ),
         shape = RoundedCornerShape(AppRadii.card),
-        border = paperEdgeBorder(),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column {
@@ -2212,7 +2205,7 @@ fun CalibrationsCard(
                     .clickable { 
                         com.zkcarl.zhitang.data.calibration.CalibrationManager.setEnabledForMode(isRawMode, !isCalibrationEnabled, currentSensor)
                     }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = AppSpace.gutter, vertical = AppSpace.row),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -2335,7 +2328,7 @@ fun CalibrationsCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(12.dp),
-                        shapes = androidx.compose.material3.ButtonDefaults.shapes(shape = RoundedCornerShape(28.dp)),
+                        shapes = com.zkcarl.zhitang.ui.theme.paperButtonShapes(),
                         contentPadding = androidx.compose.material3.ButtonDefaults.ContentPadding,
                         colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -2505,7 +2498,7 @@ internal fun SignalQualityAndReadingAgeRow(
 
     // The counter's widest everyday form, so the row asks its card for the same width at
     // "9s", "10s" and "1m" and the card's edge does not follow the clock.
-    val counterStyle = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")
+    val counterStyle = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum")
     val textMeasurer = rememberTextMeasurer()
     val widestSeconds = stringResource(R.string.sensor_reading_age_seconds, 88)
     val widestMinutes = stringResource(R.string.sensor_reading_age_minutes, 88)
@@ -2699,14 +2692,9 @@ internal fun QuietWindowHeaderChip(
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(AppRadii.chip))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(AppRadii.chip),
-            )
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
+            .padding(horizontal = AppSpace.tile, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(

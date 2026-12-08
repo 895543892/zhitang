@@ -4455,7 +4455,7 @@ fun InteractiveGlucoseChart(
                                     "",
                                     tooltipMeta
                                 ),
-                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum")
+                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum, lnum")
                             )
                         }
                     }
