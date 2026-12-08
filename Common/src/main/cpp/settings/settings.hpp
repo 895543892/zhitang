@@ -403,6 +403,9 @@ struct Tings {
                         : (libreviewFlags & ~libreviewOfficialEndBit);
   }
   GlucoseMeter glucosemeters[maxglucosemeters];
+  // GS3 V3 account id, big-endian in the first 8 bytes. New installs and
+  // settings files written before this field read as zero.
+  uint8_t gs3id[12];
 
   template <typename Self> auto *getGlucoseMeter(this Self &&self, int index) {
     decltype(&self.glucosemeters[0]) meter = nullptr;

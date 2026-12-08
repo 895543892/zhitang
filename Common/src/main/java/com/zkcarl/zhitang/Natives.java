@@ -1344,6 +1344,22 @@ public class Natives {
 
         public static native byte[] siAuthBytes(long dataptr);
 
+        public static native void gs3SetDeviceInfo(long dataptr, String manufacturer, String software);
+
+        public static native boolean gs3IsV3(long dataptr);
+
+        public static native GS3Data gs3Glucose(long dataptr, byte[] value, long mmsec);
+
+        public static native String gs3nfc(byte[] scan);
+
+        public static native void saveGS3id(long id);
+
+        public static native long getGS3id();
+
+        public static native void isChinese(long dataptr);
+
+        public static native String md5sum(String input);
+
         public static native boolean siNotchinese(long dataptr);
 
         public static native byte[] getSIActivation();

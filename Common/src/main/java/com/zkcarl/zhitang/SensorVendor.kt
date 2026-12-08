@@ -39,7 +39,8 @@ enum class SensorVendor(
         fun fromNativeKind(kind: Int): SensorVendor = when (kind) {
             SensorSourceResolver.SENSOR_KIND_LIBRE2,
             SensorSourceResolver.SENSOR_KIND_LIBRE3 -> ABBOTT
-            SensorSourceResolver.SENSOR_KIND_SIBIONICS -> SIBIONICS
+            SensorSourceResolver.SENSOR_KIND_SIBIONICS,
+            SensorSourceResolver.SENSOR_KIND_SIBIONICS_GS3 -> SIBIONICS
             SensorSourceResolver.SENSOR_KIND_DEXCOM -> DEXCOM
             SensorSourceResolver.SENSOR_KIND_ACCUCHEK -> ROCHE
             SensorSourceResolver.SENSOR_KIND_CARESENS_AIR -> ISENS
@@ -184,6 +185,7 @@ enum class SensorTypeName(
             SensorSourceResolver.SENSOR_KIND_LIBRE3 -> LIBRE_3
             SensorSourceResolver.SENSOR_KIND_SIBIONICS ->
                 if (isSibionics2) SIBIONICS_2 else SIBIONICS_GS1
+            SensorSourceResolver.SENSOR_KIND_SIBIONICS_GS3 -> SIBIONICS_GS3
             SensorSourceResolver.SENSOR_KIND_DEXCOM -> DEXCOM_G7
             SensorSourceResolver.SENSOR_KIND_ACCUCHEK -> ACCUCHEK_SMARTGUIDE
             SensorSourceResolver.SENSOR_KIND_CARESENS_AIR -> CARESENS_AIR

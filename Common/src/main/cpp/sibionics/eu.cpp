@@ -19,6 +19,7 @@
 #include "inout.hpp"
 #include "jnidef.h"
 #include "streamdata.hpp"
+#include <vector>
 /*
 static auto reverseaddress(const char address[]) {
    std::array<jbyte,6> uitar;
@@ -220,7 +221,7 @@ extern "C" JNIEXPORT void JNICALL fromjava(setSensorptrSiSubtype)(
   LOGGER("setSensorptrSiSubtype %d\n", type);
   auto *usedhist = reinterpret_cast<SensorGlucoseData *>(sensorptr);
   auto *info = usedhist->getinfo();
-  info->siType = type;
+  usedhist->setSiSubtype(static_cast<uint8_t>(type));
   if (type == 3) {
     info->notchinese = true;
     LOGGER("setSensorptrSiSubtype %d forced notchinese\n", type);
@@ -273,6 +274,8 @@ LOGAR("wakebackup(Backup::wakeall)");
 
 }
 */
+extern bool gs3Auth(si3stream &stream, std::vector<uint8_t> &command);
+
 extern "C" JNIEXPORT jbyteArray JNICALL fromjava(siAuthBytes)(JNIEnv *env,
                                                               jclass cl,
                                                               jlong dataptr) {
@@ -280,8 +283,18 @@ extern "C" JNIEXPORT jbyteArray JNICALL fromjava(siAuthBytes)(JNIEnv *env,
     LOGAR("siAuthBytes dataptr==null");
     return nullptr;
   }
-  const SensorGlucoseData *usedhist =
-      reinterpret_cast<streamdata *>(dataptr)->hist;
+  auto *stream = reinterpret_cast<streamdata *>(dataptr);
+  if (stream->libreversion == 0x15) {
+    std::vector<uint8_t> command;
+    if (!gs3Auth(*static_cast<si3stream *>(stream), command) || command.empty())
+      return nullptr;
+    logbytes("siAuthBytes gs3", command.data(), static_cast<int>(command.size()));
+    jbyteArray uit = env->NewByteArray(static_cast<jsize>(command.size()));
+    env->SetByteArrayRegion(uit, 0, static_cast<jsize>(command.size()),
+                            reinterpret_cast<const jbyte *>(command.data()));
+    return uit;
+  }
+  const SensorGlucoseData *usedhist = stream->hist;
   if (!usedhist) {
     LOGAR("siAuthBytes usedhist==null");
     return nullptr;

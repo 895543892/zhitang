@@ -83,12 +83,22 @@ class SibionicsSetupPolicyTest {
         }
         assertFalse(SibionicsType.GS3.acceptsSetupQr(eu))
         assertFalse(SibionicsType.GS3.acceptsSetupQr(probeLabel))
+        assertFalse(SibionicsType.GS3.acceptsSetupQr("YAICOMVK1HE1F5EE"))
     }
 
     @Test
-    fun `gs3 stays out of public setup choices`() {
-        assertFalse(SibionicsType.GS3.setupVisible)
-        assertTrue(SibionicsType.entries.filter { it.setupVisible }.none { it == SibionicsType.GS3 })
+    fun `gs3 is a public setup choice and accepts its own label`() {
+        assertTrue(SibionicsType.GS3.setupVisible)
+        assertTrue(SibionicsType.entries.filter { it.setupVisible }.any { it == SibionicsType.GS3 })
+        assertTrue(
+            SibionicsType.GS3.acceptsSetupQr(
+                "GJ,GS3*-BEABMA,GNL,AAC25B18AAFZ,E2AFF9F01F19,PG291,HT",
+            ),
+        )
+        assertTrue(SibionicsType.GS3.acceptsSetupQr("GJ,04CS1260309004V,6,190SRN"))
+        assertTrue(SibionicsType.GS3.acceptsBleSetupDevice("AAC25B18AAFZ"))
+        assertFalse(SibionicsType.GS3.acceptsBleSetupDevice("P225043JMV"))
+        assertFalse(SibionicsType.GS3.acceptsBleSetupDevice(null))
     }
 
     @Test

@@ -8,6 +8,7 @@ public final class SensorSourceResolver {
     public static final int SENSOR_KIND_LIBRE2 = 2;
     public static final int SENSOR_KIND_LIBRE3 = 3;
     public static final int SENSOR_KIND_SIBIONICS = 0x10;
+    public static final int SENSOR_KIND_SIBIONICS_GS3 = 0x15;
     public static final int SENSOR_KIND_ACCUCHEK = 0x20;
     public static final int SENSOR_KIND_AIDEX = 0x30;
     public static final int SENSOR_KIND_DEXCOM = 0x40;
@@ -119,6 +120,7 @@ public final class SensorSourceResolver {
             case SENSOR_KIND_LIBRE2 -> SENSOR_KIND_LIBRE2;
             case SENSOR_KIND_LIBRE3 -> SENSOR_KIND_LIBRE3;
             case SENSOR_KIND_SIBIONICS -> SENSOR_KIND_SIBIONICS;
+            case SENSOR_KIND_SIBIONICS_GS3 -> SENSOR_KIND_SIBIONICS_GS3;
             case SENSOR_KIND_ACCUCHEK -> SENSOR_KIND_ACCUCHEK;
             case SENSOR_KIND_CARESENS_AIR -> SENSOR_KIND_CARESENS_AIR;
             case SENSOR_KIND_AIDEX -> SENSOR_KIND_AIDEX;
@@ -130,7 +132,7 @@ public final class SensorSourceResolver {
     private static String sourceForKind(int sensorKind) {
         return switch (sensorKind) {
             case SENSOR_KIND_LIBRE3 -> "Libre3";
-            case SENSOR_KIND_SIBIONICS -> "Sibionics";
+            case SENSOR_KIND_SIBIONICS, SENSOR_KIND_SIBIONICS_GS3 -> "Sibionics";
             case SENSOR_KIND_ACCUCHEK -> "AccuChek";
             case SENSOR_KIND_CARESENS_AIR -> "CareSensAir";
             case SENSOR_KIND_AIDEX -> "AiDex";

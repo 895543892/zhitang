@@ -1063,10 +1063,15 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
             ;
         }
         ;
-        if (Thread.currentThread().equals(Looper.getMainLooper().getThread())) {
-            new Thread(() -> ScanNfcV.scan(curve, tag)).start();
-        } else
+        Runnable scan = () -> {
+            if (Sib3Scan.tryGs3(this, tag))
+                return;
             ScanNfcV.scan(curve, tag);
+        };
+        if (Thread.currentThread().equals(Looper.getMainLooper().getThread())) {
+            new Thread(scan).start();
+        } else
+            scan.run();
     }
 
     private void outofStorageSpace() {

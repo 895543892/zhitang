@@ -1900,6 +1900,9 @@ public class SensorBluetooth {
                 if (vers == 0x10) {
                     return new SiGattCallback(name, dataptr);
                 }
+                if (vers == 0x15) {
+                    return new Si3GattCallback(name, dataptr);
+                }
             }
         }
         return new Libre2GattCallback(name, dataptr);

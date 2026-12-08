@@ -413,6 +413,7 @@ extern "C" JNIEXPORT jboolean JNICALL fromjava(siSensorptrTransmitterScan)(
   auto *info = sens->getinfo();
   info->siToken = '%';
   info->siType = 3;
+  info->siTypeHigh = 0;
   info->notchinese = true;
 
   char *name = (char *)info->siDeviceName;

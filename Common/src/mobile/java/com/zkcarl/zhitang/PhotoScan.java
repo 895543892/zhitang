@@ -818,6 +818,9 @@ public class PhotoScan {
         if (normalizedTag == null || normalizedTag.isEmpty() || isLikelyMirrorPayload(normalizedTag)) {
             return null;
         }
+        if (Sib3Scan.isGs3Text(normalizedTag)) {
+            return Natives.gs3nfc(Sib3Scan.payloadForText(normalizedTag));
+        }
         int[] indexptr = { -1 };
         String name = Natives.addSIscangetName(normalizedTag, indexptr);
         if ((name == null || name.isEmpty()) && indexptr[0] < 0 && looksLikeSibionicsPayload(normalizedTag)) {
@@ -855,11 +858,18 @@ public class PhotoScan {
                                     + " payload=" + printableScanPreview(normalizedTag));
                         }
                         int[] indexptr = { -1 };
-                        String name = Natives.addSIscangetName(normalizedTag, indexptr);
+                        String name = null;
+                        final boolean gs3Label = Sib3Scan.isGs3Text(normalizedTag);
+                        if (gs3Label) {
+                            name = Natives.gs3nfc(Sib3Scan.payloadForText(normalizedTag));
+                        }
+                        if (!gs3Label && (name == null || name.isEmpty())) {
+                            name = Natives.addSIscangetName(normalizedTag, indexptr);
+                        }
                         if (doLog && looksLikeSibionicsPayload(normalizedTag)) {
                             Log.i(LOG_ID, "Sibionics addSIscangetName output name=" + name + " index=" + indexptr[0]);
                         }
-                        if ((name == null || name.isEmpty()) && indexptr[0] < 0 && looksLikeSibionicsPayload(normalizedTag)) {
+                        if (!gs3Label && (name == null || name.isEmpty()) && indexptr[0] < 0 && looksLikeSibionicsPayload(normalizedTag)) {
                             // Keep the native raw-payload path first. Only if native parse fails, try a
                             // canonicalized Sibionics payload to recover scans from strict/odd decoders.
                             String canonical = buildCanonicalSibionicsPayload(normalizedTag);

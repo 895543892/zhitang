@@ -298,9 +298,14 @@ public:
       };
       struct { // Sibionics
         char siBlueToothNum[9];
+        // The low two bits of the subtype stay where they have always been.
+        // siBetween only ever stored 0 or 1, in the next bit. The two bits
+        // above that were unused, and now hold subtype 4 and 5 (GS3).
         bool notchinese : 1;
-        uint8_t siType : 2; // 0: EU, 1:HemaToxic
-        char siBetween : 4;
+        uint8_t siType : 2; // low bits. 0: EU, 1: Hematonix, 2: Chinese, 3: SI2
+        char siBetween : 1;
+        char siTypeHigh : 2;
+        char siBetweenUnused : 1;
         bool reset : 1;
         uint8_t siDeviceNamelen;
         char8_t siToken;
@@ -692,6 +697,8 @@ public:
   int getSensorgen2() const {
     if (isDexcom())
       return 0x40;
+    if (isSibionics3())
+      return 0x15;
     if (isSibionics())
       return 0x10;
     if (isAccuChek())
@@ -922,6 +929,8 @@ public:
     return getstarttime() + getweardurationSEC();
   }
   int expectedWearDuration() const {
+    if (isSibionics3())
+      return 14 * 24 * 60 * 60 + 36 * 60 * 60;
     if (isSibionics()) {
       if (getinfo()->notchinese) {
         switch (siSubtype()) {
@@ -1341,8 +1350,13 @@ static int getgeneration(const char *info) {
   E07A-000T3YL1R50
   */
   bool isSibionics() const { return getinfo()->sibionics; }
+  bool isSibionics3() const {
+    const auto type = siSubtype();
+    return isSibionics() && (type == 4 || type == 5);
+  }
   bool isSibionics1() const {
-    return isSibionics() && !(getinfo()->notchinese && siSubtype() == 3);
+    return isSibionics() && !isSibionics3() &&
+           !(getinfo()->notchinese && siSubtype() == 3);
   }
   bool isSibionics2() const {
     return isSibionics() && getinfo()->notchinese && siSubtype() == 3;
@@ -1531,6 +1545,46 @@ bool libreviewable() const {
 
     writeall(infoname, &inf, sizeof(inf));
 
+    return true;
+  }
+  static bool mkdatabaseSI3(string_view sensordir, string_view sensorgegs,
+                            uint32_t now, uint8_t siType) {
+    LOGGER("mkdatabaseSI3 %s\n", sensordir.data());
+    mkdir(sensordir.data(), 0700);
+    pathconcat infoname(sensordir, infopdat);
+    if (access(infoname, F_OK) != -1) {
+      Readall<uint8_t> inf(infoname);
+      if (inf.data() && inf.size() >= sizeof(Info)) {
+        const Info *in = reinterpret_cast<const Info *>(inf.data());
+        if (in->pollcount && in->starttime > 1700000000 && in->dupl > 0 &&
+            in->sibionics && in->siType == (siType & 3) &&
+            (static_cast<unsigned char>(in->siTypeHigh) & 3) ==
+                ((siType >> 2) & 3))
+          return false;
+      }
+    }
+    Info inf{.starttime = now,
+             .lastscantime = now,
+             .starthistory = 0,
+             .endhistory = 0,
+             .scancount = 0,
+             .startid = 0,
+             .interval = interval5,
+             .dupl = 3,
+             .days = maxdaysSI,
+             .sibionics = true,
+             .lastLifeCountReceived = 0,
+             .warmup2 = 45,
+             .siType = static_cast<uint8_t>(siType & 3),
+             .siTypeHigh = static_cast<char>((siType >> 2) & 3),
+             .pollcount = 0,
+             .pollinterval = 88.0,
+             .lockcount = 1};
+    const size_t idlen = std::min(sensorgegs.size(), sizeof(inf.siId));
+    inf.siIdlen = static_cast<uint32_t>(idlen);
+    if (idlen)
+      memcpy(inf.siId, sensorgegs.data(), idlen);
+    writeall(infoname, &inf, sizeof(inf));
     return true;
   }
 #endif
@@ -3423,7 +3477,21 @@ public:
     }
   }
   bool notchinese() const { return isSibionics() && getinfo()->notchinese; }
-  uint8_t siSubtype() const { return getinfo()->siType; }
+  uint8_t siSubtype() const {
+    const auto *info = getinfo();
+    if (!info)
+      return 0;
+    const unsigned low = info->siType & 3u;
+    const unsigned high = static_cast<unsigned char>(info->siTypeHigh) & 3u;
+    return static_cast<uint8_t>(low | (high << 2));
+  }
+  void setSiSubtype(uint8_t type) {
+    auto *info = getinfo();
+    if (!info)
+      return;
+    info->siType = type & 3u;
+    info->siTypeHigh = static_cast<char>((type >> 2) & 3u);
+  }
   int previousstream = -1;
 
 public:

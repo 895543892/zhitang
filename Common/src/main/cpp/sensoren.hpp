@@ -914,6 +914,44 @@ private:
 
 public:
 #ifdef SIBIONICS
+  // Directory is "SibionGS3-" plus the last six characters of the GS3 name.
+  // The short name the rest of the app uses is the last 11 characters of that.
+  std::pair<int, SensorGlucoseData *>
+  genMakeSI3sensorIndex(const char *blueToothNum, std::string_view scanned,
+                        uint32_t now, uint8_t siType) {
+    if (!blueToothNum)
+      return {-1, nullptr};
+    std::string longname;
+    longname.reserve(16);
+    longname.append("SibionGS3-", 10);
+    longname.append(blueToothNum, 6);
+    removeunused();
+    if (sensor *sensgegs = findsensorm(longname)) {
+      LOGGER("genMakeSI3sensorIndex: known sensor %s\n", longname.c_str());
+      const int sensindex = static_cast<int>(sensgegs - sensorlist());
+      SensorGlucoseData *sens = getSensorData(sensindex);
+      setstreaming(sens);
+      sensgegs->finished = 0;
+      if (auto *info = sens ? sens->getinfo() : nullptr) {
+        info->lastscantime = now;
+        if (!info->pollcount)
+          info->starttime = now;
+      }
+      void resensordata(int sensorindex);
+      resensordata(sensindex);
+      return {sensindex, sens};
+    }
+    const pathconcat sensordir(inbasedir, longname);
+    SensorGlucoseData::mkdatabaseSI3(sensordir, scanned, now, siType);
+    const int ind = addsensor(std::string_view(longname));
+    sensor *sen = getsensor(ind);
+    if (!sen)
+      return {-1, nullptr};
+    sen->initialized = true;
+    sen->halfdays = maxdaysSI * 2;
+    return {ind, getSensorData(ind)};
+  }
+
   std::pair<int, SensorGlucoseData *> makeSIsensorindex(std::string_view gegsSI,
                                                         uint32_t now,
                                                         uint32_t dexcomStart = 0) {

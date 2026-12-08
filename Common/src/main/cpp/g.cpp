@@ -464,6 +464,9 @@ static jint sensorKindForUi(const SensorGlucoseData *sens) {
   if (!sens) {
     return -1;
   }
+  if (sens->isSibionics3()) {
+    return 0x15;
+  }
   if (sens->isSibionics()) {
     return 0x10;
   }
@@ -851,7 +854,11 @@ extern "C" JNIEXPORT jlong JNICALL fromjava(getdataptr)(JNIEnv *env, jclass cl,
   auto makeStreamData = [&]() -> streamdata * {
     streamdata *candidate = nullptr;
 #ifdef SIBIONICS
-    if (sens->isSibionics()) {
+    if (sens->isSibionics3()) {
+      LOGGER("getdataptr(%.*s) isSibionics3\n", (int)sensor.length(),
+             sensor.data());
+      candidate = new si3stream(sens);
+    } else if (sens->isSibionics()) {
       LOGGER("getdataptr(%.*s) isSibionics notchinese=%d\n",
              (int)sensor.length(), sensor.data(), sens->notchinese());
       if (!siInit(sens->notchinese())) {
@@ -1003,6 +1010,9 @@ fromjava(getSensorptrLibreVersion)(JNIEnv *envin, jclass cl, jlong sensorptr) {
       reinterpret_cast<const SensorGlucoseData *>(sensorptr);
   if (!sens) {
     return -1;
+  }
+  if (sens->isSibionics3()) {
+    return 0x15;
   }
   if (sens->isSibionics()) {
     return 0x10;

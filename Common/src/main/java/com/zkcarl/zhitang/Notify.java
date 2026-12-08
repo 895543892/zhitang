@@ -3852,6 +3852,8 @@ public class Notify {
     static int getMaxGlucose(int sensorgen) {
         if (sensorgen == 0x40 || sensorgen == 0x20)
             return 400;
+        if (sensorgen == 0x15)
+            return 450;
         return 500;
     }
 
