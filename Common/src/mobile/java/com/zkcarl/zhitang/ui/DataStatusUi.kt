@@ -23,6 +23,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.zkcarl.zhitang.DegradedState
+import com.zkcarl.zhitang.DegradedStateBus
 import com.zkcarl.zhitang.DisplayDataState
 import com.zkcarl.zhitang.R
 import java.text.DateFormat
@@ -50,13 +54,55 @@ internal fun rememberDashboardDataStatusText(
     dataState: DisplayDataState.Status,
     sensorStatus: String
 ): DashboardDataStatusText? {
-    if (dataState.isFresh) {
-        return null
-    }
-
     val context = LocalContext.current
+    val degraded by DegradedStateBus.state.collectAsState()
     val meaningfulSensorStatus = sensorStatus.trim().takeIf {
         it.isNotEmpty() && !it.equals("Ready", ignoreCase = true)
+    }
+
+    // Live BLE / driver outage wins over local freshness so the home strip cannot
+    // look fine while Notify already knows the link is down.
+    when (val state = degraded) {
+        is DegradedState.BleDown -> {
+            val ageTitle = buildStaleDataStatusTitle(
+                context = context,
+                fallback = stringResource(R.string.lossofsignal),
+                latestTimestampMillis = state.lastReadingMillis,
+                ageMillis = if (state.lastReadingMillis > 0L) {
+                    (System.currentTimeMillis() - state.lastReadingMillis).coerceAtLeast(0L)
+                } else {
+                    Long.MAX_VALUE
+                }
+            )
+            return DashboardDataStatusText(
+                title = context.getString(R.string.lossofsignal) + " · " + ageTitle,
+                isStale = true
+            )
+        }
+        is DegradedState.DriverError -> {
+            return DashboardDataStatusText(
+                title = meaningfulSensorStatus
+                    ?: stringResource(R.string.status_no_new_value_for_duration,
+                        context.getString(R.string.minutes_short_format, 1)),
+                isStale = true
+            )
+        }
+        is DegradedState.ReadingStale -> {
+            return DashboardDataStatusText(
+                title = buildStaleDataStatusTitle(
+                    context = context,
+                    fallback = stringResource(R.string.no_data_available),
+                    latestTimestampMillis = state.lastReadingMillis,
+                    ageMillis = state.ageMillis
+                ),
+                isStale = true
+            )
+        }
+        DegradedState.Ok -> Unit
+    }
+
+    if (dataState.isFresh) {
+        return null
     }
 
     return when (dataState.kind) {

@@ -288,16 +288,17 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
             lossRecorded = true;
             BleErrorHistory.record(SerialNumber, constatstatusstr, wallNow);
         }
+        final long lastReading = charcha[0] != 0L ? charcha[0]
+                : (lastfoundL != 0L ? lastfoundL : Natives.lastglucosetime());
         if (!lossNotified && isNotificationSensor() && Applic.app != null) {
             // A status-only notification, not the optional audible loss alarm: users
             // comparing with the official app expect to see the outage even when the
             // alarm is switched off. A secondary sensor must not replace the reading of
             // the sensor that owns the ongoing notification.
             lossNotified = true;
-            final long lastReading = charcha[0] != 0L ? charcha[0]
-                    : (lastfoundL != 0L ? lastfoundL : Natives.lastglucosetime());
             Notify.notifySignalLoss(lastReading);
         }
+        DegradedStateBus.publishBleDown(SerialNumber, lastReading, "Loss of signal");
         Log.i(LOG_ID, SerialNumber + " loss of signal, last reading "
                 + (charcha[0] == 0L ? "never" : (wallNow - charcha[0]) / 1000 + "s ago"));
     }
@@ -321,7 +322,10 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
         lossRecorded = false;
         lossNotified = false;
         if (Notify.hasSignalLoss() && isNotificationSensor()) Notify.clearSignalLoss();
-        if (hadLoss) Log.i(LOG_ID, SerialNumber + " loss of signal cleared");
+        if (hadLoss) {
+            DegradedStateBus.clearForSensor(SerialNumber);
+            Log.i(LOG_ID, SerialNumber + " loss of signal cleared");
+        }
     }
 
     /**
@@ -721,13 +725,17 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
         if (sensorSerial != null && !sensorSerial.isEmpty()) {
             try {
                 history = Natives.getGlucoseHistoryForSensor(sensorSerial, startTimeSec);
-            } catch (Throwable ignored) {
+            } catch (Throwable th) {
+                Log.stack(LOG_ID, "getGlucoseHistoryForSensor " + sensorSerial, th);
+                DegradedStateBus.publishDriverError(sensorSerial, "history JNI failed");
                 history = null;
             }
             if ((history == null || history.length == 0) && sensorSerial.startsWith("X-") && sensorSerial.length() > 2) {
                 try {
                     history = Natives.getGlucoseHistoryForSensor(sensorSerial.substring(2), startTimeSec);
-                } catch (Throwable ignored) {
+                } catch (Throwable th) {
+                    Log.stack(LOG_ID, "getGlucoseHistoryForSensor alias " + sensorSerial, th);
+                    DegradedStateBus.publishDriverError(sensorSerial, "history JNI alias failed");
                     history = null;
                 }
             }
@@ -739,7 +747,9 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
             }
             try {
                 history = Natives.getGlucoseHistory(startTimeSec);
-            } catch (Throwable ignored) {
+            } catch (Throwable th) {
+                Log.stack(LOG_ID, "getGlucoseHistory", th);
+                DegradedStateBus.publishDriverError(current, "history JNI global failed");
                 history = null;
             }
         }
@@ -883,6 +893,8 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
                         && SensorIdentity.matches(SerialNumber, resolvedMainName);
                 isMainSensor = resolvedMainName == null || resolvedMainName.isEmpty() || resolvedAsMain;
             } catch (Throwable t) {
+                Log.stack(LOG_ID, "resolveLiveMainSensor " + SerialNumber, t);
+                DegradedStateBus.publishDriverError(SerialNumber, "main-sensor resolve failed");
                 resolvedAsMain = false;
                 isMainSensor = true;
             }
@@ -912,6 +924,8 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
         // out-of-order sample was rejected above and must not hide an active outage.
         clearCallbackLossState(SerialNumber);
         Notify.clearSignalLoss();
+        // Fresh accepted reading retires stale-age and driver-error bus states too.
+        DegradedStateBus.clear();
 
         // A managed main sensor's native mirror may only now exist (first reading after
         // selection), and a main re-added after removal has no selection at all. Native
@@ -1710,7 +1724,9 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
                 Log.stack(LOG_ID, SerialNumber + " " + "connectGatt", se);
             } catch (Throwable e) {
                 Log.stack(LOG_ID, SerialNumber + " " + "connectGatt", e);
-
+                final long lastReading = charcha[0] != 0L ? charcha[0]
+                        : (lastfoundL != 0L ? lastfoundL : 0L);
+                DegradedStateBus.publishBleDown(SerialNumber, lastReading, "connectGatt failed");
             }
             } finally {
                 clearPendingConnect();

@@ -5376,6 +5376,8 @@ public class Notify {
             signalLossLastReadingMillis = lastReadingMillis;
             ++signalLossGeneration;
             signalLossActive = true;
+            DegradedStateBus.publishBleDown(
+                    SensorIdentity.resolveMainSensor(), lastReadingMillis, "Loss of signal");
             if (Applic.app == null) return;
             init(Applic.app);
             final Notify notify = onenot;
@@ -5413,6 +5415,9 @@ public class Notify {
             wasActive = signalLossActive;
             signalLossActive = false;
             ++signalLossGeneration;
+        }
+        if (wasActive) {
+            DegradedStateBus.clearForSensor(SensorIdentity.resolveMainSensor());
         }
         if (Applic.app == null) return;
         init(Applic.app);
