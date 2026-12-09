@@ -58,6 +58,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import com.zkcarl.zhitang.ui.components.AdaptiveTrailingRow
 import com.zkcarl.zhitang.ui.components.AdaptiveButtonRow
 import androidx.compose.material3.CircularProgressIndicator
@@ -334,6 +335,8 @@ internal fun OttaiSensorCard(
     onSensorIdChange: ((String) -> Unit)? = null,
     connecting: Boolean = false,
     canEditSensor: Boolean = true,
+    preferExtendedActivation: Boolean = true,
+    onPreferExtendedActivationChange: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     // Keep only status text that explains what the user needs to do.
@@ -406,6 +409,38 @@ internal fun OttaiSensorCard(
                     contentPadding = ButtonDefaults.ContentPadding,
                 ) { Text(stringResource(R.string.ottai_login_button)) }
             } else if (!loading && canConnect) {
+                if (state == OttaiMaterialState.READY_TO_ACTIVATE && onPreferExtendedActivationChange != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(
+                                enabled = !busy && !connecting,
+                                role = Role.Checkbox,
+                                onClick = {
+                                    onPreferExtendedActivationChange(!preferExtendedActivation)
+                                },
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Checkbox(
+                            checked = preferExtendedActivation,
+                            onCheckedChange = onPreferExtendedActivationChange,
+                            enabled = !busy && !connecting,
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.ottai_activate_30d_title),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            Text(
+                                stringResource(R.string.ottai_activate_30d_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
                 Button(
                     onClick = onConnect,
                     enabled = !busy,

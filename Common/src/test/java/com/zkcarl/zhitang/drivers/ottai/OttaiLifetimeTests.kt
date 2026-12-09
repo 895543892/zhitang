@@ -37,6 +37,20 @@ class OttaiLifetimeTests {
     }
 
     @Test
+    fun activationWithoutExtendedPreferenceWritesCloudRatedOnly() {
+        val cloudFourteenDays = 14L * DAY_MS
+
+        assertEquals(
+            listOf(14L * DAY_MS),
+            OttaiConstants.activationMaxActiveCandidatesMs(cloudFourteenDays, preferExtended = false),
+        )
+        assertEquals(
+            listOf(OttaiConstants.DEFAULT_ACTIVE_EXPIRE_MS),
+            OttaiConstants.activationMaxActiveCandidatesMs(0L, preferExtended = false),
+        )
+    }
+
+    @Test
     fun activationTriesLongerCloudLifetimeFirst() {
         val cloudFortyDays = 40L * DAY_MS
 
@@ -113,40 +127,6 @@ class OttaiLifetimeTests {
     }
 
     @Test
-    fun endedSensorRecoveryIsLimitedToStatusFourInsideManagedLifetime() {
-        val start = 1_000_000L
-
-        assertTrue(
-            OttaiConstants.shouldAttemptEndedSensorRecovery(
-                commandStatus = 4,
-                activeTimeMs = start,
-                nowMs = start + 14L * DAY_MS,
-            ),
-        )
-        assertFalse(
-            OttaiConstants.shouldAttemptEndedSensorRecovery(
-                commandStatus = 3,
-                activeTimeMs = start,
-                nowMs = start + 14L * DAY_MS,
-            ),
-        )
-        assertFalse(
-            OttaiConstants.shouldAttemptEndedSensorRecovery(
-                commandStatus = 4,
-                activeTimeMs = start,
-                nowMs = start + OttaiConstants.EXTENDED_LIFETIME_MS,
-            ),
-        )
-        assertFalse(
-            OttaiConstants.shouldAttemptEndedSensorRecovery(
-                commandStatus = 4,
-                activeTimeMs = 0L,
-                nowMs = start + 14L * DAY_MS,
-            ),
-        )
-    }
-
-    @Test
     fun commandStatusBelowThreeRequiresActivation() {
         assertFalse(OttaiConstants.commandNeedsActivation(-1))
         assertTrue(OttaiConstants.commandNeedsActivation(0))
@@ -162,15 +142,6 @@ class OttaiLifetimeTests {
         assertTrue(OttaiConstants.shouldStartActivation(commandStatus = 2, explicitlyRequested = true))
         assertFalse(OttaiConstants.shouldStartActivation(commandStatus = 3, explicitlyRequested = true))
         assertFalse(OttaiConstants.shouldStartActivation(commandStatus = 4, explicitlyRequested = true))
-    }
-
-    @Test
-    fun endedReactivationRequiresExplicitUserRequest() {
-        assertFalse(OttaiConstants.shouldStartEndedReactivation(commandStatus = 4, explicitlyRequested = false))
-        assertTrue(OttaiConstants.shouldStartEndedReactivation(commandStatus = 4, explicitlyRequested = true))
-        assertTrue(OttaiConstants.shouldStartEndedReactivation(commandStatus = 5, explicitlyRequested = true))
-        assertFalse(OttaiConstants.shouldStartEndedReactivation(commandStatus = 3, explicitlyRequested = true))
-        assertFalse(OttaiConstants.shouldStartEndedReactivation(commandStatus = 2, explicitlyRequested = true))
     }
 
     @Test

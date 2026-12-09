@@ -239,11 +239,22 @@ object OttaiConstants {
     fun sanitizeActiveExpireMs(value: Long): Long =
         value.takeIf { it in MIN_ACTIVE_EXPIRE_MS..MAX_ACTIVE_EXPIRE_MS } ?: 0L
 
+    /**
+     * Lifetime candidates for an explicit activation write.
+     *
+     * [preferExtended] true (setup “直接激活 30 天”): try 30d down to 15d, then cloud rated.
+     * false: write only the cloud-rated / default lifetime (official-style).
+     */
     @JvmStatic
-    fun activationMaxActiveCandidatesMs(cloudActiveExpireMs: Long): List<Long> {
+    @JvmOverloads
+    fun activationMaxActiveCandidatesMs(
+        cloudActiveExpireMs: Long,
+        preferExtended: Boolean = true,
+    ): List<Long> {
         val cloudMs = sanitizeActiveExpireMs(cloudActiveExpireMs)
             .takeIf { it > 0L }
             ?: DEFAULT_ACTIVE_EXPIRE_MS
+        if (!preferExtended) return listOf(cloudMs)
         val candidates = mutableListOf<Long>()
         if (cloudMs > EXTENDED_LIFETIME_MS) candidates += cloudMs
         (EXTENDED_LIFETIME_DAYS downTo 15).forEach { days ->
@@ -259,26 +270,12 @@ object OttaiConstants {
             ?: sanitizeActiveExpireMs(cloudActiveExpireMs).takeIf { it > 0L }
             ?: DEFAULT_ACTIVE_EXPIRE_MS
 
-    @JvmStatic
-    fun shouldAttemptEndedSensorRecovery(commandStatus: Int, activeTimeMs: Long, nowMs: Long): Boolean =
-        commandStatus == 4 &&
-            activeTimeMs > 0L &&
-            nowMs >= activeTimeMs &&
-            nowMs < activeTimeMs + EXTENDED_LIFETIME_MS
-
     /** Sensor command state is authoritative; cloud/provisional timestamps are not. */
     fun commandNeedsActivation(commandStatus: Int): Boolean = commandStatus in 0..2
 
     /** Starting the irreversible lifetime additionally requires an explicit user action. */
     fun shouldStartActivation(commandStatus: Int, explicitlyRequested: Boolean): Boolean =
         explicitlyRequested && commandNeedsActivation(commandStatus)
-
-    /**
-     * Explicit user action to re-run the lifetime write sequence on a firmware-ended unit
-     * (commandStatus ≥ 4). Firmware may accept or refuse; this only authorises the attempt.
-     */
-    fun shouldStartEndedReactivation(commandStatus: Int, explicitlyRequested: Boolean): Boolean =
-        explicitlyRequested && commandStatus >= 4
 
     fun shouldRescanPendingSetupActivation(
         commandStatus: Int,

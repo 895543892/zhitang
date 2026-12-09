@@ -1230,6 +1230,9 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="ottai_state_expired">Expired or ended</string>
     <string name="ottai_state_expired_desc">Its lifetime is over. It may only give stored history.</string>
     <string name="ottai_connect_activate">Connect and start warmup</string>
+    <string name="ottai_connect_activate_30d">Connect and activate 30 days</string>
+    <string name="ottai_activate_30d_title">Try activating for 30 days</string>
+    <string name="ottai_activate_30d_desc">When checked, write a 30-day lifetime first; if the transmitter refuses, step down. Unchecked uses the cloud-rated lifetime (usually about 15 days).</string>
     <string name="ottai_connect_expired">Connect ended sensor</string>
     <string name="ottai_credentials_import">Import</string>
     <string name="ottai_credentials_replace">Replace</string>
@@ -2978,11 +2981,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="ignore_sensor_expiry_title">Ignore official expiry</string>
     <string name="ignore_sensor_expiry_desc">Ottai, Sinocare, Sibionics, and Yuwell. When on, a sensor that has ended or passed its official life keeps being read. The expired marker and the caution stay. If the sensor itself stops sending glucose, there is nothing new to read.</string>
     <string name="sensor_expiry_overrun_warning">Sensor is past its official life. Use with caution.</string>
-    <string name="ottai_reactivate_title">Re-activate sensor</string>
-    <string name="ottai_reactivate_desc">Writes a new lifetime to this ended Ottai. The transmitter may accept or refuse. Old frozen readings stop being re-uploaded if activation succeeds.</string>
-    <string name="ottai_reactivate_confirm">Re-activate this ended sensor? The app will try the official activation sequence again. Success is not guaranteed.</string>
-    <string name="ottai_reactivate_started">Re-activation started — watch connection log</string>
-    <string name="ottai_reactivate_failed">Could not start re-activation — connect the sensor first</string>
     <string name="sensor_handover_title">Automatic sensor handover</string>
     <string name="sensor_handover_desc">Activate the next sensor early; the app switches when the current one expires</string>
     <string name="sensor_handover_old_action_title">Expired sensor after handover</string>

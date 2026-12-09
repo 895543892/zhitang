@@ -18,8 +18,8 @@ class SensorExpirySettingsTest {
     }
 
     @Test
-    fun ignoreExpiryCoversOttaiAndTheRequestedChineseCgMs() {
-        assertTrue(SensorExpirySettings.supportsVendor(SensorVendor.OTTAI))
+    fun ignoreExpiryCoversRequestedChineseCgMsButNotOttai() {
+        assertFalse(SensorExpirySettings.supportsVendor(SensorVendor.OTTAI))
         assertTrue(SensorExpirySettings.supportsVendor(SensorVendor.SINOCARE))
         assertTrue(SensorExpirySettings.supportsVendor(SensorVendor.SIBIONICS))
         assertTrue(SensorExpirySettings.supportsVendor(SensorVendor.YUWELL))

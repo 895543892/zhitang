@@ -924,6 +924,7 @@ object OttaiRegistry {
         activate: Boolean,
         activateIfNeeded: Boolean,
         alreadyActive: Boolean = false,
+        preferExtendedLifetime: Boolean = true,
     ): String? {
         val canonical = OttaiConstants.canonicalSensorId(sensorId).ifEmpty { sensorId }
         val activationWasAttempted = loadActivationAttempted(context, canonical)
@@ -936,6 +937,7 @@ object OttaiRegistry {
         }
         if (armActivation) {
             OttaiBleManager.activateRequestedFor = canonical
+            OttaiBleManager.activatePreferExtendedLifetime = preferExtendedLifetime
         } else if (alreadyActive && OttaiBleManager.activateRequestedFor == canonical) {
             OttaiBleManager.activateRequestedFor = null
         }
@@ -954,7 +956,7 @@ object OttaiRegistry {
             return null
         }
         if (activate) {
-            requestActivation(context, stableId)
+            requestActivation(context, stableId, preferExtendedLifetime = preferExtendedLifetime)
         } else {
             connectSensor(
                 context,
@@ -1065,15 +1067,20 @@ object OttaiRegistry {
      * Returns true if it fired right now.
      */
     @JvmStatic
-    fun requestActivation(context: Context, sensorId: String): Boolean {
+    @JvmOverloads
+    fun requestActivation(
+        context: Context,
+        sensorId: String,
+        preferExtendedLifetime: Boolean = true,
+    ): Boolean {
         val canonical = OttaiConstants.canonicalSensorId(sensorId).ifEmpty { sensorId }
         setActivationAttempted(context, canonical, true)
         OttaiBleManager.activateRequestedFor = canonical
+        OttaiBleManager.activatePreferExtendedLifetime = preferExtendedLifetime
         val mgr = SensorBluetooth.gattcallbacks.firstOrNull { cb ->
             (cb as? OttaiBleManager)?.matchesManagedSensorId(canonical) == true
         } as? OttaiBleManager
-        // The Advanced "Activate" is an explicit user action — force it so it can also
-        // attempt to re-arm/extend an already-started or expired (cmd>3) sensor.
+        // Explicit user action — force past the already-started guard for a first activation.
         if (mgr != null && mgr.requestForceActivation()) return true
         connectSensor(context, canonical, awaitFreshActivationAdvertisement = true)
         return false
