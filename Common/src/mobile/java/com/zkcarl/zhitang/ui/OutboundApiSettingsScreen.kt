@@ -93,7 +93,6 @@ import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.CompactSheetDragHandle
 import com.zkcarl.zhitang.ui.components.SectionLabel
-import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.StableModalBottomSheet
 import com.zkcarl.zhitang.ui.components.StyledSwitch
 import com.zkcarl.zhitang.ui.components.cardShape
@@ -264,17 +263,6 @@ fun OutboundApiSettingsScreen(navController: NavController) {
                 }
             }
 
-            item("api_source_entry") {
-                SectionLabel(stringResource(R.string.api_source_title), topPadding = 12.dp)
-                SettingsItem(
-                    title = stringResource(R.string.api_source_settings_title),
-                    subtitle = stringResource(R.string.api_source_desc),
-                    icon = Symbols.CloudDownloadFilled,
-                    iconTint = MaterialTheme.colorScheme.tertiary,
-                    position = CardPosition.SINGLE,
-                    onClick = { navController.navigate("settings/api-source") }
-                )
-            }
         }
     }
 }

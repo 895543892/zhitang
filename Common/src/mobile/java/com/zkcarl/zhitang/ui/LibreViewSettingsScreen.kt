@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -227,7 +228,7 @@ fun LibreViewSettingsScreen(navController: NavController) {
 
             if (isManualAccountId) {
                 Card(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(AppRadii.card),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
                 ) {
                     Column(
@@ -494,7 +495,7 @@ private fun LibreViewStatusCard(
     statusText: String
 ) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(

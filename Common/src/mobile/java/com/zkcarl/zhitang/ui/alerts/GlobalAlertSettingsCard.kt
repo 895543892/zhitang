@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.alerts
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import androidx.compose.animation.AnimatedVisibility
@@ -111,7 +112,7 @@ fun GlobalAlertSettingsCard(
             .fillMaxWidth()
             .padding(bottom = 16.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         border = BorderStroke(
             width = 1.dp,
             color = if (isMasterEnabled) {

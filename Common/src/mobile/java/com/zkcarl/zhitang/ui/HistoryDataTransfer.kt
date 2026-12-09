@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import androidx.compose.material3.TimePickerDefaults
@@ -838,7 +839,7 @@ fun ScheduledBackupSettingsSheet(
                         .padding(bottom = 16.dp),
                     color = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(AppRadii.control)
                 ) {
                     Row(modifier = Modifier.padding(16.dp)) {
                         Icon(Symbols.Warning, contentDescription = null)

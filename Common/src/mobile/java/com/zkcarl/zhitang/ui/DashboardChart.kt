@@ -1,4 +1,4 @@
-﻿package com.zkcarl.zhitang.ui
+package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
@@ -128,6 +128,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -137,6 +138,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import com.zkcarl.zhitang.ui.theme.AppSpace
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
@@ -271,7 +273,7 @@ private fun PreviewWindowNavigator(
 
     Surface(
         modifier = modifier.zIndex(2f),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         color = surfaceColor,
         tonalElevation = 2.dp,
         shadowElevation = 0.dp
@@ -728,7 +730,7 @@ fun InteractiveGlucoseChart(
     val tertiaryColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
     val pointColor = MaterialTheme.colorScheme.onSurface
     // Grid stays subordinate to the CGM stroke (HIG charts.md › Axes) but readable enough to estimate.
-    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.06f else 0.08f)
+    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = com.zkcarl.zhitang.ui.theme.ChartV2.gridAlpha)
     // Target band: soft reference only; dark needs less wash so the CGM stroke wins.
     val targetBandColor =
         Color(GlucoseRangeColors.targetBackground(isDark)).copy(alpha = if (isDark) 0.10f else 0.14f)
@@ -2345,8 +2347,8 @@ fun InteractiveGlucoseChart(
 
                 // --- PEER LINES (from the resolved model) ---
                 if (chartModel.peers.isNotEmpty()) {
-                    val peerStroke = 2.dp.toPx()
-                    val mainStroke = 2.dp.toPx()
+                    val peerStroke = calibratedStrokeStyle.strokeWidth.toPx()
+                    val mainStroke = calibratedStrokeStyle.strokeWidth.toPx()
                     val cullMargin = ChartGap.THRESHOLD_MS
                     for (series in chartModel.peers) {
                         val color = Color(series.colorArgb)
@@ -2542,6 +2544,35 @@ fun InteractiveGlucoseChart(
                     mainRun.flush()
                     drawPath(reusableDemotedPath, demotedColor, style = Stroke(width = laneStroke, cap = strokeCap, join = strokeJoin))
                     drawIsolated(demotedRun, demotedColor, laneStroke)
+                    // Design V2: under-curve fill 8% → 0 (only allowed gradient).
+                    run {
+                        val androidPath = reusablePath.asAndroidPath()
+                        if (!androidPath.isEmpty) {
+                            val measure = android.graphics.PathMeasure(androidPath, false)
+                            if (measure.length > 1f) {
+                                val start = FloatArray(2)
+                                val end = FloatArray(2)
+                                measure.getPosTan(0f, start, null)
+                                measure.getPosTan(measure.length, end, null)
+                                val fillPath = Path().apply {
+                                    addPath(reusablePath)
+                                    lineTo(end[0], chartHeight)
+                                    lineTo(start[0], chartHeight)
+                                    close()
+                                }
+                                val fillTop = cgmLineColor.copy(alpha = com.zkcarl.zhitang.ui.theme.ChartV2.fillTopAlpha)
+                                val fillBottom = cgmLineColor.copy(alpha = com.zkcarl.zhitang.ui.theme.ChartV2.fillBottomAlpha)
+                                drawPath(
+                                    path = fillPath,
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(fillTop, fillBottom),
+                                        startY = minOf(start[1], end[1]).coerceAtLeast(0f),
+                                        endY = chartHeight,
+                                    ),
+                                )
+                            }
+                        }
+                    }
                     if (doTintMain) {
                         drawPath(reusablePath, brush = gradientBrush, style = Stroke(width = mainStroke, cap = strokeCap, join = strokeJoin))
                     } else {
@@ -3890,7 +3921,7 @@ fun InteractiveGlucoseChart(
                                 )
                             }
                             .graphicsLayer { translationX = -size.width / 2f },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppRadii.control),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.94f),
                         tonalElevation = 0.dp,
                         shadowElevation = 0.dp
@@ -4219,7 +4250,7 @@ fun InteractiveGlucoseChart(
                 // G6 paper bubble: white/surface sheet, traffic colour on the number.
                 val statusCardColor = MaterialTheme.colorScheme.surface
                 val statusContentColor = MaterialTheme.colorScheme.onSurface
-                val cardShape = RoundedCornerShape(12.dp)
+                val cardShape = RoundedCornerShape(com.zkcarl.zhitang.ui.theme.ChartV2.tooltipRadius)
 
                 // AXIS TEXT MATCHING — same 11sp floor as the chart axis paint (H5).
                 val axisFontSize = 11.sp
@@ -4339,14 +4370,14 @@ fun InteractiveGlucoseChart(
                         }
                         .clickable { onPointClick?.invoke(getSourcePointAt(point.timestamp) ?: point) },
                     shape = cardShape,
-                    color = statusCardColor.copy(alpha = 1f),
-                    contentColor = statusContentColor.copy(alpha = 1f),
-                    border = com.zkcarl.zhitang.ui.components.paperEdgeBorder(),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    border = null,
                     shadowElevation = 0.dp,
                     tonalElevation = 0.dp
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = AppSpace.gutter, vertical = AppSpace.sm),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         // Paper bubble: traffic colour on the reading; peers keep identity tint.
@@ -4529,7 +4560,7 @@ fun InteractiveGlucoseChart(
                         .height(32.dp)
                         .background(
                             MaterialTheme.colorScheme.surfaceContainerHigh,
-                            RoundedCornerShape(8.dp)
+                            RoundedCornerShape(AppRadii.control)
                         )
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center
@@ -4618,12 +4649,12 @@ fun InteractiveGlucoseChart(
                             )
                         }
                         .graphicsLayer { translationX = -size.width / 2f }
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(AppRadii.control))
                         .clickable {
                             // Open CalibrationBottomSheet to edit this calibration
                             onCalibrationClick?.invoke(cal)
                         },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(AppRadii.control),
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     shadowElevation = 0.dp
@@ -4703,7 +4734,7 @@ fun InteractiveGlucoseChart(
                     modifier = Modifier
                         .height(32.dp)
                         .onSizeChanged { headerDateWidthPx = it.width }
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(AppRadii.control))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center
@@ -4916,14 +4947,14 @@ fun InteractiveGlucoseChart(
                     .wrapContentWidth()
                     .background(
                         color = trayColor,
-                        shape = RoundedCornerShape(scaled(AppRadii.chip))
+                        shape = RoundedCornerShape(scaled(AppRadii.control))
                     )
                     .border(
                         width = 1.dp,
                         color = MaterialTheme.colorScheme.outlineVariant.copy(
                             alpha = 0.45f * safeExpandedProgress,
                         ),
-                        shape = RoundedCornerShape(scaled(AppRadii.chip)),
+                        shape = RoundedCornerShape(scaled(AppRadii.control)),
                     )
                     .padding(
                         horizontal = scaled(baseInnerPadding),
@@ -4962,7 +4993,7 @@ fun InteractiveGlucoseChart(
                     val isSel = rangeMorphTargetDuration == rangeDur ||
                         abs(visibleDuration - rangeDur) < 1000
 
-                    val colorSpec = spring<Color>(stiffness = Spring.StiffnessMediumLow)
+                    val colorSpec = com.zkcarl.zhitang.ui.theme.MotionV2.chartCrossfade<Color>()
 
                     val containerColor by animateColorAsState(
                         targetValue = if (isSel) activeChipColor else inactiveChipColor,
@@ -5236,7 +5267,7 @@ internal fun JournalMarkerChip(
         // ui-guardrails: allow-begin offgrid_spacing, offscale_radius - journal chip metrics as tuned in #572; the chart's chip layout measures them
         Surface(
             modifier = Modifier.width(widthDp),
-            shape = RoundedCornerShape(AppRadii.chip),
+            shape = RoundedCornerShape(AppRadii.control),
             // Quiet paper chip: surface over coloured wash, thin tint edge.
             color = androidx.compose.ui.graphics.lerp(
                 MaterialTheme.colorScheme.surface,

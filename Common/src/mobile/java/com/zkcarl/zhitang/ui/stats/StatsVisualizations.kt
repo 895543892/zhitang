@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.stats
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -307,7 +308,7 @@ internal fun HourlyExposureRibbon(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(height)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(AppRadii.card))
                 .background(trackColor)
                 .semantics { this.contentDescription = contentDescription }
                 .pointerInput(hourlyStats) {
@@ -450,11 +451,11 @@ internal fun CalendarHeatGrid(
                         modifier = Modifier
                             .weight(1f)
                             .aspectRatio(1f)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(AppRadii.control))
                             .background(color)
                             .then(
                                 if (date == highlightedDate) {
-                                    Modifier.border(2.dp, selectedRing, RoundedCornerShape(8.dp))
+                                    Modifier.border(2.dp, selectedRing, RoundedCornerShape(AppRadii.control))
                                 } else {
                                     Modifier
                                 }
@@ -608,7 +609,7 @@ internal fun TirDistributionRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(14.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(AppRadii.control))
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f))
                 )
             }

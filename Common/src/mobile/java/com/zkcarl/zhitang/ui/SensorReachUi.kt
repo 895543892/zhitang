@@ -141,7 +141,7 @@ internal fun SensorOutOfReachChip(
     val dashboard = host == SensorReachPromptHost.DASHBOARD
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(AppRadii.chip),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         contentColor = content,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
@@ -193,7 +193,7 @@ internal fun SensorSilenceAgeChip(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         tonalElevation = 1.dp,
@@ -224,7 +224,7 @@ internal fun SensorSilenceAgeChip(
 internal fun SensorQuietChip(lastReadingMs: Long, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         tonalElevation = 1.dp,

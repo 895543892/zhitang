@@ -230,7 +230,10 @@ internal fun setNightscoutActive(context: android.content.Context, active: Boole
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NightscoutSettingsScreen(navController: NavController) {
+fun NightscoutSettingsScreen(
+    navController: NavController,
+    initialMode: NightscoutModePreference.Mode? = null,
+) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -267,7 +270,7 @@ fun NightscoutSettingsScreen(navController: NavController) {
 
     var mode by rememberSaveable {
         mutableStateOf(
-            NightscoutModePreference.load(
+            initialMode ?: NightscoutModePreference.load(
                 context = context,
                 legacyUploaderActive = initialUploaderActive,
                 legacyFollowerEnabled = followerConfig.enabled,
@@ -302,6 +305,17 @@ fun NightscoutSettingsScreen(navController: NavController) {
                 NightscoutFollowerRegistry.disableFollowerSensor(context)
             }
             NightscoutFollowerRegistry.saveConfig(context, enabled = false, url = normalizedUrl, secret = secret, useV3 = followerV3)
+        }
+    }
+
+    // Hub / search deep links open upload or follow explicitly; apply once on entry.
+    LaunchedEffect(initialMode) {
+        val wanted = initialMode ?: return@LaunchedEffect
+        if (mode != wanted) {
+            mode = wanted
+            persistSettings(connectFollower = isActive && wanted == NightscoutModePreference.Mode.FOLLOW)
+        } else {
+            NightscoutModePreference.save(context, wanted)
         }
     }
 
@@ -889,7 +903,7 @@ fun NightscoutSettingsScreen(navController: NavController) {
                         icon = Symbols.History,
                         iconTint = MaterialTheme.colorScheme.primary,
                         position = CardPosition.SINGLE,
-                        onClick = { navController.navigate("settings/nightscout/send-log") },
+                        onClick = { navController.navigate(ShareFollowRoutes.NIGHTSCOUT_SEND_LOG) },
                     )
                 }
 

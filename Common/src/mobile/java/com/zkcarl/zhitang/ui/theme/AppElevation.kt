@@ -4,19 +4,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Paper elevation budget: almost flat. Prefer spacing and hairline borders over shadow
- * (HIG layout.md › Visual hierarchy — group with negative space / container shapes).
- * Only the glucose hero carries a soft lift; sheets use a short raised step.
+ * Elevation budget (Design V2): cards flat; sheets 8dp with [AppTokensV2.scrimSheet].
  */
 object AppElevation {
-    val none: Dp = 0.dp
-    val log: Dp = 0.dp
-    val metric: Dp = 0.dp
-    val card: Dp = 0.dp
-    /** Soft lift for the sticky home glucose strip — reads as a floating panel. */
-    val hero: Dp = 4.dp
-    val heroFloating: Dp = 6.dp
-    val trend: Dp = 0.dp
-    val raised: Dp = 1.dp
-    val sheet: Dp = 2.dp
+    val none: Dp = ElevationV2.none
+    val log: Dp = ElevationV2.none
+    val metric: Dp = ElevationV2.none
+    val card: Dp = ElevationV2.card
+    val hero: Dp = ElevationV2.none
+    val heroFloating: Dp = ElevationV2.none
+    val trend: Dp = ElevationV2.none
+    val raised: Dp = ElevationV2.none
+    val sheet: Dp = ElevationV2.sheet
 }

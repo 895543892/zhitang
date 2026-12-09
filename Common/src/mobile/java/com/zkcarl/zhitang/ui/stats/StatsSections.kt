@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui.stats
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -71,15 +72,10 @@ import kotlin.math.roundToInt
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 /**
- * Expressive card shape used across the stats screen: the large radius sits on the
- * leading-top and trailing-bottom corners so stacked cards lean the same way.
+ * Stats card shape — Design V2: only [AppRadii.card]. Params kept for call-site compatibility.
  */
-internal fun statsCardShape(large: Dp, small: Dp) = RoundedCornerShape(
-    topStart = large,
-    topEnd = small,
-    bottomStart = small,
-    bottomEnd = large
-)
+internal fun statsCardShape(large: Dp = AppRadii.card, small: Dp = AppRadii.card) =
+    RoundedCornerShape(AppRadii.card)
 
 // ------------------------------------------------------------ risk index card
 
@@ -99,16 +95,16 @@ internal fun RiskIndexCard(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize(),
-        shape = statsCardShape(30.dp, 20.dp),
+        shape = StatsCardShape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { expanded = !expanded }
-                .padding(AppSpace.row),
+                .padding(AppSpace.gutter),
             verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
         ) {
             Row(
@@ -123,7 +119,7 @@ internal fun RiskIndexCard(
                     ) {
                         Text(
                             text = stringResource(R.string.gri_title),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -143,7 +139,7 @@ internal fun RiskIndexCard(
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         text = String.format(Locale.getDefault(), "%.0f", gri.value),
-                        style = MaterialTheme.typography.displaySmallEmphasized.copy(fontFeatureSettings = "tnum, lnum"),
+                        style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum, lnum"),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
@@ -324,7 +320,7 @@ internal fun EpisodesCard(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize(),
-        shape = statsCardShape(30.dp, 20.dp),
+        shape = StatsCardShape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
@@ -332,18 +328,18 @@ internal fun EpisodesCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(AppSpace.row),
+                .padding(AppSpace.gutter),
             verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpace.xs)) {
                 Text(
                     text = stringResource(R.string.episodes_title),
-                    style = MaterialTheme.typography.headlineSmallEmphasized
+                    style = MaterialTheme.typography.titleLarge
                 )
                 Text(
                     text = stringResource(R.string.episodes_subtitle),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f)
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -369,7 +365,7 @@ internal fun EpisodesCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(AppRadii.control))
                         .clickable { showAll = !showAll }
                         .padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -573,7 +569,7 @@ internal fun DayByDayCard(
     }
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = statsCardShape(30.dp, 20.dp),
+        shape = StatsCardShape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
@@ -581,7 +577,7 @@ internal fun DayByDayCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(AppSpace.row),
+                .padding(AppSpace.gutter),
             verticalArrangement = Arrangement.spacedBy(AppSpace.tile)
         ) {
             Row(
@@ -589,10 +585,10 @@ internal fun DayByDayCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpace.xs)) {
                     Text(
                         text = stringResource(R.string.stats_day_by_day),
-                        style = MaterialTheme.typography.headlineSmallEmphasized
+                        style = MaterialTheme.typography.titleLarge
                     )
                     focusSteps?.takeIf { it > 0L }?.let { steps ->
                         Text(

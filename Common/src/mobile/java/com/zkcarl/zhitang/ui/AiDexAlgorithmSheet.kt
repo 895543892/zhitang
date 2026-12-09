@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import androidx.compose.animation.AnimatedVisibility
@@ -63,8 +64,8 @@ internal fun AiDexAlgorithmSheet(serial: String, selection: Int, onSelect: (Int)
                     Triple(8, R.string.sibionics_adaptive_v2, R.string.aidex_adaptive_v2_desc),
                 ).forEachIndexed { index, (base, title, description) ->
                     val selected = mode and 8 == base
-                    Surface(shape = if (index == 0) RoundedCornerShape(12.dp, 12.dp, 4.dp, 4.dp)
-                        else RoundedCornerShape(4.dp, 4.dp, 12.dp, 12.dp),
+                    Surface(shape = if (index == 0) RoundedCornerShape(AppRadii.control, AppRadii.control, 4.dp, 4.dp)
+                        else RoundedCornerShape(4.dp, 4.dp, AppRadii.control, AppRadii.control),
                         color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer) {
                         Row(Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton,
                             onClick = {

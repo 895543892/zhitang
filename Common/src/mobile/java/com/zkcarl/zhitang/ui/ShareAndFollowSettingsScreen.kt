@@ -31,9 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.R
-import com.zkcarl.zhitang.share.DexcomShareSettings
+import com.zkcarl.zhitang.drivers.nightscout.NightscoutModePreference
 import com.zkcarl.zhitang.ui.components.AppScaffold
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
@@ -46,39 +45,44 @@ private data class HubNavEntry(
     @StringRes val subtitleRes: Int,
     val icon: ImageVector,
     val route: String,
+    val key: String = route,
 )
 
 /**
- * Hub for outbound uploads and follower sources. Individual screens keep their
- * own routes for search and deep links.
+ * Hub for outbound uploads and follower sources.
+ *
+ * Outbound = this phone pushes glucose elsewhere.
+ * Follow = this phone pulls glucose in as a read-only source.
+ * Individual screens keep dedicated routes for search and deep links.
  */
 @Composable
-fun ShareAndFollowSettingsScreen(navController: NavController) {
+fun ShareAndFollowSettingsScreen(
+    navController: NavController,
+    initialTab: Int = 0,
+) {
     val context = LocalContext.current
     val sensorStatusRevision by com.zkcarl.zhitang.UiRefreshBus.revision.collectAsStateWithLifecycle()
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
 
     val showMqAccount = remember(context, sensorStatusRevision) {
-        com.zkcarl.zhitang.drivers.mq.MQRegistry.persistedRecords(context).isNotEmpty()
+        ShareFollowHubVisibility.showMqAccount(context)
     }
     val showLibreView = remember(context, sensorStatusRevision) {
-        hasActiveLibreSensorForLibreView() ||
-            runCatching { Natives.getuselibreview() }.getOrDefault(false) ||
-            runCatching { Natives.getlibreAccountIDnumber() }.getOrDefault(0L) > 0L
+        ShareFollowHubVisibility.showLibreView(context)
     }
     val showDexcomShare = remember(context, sensorStatusRevision) {
-        runCatching { DexcomShareSettings.isSetUp(context) }.getOrDefault(false) ||
-            hasActiveDexcomSensor()
+        ShareFollowHubVisibility.showDexcomShare(context)
     }
 
     val outboundEntries = remember(showDexcomShare, showMqAccount, showLibreView) {
         buildList {
             add(
                 HubNavEntry(
-                    R.string.nightscout_settings_title,
-                    R.string.nightscout_desc,
+                    R.string.nightscout_upload_title,
+                    R.string.nightscout_upload_hub_desc,
                     Symbols.CloudUpload,
-                    "settings/nightscout",
+                    ShareFollowRoutes.nightscout(NightscoutModePreference.Mode.UPLOAD),
+                    key = "outbound-nightscout",
                 )
             )
             if (showDexcomShare) {
@@ -87,7 +91,7 @@ fun ShareAndFollowSettingsScreen(navController: NavController) {
                         R.string.dexcom_share_title,
                         R.string.dexcom_share_desc,
                         Symbols.CloudUpload,
-                        "settings/dexcom-share",
+                        ShareFollowRoutes.DEXCOM_SHARE,
                     )
                 )
             }
@@ -97,7 +101,7 @@ fun ShareAndFollowSettingsScreen(navController: NavController) {
                         R.string.mq_account_title,
                         R.string.settings_mq_account_desc,
                         Symbols.AccountCircleFilled,
-                        "settings/mq-account",
+                        ShareFollowRoutes.MQ_ACCOUNT,
                     )
                 )
             }
@@ -106,7 +110,7 @@ fun ShareAndFollowSettingsScreen(navController: NavController) {
                     R.string.outbound_api_title,
                     R.string.outbound_api_desc,
                     Symbols.WebhookFilled,
-                    "settings/outbound-api",
+                    ShareFollowRoutes.OUTBOUND_API,
                 )
             )
             add(
@@ -114,7 +118,7 @@ fun ShareAndFollowSettingsScreen(navController: NavController) {
                     R.string.webserver,
                     R.string.settings_webserver_desc,
                     Symbols.Dns,
-                    "settings/webserver",
+                    ShareFollowRoutes.WEB_SERVER,
                 )
             )
             if (showLibreView) {
@@ -123,7 +127,7 @@ fun ShareAndFollowSettingsScreen(navController: NavController) {
                         R.string.libreview_config,
                         R.string.libreview_hub_desc,
                         Symbols.Cloud,
-                        "settings/libreview",
+                        ShareFollowRoutes.LIBREVIEW,
                     )
                 )
             }
@@ -136,19 +140,26 @@ fun ShareAndFollowSettingsScreen(navController: NavController) {
                 R.string.mirror,
                 R.string.settings_mirror_desc,
                 Symbols.Devices,
-                "settings/mirror",
+                ShareFollowRoutes.MIRROR,
             ),
             HubNavEntry(
                 R.string.mq_follower_settings_title,
                 R.string.mq_follower_settings_subtitle,
                 Symbols.PersonAddFilled,
-                "settings/mq-follower",
+                ShareFollowRoutes.MQ_FOLLOWER,
             ),
             HubNavEntry(
-                R.string.nightscout_settings_title,
-                R.string.nightscout_desc,
+                R.string.nightscout_follow_title,
+                R.string.nightscout_follow_desc,
                 Symbols.CloudDownloadFilled,
-                "settings/nightscout",
+                ShareFollowRoutes.nightscout(NightscoutModePreference.Mode.FOLLOW),
+                key = "follow-nightscout",
+            ),
+            HubNavEntry(
+                R.string.api_source_title,
+                R.string.api_source_desc,
+                Symbols.ApiFilled,
+                ShareFollowRoutes.API_SOURCE,
             ),
         )
     }
@@ -188,7 +199,7 @@ fun ShareAndFollowSettingsScreen(navController: NavController) {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            itemsIndexed(entries, key = { _, entry -> entry.route + entry.titleRes }) { index, entry ->
+            itemsIndexed(entries, key = { _, entry -> entry.key }) { index, entry ->
                 val position = when {
                     entries.size == 1 -> CardPosition.SINGLE
                     index == 0 -> CardPosition.TOP

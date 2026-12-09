@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.setup
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import com.zkcarl.zhitang.ui.components.SensorWizardHero
@@ -1135,7 +1136,7 @@ fun ScanTransmitterStep(
                     leadingContent = { Icon(Symbols.Bluetooth, null) },
                     modifier = Modifier
                         .clickable { onDeviceFound(device) }
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(AppRadii.control))
                 )
             }
             item {
@@ -1159,7 +1160,7 @@ fun ScanTransmitterStep(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = if (compact) 12.dp else 16.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(AppRadii.control))
                     .clickable { onResetChanged(!resetEnabled) }
                     .background(MaterialTheme.colorScheme.surfaceContainer)
                     .padding(if (compact) 12.dp else 16.dp),

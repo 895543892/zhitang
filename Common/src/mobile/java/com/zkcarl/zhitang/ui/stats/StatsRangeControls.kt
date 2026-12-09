@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui.stats
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
@@ -201,7 +202,7 @@ fun StatsRangeSelectorControl(
                 Surface(
                     modifier = Modifier.heightIn(min = 36.dp),
                     onClick = onCustomRangeClick,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(AppRadii.card),
                     color = if (selectedRange == null) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {

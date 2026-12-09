@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -374,7 +375,7 @@ private fun CgmReadinessHero(snapshot: CgmReadinessSnapshot) {
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         color = if (ready) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.56f)
         } else {
@@ -447,7 +448,7 @@ private fun CgmReadinessSummaryCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = if (elevated) {
             MaterialTheme.colorScheme.errorContainer
         } else {
@@ -532,7 +533,7 @@ private fun CgmReadinessDetailRow(
     val color = item.status.statusColor()
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, color.copy(alpha = 0.18f))
     ) {

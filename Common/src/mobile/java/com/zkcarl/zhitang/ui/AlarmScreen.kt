@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
@@ -544,7 +545,7 @@ private fun ActionDock(
                         modifier = Modifier
                             .widthIn(min = maxWidth * 0.5f, max = maxWidth)
                             .heightIn(min = if (compact) 58.dp else 62.dp),
-                        shapes = paperButtonShapes(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
+                        shapes = paperButtonShapes(shape = androidx.compose.foundation.shape.RoundedCornerShape(AppRadii.control)),
                         contentPadding = PaddingValues(horizontal = 24.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -566,7 +567,7 @@ private fun ActionDock(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = if (compact) 82.dp else 90.dp),
-                shapes = paperButtonShapes(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+                shapes = paperButtonShapes(shape = androidx.compose.foundation.shape.RoundedCornerShape(AppRadii.card)),
                 contentPadding = ButtonDefaults.ContentPadding,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,

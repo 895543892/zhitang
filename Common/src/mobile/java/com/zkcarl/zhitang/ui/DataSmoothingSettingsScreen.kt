@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -198,7 +199,7 @@ internal fun DataSmoothingSettingsContent(
                             }
 
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(AppRadii.control),
                                 color = if (isEnabled) {
                                     MaterialTheme.colorScheme.surfaceContainerHighest
                                 } else {

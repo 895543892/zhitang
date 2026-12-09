@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.calibration
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
 import com.zkcarl.zhitang.ui.StatusPalette
 import android.os.Build
@@ -338,7 +339,7 @@ fun CalibrationBottomSheet(
                 }
                 if (!verdict.allowPrompt) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppRadii.control),
                         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -359,11 +360,11 @@ fun CalibrationBottomSheet(
             val isNow = abs(selectedTimestamp - System.currentTimeMillis()) < 60_000
 
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(AppRadii.control),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(AppRadii.control))
                     .clickable { isTimeExpanded = !isTimeExpanded }
             ) {
                 Column(modifier = Modifier.padding(timeCardPadding)) {
@@ -632,7 +633,7 @@ fun CustomTimeField(
 
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         modifier = Modifier.width(96.dp).height(112.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -691,7 +692,7 @@ private fun CalibrationHistoryList(
 //
 //            Surface(
 //                onClick = { onSelect(cal) },
-//                shape = RoundedCornerShape(12.dp),
+//                shape = RoundedCornerShape(AppRadii.control),
 //                color = if (isEditing) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
 //                modifier = Modifier.fillMaxWidth()
 //            ) {

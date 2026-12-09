@@ -3,6 +3,8 @@ package com.zkcarl.zhitang.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import com.zkcarl.zhitang.ui.theme.AppTokens
+import com.zkcarl.zhitang.ui.theme.StatusColorsV2
 
 /**
  * Status colours the M3 scheme has no role for. Failure is `colorScheme.error`; glucose is
@@ -13,19 +15,19 @@ object StatusPalette {
     /** Done, connected, stable. */
     @Composable
     @ReadOnlyComposable
-    fun success(): Color = if (isAppInDarkTheme()) Color(0xFF81C784) else Color(0xFF1B5E20)
+    fun success(): Color = StatusColorsV2.target
 
     /** Not wrong, but wait or look: an unstable trend, a reading that needs time. */
     @Composable
     @ReadOnlyComposable
-    fun warning(): Color = if (isAppInDarkTheme()) Color(0xFFFFCA28) else Color(0xFF8F5600)
+    fun warning(): Color = if (isAppInDarkTheme()) AppTokens.warnDark else AppTokens.warn
 
     /** The sensor-life progress stroke while most of the sensor's life is left. */
-    val sensorLifeFill = Color(0xFF5FA87A)
+    val sensorLifeFill = StatusColorsV2.target
 
-    // xDrip's noise scale for the signal-quality glyph, clean to heavy, at 70% opacity.
-    val noiseClean = Color(0xB34CAF50)
-    val noiseLight = Color(0xB38BC34A)
-    val noiseMedium = Color(0xB3FFC107)
-    val noiseHeavy = Color(0xB3F44336)
+    // Signal-quality glyph scale at 70% opacity — maps onto V2 status hues.
+    val noiseClean = StatusColorsV2.target.copy(alpha = 0.7f)
+    val noiseLight = StatusColorsV2.target.copy(alpha = 0.55f)
+    val noiseMedium = AppTokens.warnDark.copy(alpha = 0.7f)
+    val noiseHeavy = StatusColorsV2.high.copy(alpha = 0.7f)
 }

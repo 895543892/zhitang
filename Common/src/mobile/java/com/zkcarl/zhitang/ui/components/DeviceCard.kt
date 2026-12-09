@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui.components
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -163,7 +164,7 @@ fun DeviceCard(
 
 object DeviceCardDefaults {
     /** Secondary devices (meters) — tighter than primary CGM cards. */
-    val Shape = RoundedCornerShape(com.zkcarl.zhitang.ui.theme.AppRadii.chip)
+    val Shape = RoundedCornerShape(com.zkcarl.zhitang.ui.theme.AppRadii.control)
 }
 
 /** Pause while running, Play once paused; the way back to running is the filled one. */
@@ -209,7 +210,7 @@ private fun DeviceFacts(
     val discloses = details.isNotEmpty() || detailsContent != null
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(

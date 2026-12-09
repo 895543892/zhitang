@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui.journal
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -385,7 +386,7 @@ private fun FoodNameField(
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(AppRadii.card)
     ) {
         Column(
             modifier = Modifier
@@ -431,7 +432,7 @@ private fun FoodEditorField(
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(AppRadii.card)
     ) {
         Row(
             modifier = Modifier

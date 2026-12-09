@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -168,7 +169,7 @@ private fun FloatingLayoutPreview(
             modifier = Modifier
                 .padding(16.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(AppRadii.control))
                 .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                 .padding(vertical = 24.dp)
                 .clearAndSetSemantics { contentDescription = previewLabel },

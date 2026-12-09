@@ -15,20 +15,19 @@ import android.content.SharedPreferences;
  * palette switch takes effect everywhere they are read.</p>
  */
 public final class GlucoseRangeColors {
-    // Muted preset (the historical default). Kept as the public constants so any
-    // remaining direct reference still resolves to the original tones. Dark ==
-    // light: the muted palette is intentionally identical in both themes.
-    public static final int VERY_LOW = 0xFF2F4FCB;
-    public static final int LOW = 0xFF3E63DD;
-    public static final int IN_RANGE = 0xFF30A46C;
-    public static final int HIGH = 0xFFE5484D;
-    public static final int VERY_HIGH = 0xFFD1383D;
+    // Design V2 status hues (data only). Dark keeps the same chroma so lows stay
+    // readable on #08090B — never washed gray.
+    public static final int VERY_LOW = 0xFF5B98CC;
+    public static final int LOW = 0xFF6FA8DC;
+    public static final int IN_RANGE = 0xFF7FC3A0;
+    public static final int HIGH = 0xFFE08585;
+    public static final int VERY_HIGH = 0xFFD07070;
 
-    public static final int VERY_LOW_DARK = 0xFF5A74D4;
-    public static final int LOW_DARK = 0xFF6B86E8;
-    public static final int IN_RANGE_DARK = 0xFF4EBA85;
-    public static final int HIGH_DARK = 0xFFE06B6E;
-    public static final int VERY_HIGH_DARK = 0xFFD45A5E;
+    public static final int VERY_LOW_DARK = 0xFF7BB8E8;
+    public static final int LOW_DARK = 0xFF6FA8DC;
+    public static final int IN_RANGE_DARK = 0xFF7FC3A0;
+    public static final int HIGH_DARK = 0xFFE08585;
+    public static final int VERY_HIGH_DARK = 0xFFE89898;
 
     /** Selectable colour presets. CUSTOM is a UI label for "base + overrides". */
     public enum Palette { MUTED, VIBRANT, AURORA, GDH_LIKE, CUSTOM }

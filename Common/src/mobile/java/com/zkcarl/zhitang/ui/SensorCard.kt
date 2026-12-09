@@ -561,7 +561,7 @@ private fun SensorLinkMark(state: SensorLinkState, rssi: Int?, accent: Color, mo
     // rather than the reading chip's, which is only a label.
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         color = when {
             down -> MaterialTheme.colorScheme.errorContainer
             figure != null -> sensorQuietButtonContainer()
@@ -641,7 +641,7 @@ private fun SensorCurrentValueChip(
 ) {
     Surface(
         modifier = modifier.widthIn(max = 220.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 1.dp
@@ -1378,7 +1378,7 @@ fun SensorCard(
                             viewModel.disableAiDexBiasCompensation(sensor.serial)
                         }
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(AppRadii.control),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1433,7 +1433,7 @@ fun SensorCard(
                         viewModel.resetAiDexSensor(sensor.serial, enableBiasCompensation = aiDexBiasChecked)
                         showAiDexClearDialog = false
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(AppRadii.control),
                     color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -2523,7 +2523,7 @@ fun SensorCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 12.dp),
-                shape = RoundedCornerShape(AppRadii.chip),
+                shape = RoundedCornerShape(AppRadii.control),
                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f),
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
@@ -2685,7 +2685,7 @@ fun SensorCard(
                 shape = if (life != null) {
                     RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
                 } else {
-                    RoundedCornerShape(12.dp)
+                    RoundedCornerShape(AppRadii.control)
                 },
                 color = detailsColor,
             ) {
@@ -3130,7 +3130,7 @@ fun SensorCard(
                         onClick = {
                             if (sensor.isAidex) showAiDexAlgorithmSheet = true else showSibionicsCalSheet = true
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppRadii.control),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -3223,7 +3223,7 @@ fun SensorCard(
 
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppRadii.control),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         tonalElevation = 1.dp
                     ) {
@@ -3646,7 +3646,7 @@ fun SensorCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 12.dp),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppRadii.control),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         tonalElevation = 1.dp
                     ) {

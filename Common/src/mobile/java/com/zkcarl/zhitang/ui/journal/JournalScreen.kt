@@ -429,7 +429,7 @@ fun JournalScreen(
                         .padding(top = 8.dp),
                     singleLine = true,
                     placeholder = { Text(stringResource(R.string.journal_search_hint)) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(AppRadii.control),
                 )
             }
 
@@ -1220,7 +1220,7 @@ private fun JournalTodayMetricRows(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(AppRadii.chip))
+                    .clip(RoundedCornerShape(AppRadii.control))
                     .then(
                         if (onEntryClick != null && entry != null) {
                             Modifier.clickable { onEntryClick(entry) }
@@ -1358,7 +1358,7 @@ private fun JournalMetricCard(
     Surface(
         modifier = modifier
             .then(if (tileHeight != null) Modifier.height(tileHeight) else Modifier)
-            .clip(RoundedCornerShape(if (quiet) AppRadii.tile else AppRadii.tile))
+            .clip(RoundedCornerShape(if (quiet) AppRadii.card else AppRadii.card))
             .combinedClickable(
                 enabled = onClick != null || onLongClick != null,
                 onClick = { onClick?.invoke() },
@@ -1369,7 +1369,7 @@ private fun JournalMetricCard(
                     }
                 }
             ),
-        shape = RoundedCornerShape(AppRadii.tile),
+        shape = RoundedCornerShape(AppRadii.card),
         color = containerColor,
         border = if (edged) BorderStroke(AppSpace.stroke, borderColor) else null,
         tonalElevation = 0.dp,
@@ -1409,7 +1409,7 @@ private fun JournalMetricCard(
                 if (!dualCompact) {
                     Surface(
                         modifier = Modifier.size(if (compact || quiet) 24.dp else 36.dp),
-                        shape = RoundedCornerShape(AppRadii.icon),
+                        shape = RoundedCornerShape(AppRadii.control),
                         color = if (quiet) {
                             MaterialTheme.colorScheme.surfaceContainerHighest
                         } else {

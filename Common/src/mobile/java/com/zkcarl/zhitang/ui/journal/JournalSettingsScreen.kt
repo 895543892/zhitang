@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui.journal
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -1016,7 +1017,7 @@ private fun JournalInsulinPresetSheet(
                             if (draft.isArchived) {
                                 Modifier.background(
                                     color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.08f),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(AppRadii.control)
                                 )
                             } else {
                                 Modifier
@@ -1105,7 +1106,7 @@ private fun JournalInsulinPresetSheet(
                         isSteadyState || isReferenceOnly -> MaterialTheme.colorScheme.tertiaryContainer
                         else -> MaterialTheme.colorScheme.primaryContainer
                     },
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(AppRadii.card)
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1145,7 +1146,7 @@ private fun JournalInsulinPresetSheet(
                                 Modifier
                                     .background(
                                         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.05f),
-                                        shape = RoundedCornerShape(12.dp)
+                                        shape = RoundedCornerShape(AppRadii.control)
                                     )
                                     .padding(12.dp)
                             } else {
@@ -1392,7 +1393,7 @@ private fun JournalCompactSwitchRow(
         onClick = { onCheckedChange(!checked) },
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(AppRadii.card)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1746,7 +1747,7 @@ private fun JournalCurvePreview(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         color = MaterialTheme.colorScheme.surface
     ) {
         Canvas(

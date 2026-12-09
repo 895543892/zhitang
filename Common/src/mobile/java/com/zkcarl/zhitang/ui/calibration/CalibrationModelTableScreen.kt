@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.calibration
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import android.graphics.Paint
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.Canvas
@@ -420,7 +421,7 @@ private fun CalibrationMetricTile(
 ) {
     Surface(
         modifier = modifier.heightIn(min = 64.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
@@ -522,7 +523,7 @@ private fun CalibrationModelChart(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(500.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(AppRadii.control))
                 .background(surfaceColor),
             contentAlignment = Alignment.Center
         ) {
@@ -861,7 +862,7 @@ private fun CalibrationLegendItem(
 ) {
     Surface(
         modifier = modifier.heightIn(min = 42.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.54f)
     ) {
         Row(
@@ -942,7 +943,7 @@ private fun SelectedCalibrationTooltip(
     Surface(
         onClick = { onEdit(row.calibration) },
         modifier = modifier.width(176.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.94f),
 //        tonalElevation = 2.dp,
 //        shadowElevation = 2.dp

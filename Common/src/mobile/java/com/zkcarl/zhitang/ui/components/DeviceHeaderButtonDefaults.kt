@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.components
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
@@ -11,5 +12,5 @@ import androidx.compose.ui.unit.dp
 object DeviceHeaderButtonDefaults {
     val Width = 48.dp
     val Height = 40.dp
-    val Shape = RoundedCornerShape(16.dp)
+    val Shape = RoundedCornerShape(AppRadii.card)
 }

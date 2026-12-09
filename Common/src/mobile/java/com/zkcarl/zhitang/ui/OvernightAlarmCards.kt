@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,7 +48,7 @@ fun OvernightAlarmMorningBanner(
 
     Surface(
         modifier = modifier.fillMaxWidth().padding(top = 8.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.errorContainer,
     ) {
         Column(Modifier.padding(16.dp)) {

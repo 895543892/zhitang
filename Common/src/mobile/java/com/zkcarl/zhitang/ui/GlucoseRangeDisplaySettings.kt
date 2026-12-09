@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -199,7 +200,7 @@ fun GlucoseRangeDisplaySettings(viewModel: DashboardViewModel) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.settingsSearchAnchor(
-                    SettingsSearchAnchors.TARGET_RANGE, RoundedCornerShape(12.dp), outset = 8.dp
+                    SettingsSearchAnchors.TARGET_RANGE, RoundedCornerShape(AppRadii.control), outset = 8.dp
                 )
             ) {
                 GlucoseThresholdSliderRow(

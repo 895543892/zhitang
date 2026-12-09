@@ -635,35 +635,36 @@ private fun resolveHeroLayout(
     val homeTiles = !isLandscape && !spotlight
     val compact = homeTiles || (!spotlight && widthClass == AdaptiveContentWidthClass.Compact)
     val startPadding = when {
-        isLandscape -> 20.dp
-        spotlight -> 14.dp
-        homeTiles -> 8.dp
-        compact -> 16.dp
-        widthClass == AdaptiveContentWidthClass.Medium -> 20.dp
-        else -> 28.dp
+        isLandscape -> AppSpace.gutter
+        spotlight -> AppSpace.gutter
+        homeTiles -> AppSpace.sm
+        compact -> AppSpace.gutter
+        widthClass == AdaptiveContentWidthClass.Medium -> AppSpace.gutter
+        else -> AppSpace.section
     }
     val endPadding = when {
-        spotlight -> 12.dp
-        homeTiles -> 8.dp
-        compact -> 12.dp
-        else -> 16.dp
+        spotlight -> AppSpace.sm
+        homeTiles -> AppSpace.sm
+        compact -> AppSpace.sm
+        else -> AppSpace.gutter
     }
     // Peers without a paired one shrink the main reading to leave the chip strip its row.
     val peerScale = if (peers.paired == null && peers.any) 0.74f else 1f
     // Single-sensor padding defines the card height. With peers the inner padding is
     // smaller, so the scaled value + chip cluster fills the SAME pinned height.
     val singleVerticalPadding = when {
-        spotlight -> 10.dp
-        homeTiles -> 6.dp
-        compact -> 8.dp
-        else -> 12.dp
+        spotlight -> AppSpace.sm
+        homeTiles -> AppSpace.xs
+        compact -> AppSpace.sm
+        else -> AppSpace.sm
     }
-    val verticalPadding = if (peers.any && !spotlight) 4.dp else singleVerticalPadding
+    val verticalPadding = if (peers.any && !spotlight) AppSpace.xs else singleVerticalPadding
     val fullPrimaryStyle = when {
+        // Only the home spotlight hero may use 60sp.
         spotlight -> typography.glucoseValue
-        homeTiles -> typography.glucoseValue.centerInHomeTile()
+        homeTiles -> typography.displayMedium.centerInHomeTile()
         compact -> typography.displayMedium
-        else -> typography.displayLargeExpressive
+        else -> typography.displayMedium
     }.copy(fontFeatureSettings = "tnum, lnum")
     val measuredContentMinHeight = remember(fullPrimaryStyle, density, singleVerticalPadding, spotlight) {
         with(density) {
@@ -683,7 +684,7 @@ private fun resolveHeroLayout(
     val primaryStyle = fullPrimaryStyle.scaleForHero(peerScale)
     val secondaryInlineStyle = when {
         // Spotlight pair: support stays one step under the primary, not a tiny caption.
-        spotlight -> typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 26.sp)
+        spotlight -> typography.titleLarge
         homeTiles -> typography.metricValue.centerInHomeTile()
         widthClass == AdaptiveContentWidthClass.Compact -> typography.headlineSmall
         widthClass == AdaptiveContentWidthClass.Medium -> typography.headlineMedium
@@ -2648,7 +2649,7 @@ private fun DashboardClearOptionsBottomSheet(
             Spacer(modifier = Modifier.height(24.dp))
             
             if (disabledCount > 0) {
-                androidx.compose.material3.Surface(onClick = onClearDisabled, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                androidx.compose.material3.Surface(onClick = onClearDisabled, shape = RoundedCornerShape(AppRadii.control), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Symbols.CloseFilled, null, tint = MaterialTheme.colorScheme.secondary)
                         Spacer(modifier = Modifier.width(16.dp))
@@ -2661,7 +2662,7 @@ private fun DashboardClearOptionsBottomSheet(
                 Spacer(modifier = Modifier.height(8.dp))
             }
             
-            androidx.compose.material3.Surface(onClick = onClearAll, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f), modifier = Modifier.fillMaxWidth()) {
+            androidx.compose.material3.Surface(onClick = onClearAll, shape = RoundedCornerShape(AppRadii.control), color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f), modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Symbols.DeleteFilled, null, tint = MaterialTheme.colorScheme.error)
                     Spacer(modifier = Modifier.width(16.dp))
@@ -2691,7 +2692,7 @@ internal fun QuietWindowHeaderChip(
     val context = androidx.compose.ui.platform.LocalContext.current
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(AppRadii.chip))
+            .clip(RoundedCornerShape(AppRadii.control))
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .clickable(onClick = onClick)
             .padding(horizontal = AppSpace.tile, vertical = 2.dp),

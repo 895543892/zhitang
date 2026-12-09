@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.setup
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -352,7 +353,7 @@ fun InlineQrScannerCard(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         tonalElevation = 3.dp,
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
@@ -426,11 +427,11 @@ fun InlineQrScannerCard(
                 Box(
                     modifier = Modifier
                         .size(frame)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(AppRadii.control))
                         .border(
                             width = 2.dp,
                             color = Color.White.copy(alpha = 0.88f),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(AppRadii.control)
                         )
                 )
             }
@@ -440,7 +441,7 @@ fun InlineQrScannerCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(12.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(AppRadii.control),
                     color = Color.Black.copy(alpha = 0.45f)
                 ) {
                     IconButtonTooltip(stringResource(R.string.flash)) {
@@ -471,7 +472,7 @@ fun InlineQrScannerCard(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(12.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(AppRadii.control),
                     color = Color.Black.copy(alpha = 0.45f)
                 ) {
                     IconButtonTooltip(stringResource(R.string.scan_qr_button)) {

@@ -13,55 +13,47 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
-val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
-)
+/** V2 Material shapes — only control / card / sheet. */
+val AppShapes = ShapesV2.material
 
+/**
+ * Radii — only three values (Design V2).
+ * Prefer [ShapesV2] / [AppRadii] over bare `RoundedCornerShape(N.dp)`.
+ */
 object AppRadii {
-    val icon = 12.dp
-    val chip = 14.dp
-    val tile = 18.dp
-    val card = 22.dp
-    val hero = 22.dp
-    val sheet = 26.dp
-    val module = 22.dp
-    val capsule = 28.dp
+    val control = ShapesV2.control
+    val card = ShapesV2.card
+    val sheet = ShapesV2.sheet
 }
 
 /**
- * Paper-instrument spacing. Hierarchy is the gap, not a border:
- * [gutter] insets the page, [section] separates groups, [tile] packs a group,
- * [row] spaces inline elements.
+ * Spacing — only four steps (Design V2): 4 / 8 / 20 / 32.
+ * Legacy property names alias onto those four so call sites stay mechanical.
+ * [stroke] is a hairline width, not a spacing step.
  */
 object AppSpace {
-    val grid = 8.dp
-    /** Page left/right inset. */
-    val gutter = 16.dp
-    /** Space between section groups. */
-    val section = 24.dp
-    /** Space within a group — chips, stacked tiles, in-card clusters. */
-    val tile = 8.dp
-    /** Inline gap between elements in a row. */
-    val row = 12.dp
+    val xs = SpaceV2.xs
+    val sm = SpaceV2.sm
+    val gutter = SpaceV2.gutter
+    val section = SpaceV2.section
 
-    /** Alias of [gutter]. Older call sites stay on the page inset. */
+    val grid = sm
+    /** Page left/right inset. */
     val page = gutter
-    val cardGap = 16.dp
-    val cardPad = 18.dp
-    val metricPad = 14.dp
-    /** Kept for screens outside the paper pass; wider than [section]. */
-    val sectionGap = 28.dp
+    /** Space within a group — chips, stacked tiles, in-card clusters. */
+    val tile = sm
+    /** Inline gap between elements in a row. */
+    val row = sm
+    val cardGap = gutter
+    val cardPad = gutter
+    val metricPad = sm
+    val sectionGap = section
     val stroke = 1.dp
-    /** Minimum comfortable tap spacing between bezelless controls. */
-    val controlGap = 14.dp
+    val controlGap = sm
 }
 
-val AppButtonShape = RoundedCornerShape(12.dp)
-val AppButtonPressedShape = RoundedCornerShape(14.dp)
+val AppButtonShape = ShapesV2.controlShape
+val AppButtonPressedShape = ShapesV2.controlShape
 
 @Composable
 fun paperButtonShapes(
@@ -82,7 +74,7 @@ fun paperFilterChipShapes() = FilterChipDefaults.shapes(
     selectedShape = AppButtonShape,
 )
 
-/** Shared FilterChip colours — selected is a dark pill, unselected a light gray well. */
+/** Shared FilterChip colours — selected is accent pill, unselected a surface well. */
 @Composable
 fun paperFilterChipColors() = FilterChipDefaults.filterChipColors(
     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,

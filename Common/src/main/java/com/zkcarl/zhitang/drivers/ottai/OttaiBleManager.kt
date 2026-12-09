@@ -230,9 +230,8 @@ class OttaiBleManager(
         @Volatile @JvmStatic var activateRequestedFor: String? = null
 
         /**
-         * When arming [activateRequestedFor], setup may ask to negotiate an extended
-         * (30-day-first) lifetime instead of writing only the cloud-rated duration.
-         * Consumed when activation negotiation starts; defaults to extended.
+         * Activation always negotiates 30-day-first (then steps down if refused).
+         * Kept for call-site compatibility; [beginActivationNegotiation] forces true.
          */
         @Volatile @JvmStatic var activatePreferExtendedLifetime: Boolean = true
 
@@ -4321,7 +4320,9 @@ class OttaiBleManager(
     private fun beginActivationNegotiation() {
         val cloudExpireMs = materials.activeExpireTimeMs.takeIf { it > 0L }
             ?: OttaiConstants.DEFAULT_ACTIVE_EXPIRE_MS
-        val preferExtended = activatePreferExtendedLifetime
+        // Product path: always 30d-first (UI no longer offers cloud-rated-only).
+        activatePreferExtendedLifetime = true
+        val preferExtended = true
         maxActiveCandidatesMs =
             OttaiConstants.activationMaxActiveCandidatesMs(cloudExpireMs, preferExtended)
         maxActiveCandidateIndex = 0

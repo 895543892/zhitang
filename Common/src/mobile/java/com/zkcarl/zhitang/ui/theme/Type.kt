@@ -318,16 +318,9 @@ val Typography.displayLargeExpressive: TextStyle
         letterSpacing = (-0.5).sp
     )
 
-/** Current glucose — primary visual (tight, instrument-like). */
+/** Current glucose — home hero only (Design V2 60sp). Other sizes use display/title. */
 val Typography.glucoseValue: TextStyle
-    get() = displaySmall.copy(
-        fontSize = 44.sp,
-        lineHeight = 48.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.6).sp,
-        // Tabular lining figures: decimal columns align like a precision instrument.
-        fontFeatureSettings = TabularFigures
-    )
+    get() = TypographyV2.heroGlucose
 
 /** Trend caption under the glucose value (缓慢上升 / 稳定 / …). */
 val Typography.trendCaption: TextStyle

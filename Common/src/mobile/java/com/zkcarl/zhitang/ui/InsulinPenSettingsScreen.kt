@@ -5,6 +5,7 @@
 
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperFilterChipShapes
 
@@ -368,7 +369,7 @@ private fun HowToScanCard() {
     Surface(
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -379,7 +380,7 @@ private fun HowToScanCard() {
             Surface(
                 color = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(AppRadii.card),
             ) {
                 Icon(
                     Symbols.NfcFilled,

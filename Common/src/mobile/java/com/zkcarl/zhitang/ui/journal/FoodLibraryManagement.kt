@@ -4,6 +4,7 @@
 
 package com.zkcarl.zhitang.ui.journal
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -113,7 +114,7 @@ private fun ManagedFoodRow(
     actions: FoodLibraryActions,
     handle: Modifier
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(AppRadii.control)
     val selectLabel = stringResource(R.string.select)
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current

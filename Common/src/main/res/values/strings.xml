@@ -1231,8 +1231,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="ottai_state_expired_desc">Its lifetime is over. It may only give stored history.</string>
     <string name="ottai_connect_activate">Connect and start warmup</string>
     <string name="ottai_connect_activate_30d">Connect and activate 30 days</string>
-    <string name="ottai_activate_30d_title">Try activating for 30 days</string>
-    <string name="ottai_activate_30d_desc">When checked, write a 30-day lifetime first; if the transmitter refuses, step down. Unchecked uses the cloud-rated lifetime (usually about 15 days).</string>
+    <string name="ottai_activate_30d_title">Activate for 30 days</string>
+    <string name="ottai_activate_30d_desc">Writes a 30-day lifetime first; if the transmitter refuses, steps down toward the cloud-rated lifetime.</string>
     <string name="ottai_connect_expired">Connect ended sensor</string>
     <string name="ottai_credentials_import">Import</string>
     <string name="ottai_credentials_replace">Replace</string>
@@ -3567,9 +3567,10 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="settings_mirror_desc">Send or receive readings between your devices</string>
     <string name="settings_webserver_desc">Local glucose API for Zhitang clients (watch and companion apps). Set an API secret before exposing beyond this device.</string>
     <string name="share_and_follow_title">Share and follow</string>
-    <string name="share_and_follow_desc">Outbound uploads, local API, and follower sources</string>
+    <string name="share_and_follow_desc">Push glucose out, or pull follower sources in</string>
     <string name="share_and_follow_outbound_tab">Outbound</string>
     <string name="share_and_follow_follow_tab">Follow</string>
+    <string name="nightscout_upload_hub_desc">Upload glucose and treatments to Nightscout</string>
     <string name="libreview_hub_desc">Upload and sync with Abbott LibreView</string>
     <string name="settings_sensor_policy_section">Sensor</string>
     <string name="webserver_expose_insecure_warning">Exposed on the network without HTTPS. Enable SSL or keep Local only.</string>

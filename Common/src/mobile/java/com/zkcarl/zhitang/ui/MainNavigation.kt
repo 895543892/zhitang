@@ -1351,28 +1351,35 @@ private fun NavGraphBuilder.appDestinations(
     gatedComposable("settings") { ExpressiveSettingsScreen(navController, themeMode, onThemeChanged, dashboardViewModel) }
     gatedComposable("settings/restricted-mode") { RestrictedModeSettingsScreen(navController) }
     gatedComposable("settings/restricted-mode/pin") { RestrictedPinSetupScreen(navController) }
-    gatedComposable("settings/nightscout") { NightscoutSettingsScreen(navController) }
-    gatedComposable("settings/nightscout/send-log") { NightscoutSendLogScreen(navController) }
+    gatedComposable(ShareFollowRoutes.NIGHTSCOUT) { NightscoutSettingsScreen(navController) }
+    gatedComposable(ShareFollowRoutes.NIGHTSCOUT_UPLOAD) {
+        NightscoutSettingsScreen(navController, initialMode = com.zkcarl.zhitang.drivers.nightscout.NightscoutModePreference.Mode.UPLOAD)
+    }
+    gatedComposable(ShareFollowRoutes.NIGHTSCOUT_FOLLOW) {
+        NightscoutSettingsScreen(navController, initialMode = com.zkcarl.zhitang.drivers.nightscout.NightscoutModePreference.Mode.FOLLOW)
+    }
+    gatedComposable(ShareFollowRoutes.NIGHTSCOUT_SEND_LOG) { NightscoutSendLogScreen(navController) }
     gatedComposable("settings/license") { LicenseSettingsScreen(navController) }
-    gatedComposable("settings/libreview") { LibreViewSettingsScreen(navController) }
-    gatedComposable("settings/mq-account") { MQAccountSettingsScreen(navController) }
-    gatedComposable("settings/mq-follower") { MQFollowerSettingsScreen(navController) }
+    gatedComposable(ShareFollowRoutes.LIBREVIEW) { LibreViewSettingsScreen(navController) }
+    gatedComposable(ShareFollowRoutes.MQ_ACCOUNT) { MQAccountSettingsScreen(navController) }
+    gatedComposable(ShareFollowRoutes.MQ_FOLLOWER) { MQFollowerSettingsScreen(navController) }
     gatedComposable("settings/ottai") { com.zkcarl.zhitang.ui.setup.OttaiSettingsScreen(navController) }
-    gatedComposable("settings/mirror") { MirrorSettingsScreen(navController) }
-    gatedComposable("settings/outbound-api") { OutboundApiSettingsScreen(navController) }
-    gatedComposable("settings/dexcom-share") { DexcomShareSettingsScreen(navController) }
-    gatedComposable("settings/api-source") { ApiSourceSettingsScreen(navController) }
+    gatedComposable(ShareFollowRoutes.MIRROR) { MirrorSettingsScreen(navController) }
+    gatedComposable(ShareFollowRoutes.OUTBOUND_API) { OutboundApiSettingsScreen(navController) }
+    gatedComposable(ShareFollowRoutes.DEXCOM_SHARE) { DexcomShareSettingsScreen(navController) }
+    gatedComposable(ShareFollowRoutes.API_SOURCE) { ApiSourceSettingsScreen(navController) }
     gatedComposable("settings/glucose-meters") { GlucoseMeterSettingsScreen(navController) }
     gatedComposable("settings/insulin-pens") { InsulinPenSettingsScreen(navController) }
     gatedComposable("settings/watch") { WatchSettingsScreen(navController) }
-    gatedComposable("settings/phone-apps") { PhoneAppsSettingsScreen(navController, dashboardViewModel) }
+    gatedComposable(ShareFollowRoutes.PHONE_APPS) { PhoneAppsSettingsScreen(navController, dashboardViewModel) }
     gatedComposable("settings/sensor-connection") { SensorConnectionSettingsScreen(navController) }
     // Keep legacy route for backward compatibility.
     gatedComposable("settings/weartransport") { WatchSettingsScreen(navController) }
     gatedComposable("settings/watch/wearos-config") { WearOsConfigScreen(navController) }
     gatedComposable("settings/watch/garmin-status") { GarminStatusScreen(navController) }
-    gatedComposable("settings/share-and-follow") { ShareAndFollowSettingsScreen(navController) }
-    gatedComposable("settings/webserver") { WebServerSettingsScreen(navController) }
+    gatedComposable(ShareFollowRoutes.HUB) { ShareAndFollowSettingsScreen(navController, initialTab = 0) }
+    gatedComposable(ShareFollowRoutes.HUB_FOLLOW) { ShareAndFollowSettingsScreen(navController, initialTab = 1) }
+    gatedComposable(ShareFollowRoutes.WEB_SERVER) { WebServerSettingsScreen(navController) }
     gatedComposable("settings/notification-display") {
         NotificationSettingsScreen(navController, dashboardViewModel)
     }

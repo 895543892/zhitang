@@ -1068,7 +1068,7 @@ fun JournalEntrySheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
-                    shapes = paperButtonShapes(shape = RoundedCornerShape(16.dp)),
+                    shapes = paperButtonShapes(shape = RoundedCornerShape(AppRadii.card)),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = saveContainerColor,
                         contentColor = saveContentColor,
@@ -1732,7 +1732,7 @@ private fun JournalDoseAssistCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.68f),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(AppRadii.control)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -2047,7 +2047,7 @@ private fun JournalActionRow(
             FilledTonalButton(
                 onClick = { onAction(action) },
                 modifier = Modifier.weight(1f),
-                shapes = paperButtonShapes(shape = RoundedCornerShape(16.dp)),
+                shapes = paperButtonShapes(shape = RoundedCornerShape(AppRadii.card)),
                 contentPadding = ButtonDefaults.ContentPadding,
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -2126,7 +2126,7 @@ private fun JournalTextField(
         singleLine = singleLine,
         maxLines = maxLines,
         textStyle = MaterialTheme.typography.bodyLarge,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -2550,7 +2550,7 @@ private fun JournalPresetPill(
         modifier = modifier,
         onClick = onClick,
         color = containerColor,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         border = BorderStroke(1.dp, borderColor),
         tonalElevation = tonalElevation
     ) {
@@ -2838,7 +2838,7 @@ private fun JournalEntryChip(
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(18.dp)
+        shape = RoundedCornerShape(AppRadii.card)
     ) {
         Row(
             modifier = Modifier
@@ -2849,7 +2849,7 @@ private fun JournalEntryChip(
             Surface(
                 modifier = Modifier.size(32.dp),
                 color = tint.copy(alpha = 0.18f),
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(AppRadii.control)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -2912,7 +2912,7 @@ private fun JournalDateTimeCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(AppRadii.card)
     ) {
         Row(
             modifier = Modifier
@@ -3031,7 +3031,7 @@ private fun JournalInsulinWindowCard(
                 if (expanded || paired) Modifier.fillMaxWidth() else Modifier.wrapContentWidth()
             ),
         color = cardColor,
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(AppRadii.card)
     ) {
         Column {
             // The headers' 12dp padding puts each range where its pill's name starts
@@ -3121,7 +3121,7 @@ private fun JournalInsulinWindowHeader(
         // 16dp corners match the card's, so the open header reads as its tab.
         modifier = modifier
             .height(height)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(AppRadii.card))
             .background(containerColor)
             .semantics(mergeDescendants = true) {
                 this.contentDescription = windowDescription
@@ -3443,7 +3443,7 @@ internal fun JournalStepperField(
                         .weight(1f)
                         .heightIn(min = 64.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(AppRadii.card)
                 ) {
                     BasicTextField(
                         value = field.value,

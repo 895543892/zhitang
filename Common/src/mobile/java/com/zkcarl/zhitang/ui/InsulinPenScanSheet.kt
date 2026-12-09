@@ -5,6 +5,7 @@
 
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperFilterChipShapes
 
@@ -230,7 +231,7 @@ private fun DoseRow(
     val hourFormat = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
     Surface(
         onClick = { onCheckedChange(!checked) },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth(),
     ) {

@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.components
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,7 +50,7 @@ fun IconTile(
 
 object IconTileDefaults {
     val Size = 40.dp
-    val Shape = RoundedCornerShape(14.dp)
+    val Shape = RoundedCornerShape(AppRadii.control)
     val GlyphSize = 24.dp
     const val ContainerAlpha = 0.12f
 

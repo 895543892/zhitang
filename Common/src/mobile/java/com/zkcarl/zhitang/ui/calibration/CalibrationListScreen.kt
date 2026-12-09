@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.calibration
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperFilterChipShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
@@ -628,7 +629,7 @@ private fun MasterCalibrationCard(
         modifier = Modifier
             .fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         border = BorderStroke(
             1.dp,
             if (isEnabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
@@ -859,7 +860,7 @@ private fun CalibrationAlgorithmCard(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = cardAlpha },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = containerColor
     ) {
         Column {
@@ -872,7 +873,7 @@ private fun CalibrationAlgorithmCard(
             ) {
                 Surface(
                     modifier = Modifier.size(leadingGrid),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(AppRadii.control),
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -1039,7 +1040,7 @@ private fun CalibrationDiagnosticsPanel(
     }
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -1107,7 +1108,7 @@ private fun DiagnosticValuePill(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.surfaceContainerHighest
     ) {
         Column(
@@ -1254,7 +1255,7 @@ private fun SwipeableCalibrationRow(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(AppRadii.control))
                     .background(color)
                     .padding(horizontal = 24.dp),
                 contentAlignment = alignment
@@ -1316,7 +1317,7 @@ private fun CalibrationItemContent(
     val cardAlpha = if (cal.isEnabled) 1f else 0.6f
     
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = when {
             isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
             !cal.isEnabled -> MaterialTheme.colorScheme.surfaceDim
@@ -1609,7 +1610,7 @@ private fun CalibrationTransferAction(
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = containerColor,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -1681,7 +1682,7 @@ private fun ClearOptionsBottomSheet(
             if (disabledCount > 0) {
                 Surface(
                     onClick = onClearDisabled,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(AppRadii.control),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1714,7 +1715,7 @@ private fun ClearOptionsBottomSheet(
             // Clear All
             Surface(
                 onClick = onClearAll,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(AppRadii.control),
                 color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
                 modifier = Modifier.fillMaxWidth()
             ) {

@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import androidx.compose.material3.ButtonDefaults
@@ -156,9 +157,9 @@ fun ReadingRow(
     // Active (Hero): "4dp bottom radius" to imply continuity. Top matches parent (16dp).
     // History: Rectangle (relies on parent clipping for its 4dp bottom).
     val shape = when {
-        isActive && isGroupStart && isGroupEnd -> RoundedCornerShape(16.dp)
+        isActive && isGroupStart && isGroupEnd -> RoundedCornerShape(AppRadii.card)
         isActive -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
-        isGroupStart && isGroupEnd -> RoundedCornerShape(16.dp)
+        isGroupStart && isGroupEnd -> RoundedCornerShape(AppRadii.card)
         isGroupStart -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
         isGroupEnd -> RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
         else -> RectangleShape
@@ -793,7 +794,7 @@ fun JournalTimelineRow(
     val timeSlotWidth = 58.dp
     val valueSlotWidth = 112.dp
     val shape = when {
-        totalCount <= 1 -> RoundedCornerShape(16.dp)
+        totalCount <= 1 -> RoundedCornerShape(AppRadii.card)
         index == 0 -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
         index == totalCount - 1 -> RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
         else -> RectangleShape

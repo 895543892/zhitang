@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.setup
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -413,7 +414,7 @@ fun LibreSetupWizard(
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(AppRadii.card),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 Column(
@@ -651,7 +652,7 @@ private fun LibreSetupAdvancedSection(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(AppRadii.card),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(

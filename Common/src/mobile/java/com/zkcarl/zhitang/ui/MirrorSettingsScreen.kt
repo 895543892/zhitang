@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -1046,7 +1047,7 @@ fun MirrorConnectionCard(
                         with(LocalDensity.current) { qrSize.roundToPx() },
                         Modifier
                             .size(qrSize)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(AppRadii.card))
                             .background(Color.White),
                     )
                 }

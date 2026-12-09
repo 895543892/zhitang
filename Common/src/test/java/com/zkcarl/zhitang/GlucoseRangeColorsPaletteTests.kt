@@ -27,21 +27,22 @@ class GlucoseRangeColorsPaletteTests {
 
     @Test
     fun mutedDefaultsAreBitIdentical() {
-        assertEquals(0xFF2F4FCB.toInt(), GlucoseRangeColors.veryLow(false))
-        assertEquals(0xFF3E63DD.toInt(), GlucoseRangeColors.low(false))
-        assertEquals(0xFF30A46C.toInt(), GlucoseRangeColors.inRange(false))
-        assertEquals(0xFFE5484D.toInt(), GlucoseRangeColors.high(false))
-        assertEquals(0xFFD1383D.toInt(), GlucoseRangeColors.veryHigh(false))
-        assertEquals(0xFF5A74D4.toInt(), GlucoseRangeColors.veryLow(true))
-        assertEquals(0xFF4EBA85.toInt(), GlucoseRangeColors.inRange(true))
-        assertEquals(0xFFD45A5E.toInt(), GlucoseRangeColors.veryHigh(true))
+        // Design V2 status hues (AppTokensV2 / StatusColorsV2).
+        assertEquals(0xFF5B98CC.toInt(), GlucoseRangeColors.veryLow(false))
+        assertEquals(0xFF6FA8DC.toInt(), GlucoseRangeColors.low(false))
+        assertEquals(0xFF7FC3A0.toInt(), GlucoseRangeColors.inRange(false))
+        assertEquals(0xFFE08585.toInt(), GlucoseRangeColors.high(false))
+        assertEquals(0xFFD07070.toInt(), GlucoseRangeColors.veryHigh(false))
+        assertEquals(0xFF7BB8E8.toInt(), GlucoseRangeColors.veryLow(true))
+        assertEquals(0xFF7FC3A0.toInt(), GlucoseRangeColors.inRange(true))
+        assertEquals(0xFFE89898.toInt(), GlucoseRangeColors.veryHigh(true))
     }
 
     @Test
     fun vibrantHasDistinctDarkVariantAndDiffersFromMuted() {
         GlucoseRangeColors.setPalette(Palette.VIBRANT)
         assertNotEquals(GlucoseRangeColors.inRange(false), GlucoseRangeColors.inRange(true))
-        assertNotEquals(0xFF30A46C.toInt(), GlucoseRangeColors.inRange(false))
+        assertNotEquals(0xFF7FC3A0.toInt(), GlucoseRangeColors.inRange(false))
     }
 
     @Test

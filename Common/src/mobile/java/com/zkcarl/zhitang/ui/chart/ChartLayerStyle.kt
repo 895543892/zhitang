@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.theme.AppTokens
+import com.zkcarl.zhitang.ui.theme.ChartV2
 
 /**
  * Independent stroke recipes for the home chart. Colorblind-friendly: hue +
@@ -52,7 +53,7 @@ object ChartLayerStyles {
             labelZh = "校准曲线",
             colorLight = AppTokens.calibratedCgm,
             colorDark = AppTokens.cgmLineDark,
-            strokeWidth = 2.dp,
+            strokeWidth = ChartV2.lineWidth,
         ),
         ChartLayerStyle(
             kind = ChartLayerKind.MEAL_ASSIST,

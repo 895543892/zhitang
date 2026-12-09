@@ -31,13 +31,13 @@ object AppTokens {
     val inkDark = Color(0xFFF2F2F7)
     val chipDark = Color(0xFF3A3A3C)
 
-    // Status — kept for glucose risk, not for chrome.
-    val high = Color(0xFFA85A5C)
-    val highDark = Color(0xFFD4A0A2)
-    val low = Color(0xFF4A667A)
-    val lowDark = Color(0xFF9BB4C6)
-    val target = Color(0xFF3D7A5A)
-    val targetDark = Color(0xFF8FBEA8)
+    // Status — glucose / alert data only (Design V2 locked hues). Never chrome.
+    val high = AppTokensV2.statusHigh
+    val highDark = AppTokensV2.statusHigh
+    val low = AppTokensV2.statusLow
+    val lowDark = AppTokensV2.statusLow
+    val target = AppTokensV2.statusTarget
+    val targetDark = AppTokensV2.statusTarget
 
     val iob = Color(0xFF3A3A3C)
     val iobWash = Color(0xFFF2F2F7)

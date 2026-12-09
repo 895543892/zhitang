@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.stats
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -425,7 +426,7 @@ internal fun StatsEditLayoutButton(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp)),
+            .clip(RoundedCornerShape(AppRadii.control)),
         horizontalArrangement = Arrangement.Center
     ) {
         TextButton(onClick = onClick, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) {

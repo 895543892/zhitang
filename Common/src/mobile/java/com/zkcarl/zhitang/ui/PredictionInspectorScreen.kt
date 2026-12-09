@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -69,7 +70,7 @@ import kotlin.math.roundToInt
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 private const val MINUTE_MS = 60_000L
-private val InspectorCardShape = RoundedCornerShape(12.dp)
+private val InspectorCardShape = RoundedCornerShape(AppRadii.control)
 
 /**
  * One recorded forecast at a time, drawn over the readings that followed it: the answer to

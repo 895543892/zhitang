@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import com.zkcarl.zhitang.ui.components.AdaptiveButtonRow
@@ -353,7 +354,7 @@ private fun AccountStatusCard(
     }.joinToString(" · ")
 
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         colors = CardDefaults.cardColors(containerColor = visuals.container),
     ) {
         Row(

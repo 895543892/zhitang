@@ -8,6 +8,7 @@
 
 package com.zkcarl.zhitang.ui.setup
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -58,7 +59,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import com.zkcarl.zhitang.ui.components.AdaptiveTrailingRow
 import com.zkcarl.zhitang.ui.components.AdaptiveButtonRow
 import androidx.compose.material3.CircularProgressIndicator
@@ -122,10 +122,10 @@ import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 
 /** Status cards sit beside settings rows, so they take the 20dp radius the guide gives them. */
-private val OttaiCardShape = RoundedCornerShape(12.dp)
+private val OttaiCardShape = RoundedCornerShape(AppRadii.control)
 
 /** The NFC wake card is the step a China/Syai setup starts with: a hero, so the large radius. */
-private val OttaiHeroShape = RoundedCornerShape(16.dp)
+private val OttaiHeroShape = RoundedCornerShape(AppRadii.card)
 
 internal fun ottaiRowPosition(index: Int, count: Int): CardPosition = when {
     count <= 1 -> CardPosition.SINGLE
@@ -335,8 +335,6 @@ internal fun OttaiSensorCard(
     onSensorIdChange: ((String) -> Unit)? = null,
     connecting: Boolean = false,
     canEditSensor: Boolean = true,
-    preferExtendedActivation: Boolean = true,
-    onPreferExtendedActivationChange: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     // Keep only status text that explains what the user needs to do.
@@ -409,38 +407,6 @@ internal fun OttaiSensorCard(
                     contentPadding = ButtonDefaults.ContentPadding,
                 ) { Text(stringResource(R.string.ottai_login_button)) }
             } else if (!loading && canConnect) {
-                if (state == OttaiMaterialState.READY_TO_ACTIVATE && onPreferExtendedActivationChange != null) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(
-                                enabled = !busy && !connecting,
-                                role = Role.Checkbox,
-                                onClick = {
-                                    onPreferExtendedActivationChange(!preferExtendedActivation)
-                                },
-                            ),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Checkbox(
-                            checked = preferExtendedActivation,
-                            onCheckedChange = onPreferExtendedActivationChange,
-                            enabled = !busy && !connecting,
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.ottai_activate_30d_title),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            Text(
-                                stringResource(R.string.ottai_activate_30d_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
                 Button(
                     onClick = onConnect,
                     enabled = !busy,

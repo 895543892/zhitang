@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import androidx.compose.material3.ButtonDefaults
@@ -192,7 +193,7 @@ fun AppUpdatesScreen(navController: NavController) {
                 SectionLabel(stringResource(R.string.app_updates_notes_title))
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(AppRadii.card),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
                     Text(

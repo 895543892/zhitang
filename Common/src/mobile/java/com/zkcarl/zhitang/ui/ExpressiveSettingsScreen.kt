@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.components.settingsSearchAnchor
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -71,7 +72,6 @@ import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.SensorBluetooth
 import com.zkcarl.zhitang.SensorSourceResolver
-import com.zkcarl.zhitang.share.DexcomShareSettings
 import com.zkcarl.zhitang.alerts.SensorHandoverRuntime
 import com.zkcarl.zhitang.ui.settings.LAB_PHONE_BROADCAST_ADVANCED
 import com.zkcarl.zhitang.ui.settings.labFlag
@@ -113,16 +113,13 @@ fun ExpressiveSettingsScreen(
     val scope = rememberCoroutineScope()
     val sensorStatusRevision by com.zkcarl.zhitang.UiRefreshBus.revision.collectAsStateWithLifecycle()
     val showMqAccount = remember(context, sensorStatusRevision) {
-        com.zkcarl.zhitang.drivers.mq.MQRegistry.persistedRecords(context).isNotEmpty()
+        ShareFollowHubVisibility.showMqAccount(context)
     }
     val showLibreView = remember(context, sensorStatusRevision) {
-        hasActiveLibreSensorForLibreView() ||
-            runCatching { Natives.getuselibreview() }.getOrDefault(false) ||
-            runCatching { Natives.getlibreAccountIDnumber() }.getOrDefault(0L) > 0L
+        ShareFollowHubVisibility.showLibreView(context)
     }
     val showDexcomShare = remember(context, sensorStatusRevision) {
-        runCatching { DexcomShareSettings.isSetUp(context) }.getOrDefault(false) ||
-            hasActiveDexcomSensor()
+        ShareFollowHubVisibility.showDexcomShare(context)
     }
     var phoneBroadcastAdvanced by remember { mutableStateOf(labFlag(context, LAB_PHONE_BROADCAST_ADVANCED)) }
     val showOttaiSettings = remember {
@@ -610,7 +607,7 @@ fun ExpressiveSettingsScreen(
                     icon = Symbols.PhoneAndroidFilled,
                     iconTint = sharingColor,
                     position = CardPosition.TOP,
-                    onClick = { navController.navigate("settings/phone-apps") }
+                    onClick = { navController.navigate(ShareFollowRoutes.PHONE_APPS) }
                 )
                 SettingsItem(
                     title = stringResource(R.string.share_and_follow_title),
@@ -618,7 +615,7 @@ fun ExpressiveSettingsScreen(
                     icon = Symbols.HubFilled,
                     iconTint = sharingColor,
                     position = if (showOttaiSettings) CardPosition.MIDDLE else CardPosition.BOTTOM,
-                    onClick = { navController.navigate("settings/share-and-follow") }
+                    onClick = { navController.navigate(ShareFollowRoutes.HUB) }
                 )
                 if (showOttaiSettings) {
                     SettingsItem(
@@ -1342,7 +1339,7 @@ private fun SealGraceDialog(currentHours: Int, onSave: (Int) -> Unit, onDismiss:
                 Spacer(Modifier.height(16.dp))
                 Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppRadii.control),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest
                     ) {
                         Text(

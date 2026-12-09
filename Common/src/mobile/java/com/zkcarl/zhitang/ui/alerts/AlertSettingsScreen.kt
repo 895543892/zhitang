@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui.alerts
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import android.content.Context
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -967,7 +968,7 @@ private fun SectionHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .settingsSearchAnchor(searchAnchor, RoundedCornerShape(12.dp))
+            .settingsSearchAnchor(searchAnchor, RoundedCornerShape(AppRadii.control))
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1843,7 +1844,7 @@ private fun TimelineVisualization(
         modifier = Modifier
             .fillMaxWidth()
             .height(32.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(AppRadii.card))
     ) {
         val width = size.width
         val height = size.height
@@ -1961,7 +1962,7 @@ private fun TimeChip(
     // Time chip button
     Surface(
         onClick = { showTimePicker = true },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppRadii.control),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     ) {
@@ -2220,7 +2221,7 @@ internal fun ExpressiveToggleCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         color = if (checked) 
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f) 
         else 

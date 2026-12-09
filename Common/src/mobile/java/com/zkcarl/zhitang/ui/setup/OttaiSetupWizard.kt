@@ -535,8 +535,6 @@ fun OttaiSetupWizard(
     var bleAddress by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var connecting by remember { mutableStateOf(false) }
-    // New Ottai: optional extended (30-day-first) lifetime when Connect also activates.
-    var preferExtendedActivation by remember { mutableStateOf(true) }
     var status by remember { mutableStateOf("") }
     var statusIsError by remember { mutableStateOf(false) }
     var currentMaterials by remember { mutableStateOf<OttaiRegistry.DeviceMaterials?>(null) }
@@ -1089,7 +1087,7 @@ fun OttaiSetupWizard(
                     connectOttaiSensor(context, canonical, setupAddress,
                         activate = !alreadyActive && state == OttaiMaterialState.READY_TO_ACTIVATE,
                         alreadyActive = alreadyActive,
-                        preferExtendedLifetime = preferExtendedActivation)
+                        preferExtendedLifetime = true)
                 }
                 if (connected) {
                     currentMaterials = materials
@@ -1241,9 +1239,8 @@ fun OttaiSetupWizard(
             pendingTransfer -> R.string.ottai_connect_saved
             needsGlobalSignIn && !hasMaterials -> R.string.ottai_login_button
             needsSerialLookup -> R.string.search
-            materialState == OttaiMaterialState.READY_TO_ACTIVATE && preferExtendedActivation ->
+            materialState == OttaiMaterialState.READY_TO_ACTIVATE ->
                 R.string.ottai_connect_activate_30d
-            materialState == OttaiMaterialState.READY_TO_ACTIVATE -> R.string.ottai_connect_activate
             else -> R.string.ottai_connect_saved
         }
 
@@ -1280,8 +1277,6 @@ fun OttaiSetupWizard(
             connecting = connecting,
             canConnect = canConnect,
             connectLabel = stringResource(connectTitleRes),
-            preferExtendedActivation = preferExtendedActivation,
-            onPreferExtendedActivationChange = { preferExtendedActivation = it },
             message = status.ifBlank {
                 if (needsGlobalSignIn && !hasMaterials) context.getString(R.string.ottai_global_sign_in_again) else ""
             },

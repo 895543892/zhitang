@@ -61,7 +61,7 @@ fun ExpandableSettingsCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = cardShape(position),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column {
             AdaptiveTrailingRow(
@@ -69,7 +69,7 @@ fun ExpandableSettingsCard(
                     .fillMaxWidth()
                     .clickable { onExpandedChange(!expanded) }
                     .heightIn(min = 72.dp)
-                    .padding(horizontal = AppSpace.gutter, vertical = 16.dp),
+                    .padding(horizontal = AppSpace.gutter, vertical = AppSpace.gutter),
                 trailingContent = {
                     Icon(
                         imageVector = Symbols.ExpandMoreFilled,
@@ -137,7 +137,7 @@ fun DisclosingSwitchCard(
     Surface(
         modifier = Modifier.fillMaxWidth().settingsSearchAnchor(searchAnchor, cardShape(position)),
         shape = cardShape(position),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column {
             AdaptiveTrailingRow(
@@ -145,7 +145,7 @@ fun DisclosingSwitchCard(
                     .fillMaxWidth()
                     .clickable(enabled = enabled) { onCheckedChange(!checked) }
                     .heightIn(min = 72.dp)
-                    .padding(horizontal = AppSpace.gutter, vertical = 16.dp),
+                    .padding(horizontal = AppSpace.gutter, vertical = AppSpace.gutter),
                 trailingContent = {
                     StyledSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
                 }
@@ -205,8 +205,12 @@ fun SectionLabel(
         }
         Text(
             text = text,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+            style = MaterialTheme.typography.labelMedium,
+            color = if (isError) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
         )
     }
 }
@@ -307,12 +311,12 @@ fun SettingsItem(
             .fillMaxWidth()
             .settingsSearchAnchor(searchAnchor, shape),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh // restored color
+        color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         AdaptiveTrailingRow(
             modifier = Modifier
                 .heightIn(min = 72.dp) // M3 Two-line item standard
-                .padding(horizontal = AppSpace.gutter, vertical = 16.dp), // Coherent spacing
+                .padding(horizontal = AppSpace.gutter, vertical = AppSpace.gutter),
             trailingContent = {
                 if (trailingContent != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) { trailingContent() }
@@ -449,11 +453,11 @@ fun MasterSwitchCard(
     modifier: Modifier = Modifier,
     iconTint: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true,
-    bordered: Boolean = true,
+    @Suppress("UNUSED_PARAMETER") bordered: Boolean = false,
 ) {
     val containerColor by animateColorAsState(
         targetValue = if (checked) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.74f)
+            MaterialTheme.colorScheme.surfaceContainerHigh
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
         },
@@ -464,15 +468,7 @@ fun MasterSwitchCard(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = containerColor),
         shape = RoundedCornerShape(AppRadii.card),
-        border = if (bordered) {
-            BorderStroke(
-                AppSpace.stroke,
-                if (checked) MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
-                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-            )
-        } else {
-            null
-        },
+        border = null, // Design V2: surface steps only
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         AdaptiveTrailingRow(
@@ -532,14 +528,14 @@ fun SettingsControlsCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = if (animatePosition) animatedCardShape(position) else cardShape(position),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         // A slider's touch target leaves ~14dp under its track and a choice keeps 12dp
         // under its buttons, so the bottom padding and the gaps are 8dp, not 16.
         Column(
             modifier = Modifier
                 .animateContentSize()
-                .padding(start = AppSpace.gutter, end = AppSpace.gutter, top = 16.dp, bottom = AppSpace.tile),
+                .padding(start = AppSpace.gutter, end = AppSpace.gutter, top = AppSpace.gutter, bottom = AppSpace.tile),
             verticalArrangement = Arrangement.spacedBy(AppSpace.tile),
             content = content
         )
@@ -548,7 +544,7 @@ fun SettingsControlsCard(
 
 // A control inside a [SettingsControlsCard] sits in the card's 16dp padding; its search
 // mark grows into half of it, so it frames the control without touching the card edge.
-private val SearchAnchorInCardShape = RoundedCornerShape(12.dp)
+private val SearchAnchorInCardShape = RoundedCornerShape(AppRadii.control)
 private val SearchAnchorInCardOutset = 8.dp
 
 /**

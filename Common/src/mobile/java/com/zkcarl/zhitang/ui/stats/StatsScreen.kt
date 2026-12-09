@@ -947,7 +947,7 @@ private fun MetricsSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(AppRadii.control))
                     .clickable { showAll = !showAll }
                     .padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center,
@@ -1107,7 +1107,7 @@ private fun PdfVisualStylePicker(
             val palette = resolvePdfStylePreviewPalette(style)
             Surface(
                 onClick = { onStyleSelected(style) },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(AppRadii.card),
                 color = if (selected) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
@@ -1130,7 +1130,7 @@ private fun PdfVisualStylePicker(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(AppRadii.control))
                             .background(palette.paper)
                     ) {
                         Box(
@@ -1175,9 +1175,9 @@ private fun PdfVisualStylePicker(
     }
 }
 /**
- * Every Statistics card: paper 12 dp on all corners. One shape, so the cards read as a set.
+ * Every Statistics card: V2 card radius (16). One shape, so the cards read as a set.
  */
-internal val StatsCardShape = RoundedCornerShape(12.dp)
+internal val StatsCardShape = RoundedCornerShape(AppRadii.card)
 
 @Composable
 private fun HeaderBlock(
@@ -1234,7 +1234,7 @@ private fun LoadingCard() {
 @Composable
 private fun RangeLoadingCard() {
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(AppRadii.card),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
@@ -2626,7 +2626,7 @@ private fun PostMealReviewRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(AppRadii.chip))
+            .clip(RoundedCornerShape(AppRadii.control))
             .clickable(onClick = onOpen)
             .background(
                 if (selected) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
@@ -2657,7 +2657,7 @@ private fun PostMealReviewRow(
             }
         }
         Surface(
-            shape = RoundedCornerShape(AppRadii.chip),
+            shape = RoundedCornerShape(AppRadii.control),
             color = tag.color.copy(alpha = 0.10f),
             shadowElevation = 0.dp,
             tonalElevation = 0.dp,
@@ -2699,7 +2699,7 @@ private fun PostMealReviewSheetContent(
             style = MaterialTheme.typography.titleLarge,
         )
         Surface(
-            shape = RoundedCornerShape(AppRadii.chip),
+            shape = RoundedCornerShape(AppRadii.control),
             color = tag.color.copy(alpha = 0.10f),
             shadowElevation = 0.dp,
             tonalElevation = 0.dp,

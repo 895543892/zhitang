@@ -242,8 +242,8 @@ object OttaiConstants {
     /**
      * Lifetime candidates for an explicit activation write.
      *
-     * [preferExtended] true (setup “直接激活 30 天”): try 30d down to 15d, then cloud rated.
-     * false: write only the cloud-rated / default lifetime (official-style).
+     * [preferExtended] true (default / product path): try 30d down to 15d, then cloud rated.
+     * false: write only the cloud-rated / default lifetime (tests / legacy).
      */
     @JvmStatic
     @JvmOverloads

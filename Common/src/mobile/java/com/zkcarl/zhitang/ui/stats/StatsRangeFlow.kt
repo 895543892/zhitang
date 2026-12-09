@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.stats
 
+import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -263,7 +264,7 @@ internal fun GlycemicOverviewCard(
             },
         shape = StatsCardShape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
     ) {
         // A band with no time is left out: an empty row beside the bar's top segment read as
@@ -273,7 +274,7 @@ internal fun GlycemicOverviewCard(
         LaunchedEffect(visibleBands, selectedBand) {
             if (selectedBand != null && selectedBand !in visibleBands) onBandSelected(null)
         }
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpace.gutter, vertical = AppSpace.sm)) {
             // The comparison is for the whole window, so it only stands beside the whole.
             val inRangeDelta = if (window == null) summary.comparison?.inRangeDelta else null
             // One day: the time a typical day spends in each band. Over several days the

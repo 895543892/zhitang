@@ -2,6 +2,7 @@
 
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import android.text.format.Formatter
@@ -80,8 +81,8 @@ import com.zkcarl.zhitang.ui.viewmodel.PredictionAnalysisViewModel
 import kotlin.math.abs
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
-private val AnalysisCardShape = RoundedCornerShape(12.dp)
-private val TileShape = RoundedCornerShape(12.dp)
+private val AnalysisCardShape = RoundedCornerShape(AppRadii.control)
+private val TileShape = RoundedCornerShape(AppRadii.control)
 private val HORIZONS = listOf(15, 30, 60, 120)
 
 /**

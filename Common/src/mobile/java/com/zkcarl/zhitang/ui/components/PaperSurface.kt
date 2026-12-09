@@ -38,8 +38,8 @@ enum class PaperWeight {
 }
 
 /**
- * Paper module: near-white card, soft edge, quiet elevation.
- * Metric/Log drop the border so secondary tiles don't stack into a grid of boxes.
+ * Paper module: surface step only — no card stroke (Design V2).
+ * Hero/Trend use surface-1; Metric/Log stay flat on the same step.
  */
 @Composable
 fun PaperSurface(
@@ -50,14 +50,13 @@ fun PaperSurface(
     contentPadding: Dp = weight.defaultPadding(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val bordered = weight == PaperWeight.Hero || weight == PaperWeight.Trend
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
-        border = if (bordered) paperEdgeBorder() else null,
+        border = null,
         elevation = CardDefaults.cardElevation(defaultElevation = elevation),
     ) {
         Column(Modifier.padding(contentPadding), content = content)
@@ -66,10 +65,10 @@ fun PaperSurface(
 
 private fun PaperWeight.defaultShape(): Shape = RoundedCornerShape(
     when (this) {
-        PaperWeight.Hero -> AppRadii.hero
+        PaperWeight.Hero -> AppRadii.card
         PaperWeight.Trend -> AppRadii.card
-        PaperWeight.Metric -> AppRadii.tile
-        PaperWeight.Log -> AppRadii.tile
+        PaperWeight.Metric -> AppRadii.card
+        PaperWeight.Log -> AppRadii.card
     }
 )
 

@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui
 
+import com.zkcarl.zhitang.ui.theme.AppRadii
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -94,7 +95,7 @@ fun VoiceReadingsChartPill(
         else MaterialTheme.colorScheme.onSurfaceVariant,
         label = "voicePillContent"
     )
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(AppRadii.card)
     Row(
         modifier = modifier
             .height(VoiceReadingsPillHeight)
