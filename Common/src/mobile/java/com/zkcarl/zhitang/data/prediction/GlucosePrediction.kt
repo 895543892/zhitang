@@ -31,6 +31,8 @@ data class PredictiveSimulationSettings(
      * dose hints stay with the standard forecast.
      */
     val adaptive: Boolean = false,
+    /** When false, carb rise uses the single-phase linear absorption fallback. */
+    val biphasicMealAssist: Boolean = true,
 ) {
     fun modelParametersAt(timestamp: Long): PredictionModelParameters {
         return modelProfile?.parametersAt(timestamp, profileTimeZone)
@@ -78,7 +80,8 @@ fun buildGlucosePrediction(
                 PredictionModelProfile.CARB_ABSORPTION_MAX
             ),
             foodMacrosEnabled = settings.foodMacrosEnabled,
-            insulinPresetsById = insulinPresetsById
+            insulinPresetsById = insulinPresetsById,
+            biphasicMealAssist = settings.biphasicMealAssist,
         ).toDouble()
     }.toFloat()
 
@@ -104,7 +107,8 @@ private fun JournalEntry.projectedDisplayDelta(
     carbRatioGramsPerUnit: Float,
     carbAbsorptionGramsPerHour: Float,
     foodMacrosEnabled: Boolean,
-    insulinPresetsById: Map<Long, JournalInsulinPreset>
+    insulinPresetsById: Map<Long, JournalInsulinPreset>,
+    biphasicMealAssist: Boolean = true,
 ): Float {
     return when (type) {
         JournalEntryType.CARBS -> {
@@ -117,29 +121,31 @@ private fun JournalEntry.projectedDisplayDelta(
                 durationMinutes = durationMinutes,
                 note = note,
             )
-            // Macros feed the fat/protein tail when the journal records them; tags /
-            // duration still choose the absorption template without macros.
-            val plan = com.zkcarl.zhitang.data.meal.BiphasicAbsorption.plan(
-                carbsGrams = grams,
-                proteinGrams = if (foodMacrosEnabled) proteinGrams else null,
-                fatGrams = if (foodMacrosEnabled) fatGrams else null,
-                kind = kind,
-            )
-            // Prefer biphasic absorbed-grams delta (IC × ISF): accounts for meal shape,
-            // logged macros, and absorption length in one path.
-            val elapsedAt = ((atMillis - timestamp) / 60_000f).coerceAtLeast(0f)
-            val elapsedBase = ((baselineMillis - timestamp) / 60_000f).coerceAtLeast(0f)
-            val absorbedDelta = com.zkcarl.zhitang.data.meal.BiphasicAbsorption.absorbedGrams(plan, elapsedAt) -
-                com.zkcarl.zhitang.data.meal.BiphasicAbsorption.absorbedGrams(plan, elapsedBase)
-            if (absorbedDelta != 0f) {
-                return (absorbedDelta / ratio) * sensitivityDisplay
-            }
-            // Fallback when the plan has not started absorbing yet relative to baseline.
             val absorptionMinutes = durationMinutes
                 ?.coerceIn(15, 480)
                 ?.toFloat()
                 ?: kind.fastPhaseMinutes.toFloat().coerceIn(30f, 360f)
                     .coerceAtLeast(grams / carbAbsorptionGramsPerHour * 60f)
+            if (biphasicMealAssist) {
+                // Macros feed the fat/protein tail when the journal records them; tags /
+                // duration still choose the absorption template without macros.
+                val plan = com.zkcarl.zhitang.data.meal.BiphasicAbsorption.plan(
+                    carbsGrams = grams,
+                    proteinGrams = if (foodMacrosEnabled) proteinGrams else null,
+                    fatGrams = if (foodMacrosEnabled) fatGrams else null,
+                    kind = kind,
+                )
+                // Prefer biphasic absorbed-grams delta (IC × ISF): accounts for meal shape,
+                // logged macros, and absorption length in one path.
+                val elapsedAt = ((atMillis - timestamp) / 60_000f).coerceAtLeast(0f)
+                val elapsedBase = ((baselineMillis - timestamp) / 60_000f).coerceAtLeast(0f)
+                val absorbedDelta = com.zkcarl.zhitang.data.meal.BiphasicAbsorption.absorbedGrams(plan, elapsedAt) -
+                    com.zkcarl.zhitang.data.meal.BiphasicAbsorption.absorbedGrams(plan, elapsedBase)
+                if (absorbedDelta != 0f) {
+                    return (absorbedDelta / ratio) * sensitivityDisplay
+                }
+            }
+            // Single-phase estimate (lab switch off, or biphasic plan not yet absorbing).
             val totalRise = (grams / ratio) * sensitivityDisplay
             totalRise * (
                 mealProgress(timestamp, absorptionMinutes, atMillis) -

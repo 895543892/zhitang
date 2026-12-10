@@ -62,6 +62,7 @@ object OttaiConstants {
     const val EP_API_TOKEN = "$PREFIX/user/apiToken"
     const val EP_SMS_CODE = "$PREFIX/user/smsCode"
     const val EP_SMS_LOGIN = "$PREFIX/user/smsLogin"
+    const val EP_MAIL_LOGIN = "$PREFIX/user/mail/login"
     const val EP_ACCOUNT_LOGIN = "$PREFIX/user/accountLogin"   // global app: account/email + password (probe-confirmed endpoint)
     // Ottai Global 1.51.x signs in here (email or username in encryptInfo). The legacy
     // accountLogin answers 500 NET_SECURITY_SYSTEM_ERROR on seas.ottai.com since ~2026-11-13.
@@ -239,22 +240,11 @@ object OttaiConstants {
     fun sanitizeActiveExpireMs(value: Long): Long =
         value.takeIf { it in MIN_ACTIVE_EXPIRE_MS..MAX_ACTIVE_EXPIRE_MS } ?: 0L
 
-    /**
-     * Lifetime candidates for an explicit activation write.
-     *
-     * [preferExtended] true (default / product path): try 30d down to 15d, then cloud rated.
-     * false: write only the cloud-rated / default lifetime (tests / legacy).
-     */
     @JvmStatic
-    @JvmOverloads
-    fun activationMaxActiveCandidatesMs(
-        cloudActiveExpireMs: Long,
-        preferExtended: Boolean = true,
-    ): List<Long> {
+    fun activationMaxActiveCandidatesMs(cloudActiveExpireMs: Long): List<Long> {
         val cloudMs = sanitizeActiveExpireMs(cloudActiveExpireMs)
             .takeIf { it > 0L }
             ?: DEFAULT_ACTIVE_EXPIRE_MS
-        if (!preferExtended) return listOf(cloudMs)
         val candidates = mutableListOf<Long>()
         if (cloudMs > EXTENDED_LIFETIME_MS) candidates += cloudMs
         (EXTENDED_LIFETIME_DAYS downTo 15).forEach { days ->
@@ -269,6 +259,13 @@ object OttaiConstants {
         sanitizeActiveExpireMs(acceptedMaxActiveMs).takeIf { it > 0L }
             ?: sanitizeActiveExpireMs(cloudActiveExpireMs).takeIf { it > 0L }
             ?: DEFAULT_ACTIVE_EXPIRE_MS
+
+    @JvmStatic
+    fun shouldAttemptEndedSensorRecovery(commandStatus: Int, activeTimeMs: Long, nowMs: Long): Boolean =
+        commandStatus == 4 &&
+            activeTimeMs > 0L &&
+            nowMs >= activeTimeMs &&
+            nowMs < activeTimeMs + EXTENDED_LIFETIME_MS
 
     /** Sensor command state is authoritative; cloud/provisional timestamps are not. */
     fun commandNeedsActivation(commandStatus: Int): Boolean = commandStatus in 0..2

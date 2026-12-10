@@ -93,6 +93,12 @@ data class SensorInfo(
     val batteryMillivolts: Int = 0,  // Sensor battery voltage in mV (0 = not yet received)
     val batteryPercent: Int = -1,  // Sensor battery percentage (-1 = not yet received)
     val isSensorExpired: Boolean = false,  // AiDex: sensor has reported itself as expired
+    /** True while a managed driver is filling older history / rehydrating. */
+    val catchingUp: Boolean = false,
+    val historyGapCapability: com.zkcarl.zhitang.data.sensor.HistoryGapCapability =
+        com.zkcarl.zhitang.data.sensor.HistoryGapCapability.BACKFILL_SUPPORTED,
+    val historyBackfillLimited: Boolean = false,
+    val algorithmRehydrating: Boolean = false,
     // Edit 58a/58b/58c: Parsed sensor metadata from vendor protocol
     val sensorRemainingHours: Int = -1,  // AiDex: hours remaining (-1 = unknown)
     val sensorAgeHours: Int = -1,  // AiDex: sensor age in hours (-1 = unknown)
@@ -489,6 +495,10 @@ class SensorViewModel : ViewModel() {
             batteryMillivolts = snapshot.batteryMillivolts,
             batteryPercent = snapshot.batteryPercent,
             isSensorExpired = snapshot.isSensorExpired,
+            catchingUp = snapshot.catchingUp,
+            historyGapCapability = snapshot.historyGapCapability,
+            historyBackfillLimited = snapshot.historyBackfillLimited,
+            algorithmRehydrating = snapshot.algorithmRehydrating,
             sensorRemainingHours = snapshot.sensorRemainingHours,
             sensorAgeHours = snapshot.sensorAgeHours,
             vendorFirmware = snapshot.vendorFirmware,

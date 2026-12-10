@@ -38,6 +38,17 @@ object WearToggleSync {
     /** Boolean display preferences the watch is allowed to flip. */
     const val SCOPE_PREF = "p"
 
+    /**
+     * Alert threshold coarse adjust from the watch (mg/dL). Lines look like `t:0=70.0`.
+     * Only LOW / HIGH are accepted; finer editing stays on the phone.
+     */
+    const val SCOPE_ALERT_THRESHOLD = "t"
+
+    private val WEAR_ADJUSTABLE_ALERTS = setOf(
+        AlertType.LOW.id.toString(),
+        AlertType.HIGH.id.toString(),
+    )
+
     private const val PREFS_FILE = com.zkcarl.zhitang.settings.SettingsRegistry.FILE
 
     /** id -> (preference key, the default the phone reads it with). */
@@ -47,6 +58,8 @@ object WearToggleSync {
     )
 
     data class Toggle(val scope: String, val id: String, val enabled: Boolean)
+
+    data class Threshold(val id: String, val mgdl: Float)
 
     /** The switches this device currently holds. */
     @JvmStatic
@@ -82,11 +95,26 @@ object WearToggleSync {
     }
 
     @JvmStatic
-    fun encode(toggles: List<Toggle>): ByteArray = buildString {
+    fun currentThresholds(): List<Threshold> {
+        if (Applic.isWearable) return emptyList()
+        return WEAR_ADJUSTABLE_ALERTS.mapNotNull { id ->
+            val type = AlertType.settingsEntries.firstOrNull { it.id.toString() == id } ?: return@mapNotNull null
+            val threshold = runCatching { AlertRepository.loadConfig(type).threshold }.getOrNull()
+                ?.takeIf { it.isFinite() && it > 0f } ?: return@mapNotNull null
+            Threshold(id, threshold)
+        }
+    }
+
+    @JvmStatic
+    fun encode(toggles: List<Toggle>, thresholds: List<Threshold> = emptyList()): ByteArray = buildString {
         // The protocol version, first. An old receiver skips a line with no '=', so the toggles
         // still arrive; a newer receiver checks it before applying (plan §6 Q2).
         append(WearProtocol.versionLine()).append('\n')
         toggles.forEach { append(it.scope).append(':').append(it.id).append('=').append(it.enabled).append('\n') }
+        thresholds.forEach {
+            append(SCOPE_ALERT_THRESHOLD).append(':').append(it.id).append('=')
+                .append(it.mgdl).append('\n')
+        }
     }.toByteArray(Charsets.UTF_8)
 
     @JvmStatic
@@ -105,10 +133,12 @@ object WearToggleSync {
                 val scopeSplit = line.indexOf(':')
                 val valueSplit = line.indexOf('=')
                 if (scopeSplit <= 0 || valueSplit <= scopeSplit + 1) return@mapNotNull null
+                val scope = line.substring(0, scopeSplit)
+                if (scope == SCOPE_ALERT_THRESHOLD) return@mapNotNull null
                 val enabled = line.substring(valueSplit + 1).toBooleanStrictOrNull()
                     ?: return@mapNotNull null
                 Toggle(
-                    scope = line.substring(0, scopeSplit),
+                    scope = scope,
                     id = line.substring(scopeSplit + 1, valueSplit),
                     enabled = enabled,
                 )
@@ -117,6 +147,52 @@ object WearToggleSync {
             Log.stack(LOG_ID, "decode", it)
             emptyList()
         }
+    }
+
+    @JvmStatic
+    fun decodeThresholds(data: ByteArray?): List<Threshold> {
+        if (data == null || data.isEmpty()) return emptyList()
+        val text = runCatching { data.toString(Charsets.UTF_8) }.getOrElse {
+            Log.stack(LOG_ID, "decodeThresholds", it)
+            return emptyList()
+        }
+        if (!WearProtocol.accepts(WearProtocol.declaredVersion(text))) return emptyList()
+        return runCatching {
+            text.lineSequence().mapNotNull { line ->
+                val scopeSplit = line.indexOf(':')
+                val valueSplit = line.indexOf('=')
+                if (scopeSplit <= 0 || valueSplit <= scopeSplit + 1) return@mapNotNull null
+                if (line.substring(0, scopeSplit) != SCOPE_ALERT_THRESHOLD) return@mapNotNull null
+                val id = line.substring(scopeSplit + 1, valueSplit)
+                if (id !in WEAR_ADJUSTABLE_ALERTS) return@mapNotNull null
+                val mgdl = line.substring(valueSplit + 1).toFloatOrNull()?.takeIf { it.isFinite() && it > 0f }
+                    ?: return@mapNotNull null
+                Threshold(id, mgdl)
+            }.toList()
+        }.getOrElse {
+            Log.stack(LOG_ID, "decodeThresholds", it)
+            emptyList()
+        }
+    }
+
+    @JvmStatic
+    fun applyThresholds(thresholds: List<Threshold>): Int {
+        var applied = 0
+        thresholds.forEach { threshold ->
+            if (threshold.id !in WEAR_ADJUSTABLE_ALERTS) return@forEach
+            val type = AlertType.settingsEntries.firstOrNull { it.id.toString() == threshold.id }
+                ?: return@forEach
+            runCatching {
+                val config = AlertRepository.loadConfig(type)
+                val next = threshold.mgdl
+                if (config.threshold == null || kotlin.math.abs(config.threshold - next) > 0.05f) {
+                    AlertRepository.saveConfig(config.copy(threshold = next))
+                }
+            }.onFailure { Log.stack(LOG_ID, "apply threshold ${threshold.id}", it) }
+            applied++
+        }
+        if (applied > 0) UiRefreshBus.requestStatusRefresh()
+        return applied
     }
 
     /**
@@ -186,6 +262,7 @@ object WearToggleSync {
     // ------------------------------------------------------------- watch side
 
     @Volatile private var received: List<Toggle> = emptyList()
+    @Volatile private var receivedThresholds: List<Threshold> = emptyList()
 
     /** The last state the phone sent, for the watch's screens to render. */
     @JvmStatic
@@ -195,15 +272,22 @@ object WearToggleSync {
     fun knownEnabled(scope: String, id: String): Boolean? =
         received.firstOrNull { it.scope == scope && it.id == id }?.enabled
 
+    @JvmStatic
+    fun knownThresholdMgdl(id: String): Float? =
+        receivedThresholds.firstOrNull { it.id == id }?.mgdl
+
     /** Watch: remembers what the phone reported, and applies what is local. */
     @JvmStatic
     fun onState(data: ByteArray?) {
         val toggles = decode(data)
-        if (toggles.isEmpty()) return
-        received = toggles
+        val thresholds = decodeThresholds(data)
+        if (toggles.isEmpty() && thresholds.isEmpty()) return
+        if (toggles.isNotEmpty()) received = toggles
+        if (thresholds.isNotEmpty()) receivedThresholds = thresholds
         // Alerts fire on the watch too, and the display preferences are read
         // there, so both have to be written locally from the reply.
         apply(toggles.filter { it.scope == SCOPE_ALERT || it.scope == SCOPE_ALERT_DND || it.scope == SCOPE_PREF })
+        applyThresholds(thresholds)
         UiRefreshBus.requestStatusRefresh()
     }
 
@@ -217,6 +301,16 @@ object WearToggleSync {
             MessageSender.getMessageSender()
                 ?.sendToggleCommand(encode(listOf(Toggle(scope, id, enabled))))
         }.onFailure { Log.stack(LOG_ID, "request", it) }
+    }
+
+    /** Watch: asks the phone to set LOW/HIGH threshold (mg/dL). */
+    @JvmStatic
+    fun requestThreshold(id: String, mgdl: Float) {
+        if (id !in WEAR_ADJUSTABLE_ALERTS || !mgdl.isFinite() || mgdl <= 0f) return
+        runCatching {
+            MessageSender.getMessageSender()
+                ?.sendToggleCommand(encode(emptyList(), listOf(Threshold(id, mgdl))))
+        }.onFailure { Log.stack(LOG_ID, "requestThreshold", it) }
     }
 
     /** Watch: asks for the current state of everything. */
@@ -240,21 +334,25 @@ object WearToggleSync {
     fun onCommand(data: ByteArray?, sourceNodeId: String?) {
         if (Applic.isWearable) return
         val toggles = decode(data)
-        if (toggles.isEmpty()) {
+        val thresholds = decodeThresholds(data)
+        if (toggles.isEmpty() && thresholds.isEmpty()) {
             Log.w(LOG_ID, "ignoring unusable toggle command")
             return
         }
-        apply(toggles)
+        if (toggles.isNotEmpty()) apply(toggles)
+        if (thresholds.isNotEmpty()) applyThresholds(thresholds)
         // Report the state actually held, not the state asked for.
         pushTo(sourceNodeId)
     }
+
+    private fun encodeFullState(): ByteArray = encode(currentState(), currentThresholds())
 
     @JvmStatic
     fun pushTo(nodeName: String?) {
         if (Applic.isWearable) return
         val target = nodeName ?: return
         runCatching {
-            val payload = encode(currentState())
+            val payload = encodeFullState()
             val sender = MessageSender.getMessageSender()
             if (sender == null || !MessageSender.outgoingAllowed()) {
                 lastSentHashByNode.remove(target)
@@ -273,7 +371,7 @@ object WearToggleSync {
     fun push() {
         if (Applic.isWearable) return
         runCatching {
-            val payload = encode(currentState())
+            val payload = encodeFullState()
             MessageSender.getMessageSender()?.sendToggleState(payload)
             // Which watches it reached is unknown here; let each one's next
             // ride-along confirm it rather than assume it arrived.
@@ -287,7 +385,7 @@ object WearToggleSync {
         if (Applic.isWearable) return
         val target = nodeName ?: return
         runCatching {
-            val payload = encode(currentState())
+            val payload = encodeFullState()
             val hash = payload.contentHashCode()
             if (lastSentHashByNode[target] == hash) return
             // Nothing went out without a sender, so nothing is remembered as sent.

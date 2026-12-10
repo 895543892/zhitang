@@ -95,7 +95,7 @@ internal fun rememberSensorReach(serial: String, lastReadingMs: Long): SensorRea
         if (snapshot == null ||
             !SensorReachPolicy.holdsOwnLink(snapshot.uiFamily, snapshot.readsOverBluetooth) ||
             !snapshot.isUiEnabled ||
-            (snapshot.isSensorExpired && !com.zkcarl.zhitang.SensorExpirySettings.ignoreSensorExpiry(context)) ||
+            snapshot.isSensorExpired ||
             SensorOwnershipRuntime.handoffUiState(serial) != SensorHandoffUiState.NONE ||
             !bluetoothOn(context)
         ) {

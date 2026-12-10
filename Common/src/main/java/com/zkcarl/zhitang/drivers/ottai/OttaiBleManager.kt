@@ -229,12 +229,6 @@ class OttaiBleManager(
          */
         @Volatile @JvmStatic var activateRequestedFor: String? = null
 
-        /**
-         * Activation always negotiates 30-day-first (then steps down if refused).
-         * Kept for call-site compatibility; [beginActivationNegotiation] forces true.
-         */
-        @Volatile @JvmStatic var activatePreferExtendedLifetime: Boolean = true
-
         private const val MAX_HISTORY_REQUEST_RECORDS = 0xFFFF
         private const val HISTORY_REQUEST_CHUNK_RECORDS = 270
         private const val HISTORY_CHUNK_DELAY_MS = 750L
@@ -553,26 +547,6 @@ class OttaiBleManager(
             return MissingRange(previousDataNo + 1, liveDataNo)
         }
 
-        /**
-         * Leading holes inside the post-activation suppress window never store: the live path
-         * refuses them as warmup, so a Room diff that only "misses" dataNo 0..9 must not trigger
-         * a history request that comes back as recent-rejected forever.
-         */
-        internal fun isWarmupOnlyHistoryGap(gap: MissingRange): Boolean {
-            val warmupRecords = (OttaiConstants.WARMUP_SUPPRESS_MS / RECORD_INTERVAL_MS).toInt()
-            return gap.endExclusive <= warmupRecords
-        }
-
-        /**
-         * Stream start under the phone/sensor clock-sync assumption: dataNo advances one per
-         * [RECORD_INTERVAL_MS], so dating the newest known sample at [newestSampleMs] yields the
-         * activation instant used to time every earlier history record.
-         */
-        internal fun phoneSyncedStreamStartMs(newestDataNo: Int, newestSampleMs: Long): Long {
-            if (newestDataNo < 0 || newestSampleMs <= 0L) return 0L
-            return newestSampleMs - newestDataNo.toLong() * RECORD_INTERVAL_MS
-        }
-
         internal fun missingRanges(
             present: BooleanArray,
             coalesceGap: Int = HISTORY_GAP_COALESCE_RECORDS,
@@ -642,6 +616,20 @@ class OttaiBleManager(
                 deferred = runs[RECORD_DEFERRED.toInt()],
                 missing = runs[RECORD_MISSING.toInt()],
             )
+        }
+
+        /** [dataNos] as the fewest windows that cover exactly them. */
+        internal fun contiguousRanges(dataNos: List<Int>): List<MissingRange> {
+            val ranges = ArrayList<MissingRange>()
+            for (dataNo in dataNos.toSortedSet()) {
+                val last = ranges.lastOrNull()
+                if (last != null && last.endExclusive == dataNo) {
+                    ranges[ranges.lastIndex] = MissingRange(last.start, dataNo + 1)
+                } else {
+                    ranges += MissingRange(dataNo, dataNo + 1)
+                }
+            }
+            return ranges
         }
 
         /**
@@ -955,10 +943,7 @@ class OttaiBleManager(
     private enum class AuthStep { NONE, READ_DEVICE_TIME, READ_DEVICE_PARAM, READ_DEVICE_SIGN, WRITE_APP_PARAM, WRITE_APP_SIGN, DONE }
     private enum class ActStep { NONE, RTC, MAX_ACTIVE, DESTRUCTION, COMMAND, DONE }
     private data class EmittedReading(
-        /** Authoritative sample time for Room / native / charts. */
         val sampleMs: Long,
-        /** Wall clock used for the home/notify "current" surface (normally [sampleMs]). */
-        val displayTimeMs: Long,
         val mgdl: Float,
         val displayValue: Float,
         val publishCurrent: Boolean,
@@ -1188,12 +1173,12 @@ class OttaiBleManager(
     @Volatile private var historyChainStart = -1
     // Guards the whole history chunk chain: the window in flight (historyWindow) and the
     // pending range above. Every chain transition takes it, start to finish. Both threads drive
-    // the chain: the BLE binder thread marks records and completes or abandons windows
-    // (onCharacteristicChanged calls handleGlucosePayload with no handler hop) and starts new
-    // chains from the live path (requestRoomBackfillAfterLive -> requestHistoryRange), while
-    // the handler runs the chunk chain, the watchdog and the hole retry. Checking a field and
-    // acting on it in separate steps let one thread act on a window the other had already
-    // closed or replaced. Taken before historyHolesLock, never while holding it. Only
+    // the chain: the BLE binder thread starts new chains from the live path
+    // (requestRoomBackfillAfterLive -> requestHistoryRange; onCharacteristicChanged calls
+    // handleGlucosePayload with no handler hop), while the handler marks records, completes or
+    // abandons windows (finishHistoryFrame) and runs the chunk chain, the watchdog and the hole
+    // retry. Checking a field and acting on it in separate steps let one thread act on a window
+    // the other had already closed or replaced. Taken before historyHolesLock, never while holding it. Only
     // non-blocking work happens under it: GATT writes are queued, prefs are applied async, and
     // the Room diff that decides what to request runs before the lock is taken.
     private val historyChainLock = Any()
@@ -1299,8 +1284,6 @@ class OttaiBleManager(
     @Volatile private var pendingServiceDiscoveryGatt: BluetoothGatt? = null
 
     @Volatile private var lastGlucoseAtMs = 0L
-    /** Last successful live decode wall time. */
-    @Volatile private var lastGlucoseReceivedAtMs = 0L
     @Volatile private var lastGlucoseMmol = Float.NaN
     @Volatile private var lastGlucoseMgdl = 0f
     @Volatile private var lastRawCurrent = Float.NaN
@@ -1370,8 +1353,7 @@ class OttaiBleManager(
     override var viewMode: Int = 0
 
     private val livePollRunnable = Runnable {
-        if (stop || phase != Phase.STREAMING || sessionKeyHex.isBlank()) return@Runnable
-        if (commandStatus >= 4) return@Runnable
+        if (stop || phase != Phase.STREAMING || sessionKeyHex.isBlank() || commandStatus >= 4) return@Runnable
         val gatt = mBluetoothGatt ?: return@Runnable
         // Stand down while notifications are arriving on schedule. The poll timer is restarted by
         // every accepted live sample, so it comes due at the same instant as the next notify and
@@ -1388,8 +1370,7 @@ class OttaiBleManager(
     }
 
     private val postHistoryLiveRunnable = Runnable {
-        if (stop || phase != Phase.STREAMING || sessionKeyHex.isBlank()) return@Runnable
-        if (commandStatus >= 4) return@Runnable
+        if (stop || phase != Phase.STREAMING || sessionKeyHex.isBlank() || commandStatus >= 4) return@Runnable
         val gatt = mBluetoothGatt ?: return@Runnable
         readLiveGlucose(gatt, "post-history")
         scheduleLivePoll()
@@ -1436,11 +1417,27 @@ class OttaiBleManager(
         requestPendingHistoryChunk()
     }
 
+    private val endedHistoryBackfillRunnable = Runnable { runEndedHistoryBackfill() }
+
     private val initialHistoryRunnable = Runnable { runInitialHistoryBackfill() }
 
     private val historyWatchdogRunnable = Runnable { checkHistoryWatchdog() }
 
     private val holeRetryRunnable = Runnable { retryNextHistoryHole() }
+
+    private fun runEndedHistoryBackfill() {
+        if (stop || commandStatus < 4 || phase != Phase.STREAMING || sessionKeyHex.isBlank()) {
+            return
+        }
+        if (actStep != ActStep.NONE && actStep != ActStep.DONE) {
+            handler.postDelayed(endedHistoryBackfillRunnable, 1_000L)
+            return
+        }
+        val endExclusive = lastDataNo + 1
+        if (endExclusive <= 0) return
+        val issued = requestRoomBackfillAfterLive(endExclusive, -1).issued
+        Log.i(TAG, "ended history backfill endExclusive=$endExclusive issued=$issued")
+    }
 
     private val connectionWatchdogRunnable = Runnable {
         checkConnectionWatchdog()
@@ -1630,6 +1627,7 @@ class OttaiBleManager(
         handler.removeCallbacks(postHistoryLiveRunnable)
         handler.removeCallbacks(rssiPollRunnable)
         handler.removeCallbacks(pendingHistoryChunkRunnable)
+        handler.removeCallbacks(endedHistoryBackfillRunnable)
         handler.removeCallbacks(initialHistoryRunnable)
         handler.removeCallbacks(connectionWatchdogRunnable)
         handler.removeCallbacks(pendingActivationNfcPromptRunnable)
@@ -2152,6 +2150,7 @@ class OttaiBleManager(
                 handler.removeCallbacks(postHistoryLiveRunnable)
                 handler.removeCallbacks(rssiPollRunnable)
                 handler.removeCallbacks(pendingHistoryChunkRunnable)
+                handler.removeCallbacks(endedHistoryBackfillRunnable)
                 handler.removeCallbacks(initialHistoryRunnable)
                 handler.removeCallbacks(connectionWatchdogRunnable)
                 handler.removeCallbacks(serviceDiscoveryRunnable)
@@ -2650,6 +2649,7 @@ class OttaiBleManager(
             repairPoisonedProvisionalActiveTime()
             handler.removeCallbacks(livePollRunnable)
             handler.removeCallbacks(postHistoryLiveRunnable)
+            handler.removeCallbacks(endedHistoryBackfillRunnable)
             val explicitRequest = activateRequestedFor?.let { matchesManagedSensorId(it) } == true
             val activationBusy = pendingActivation || (actStep != ActStep.NONE && actStep != ActStep.DONE)
             val resumeNegotiation = activationNegotiationActive && activationRetryPending
@@ -2687,6 +2687,13 @@ class OttaiBleManager(
             return
         }
         if (status == 3) {
+            val confirmedBind = SerialNumber?.let { id ->
+                Applic.app?.let { ctx -> OttaiRegistry.pendingSyaiBind(ctx, id) }
+            }
+            if (confirmedBind != null) handler.post {
+                confirmedSyaiBind = confirmedBind
+                finishPendingSyaiBind()
+            }
             commitStagedActivationLifetime(status)
             if (activateRequestedFor?.let { matchesManagedSensorId(it) } == true) {
                 activateRequestedFor = null
@@ -2696,9 +2703,13 @@ class OttaiBleManager(
                 OttaiNfc.disarmActivationRetry(sensorId)
                 Applic.app?.let { OttaiNfcWakeReminder.cancel(it, sensorId) }
             }
+            handler.removeCallbacks(endedHistoryBackfillRunnable)
             handler.removeCallbacks(activationConfirmRunnable)
             needsActivationAttempted = false
             resetActivationNegotiation()
+            if (previous >= 4) {
+                Log.i(TAG, "ended-sensor recovery accepted; normal streaming restored")
+            }
             if (previous != 3) startStreamingAfterCommandStatus(gatt)
             UiRefreshBus.requestStatusRefresh()
             return
@@ -2715,7 +2726,15 @@ class OttaiBleManager(
             OttaiNfc.disarmActivationRetry(sensorId)
             Applic.app?.let { OttaiNfcWakeReminder.cancel(it, sensorId) }
         }
-        Log.w(TAG, "sensor ended cmd=$status")
+        Log.w(TAG, "sensor ended cmd=$status; no lifetime write will be attempted automatically")
+        // The ended-history path needs the final dataNo from the live buffer before it can
+        // request the missing range. Reading this characteristic is safe after expiry;
+        // handleEndedLiveBuffer indexes it without publishing a new glucose value.
+        handler.postDelayed({
+            if (commandStatus >= 4) {
+                runCatching { readLiveGlucose(gatt, "ended-history-index") }
+            }
+        }, 500L)
         UiRefreshBus.requestStatusRefresh()
     }
 
@@ -3375,11 +3394,48 @@ class OttaiBleManager(
      * chunk. Record the miss first: a detected-gap window stays on the hole ledger until its data
      * arrives or the attempt cap retires it (truly-empty overshoot ranges).
      */
-    private fun abandonHistoryWindow() = synchronized(historyChainLock) {
-        val window = historyWindow ?: return
-        cancelHistoryWatchdog()
-        settleHistoryWindow(window)
-        advanceHistoryChunkChain()
+    private fun abandonHistoryWindow(window: HistoryWindowProgress?) {
+        window ?: return
+        // After the frames that arrived before this one; see finishHistoryFrame.
+        handler.post {
+            synchronized(historyChainLock) {
+                if (historyWindow !== window) return@post
+                cancelHistoryWatchdog()
+                settleHistoryWindow(window)
+                advanceHistoryChunkChain()
+            }
+        }
+    }
+
+    /**
+     * Stores the records of one history frame, then does the window's books with them. On the
+     * handler, in arrival order: handing records to the store writes a file, which the BLE
+     * callback must not wait for.
+     */
+    private fun finishHistoryFrame(readings: List<EmittedReading>, frame: HistoryFrameStates, receivedAtMs: Long) {
+        if (stop) return
+        if (readings.isEmpty()) {
+            continueHistoryAfterPayload(frame)
+            return
+        }
+        var settled = frame
+        if (!storeDecodedReadings(readings, live = false)) {
+            // Not safely taken by the store: the window must not close over these as delivered.
+            val refused = readings.mapTo(HashSet()) { it.dataNo }
+            settled = HistoryFrameStates(frame.window, frame.arrived, frame.settled.filterNot { it in refused })
+        }
+        readings.lastOrNull { it.publishCurrent }?.let(::publishCurrentReading)
+        if (!continueHistoryAfterPayload(settled)) {
+            // History can arrive in a long burst and still end several minutes behind
+            // wall time. Ask live immediately afterwards on a one-shot that cgm-info
+            // cadence updates cannot cancel — unless live is already current, which the
+            // room-backfill caller makes the common case.
+            if (shouldReadLiveAfterHistory(receivedAtMs, lastLiveFrameAtMs)) {
+                handler.removeCallbacks(postHistoryLiveRunnable)
+                handler.postDelayed(postHistoryLiveRunnable, 1_000L)
+            }
+        }
+        UiRefreshBus.requestStatusRefresh()
     }
 
     private fun handleGlucosePayload(cipher: ByteArray, live: Boolean, source: String) {
@@ -3389,6 +3445,9 @@ class OttaiBleManager(
             handleEndedLiveBuffer(cipher, source)
             return
         }
+        // The request this frame answers. Its books are done later, on the handler, and the live
+        // path may have replaced the request by then.
+        val requestedWindow = if (live) null else historyWindow
         val activeMs = effectiveActiveTimeMs()
         val receivedAtMs = System.currentTimeMillis()
         val kind = if (live) "live" else "history"
@@ -3407,7 +3466,7 @@ class OttaiBleManager(
             if (live) {
                 handler.postDelayed({ requestRecentHistory("empty-live") }, 1_800L)
             } else {
-                abandonHistoryWindow()
+                abandonHistoryWindow(requestedWindow)
             }
             return
         }
@@ -3433,7 +3492,7 @@ class OttaiBleManager(
                 SerialNumber?.let { id -> Applic.app?.let { OttaiRegistry.saveRecordSize(it, id, widthBeforeFrame) } }
                 Log.w(TAG, "record size restored=$widthBeforeFrame after a discarded frame")
             }
-            abandonHistoryWindow()
+            abandonHistoryWindow(requestedWindow)
             return
         }
         val previousDataNo = lastDataNo
@@ -3479,45 +3538,36 @@ class OttaiBleManager(
             if (emitted != null || refused) settledDataNos?.add(r.record.dataNo)
         }
         // Every plausible record that is not settled arrived and is deferred; see RECORD_DEFERRED.
-        val historyStates = settledDataNos?.let { HistoryFrameStates(plausible.map { r -> r.record.dataNo }, it) }
+        val historyStates = settledDataNos?.let {
+            HistoryFrameStates(requestedWindow, plausible.map { r -> r.record.dataNo }, it)
+        }
+        if (historyStates != null) {
+            handler.post { finishHistoryFrame(emittedReadings, historyStates, receivedAtMs) }
+            return
+        }
         if (emittedReadings.isNotEmpty()) {
-            storeDecodedReadings(emittedReadings, live)
+            storeDecodedReadings(emittedReadings, live = true)
             emittedReadings.lastOrNull { it.publishCurrent }?.let(::publishCurrentReading)
-            if (live) {
-                resumeDeferredHoleRetry()
-                scheduleLivePoll()
-                val liveDataNo = lastDataNo
-                val previousForHistory = previousDataNoForHistory(previousDataNo, liveDataNo)
-                if (previousForHistory != previousDataNo) {
-                    Log.w(TAG, "ignore ahead previous dataNo for history previous=$previousDataNo live=$liveDataNo")
-                }
-                // A live sample arrived — the live path owns the backfill now; drop the
-                // independent backstop so the two don't both issue (which would wipe and restart
-                // the in-flight chunk chain via clearPendingHistoryRange).
-                handler.removeCallbacks(initialHistoryRunnable)
-                ledgerLiveGap(previousForHistory, liveDataNo)
-                val backfill = requestRoomBackfillAfterLive(liveDataNo, previousForHistory)
-                if (!backfill.issued && !backfill.diffOwnsRecovery && !roomBackfillChecked) {
-                    val missingBeforeLive = liveDataNo - previousForHistory - 1
-                    if (previousForHistory < 0 || missingBeforeLive > 0) {
-                        handler.postDelayed({ requestHistoryAfterLive(previousForHistory, liveDataNo) }, 1_500L)
-                    }
-                }
-            } else {
-                if (!continueHistoryAfterPayload(historyStates!!)) {
-                    // History can arrive in a long burst and still end several minutes behind
-                    // wall time. Ask live immediately afterwards on a one-shot that cgm-info
-                    // cadence updates cannot cancel — unless live is already current, which the
-                    // room-backfill caller makes the common case.
-                    if (shouldReadLiveAfterHistory(receivedAtMs, lastLiveFrameAtMs)) {
-                        handler.removeCallbacks(postHistoryLiveRunnable)
-                        handler.postDelayed(postHistoryLiveRunnable, 1_000L)
-                    }
+            resumeDeferredHoleRetry()
+            scheduleLivePoll()
+            val liveDataNo = lastDataNo
+            val previousForHistory = previousDataNoForHistory(previousDataNo, liveDataNo)
+            if (previousForHistory != previousDataNo) {
+                Log.w(TAG, "ignore ahead previous dataNo for history previous=$previousDataNo live=$liveDataNo")
+            }
+            // A live sample arrived — the live path owns the backfill now; drop the
+            // independent backstop so the two don't both issue (which would wipe and restart
+            // the in-flight chunk chain via clearPendingHistoryRange).
+            handler.removeCallbacks(initialHistoryRunnable)
+            ledgerLiveGap(previousForHistory, liveDataNo)
+            val backfill = requestRoomBackfillAfterLive(liveDataNo, previousForHistory)
+            if (!backfill.issued && !backfill.diffOwnsRecovery && !roomBackfillChecked) {
+                val missingBeforeLive = liveDataNo - previousForHistory - 1
+                if (previousForHistory < 0 || missingBeforeLive > 0) {
+                    handler.postDelayed({ requestHistoryAfterLive(previousForHistory, liveDataNo) }, 1_500L)
                 }
             }
             UiRefreshBus.requestStatusRefresh()
-        } else if (!live) {
-            continueHistoryAfterPayload(historyStates!!)
         }
     }
 
@@ -3535,7 +3585,24 @@ class OttaiBleManager(
             return
         }
         noteSeenDataNo(latest.dataNo)
+        // An ended sensor never produces a live read, so no wall-clock-corroborated anchor is
+        // possible here and this seed would own the session unchallenged. Derive it only from a
+        // confirmed activation: seeding from the cgm-info provisional instead would misdate the
+        // whole final backfill with no way back. No anchor is better than a wrong one — the
+        // backfill is then dated once a confirmed start is available, or not at all.
+        val confirmedMs = materials.activeTimeMs
+        if (streamStartTimeMs <= 0L && confirmedMs > 0L) {
+            seedStreamTimeAnchor(
+                latest.dataNo,
+                confirmedMs + latest.runtimeSec.toLong() * 1_000L,
+                "ended-live",
+            )
+        } else if (streamStartTimeMs <= 0L) {
+            Log.w(TAG, "ended live buffer with no confirmed activation start; backfill left undated")
+        }
         Log.i(TAG, "ended live buffer indexed dataNo=${latest.dataNo}; glucose suppressed")
+        handler.removeCallbacks(endedHistoryBackfillRunnable)
+        handler.postDelayed(endedHistoryBackfillRunnable, 4_500L)
     }
 
     private fun emitReading(
@@ -3617,7 +3684,6 @@ class OttaiBleManager(
                 lastRawCurrent = r.record.rawCurrent.toFloat()
             },
         )
-        if (live) lastGlucoseReceivedAtMs = receivedAtMs
         rememberAcceptedReading(r, mmol, sampleMs)
         if (live) correctStreamStartFromArrival(r.record.dataNo, receivedAtMs)
         if (advancesDataNo) noteSeenDataNo(r.record.dataNo)
@@ -3628,7 +3694,6 @@ class OttaiBleManager(
             (freshLiveSample && sampleMs > currentDecision.previousDisplayedHighWaterMs)
         return EmittedReading(
             sampleMs = sampleMs,
-            displayTimeMs = sampleMs,
             mgdl = mgdl,
             displayValue = if (Applic.unit == 1) mmol else mgdl,
             publishCurrent = currentDecision.publishCurrent,
@@ -3897,14 +3962,16 @@ class OttaiBleManager(
         return null
     }
 
-    private fun storeDecodedReadings(readings: List<EmittedReading>, live: Boolean) {
-        val id = SerialNumber ?: return
+    /** False when the store refused the readings outright; see [onHistoryNotStored] for a later failure. */
+    private fun storeDecodedReadings(readings: List<EmittedReading>, live: Boolean): Boolean {
+        val id = SerialNumber ?: return true
         // Temperature is keyed by sample time and deduped on write, so keep it for every
         // accepted reading — a live sample whose glucose is a re-send of one already in
         // Room still carries a temperature the stats card wants.
         storeTemperatures(id, readings)
         val toPersist = readings.filter { it.persist }
-        if (toPersist.isEmpty()) return
+        if (toPersist.isEmpty()) return true
+        var accepted = true
         // Tell the watch's ownership claim that this process decoded a live
         // reading over its own connection. Without this the claim never leaves
         // "requesting", so after a handoff the watch reads the sensor while the
@@ -3921,12 +3988,29 @@ class OttaiBleManager(
             val values = FloatArray(toPersist.size) { index -> toPersist[index].mgdl }
             // Ottai rawCurrent is an electrode/current diagnostic, not raw glucose mg/dL.
             val rawValues = FloatArray(toPersist.size) { 0f }
-            HistorySyncAccess.storeSensorHistoryBatchAsync(id, timestamps, values, rawValues)
+            // JugglucoNG uses an outcome callback; 知糖 HistorySyncAccess is sync/async without
+            // that type. Blocking here keeps hole-ledger settle accurate on the history handler.
+            accepted = HistorySyncAccess.storeSensorHistoryBatchBlocking(id, timestamps, values, rawValues)
+            if (!accepted) onHistoryNotStored(toPersist.map { it.dataNo })
             mirrorHistoryIntoNative(id, toPersist)
         }
         if (live) readings.lastOrNull { it.publishCurrent }?.let {
             mirrorLiveReadingIntoNative(id, it)
         }
+        return accepted
+    }
+
+    /**
+     * The store gave up on history records this driver had already taken off the hole ledger.
+     * Back on it, so they are asked for again, charged one attempt like any other failed
+     * delivery. Without this they would wait for the Room diff of the next connection.
+     */
+    private fun onHistoryNotStored(dataNos: List<Int>) {
+        if (stop) return
+        val ranges = contiguousRanges(dataNos)
+        Log.e(TAG, "history not stored: ${ranges.joinToString { "[${it.start},${it.endExclusive})" }} — back on the hole ledger")
+        noteHoleFailures(ranges)
+        scheduleHoleRetry()
     }
 
     /**
@@ -4058,13 +4142,13 @@ class OttaiBleManager(
         val display = CurrentDisplaySource.resolveIncomingReading(
             reading = LiveReadingLanes.stock(reading.displayValue, Float.NaN),
             rate = 0f,
-            targetTimeMillis = reading.displayTimeMs,
+            targetTimeMillis = reading.sampleMs,
             preferredSensorId = id,
             sensorGen = SENSOR_GEN,
             source = "ottai-live",
             preferIncomingSample = true,
         ) ?: return
-        markLocalReadingAccepted(reading.displayTimeMs)
+        markLocalReadingAccepted(reading.sampleMs)
         SuperGattCallback.processExternalCurrentReading(
             id,
             LiveReadingLanes.resolved(display.primaryValue),
@@ -4072,7 +4156,7 @@ class OttaiBleManager(
             display.timeMillis,
             SENSOR_GEN,
         )
-        Log.i(TAG, "current publish sec=${display.timeMillis / 1000L} sampleSec=${reading.sampleMs / 1000L} display=%.2f stockMgdl=%.1f".format(display.primaryValue, reading.mgdl))
+        Log.i(TAG, "current publish sec=${display.timeMillis / 1000L} display=%.2f stockMgdl=%.1f".format(display.primaryValue, reading.mgdl))
     }
 
     private fun resolveSampleTimeMs(
@@ -4270,7 +4354,7 @@ class OttaiBleManager(
 
     // ---- activation (gated) ----
 
-    /** Bypass the already-started guard (lifetime retry / explicit activation). */
+    /** Explicit re-activate that bypasses the already-started guard (Advanced action). */
     fun requestForceActivation(): Boolean {
         forceActivationRequested = true
         return requestActivation()
@@ -4282,11 +4366,6 @@ class OttaiBleManager(
         val context = Applic.app
         if (context != null && OttaiFirmwareSession.hasPendingSetup(context, SerialNumber.orEmpty())) {
             Log.w(TAG, "activation refused: finish the pending firmware test first")
-            return false
-        }
-        if (commandStatus >= 4) {
-            Log.w(TAG, "activation refused — sensor already ended cmd=$commandStatus")
-            activateRequestedFor = null
             return false
         }
         if (!force && (effectiveActiveTimeMs() > 0L || activationCommandSentAtMs > 0L)) {
@@ -4318,13 +4397,12 @@ class OttaiBleManager(
     }
 
     private fun beginActivationNegotiation() {
+        syaiActivationUserId = Applic.app?.let(OttaiRegistry::cloudSession)
+            ?.takeIf { it.apiBase == OttaiConstants.API_BASE_SYAI && it.accessToken.isNotBlank() }
+            ?.userId?.takeIf { it.isNotBlank() }
         val cloudExpireMs = materials.activeExpireTimeMs.takeIf { it > 0L }
             ?: OttaiConstants.DEFAULT_ACTIVE_EXPIRE_MS
-        // Product path: always 30d-first (UI no longer offers cloud-rated-only).
-        activatePreferExtendedLifetime = true
-        val preferExtended = true
-        maxActiveCandidatesMs =
-            OttaiConstants.activationMaxActiveCandidatesMs(cloudExpireMs, preferExtended)
+        maxActiveCandidatesMs = OttaiConstants.activationMaxActiveCandidatesMs(cloudExpireMs)
         maxActiveCandidateIndex = 0
         maxActiveAttemptMs = 0L
         clearStagedActivationLifetime()
@@ -4339,11 +4417,6 @@ class OttaiBleManager(
         rejectedActivationCandidateAddresses.clear()
         clearDeferredActivationCandidateCgmInfo()
         activationFailed = false
-        Log.i(
-            TAG,
-            "activation lifetime preference extended=$preferExtended " +
-                "candidates=${maxActiveCandidatesMs.joinToString { "${it / 86_400_000L}d" }}",
-        )
         UiRefreshBus.requestStatusRefresh()
     }
 
@@ -4372,6 +4445,7 @@ class OttaiBleManager(
         if (!preserveStagedLifetime) clearStagedActivationLifetime()
         pendingActivation = false
         actStep = ActStep.NONE
+        syaiActivationUserId = null
     }
 
     private fun failActivation(reason: String) {
@@ -4409,8 +4483,55 @@ class OttaiBleManager(
         }
     }
 
+    private var syaiActivationUserId: String? = null
+    private var syaiBindInFlight = false
+
+    private var confirmedSyaiBind: OttaiRegistry.PendingSyaiBind? = null
+    private var syaiRetryDelayMs = 30_000L
+    private val syaiBindRetry = Runnable { finishPendingSyaiBind() }
+
+    private fun scheduleSyaiBindRetry() {
+        handler.removeCallbacks(syaiBindRetry)
+        handler.postDelayed(syaiBindRetry, syaiRetryDelayMs)
+        syaiRetryDelayMs = (syaiRetryDelayMs * 2).coerceAtMost(15 * 60_000L)
+    }
+
+    private fun finishPendingSyaiBind() {
+        handler.removeCallbacks(syaiBindRetry)
+        if (stop || syaiBindInFlight) return
+        val ctx = Applic.app ?: return
+        val id = SerialNumber ?: return
+        val pending = confirmedSyaiBind ?: return
+        if (OttaiRegistry.pendingSyaiBind(ctx, id) != pending ||
+            OttaiRegistry.findRecord(ctx, id) == null) return
+        val version = materials.deviceVersion.ifBlank {
+            OttaiRegistry.loadLastValidatedDeviceVersion(ctx, id).orEmpty()
+        }
+        val session = OttaiRegistry.cloudSession(ctx)
+        if (version.isBlank() || !pending.matches(session) || session.accessToken.isBlank()) {
+            scheduleSyaiBindRetry()
+            return
+        }
+        syaiBindInFlight = true
+        Thread {
+            val ok = runCatching { OttaiCloudClient.finishPendingSyaiActivation(ctx, id, version, pending) }
+                .getOrDefault(false)
+            handler.post {
+                syaiBindInFlight = false
+                if (stop) return@post
+                if (ok || confirmedSyaiBind != pending) {
+                    syaiRetryDelayMs = 30_000L
+                    if (confirmedSyaiBind != pending) finishPendingSyaiBind()
+                } else {
+                    scheduleSyaiBindRetry()
+                }
+            }
+        }.start()
+    }
+
     private fun markActivationCommandSent() {
         val now = System.currentTimeMillis()
+        val syaiUserId = syaiActivationUserId
         activationCommandSentAtMs = now
         activationCommandAcknowledged = true
         resetActivationNegotiation(preserveStagedLifetime = true)
@@ -4433,6 +4554,7 @@ class OttaiBleManager(
             OttaiRegistry.setActivationAttempted(ctx, id, true)
             OttaiRegistry.saveActiveTimeMs(ctx, id, 0L)
             OttaiRegistry.saveProvisionalActiveTime(ctx, id, now)
+            OttaiRegistry.savePendingSyaiBind(ctx, id, syaiUserId?.let { OttaiRegistry.PendingSyaiBind(now, it) })
         }
         Log.i(TAG, "activation command sent; sensor accepted activation writes")
         // Confirm the activation took, and issue nothing else. Android allows one outstanding
@@ -4471,10 +4593,7 @@ class OttaiBleManager(
         val cloudExpireMs = materials.activeExpireTimeMs.takeIf { it > 0L }
             ?: OttaiConstants.DEFAULT_ACTIVE_EXPIRE_MS
         if (maxActiveCandidatesMs.isEmpty()) {
-            maxActiveCandidatesMs = OttaiConstants.activationMaxActiveCandidatesMs(
-                cloudExpireMs,
-                activatePreferExtendedLifetime,
-            )
+            maxActiveCandidatesMs = OttaiConstants.activationMaxActiveCandidatesMs(cloudExpireMs)
             maxActiveCandidateIndex = 0
         }
         val expireMs = maxActiveCandidatesMs.getOrNull(maxActiveCandidateIndex)
@@ -4758,7 +4877,7 @@ class OttaiBleManager(
             val dataNo = (timestamp / RECORD_INTERVAL_MS - startMs / RECORD_INTERVAL_MS).toInt()
             if (dataNo in present.indices) present[dataNo] = true
         }
-        val gaps = missingRanges(present).filterNot(::isWarmupOnlyHistoryGap)
+        val gaps = missingRanges(present)
         if (gaps.isEmpty()) {
             roomBackfillChecked = true // verified complete against Room = trusted
             return BackfillOutcome(issued = false, diffOwnsRecovery = true)
@@ -4912,11 +5031,18 @@ class OttaiBleManager(
         return true
     }
 
-    /** The plausible records of one history frame, and which of them settled. */
-    private class HistoryFrameStates(val arrived: List<Int>, val settled: List<Int>)
+    /** The window a history frame answers, its plausible records, and which of them settled. */
+    private class HistoryFrameStates(
+        val window: HistoryWindowProgress?,
+        val arrived: List<Int>,
+        val settled: List<Int>,
+    )
 
     private fun continueHistoryAfterPayload(frame: HistoryFrameStates): Boolean = synchronized(historyChainLock) {
-        val window = historyWindow ?: return pendingHistoryReason != null
+        // Closed or replaced since the frame arrived: whoever did that moved the chain on, and
+        // this frame must not mark, re-arm or complete a request it does not answer.
+        if (historyWindow !== frame.window) return true
+        val window = frame.window ?: return pendingHistoryReason != null
         // Callers pass the ceiling-filtered plausible records: only plausible progress resets the
         // stall budget or completes the window, so a corrupt frame can neither starve the
         // watchdog bound nor mark the chunk done. "Progress" means further than this chunk has
@@ -5147,7 +5273,11 @@ class OttaiBleManager(
     }
 
     private fun retryNextHistoryHole(): Unit = synchronized(historyChainLock) {
-        if (stop || phase != Phase.STREAMING || sessionKeyHex.isBlank() || commandStatus != 3) return
+        // commandStatus >= 4 is an ended sensor, and its final backfill (runEndedHistoryBackfill)
+        // goes through the same diff, which ledgers every window but the newest. Gating this on
+        // == 3 meant those windows had no driver at all on the sensor's last connection: the
+        // records existed, were known to be missing, and were never asked for.
+        if (stop || phase != Phase.STREAMING || sessionKeyHex.isBlank() || commandStatus < 3) return
         if (historyWindow != null || pendingHistoryReason != null) return // never preempt a live chain
         if (!canJudgeHistory()) {
             // Whatever came back would be deferred again. Stand down until a live reading is
@@ -5325,7 +5455,7 @@ class OttaiBleManager(
         return start + OttaiConstants.expectedLifetimeMs(materials.activeExpireTimeMs, acceptedMs)
     }
     // Never expire on the calendar alone: past the negotiated horizon, keep reading while
-    // samples arrive and declare expiry only after the stale grace. Firmware cmd ≥ 4 is ended.
+    // samples arrive and declare expiry only after the stale grace.
     override fun isSensorExpired(): Boolean {
         if (commandStatus >= 4) return true
         val end = getExpectedEndMs()
@@ -5350,8 +5480,7 @@ class OttaiBleManager(
     override val vendorModelName: String get() = OttaiConstants.DEFAULT_DISPLAY_NAME
     override fun isUiEnabled(): Boolean = !stop
     override fun isVendorConnectedForUi(): Boolean =
-        !stop && phase == Phase.STREAMING && sessionKeyHex.isNotBlank() &&
-            commandStatus < 4 && !isConnectionStale()
+        !stop && phase == Phase.STREAMING && sessionKeyHex.isNotBlank() && commandStatus < 4 && !isConnectionStale()
 
     override fun matchesManagedSensorId(sensorId: String?): Boolean =
         OttaiRegistry.resolveCanonicalSensorId(Applic.app, sensorId)
@@ -5389,9 +5518,10 @@ class OttaiBleManager(
         val loss = lossOfSignalText()
         val hasLossStatus = constatstatusstr == "Loss of signal" || constatstatusstr == loss
         if (isConnectionStale()) return loss
-        if (commandStatus >= 4) {
-            return appString(R.string.ottai_state_expired, "Expired or ended")
-        }
+        if (commandStatus >= 4) return appString(
+            R.string.ottai_state_expired,
+            "Expired or ended",
+        )
         if (activationNegotiationActive) {
             if (activationRetryPending && OttaiNfc.isActivationRetryArmed(SerialNumber)) {
                 return appString(
@@ -5437,7 +5567,7 @@ class OttaiBleManager(
                 historyBackfillPercentNow(),
             )
             else if (lastGlucoseAtMs > 0L) {
-                "Connected"
+                appString(R.string.status_connected, "Connected")
             } else if (effectiveActiveTimeMs() > 0L) {
                 val remaining = warmupRemainingMs()
                 val minutes = ((remaining + 59_999L) / 60_000L).toInt()

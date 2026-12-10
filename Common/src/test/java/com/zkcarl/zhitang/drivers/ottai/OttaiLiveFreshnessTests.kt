@@ -28,45 +28,11 @@ class OttaiLiveFreshnessTests {
     }
 
     @Test
-    fun warmupOnlyHistoryGapMatchesPostActivationSuppressWindow() {
-        assertTrue(
-            OttaiBleManager.isWarmupOnlyHistoryGap(
-                OttaiBleManager.MissingRange(0, 10),
-            ),
-        )
-        assertFalse(
-            OttaiBleManager.isWarmupOnlyHistoryGap(
-                OttaiBleManager.MissingRange(0, 11),
-            ),
-        )
-        assertFalse(
-            OttaiBleManager.isWarmupOnlyHistoryGap(
-                OttaiBleManager.MissingRange(100, 110),
-            ),
-        )
-    }
-
-    @Test
-    fun expiredFrozenLiveSampleIsNotFreshButRetainPathNeedsPublish() {
+    fun expiredFrozenLiveSampleIsNotFresh() {
         // Trace shape: same dataNo cipher, lag well past the 180s freshness window.
         val sampleMs = 1_782_823_440_000L
         val receivedAtMs = sampleMs + 690_000L
         assertFalse(OttaiBleManager.isFreshLiveSample(receivedAtMs, sampleMs))
-        assertTrue(
-            OttaiBleManager.isWarmupOnlyHistoryGap(
-                OttaiBleManager.MissingRange(0, 10),
-            ),
-        )
-    }
-
-    @Test
-    fun phoneSyncedStreamStartDatesNewestSampleAtHint() {
-        val newestDataNo = 20218
-        val newestSampleMs = 1_782_823_440_000L
-        val startMs = OttaiBleManager.phoneSyncedStreamStartMs(newestDataNo, newestSampleMs)
-        assertEquals(newestSampleMs - newestDataNo * 60_000L, startMs)
-        assertEquals(0L, OttaiBleManager.phoneSyncedStreamStartMs(-1, newestSampleMs))
-        assertEquals(0L, OttaiBleManager.phoneSyncedStreamStartMs(newestDataNo, 0L))
     }
 
     @Test

@@ -60,7 +60,7 @@ object CausalGlucoseFilter {
 
     val DEFAULT = Params()
 
-    internal data class Estimate(val mgdl: Double, val rateMgdlPerMin: Double)
+    data class Estimate(val mgdl: Double, val rateMgdlPerMin: Double)
 
     /**
      * Estimate at sample [at], from samples in `(t[at] − windowMs, t[at]]` only.
@@ -71,7 +71,7 @@ object CausalGlucoseFilter {
      *
      * @return null when sample [at] is itself invalid.
      */
-    internal fun estimateAt(
+    fun estimateAt(
         timesMs: LongArray,
         mgdl: DoubleArray,
         at: Int,

@@ -20,12 +20,7 @@ class OttaiOutputFilterTests {
     @Test
     fun hardGate_matchesVendorOutputLimits() {
         assertNull(OttaiOutputFilter.hardRejectReason(record(raw = 12_000, temp = 32.0), 7.4f))
-        // Low but live electrode currents (field V2 history ~255–999 → ~2.6–2.9) must pass.
-        assertNull(OttaiOutputFilter.hardRejectReason(record(raw = 255), 2.6f))
-        assertNull(OttaiOutputFilter.hardRejectReason(record(raw = 999), 2.9f))
-        assertNull(OttaiOutputFilter.hardRejectReason(record(raw = 255), 1.9f))
-        assertTrue(OttaiOutputFilter.hardRejectReason(record(raw = 255), 1.89f)!!.startsWith("glucose="))
-        assertTrue(OttaiOutputFilter.hardRejectReason(record(raw = 199), 7.4f)!!.startsWith("raw="))
+        assertTrue(OttaiOutputFilter.hardRejectReason(record(raw = 999), 7.4f)!!.startsWith("raw="))
         assertTrue(OttaiOutputFilter.hardRejectReason(record(temp = 45.1), 7.4f)!!.startsWith("temp="))
         // Observed corruption decoded high (185.07, 360.93, 421.01 C); nothing stopped the same
         // garbage decoding cold, so the gate is bounded at both ends now.

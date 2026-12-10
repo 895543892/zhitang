@@ -714,8 +714,8 @@ fun ExpressiveSettingsScreen(
                     onClick = { navController.navigate("settings/debug") }
                 )
                 SettingsItem(
-                    title = "实验开关",
-                    subtitle = "忽略探头到期、双相吸收、校准建议等（含风险提示）",
+                    title = stringResource(R.string.lab_switches_title),
+                    subtitle = stringResource(R.string.lab_switches_desc),
                     icon = Symbols.Science,
                     iconTint = advancedColor,
                     position = CardPosition.MIDDLE,

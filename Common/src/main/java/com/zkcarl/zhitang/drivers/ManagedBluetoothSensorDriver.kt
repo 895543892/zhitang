@@ -105,6 +105,13 @@ data class ManagedSensorUiSnapshot(
     val resetCompensationStatus: String = "",
     /** A backlog is being fetched: readings are arriving, only older than "now". */
     val catchingUp: Boolean = false,
+    /** Whether this driver can fill gaps after disconnect. */
+    val historyGapCapability: com.zkcarl.zhitang.data.sensor.HistoryGapCapability =
+        com.zkcarl.zhitang.data.sensor.HistoryGapCapability.BACKFILL_SUPPORTED,
+    /** Session-local: auto history fetch was disabled (e.g. unsupported batch). */
+    val historyBackfillLimited: Boolean = false,
+    /** Algorithm / journal rebuild in progress (e.g. Sibionics rehydration). */
+    val algorithmRehydrating: Boolean = false,
     /** False for a cloud follower sharing a Bluetooth family (MQ via Glutec Cloud). */
     val readsOverBluetooth: Boolean = true,
 )

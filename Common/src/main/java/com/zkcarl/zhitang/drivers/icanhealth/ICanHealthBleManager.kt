@@ -47,7 +47,6 @@ import com.zkcarl.zhitang.NightscoutUploadWake
 import com.zkcarl.zhitang.Notify
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.SensorBluetooth
-import com.zkcarl.zhitang.SensorExpirySettings
 import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.UiRefreshBus
@@ -669,9 +668,18 @@ class ICanHealthBleManager(
         if (uiPaused) {
             return ""
         }
+        if (suppressAutomaticHistoryBackfill) {
+            return Applic.app?.getString(R.string.history_gap_limited)
+                ?: "Automatic history fetch is unavailable for this session"
+        }
         val status = constatstatusstr?.trim().orEmpty()
         return if (isPassiveUiStatus(uiStatusKind)) "" else status
     }
+
+    override fun isHistoryBackfillLimited(): Boolean = suppressAutomaticHistoryBackfill
+
+    override fun isHistoryCatchingUp(): Boolean =
+        historyBackfillRequested || historyImport.hasUnsaved()
 
     override fun getLifecycleSummary(): String = lifecycleSummary()
 
@@ -936,16 +944,13 @@ class ICanHealthBleManager(
         return start + resolvedProfile().expectedLifetimeMs()
     }
 
-    private fun keepReadingPastExpiry(): Boolean =
-        SensorExpirySettings.ignoreSensorExpiry(Applic.app)
-
     override fun isSensorExpired(): Boolean {
         val nowMs = System.currentTimeMillis()
         if (ICanHealthConstants.isEndedStatusSequenceCap(launcherState, currentSequenceNumber)) {
             return !hasRecentOperationalData(nowMs)
         }
         if (launcherState == ICanHealthConstants.LAUNCHER_STATE_ENDED) {
-            return !(keepReadingPastExpiry() && hasRecentOperationalData(nowMs))
+            return true
         }
         return false
     }
@@ -4916,11 +4921,7 @@ class ICanHealthBleManager(
      * requested here, at creation — an already-open mapping cannot grow.
      */
     private fun declareNativeLifetime(name: String, startSec: Long) {
-        val days = if (keepReadingPastExpiry()) {
-            maxOf(resolvedProfile().advisoryExpectedDays, 46)
-        } else {
-            resolvedProfile().advisoryExpectedDays
-        }
+        val days = resolvedProfile().advisoryExpectedDays
         if (days <= 0) {
             runCatching { Natives.ensureSensorShell(name, startSec) }
                 .onFailure { Log.stack(TAG, "ensureNativeDataptr(ensureSensorShell)", it) }
@@ -5075,7 +5076,7 @@ class ICanHealthBleManager(
     }
 
     private fun computeReconnectPlan(nowMs: Long): ReconnectPlan {
-        if ((canUseHistoryPastEndedStatusCap() || keepReadingPastExpiry()) &&
+        if (canUseHistoryPastEndedStatusCap() &&
             launcherState == ICanHealthConstants.LAUNCHER_STATE_ENDED &&
             !hasRecentOperationalData(nowMs)
         ) {
@@ -5518,8 +5519,7 @@ class ICanHealthBleManager(
         phase == Phase.STREAMING && !stop && !uiPaused &&
             launcherState != ICanHealthConstants.LAUNCHER_STATE_WARMUP &&
             (launcherState != ICanHealthConstants.LAUNCHER_STATE_ENDED ||
-                ((canUseHistoryPastEndedStatusCap() || keepReadingPastExpiry()) &&
-                    hasRecentOperationalData())) &&
+                (canUseHistoryPastEndedStatusCap() && hasRecentOperationalData())) &&
             hasConfirmedLiveSession()
 
     private fun currentNoDataDeadline(): Long {

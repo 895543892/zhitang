@@ -97,8 +97,14 @@ interface ICanHealthDriver : ManagedBluetoothSensorDriver {
             vendorFirmware = runCatching { vendorFirmwareVersion }.getOrDefault(""),
             vendorModel = runCatching { vendorModelName }.getOrDefault(""),
             sensorDetailTelemetry = runCatching { getSensorDetailTelemetry() }.getOrDefault(""),
+            historyBackfillLimited = runCatching { isHistoryBackfillLimited() }.getOrDefault(false),
+            catchingUp = runCatching { isHistoryCatchingUp() }.getOrDefault(false),
         )
     }
+
+    fun isHistoryBackfillLimited(): Boolean = false
+
+    fun isHistoryCatchingUp(): Boolean = false
 
     fun getStartTimeMs(): Long
 

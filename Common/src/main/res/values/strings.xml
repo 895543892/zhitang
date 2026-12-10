@@ -669,6 +669,38 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="wear_libre_nfc_caveat">Libre sensors are activated with the phone\'s NFC first. After activation, this watch can take over.</string>
     <string name="add_sensor">Add sensor</string>
     <string name="sensors_title">Sensors</string>
+
+    <!-- Sensor lifecycle / history gap (cross-vendor functional language) -->
+    <string name="sensor_lifecycle_title">Sensor health</string>
+    <string name="sensor_lifecycle_serial">Serial %1$s</string>
+    <string name="sensor_lifecycle_remaining_unknown">Remaining wear unknown</string>
+    <string name="sensor_lifecycle_expired">Expired</string>
+    <string name="sensor_lifecycle_hours_left">About %1$d hours left</string>
+    <string name="sensor_lifecycle_days_left">About %1$d days left</string>
+    <string name="sensor_lifecycle_past_rated">Past rated wear — still counting down on extended life</string>
+    <string name="sensor_lifecycle_signal_quality">Signal quality %1$d%%</string>
+    <string name="sensor_lifecycle_cal_mae">Recent calibration mean error ≈ %1$d mg/dL</string>
+    <string name="sensor_lifecycle_cal_stable">Calibration health: recent error looks stable</string>
+    <string name="sensor_lifecycle_cal_drift">Calibration health: some drift — consider another fingerstick</string>
+    <string name="sensor_lifecycle_cal_large_error">Calibration health: large error — review calibration</string>
+    <string name="sensor_lifecycle_noise_fair">Noise tip: signal is fair; the curve may jitter</string>
+    <string name="sensor_lifecycle_noise_weak">Noise tip: weak signal; readings are less trustworthy</string>
+    <string name="sensor_lifecycle_recent_calibrations">Recent calibrations</string>
+    <string name="sensor_lifecycle_cal_error">error %1$d</string>
+    <string name="sensor_lifecycle_cal_row">Fingerstick %1$d · %2$s</string>
+    <string name="sensor_expiry_behaviour_stops">After expiry this brand stops new readings.</string>
+    <string name="sensor_expiry_behaviour_warns">After expiry this brand keeps reading and only warns.</string>
+    <string name="sensor_expiry_behaviour_firmware">After firmware end this brand may still connect for final history only.</string>
+    <string name="history_gap_backfilling">Filling history gaps…</string>
+    <string name="history_gap_rehydrating">Restoring algorithm data — keep the sensor connected</string>
+    <string name="history_gap_unsupported_live_only">This sensor is live-only; gaps after disconnect stay empty</string>
+    <string name="history_gap_limited">Automatic history fetch is unavailable for this session</string>
+    <string name="nightscout_follow_alert_delay_hint">Follower alerts can lag by about one check interval. Prefer 1–2 min if you rely on alerts.</string>
+    <string name="mq_follower_login_expired_action">Sign in again to resume follower updates</string>
+    <string name="wear_journal_data_incomplete">Journal sync is incomplete — IOB/COB may be low</string>
+    <string name="wear_alert_threshold_adjust_hint">Coarse adjust (phone keeps full settings)</string>
+    <string name="wear_alert_threshold_decrease">Decrease threshold</string>
+    <string name="wear_alert_threshold_increase">Increase threshold</string>
     <string name="add_sensor_title">Add Sensor</string>
     
     <!-- Sensor Screen Strings -->
@@ -703,7 +735,17 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     
     <string name="advanced_title">Advanced</string>
     <string name="debug_logs">Debug logs</string>
-    
+    <string name="lab_switches_title">Lab switches</string>
+    <string name="lab_switches_desc">Biphasic absorption, calibration advisor, and other experiments (with risk notes)</string>
+    <string name="lab_biphasic_title">Meal Assist biphasic absorption</string>
+    <string name="lab_biphasic_risk">Fast starch rise plus slow fat/protein tail. Off falls back to a single-phase estimate.</string>
+    <string name="lab_calibration_advisor_title">Smart calibration timing</string>
+    <string name="lab_calibration_advisor_risk">Suppresses calibration prompts after meals or during rapid swings; never blocks manual calibration.</string>
+    <string name="lab_phone_broadcast_title">Phone broadcast advanced (Libre spoof)</string>
+    <string name="lab_phone_broadcast_risk">Patched LibreLink broadcast and “spoof as Libre 2” are experimental; misuse can confuse third-party apps.</string>
+    <string name="lab_risk_prefix">Risk note: %1$s</string>
+    <string name="medical_disclaimer_short">Risk and simulation guidance only — not dosing advice, and not a substitute for medical decisions.</string>
+
     <!-- LibreView Settings -->
     <string name="libreview_config">LibreView</string>
     <string name="libreview_desc">Sync with Abbott LibreView</string>
@@ -1230,9 +1272,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="ottai_state_expired">Expired or ended</string>
     <string name="ottai_state_expired_desc">Its lifetime is over. It may only give stored history.</string>
     <string name="ottai_connect_activate">Connect and start warmup</string>
-    <string name="ottai_connect_activate_30d">Connect and activate 30 days</string>
-    <string name="ottai_activate_30d_title">Activate for 30 days</string>
-    <string name="ottai_activate_30d_desc">Writes a 30-day lifetime first; if the transmitter refuses, steps down toward the cloud-rated lifetime.</string>
     <string name="ottai_connect_expired">Connect ended sensor</string>
     <string name="ottai_credentials_import">Import</string>
     <string name="ottai_credentials_replace">Replace</string>
@@ -1847,7 +1886,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="nightscout_use_v3_api_desc">Turn off for servers without v3 support</string>
     <string name="nightscout_follow_desc">Create a read-only virtual sensor from this Nightscout URL.</string>
     <string name="nightscout_follow_interval_title">Check interval</string>
-    <string name="nightscout_follow_interval_desc">Shorter intervals fetch readings sooner but use more battery. Longer intervals can delay alerts.</string>
+    <string name="nightscout_follow_interval_desc">Shorter intervals fetch readings sooner but use more battery. Longer intervals can delay alerts. Follower alerts can lag by about one check interval — prefer 1–2 min if you rely on alerts.</string>
     <string name="nightscout_follow_interval_doze">Android may delay checks below 9 min while idle. Disable battery optimisation for more regular checks.</string>
     <string name="nightscout_follow_url_required">Enter a Nightscout URL first</string>
     <string name="nightscout_mode_upload">Send</string>
@@ -2978,9 +3017,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="sibionics_reset_reminder_channel_desc">Reminders and actions for resetting Sibionics 2 before it expires</string>
     <string name="stats_span_days">%1$d days</string>
     <string name="stats_window_24h">24H</string>
-    <string name="ignore_sensor_expiry_title">Ignore official expiry</string>
-    <string name="ignore_sensor_expiry_desc">Ottai, Sinocare, Sibionics, and Yuwell. When on, a sensor that has ended or passed its official life keeps being read. The expired marker and the caution stay. If the sensor itself stops sending glucose, there is nothing new to read.</string>
-    <string name="sensor_expiry_overrun_warning">Sensor is past its official life. Use with caution.</string>
     <string name="sensor_handover_title">Automatic sensor handover</string>
     <string name="sensor_handover_desc">Activate the next sensor early; the app switches when the current one expires</string>
     <string name="sensor_handover_old_action_title">Expired sensor after handover</string>
@@ -3560,6 +3596,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="settings_lock_screen_title">Lock screen (AOD)</string>
     <string name="settings_lock_screen_desc">Current reading on the lock screen and always-on display</string>
     <string name="settings_lock_screen_off_desc">Turned on in Accessibility settings</string>
+    <string name="lock_screen_aod">Lock screen (AOD)</string>
+    <string name="aod_settings_title">AOD settings</string>
     <string name="settings_journal_desc">Meals, insulin, activity and notes</string>
     <string name="settings_phone_apps_title">Apps on this phone</string>
     <string name="settings_phone_apps_none">Not sending to any app</string>
@@ -3736,7 +3774,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="trend_label_down">Falling</string>
     <string name="trend_label_fast_down">Falling fast</string>
     <string name="journal_metric_cob">COB</string>
-    <string name="ignore_expiry_banner">Experimental: official expiry skipped. Accuracy is not guaranteed — add fingerstick checks.</string>
     <string name="tts_trend_stable">stable</string>
     <string name="tts_trend_increasing">increasing</string>
     <string name="tts_trend_decreasing">decreasing</string>

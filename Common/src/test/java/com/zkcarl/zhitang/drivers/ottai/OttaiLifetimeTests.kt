@@ -37,20 +37,6 @@ class OttaiLifetimeTests {
     }
 
     @Test
-    fun activationWithoutExtendedPreferenceWritesCloudRatedOnly() {
-        val cloudFourteenDays = 14L * DAY_MS
-
-        assertEquals(
-            listOf(14L * DAY_MS),
-            OttaiConstants.activationMaxActiveCandidatesMs(cloudFourteenDays, preferExtended = false),
-        )
-        assertEquals(
-            listOf(OttaiConstants.DEFAULT_ACTIVE_EXPIRE_MS),
-            OttaiConstants.activationMaxActiveCandidatesMs(0L, preferExtended = false),
-        )
-    }
-
-    @Test
     fun activationTriesLongerCloudLifetimeFirst() {
         val cloudFortyDays = 40L * DAY_MS
 

@@ -2,8 +2,6 @@
 
 package com.zkcarl.zhitang.ui.setup
 
-import com.zkcarl.zhitang.ui.theme.paperButtonShapes
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,7 +44,7 @@ import com.zkcarl.zhitang.ui.components.AdaptiveButtonRow
 @Composable
 internal fun OttaiFirmwareAction(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     TextButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 48.dp),
-        shapes = paperButtonShapes()) {
+        shapes = ButtonDefaults.shapes()) {
         Text(stringResource(R.string.ottai_ota_check))
     }
 }
@@ -231,25 +229,25 @@ internal fun OttaiFirmwareDialogContent(
                         if (canChooseMode) {
                             AdaptiveButtonRow {
                                 FilledTonalButton(onClick = { onMode(OttaiFirmwareMode.PREACTIVATION) },
-                                    modifier = Modifier.heightIn(min = 48.dp), shapes = paperButtonShapes()) {
+                                    modifier = Modifier.heightIn(min = 48.dp), shapes = ButtonDefaults.shapes()) {
                                     Text(stringResource(R.string.ottai_ota_fresh_mode))
                                 }
                                 if (allowStarted) FilledTonalButton(onClick = { onMode(OttaiFirmwareMode.STARTED_SENSOR) },
-                                    modifier = Modifier.heightIn(min = 48.dp), shapes = paperButtonShapes()) {
+                                    modifier = Modifier.heightIn(min = 48.dp), shapes = ButtonDefaults.shapes()) {
                                     Text(stringResource(R.string.ottai_ota_started_mode))
                                 }
                             }
                         }
                         if (canPrepare && primary?.first != R.string.ottai_ota_parameters)
-                            TextButton(onClick = { action = FirmwareAction.PREPARE }, shapes = paperButtonShapes()) {
+                            TextButton(onClick = { action = FirmwareAction.PREPARE }, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(R.string.ottai_ota_parameters))
                             }
                         if (state?.canRecheckWithCloudAuth == true && !pending)
-                            TextButton(onClick = onCloudRecheck, shapes = paperButtonShapes()) {
+                            TextButton(onClick = onCloudRecheck, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(R.string.ottai_ota_cloud_recheck))
                             }
                         if (pending && !checkRunning)
-                            TextButton(onClick = { action = FirmwareAction.DISCARD }, shapes = paperButtonShapes()) {
+                            TextButton(onClick = { action = FirmwareAction.DISCARD }, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(R.string.ottai_ota_discard))
                             }
                         if (discardFailed) Text(stringResource(R.string.ottai_ota_discard_failed), color = MaterialTheme.colorScheme.error)
@@ -259,7 +257,7 @@ internal fun OttaiFirmwareDialogContent(
         },
         dismissButton = {
             if (!working && (selected != null || primary != null))
-                TextButton(onClick = ::dismiss, shapes = paperButtonShapes()) {
+                TextButton(onClick = ::dismiss, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(if (selected != null) R.string.cancel else R.string.close))
                 }
         },
@@ -281,7 +279,7 @@ internal fun OttaiFirmwareDialogContent(
                         }
                         null -> if (primary == null) onLeave() else primary.second()
                     }
-                }, shapes = paperButtonShapes()) { Text(stringResource(label)) }
+                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(label)) }
             }
         },
     )

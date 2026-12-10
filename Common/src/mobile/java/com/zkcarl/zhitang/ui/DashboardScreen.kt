@@ -523,6 +523,21 @@ fun DashboardScreen(
     }
     val activeInsulinFromRemote = remoteInsulin != null && activeInsulinSummary != null
     val activeCarbsGrams = if (journalEnabled) rememberJournalCob(journalNow, scopedJournalEntries) else null
+    val biphasicMealAssist = remember(context) {
+        com.zkcarl.zhitang.ui.settings.labFlag(
+            context,
+            com.zkcarl.zhitang.ui.settings.LAB_BIPHASIC_MEAL_ASSIST,
+            true,
+        )
+    }
+    var biphasicMealAssistState by remember { mutableStateOf(biphasicMealAssist) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        biphasicMealAssistState = com.zkcarl.zhitang.ui.settings.labFlag(
+            context,
+            com.zkcarl.zhitang.ui.settings.LAB_BIPHASIC_MEAL_ASSIST,
+            true,
+        )
+    }
     val predictionSettings = remember(
         predictiveSimulationEnabled,
         predictionTrendMomentumEnabled,
@@ -533,7 +548,8 @@ fun DashboardScreen(
         predictionHorizonMinutes,
         journalEnabled,
         journalFoodMacrosEnabled,
-        predictionAdaptiveEnabled
+        predictionAdaptiveEnabled,
+        biphasicMealAssistState,
     ) {
         PredictiveSimulationSettings(
             enabled = predictiveSimulationEnabled,
@@ -544,7 +560,8 @@ fun DashboardScreen(
             carbAbsorptionGramsPerHour = predictionCarbAbsorptionGramsPerHour,
             foodMacrosEnabled = journalEnabled && journalFoodMacrosEnabled,
             modelProfile = predictionModelProfile,
-            adaptive = predictionAdaptiveEnabled
+            adaptive = predictionAdaptiveEnabled,
+            biphasicMealAssist = biphasicMealAssistState,
         )
     }
     val consumerHistory = remember(
@@ -599,12 +616,21 @@ fun DashboardScreen(
         }
     }
     var retainedDoseHint by remember { mutableStateOf<StateDoseHintDisplaySnapshot?>(null) }
+    var incompleteDoseHintSinceMs by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(stateDoseHintEvaluation) {
+        incompleteDoseHintSinceMs = when (stateDoseHintEvaluation) {
+            is StateDoseHintEvaluation.Incomplete ->
+                incompleteDoseHintSinceMs ?: journalNow
+            else -> null
+        }
+    }
     val canRetainDoseHint = stateDoseHintEvaluation is StateDoseHintEvaluation.Incomplete &&
         StateDoseHintContinuity.canRetain(
             previous = retainedDoseHint,
             incomplete = stateDoseHintEvaluation,
             nowMillis = journalNow,
-            maxReadingAgeMillis = Notify.glucosetimeout
+            maxReadingAgeMillis = Notify.glucosetimeout,
+            incompleteSinceMillis = incompleteDoseHintSinceMs ?: journalNow,
         )
     val stateDoseHint: StateDoseHint? = when (val evaluation = stateDoseHintEvaluation) {
         is StateDoseHintEvaluation.Complete -> evaluation.hint

@@ -55,19 +55,24 @@ data class StateDoseHintDisplaySnapshot(
 )
 
 object StateDoseHintContinuity {
-    /** Long enough to bridge a Room update burst, short enough not to mask missing data. */
-    const val INCOMPLETE_HOLD_MILLIS = 5_000L
+    /**
+     * Bridge a Room update burst only. Longer holds left a stale treatment suggestion
+     * on screen after the next complete evaluation would have cleared it.
+     */
+    const val INCOMPLETE_HOLD_MILLIS = 2_000L
 
     fun canRetain(
         previous: StateDoseHintDisplaySnapshot?,
         incomplete: StateDoseHintEvaluation.Incomplete,
         nowMillis: Long,
-        maxReadingAgeMillis: Long
+        maxReadingAgeMillis: Long,
+        incompleteSinceMillis: Long = nowMillis,
     ): Boolean {
         val retained = previous ?: return false
         val latestTimestamp = incomplete.latestTimestamp ?: return false
         if (retained.sensorSerial != incomplete.sensorSerial) return false
         if (latestTimestamp < retained.latestTimestamp) return false
+        if (nowMillis - incompleteSinceMillis !in 0..INCOMPLETE_HOLD_MILLIS) return false
         return nowMillis - latestTimestamp in 0..maxReadingAgeMillis
     }
 }

@@ -1,8 +1,10 @@
 package com.zkcarl.zhitang.ui.screens
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -15,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.material3.Button
+import androidx.compose.foundation.layout.Arrangement
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SwitchButton
@@ -28,16 +31,12 @@ import com.zkcarl.zhitang.UiRefreshBus
 import com.zkcarl.zhitang.WearToggleSync
 import com.zkcarl.zhitang.alerts.SnoozeManager
 import com.zkcarl.zhitang.ui.WearSectionTitle
+import com.zkcarl.zhitang.ui.util.GlucoseFormatter
+import kotlin.math.roundToInt
 
 /**
- * Alert enable/disable, thresholds and snooze cancel. Threshold *editing* stays
- * on the phone.
- *
- * Enabling used to write the watch's own AlertRepository and stop there — a
- * device-local preferences file the phone never reads — so turning an alert off
- * here left it firing on the phone, and the two screens disagreed for good. The
- * switch now asks the phone, which applies it, writes its own copy and reports
- * back; the watch's copy follows from that reply, so both fire the same set.
+ * Alert enable/disable, coarse LOW/HIGH threshold adjust, and snooze cancel.
+ * Full threshold editing stays on the phone.
  */
 @Composable
 fun AlertsScreen() {
@@ -57,6 +56,16 @@ fun AlertsScreen() {
             item {
                 WearSectionTitle(stringResource(R.string.alarms))
             }
+            item {
+                Text(
+                    text = stringResource(R.string.wear_alert_threshold_adjust_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 4.dp),
+                )
+            }
             items(AlertType.settingsEntries) { type ->
                 val config = remember(type, revision) {
                     runCatching { AlertRepository.loadConfig(type) }.getOrNull()
@@ -64,30 +73,65 @@ fun AlertsScreen() {
                 val snoozed = remember(type, revision) {
                     runCatching { SnoozeManager.isSnoozed(type) }.getOrDefault(false)
                 }
-                // The phone's reply is the truth; until it has one, show what
-                // this device holds so the list is never blank.
                 val known = remember(type, revision) {
                     WearToggleSync.knownEnabled(WearToggleSync.SCOPE_ALERT, type.id.toString())
                 }
+                val syncedThreshold = remember(type, revision) {
+                    WearToggleSync.knownThresholdMgdl(type.id.toString())
+                }
+                val thresholdMgdl = syncedThreshold ?: config.threshold
                 SwitchButton(
                     checked = known ?: config.enabled,
                     onCheckedChange = { on ->
                         WearToggleSync.request(WearToggleSync.SCOPE_ALERT, type.id.toString(), on)
                     },
                     label = { Text(stringResource(type.nameResId)) },
-                    secondaryLabel = config.threshold?.let { threshold ->
+                    secondaryLabel = thresholdMgdl?.let { threshold ->
                         {
                             Text(
                                 if (isMmol) {
-                                    String.format(java.util.Locale.US, "%.1f", threshold)
+                                    String.format(
+                                        java.util.Locale.US,
+                                        "%.1f",
+                                        GlucoseFormatter.mgToMmol(threshold),
+                                    )
                                 } else {
-                                    threshold.toInt().toString()
+                                    threshold.roundToInt().toString()
                                 }
                             )
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (
+                    thresholdMgdl != null &&
+                    (type == AlertType.LOW || type == AlertType.HIGH)
+                ) {
+                    val stepMgdl = if (isMmol) GlucoseFormatter.mmolToMg(0.1f) else 5f
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = {
+                                val next = (thresholdMgdl - stepMgdl).coerceAtLeast(stepMgdl)
+                                WearToggleSync.requestThreshold(type.id.toString(), next)
+                            },
+                            label = { Text("−") },
+                            modifier = Modifier.weight(1f),
+                        )
+                        Button(
+                            onClick = {
+                                val next = thresholdMgdl + stepMgdl
+                                WearToggleSync.requestThreshold(type.id.toString(), next)
+                            },
+                            label = { Text("+") },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
                 if (snoozed) {
                     Button(
                         onClick = {

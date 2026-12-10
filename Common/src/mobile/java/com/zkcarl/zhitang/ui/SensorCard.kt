@@ -2588,14 +2588,6 @@ fun SensorCard(
                 }
             }
             if (!restricted) {
-            val ignoreExpirySupported = com.zkcarl.zhitang.SensorExpirySettings.supportsVendor(sensor.vendor)
-            var ignoreExpiry by remember {
-                mutableStateOf(ignoreExpirySupported && com.zkcarl.zhitang.SensorExpirySettings.ignoreSensorExpiry(context))
-            }
-            val wearEndMs = sensor.lifetimeEndMs()
-            val pastOfficialWear = sensor.startMs > 0L &&
-                wearEndMs > sensor.startMs &&
-                System.currentTimeMillis() > wearEndMs
             // The wear bar, Started and Ends sit on top of the details as one stacked group.
             if (life != null) {
                 Spacer(modifier = Modifier.height(16.dp))
@@ -2604,72 +2596,73 @@ fun SensorCard(
             } else {
                 Spacer(modifier = Modifier.height(16.dp))
             }
-            if (ignoreExpirySupported && ignoreExpiry && (pastOfficialWear || sensor.isSensorExpired)) {
-                Text(
-                    text = stringResource(R.string.sensor_expiry_overrun_warning),
-                    style = MaterialTheme.typography.bodyMediumEmphasized,
-                    color = AppTokens.mealAssist,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-                )
-            }
-            if (ignoreExpirySupported) {
-            // Title line shares the row with the switch; help expands below so the
-            // switch stays vertically centred on the label, not the whole block.
-            var expiryHelpOpen by rememberSaveable(sensor.serial) { mutableStateOf(false) }
-            val expiryHelp = stringResource(R.string.ignore_sensor_expiry_desc)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 6.dp, bottom = 4.dp)
+            val lifecycleSnapshot = remember(
+                sensor.serial,
+                sensor.displayName,
+                sensor.startMs,
+                sensor.expectedEndMs,
+                sensor.officialEndMs,
+                sensor.rssi,
+                calibrations,
+                sensor.vendor,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 8.dp)
-                            .clickable(role = Role.Button) { expiryHelpOpen = !expiryHelpOpen },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.ignore_sensor_expiry_title),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Icon(
-                            imageVector = Symbols.InfoFilled,
-                            contentDescription = stringResource(R.string.helpname),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.74f),
-                            modifier = Modifier.size(16.dp),
+                val rows = calibrations
+                    .filter { com.zkcarl.zhitang.SensorIdentity.matches(it.sensorId, sensor.serial) }
+                    .map { cal ->
+                        val mg = cal.inUnit(0)
+                        com.zkcarl.zhitang.data.sensor.CalibrationHistoryRow(
+                            atMs = mg.timestamp,
+                            meterMgdl = mg.userValue,
+                            sensorMgdl = mg.sensorValue.takeIf { it.isFinite() && it > 0f },
                         )
                     }
-                    StyledSwitch(
-                        checked = ignoreExpiry,
-                        onCheckedChange = {
-                            com.zkcarl.zhitang.SensorExpirySettings.setIgnoreSensorExpiry(context, it)
-                            ignoreExpiry = it
-                            UiRefreshBus.requestStatusRefresh()
-                        },
-                    )
+                val signal = sensor.rssi.takeIf { it < 0 }?.let { rssi ->
+                    ((rssi + 100) * 2).coerceIn(0, 100)
                 }
-                AnimatedVisibility(
-                    visible = expiryHelpOpen,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
-                ) {
-                    Text(
-                        text = expiryHelp,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                            alpha = if (pastOfficialWear || sensor.isSensorExpired) 0.85f else 0.7f,
-                        ),
-                        modifier = Modifier.padding(top = 4.dp, end = 8.dp),
-                    )
-                }
+                com.zkcarl.zhitang.data.sensor.SensorLifecycleBoard.build(
+                    displayName = sensor.displayName.ifBlank { sensor.serial },
+                    serial = sensor.serial,
+                    startedAtMs = sensor.startMs.takeIf { it > 0L },
+                    expiresAtMs = sensor.expectedEndMs.takeIf { it > 0L }
+                        ?: sensor.officialEndMs.takeIf { it > 0L },
+                    nowMs = System.currentTimeMillis(),
+                    signalQualityPercent = signal,
+                    calibrations = rows,
+                    ratedExpiresAtMs = sensor.officialEndMs.takeIf { it > 0L },
+                    expiryBehaviourResId = com.zkcarl.zhitang.ui.sensor.SensorExpiryBehaviour.resIdFor(sensor),
+                )
             }
+            Spacer(modifier = Modifier.height(8.dp))
+            com.zkcarl.zhitang.ui.sensor.SensorLifecycleCard(
+                snapshot = lifecycleSnapshot,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            val gapState = remember(
+                sensor.historyGapCapability,
+                sensor.catchingUp,
+                sensor.algorithmRehydrating,
+                sensor.historyBackfillLimited,
+                sensor.isMedtrum,
+            ) {
+                val capability = when {
+                    sensor.isMedtrum ->
+                        com.zkcarl.zhitang.data.sensor.HistoryGapCapability.BACKFILL_UNSUPPORTED
+                    else -> sensor.historyGapCapability
+                }
+                com.zkcarl.zhitang.data.sensor.HistoryGapPolicy.resolve(
+                    capability = capability,
+                    catchingUp = sensor.catchingUp,
+                    rehydrating = sensor.algorithmRehydrating,
+                    limitedThisSession = sensor.historyBackfillLimited,
+                )
+            }
+            com.zkcarl.zhitang.data.sensor.HistoryGapPolicy.messageResId(gapState)?.let { resId ->
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(resId),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             // Open stays open: the choice is kept across sensors and restarts.
             val detailsExpanded = SensorCardDetails.expanded(context, sensor.serial)
@@ -2863,7 +2856,7 @@ fun SensorCard(
                             // off after the one-hour card window.
                             DataRow(stringResource(R.string.last_ble_status), sensor.connectionStatus)
                         }
-                        if (sensor.isSensorExpired && !(ignoreExpirySupported && ignoreExpiry)) {
+                        if (sensor.isSensorExpired) {
                             run {
                                 Text(stringResource(R.string.status), style = labelStyle)
                                 Text(
@@ -2916,7 +2909,6 @@ fun SensorCard(
                                     }
                                 }
                                 val remainColor = when {
-                                    ignoreExpirySupported && ignoreExpiry && (sensor.isSensorExpired || sensor.sensorRemainingHours <= 0) -> Color(0xFFFFC107)
                                     sensor.isSensorExpired || sensor.sensorRemainingHours <= 0 -> MaterialTheme.colorScheme.error
                                     sensor.sensorRemainingHours <= 24 -> MaterialTheme.colorScheme.error
                                     sensor.sensorRemainingHours <= 48 -> MaterialTheme.colorScheme.tertiary

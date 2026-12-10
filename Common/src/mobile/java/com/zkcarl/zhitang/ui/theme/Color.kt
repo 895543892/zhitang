@@ -31,13 +31,13 @@ object AppTokens {
     val inkDark = Color(0xFFF2F2F7)
     val chipDark = Color(0xFF3A3A3C)
 
-    // Status — glucose / alert data only (Design V2 locked hues). Never chrome.
+    // Status — glucose / alert data only. Light pressed / dark lifted (MUTED pair).
     val high = AppTokensV2.statusHigh
-    val highDark = AppTokensV2.statusHigh
+    val highDark = AppTokensV2.statusHighDark
     val low = AppTokensV2.statusLow
-    val lowDark = AppTokensV2.statusLow
+    val lowDark = AppTokensV2.statusLowDark
     val target = AppTokensV2.statusTarget
-    val targetDark = AppTokensV2.statusTarget
+    val targetDark = AppTokensV2.statusTargetDark
 
     val iob = Color(0xFF3A3A3C)
     val iobWash = Color(0xFFF2F2F7)
@@ -95,10 +95,12 @@ object AppTokens {
             if (dark) trendSlowUpDark else trendSlowUp
         TrendEngine.TrendState.SingleUp, TrendEngine.TrendState.DoubleUp ->
             if (dark) highDark else trendFastUp
-        TrendEngine.TrendState.FortyFiveDown, TrendEngine.TrendState.SingleDown ->
-            if (dark) lowDark else trendDown
+        // Down = shape only. Never brand blue / hypo blue — that diluted "falling"
+        // into the same hue as primary buttons and low-glucose chrome.
+        TrendEngine.TrendState.FortyFiveDown,
+        TrendEngine.TrendState.SingleDown,
         TrendEngine.TrendState.DoubleDown ->
-            if (dark) trendFastDownDark else trendFastDown
+            if (dark) textSecondaryDark else textSecondaryLight
     }
 }
 

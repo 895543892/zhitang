@@ -32,7 +32,7 @@ import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 /**
- * Two modules on one screen: sensor policy (handover, ignore expiry) and the BLE link
+ * Two modules on one screen: sensor policy (handover) and the BLE link
  * (turbo scan priority, auto-connect). Both are advanced and rarely changed.
  */
 @Composable
@@ -43,7 +43,6 @@ fun SensorConnectionSettingsScreen(navController: NavController) {
     var showHandoverActionDialog by remember { mutableStateOf(false) }
     var highPriority by remember { mutableStateOf(SensorConnectionSettings.highPriority) }
     var autoConnect by remember { mutableStateOf(SensorConnectionSettings.autoConnect) }
-    var ignoreExpiry by remember { mutableStateOf(com.zkcarl.zhitang.SensorExpirySettings.ignoreSensorExpiry(context)) }
 
     AppScaffold(
         contentWindowInsets = WindowInsets(0.dp),
@@ -60,7 +59,6 @@ fun SensorConnectionSettingsScreen(navController: NavController) {
             listState,
             setOf(
                 SettingsSearchAnchors.HANDOVER,
-                SettingsSearchAnchors.IGNORE_EXPIRY,
                 SettingsSearchAnchors.TURBO,
                 SettingsSearchAnchors.AUTOCONNECT,
             )
@@ -109,23 +107,6 @@ fun SensorConnectionSettingsScreen(navController: NavController) {
                         )
                     }
                 }
-            }
-
-            item(key = "ignore_expiry") {
-                SettingsSwitchItem(
-                    title = stringResource(R.string.ignore_sensor_expiry_title),
-                    subtitle = stringResource(R.string.ignore_sensor_expiry_desc),
-                    checked = ignoreExpiry,
-                    icon = Symbols.Science,
-                    iconTint = MaterialTheme.colorScheme.tertiary,
-                    position = CardPosition.SINGLE,
-                    searchAnchor = SettingsSearchAnchors.IGNORE_EXPIRY,
-                    onCheckedChange = {
-                        com.zkcarl.zhitang.SensorExpirySettings.setIgnoreSensorExpiry(context, it)
-                        ignoreExpiry = it
-                        com.zkcarl.zhitang.UiRefreshBus.requestStatusRefresh()
-                    }
-                )
             }
 
             item(key = "bluetooth_label") {

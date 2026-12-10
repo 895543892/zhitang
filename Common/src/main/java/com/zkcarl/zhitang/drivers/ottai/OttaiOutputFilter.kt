@@ -9,8 +9,7 @@ import kotlin.math.abs
  * single-sample electrode-current excursions observed on live hardware.
  */
 object OttaiOutputFilter {
-    // Near-dead electrode only. The old raw<1000 floor roughly killed everything under ~2.9 mmol.
-    const val MIN_RAW_CURRENT = 200
+    const val MIN_RAW_CURRENT = 1_000
     const val MAX_TEMPERATURE_C = 45.0
 
     // A body-worn sensor never reports this cold. The gate had no lower bound at all, so a
@@ -18,9 +17,6 @@ object OttaiOutputFilter {
     // 2026-07-14 corruption produced 185.07, 360.93, 421.01, 325.39 and 388.72 C, all refused,
     // while nothing would have stopped the same garbage decoding to a negative value.
     const val MIN_TEMPERATURE_C = 15.0
-    // Cloud k/b are often 1/1 and we no longer BLE-write them. Official-side +b≈1 means our
-    // local formula sits ~1 mmol lower, so the old ~2.9 mmol effective floor becomes 1.9.
-    const val MIN_GLUCOSE_MMOL = 1.9f
     const val MAX_GLUCOSE_MMOL = 40.0f
 
     // A one-minute CGM point moving this far while the electrode current jumps this much
@@ -67,7 +63,7 @@ object OttaiOutputFilter {
         !celsius.isFinite() || celsius < IMPOSSIBLE_TEMPERATURE_LOW_C || celsius > IMPOSSIBLE_TEMPERATURE_HIGH_C
 
     fun hardRejectReason(record: OttaiRecord, mmol: Float): String? {
-        if (!mmol.isFinite() || mmol < MIN_GLUCOSE_MMOL) return "glucose=$mmol"
+        if (!mmol.isFinite() || mmol <= 0f) return "glucose=$mmol"
         if (mmol > MAX_GLUCOSE_MMOL) return "glucose=$mmol"
         if (record.rawCurrent < MIN_RAW_CURRENT) return "raw=${record.rawCurrent}"
         if (!record.temperatureC.isFinite() ||

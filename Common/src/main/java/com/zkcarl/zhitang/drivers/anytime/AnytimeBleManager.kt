@@ -4908,12 +4908,7 @@ class AnytimeBleManager(
      * and never creates readings.
      */
     private fun nativeCapacityLifetimeDays(): Int {
-        val rated = if (isCt5()) maxOf(effectiveLifetimeDays(), 32) else effectiveLifetimeDays()
-        return if (com.zkcarl.zhitang.SensorExpirySettings.ignoreSensorExpiry(Applic.app)) {
-            maxOf(rated, 46)
-        } else {
-            rated
-        }
+        return if (isCt5()) maxOf(effectiveLifetimeDays(), 32) else effectiveLifetimeDays()
     }
 
     private fun declareNativeLifetime(name: String, startSec: Long) {
@@ -5850,7 +5845,7 @@ class AnytimeBleManager(
         // Past CT5's rated horizon the real end is unknown. Do not call a live
         // transmitter expired or imply that zero hours remain.
         if (ms <= 0L) {
-            return if (isCt5() || com.zkcarl.zhitang.SensorExpirySettings.ignoreSensorExpiry(Applic.app)) -1 else 0
+            return if (isCt5()) -1 else 0
         }
         return (ms / 3_600_000L).toInt()
     }

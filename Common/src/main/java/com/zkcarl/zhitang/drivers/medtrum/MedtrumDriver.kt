@@ -61,6 +61,7 @@ interface MedtrumDriver : ManagedBluetoothSensorDriver, ManagedSensorMaintenance
             supportsDisplayModes = supportsDisplayModes(),
             supportsManualCalibration = supportsManualCalibration(),
             supportsHardwareReset = supportsResetAction(),
+            historyGapCapability = com.zkcarl.zhitang.data.sensor.HistoryGapCapability.BACKFILL_UNSUPPORTED,
         )
     }
 

@@ -269,9 +269,16 @@ class MQFollowerManager(
             if (token.isNullOrEmpty()) {
                 setStatus(
                     Phase.IDLE,
-                    localizedString(R.string.mq_follower_status_need_login, "Need MQ login for follower"),
+                    if (accountState.hasCredentials || accountState.hasToken) {
+                        localizedString(
+                            R.string.mq_follower_login_expired_action,
+                            "Sign in again to resume follower updates",
+                        )
+                    } else {
+                        localizedString(R.string.mq_follower_status_need_login, "Need MQ login for follower")
+                    },
                 )
-                scheduleRefresh(RETRY_INTERVAL_MS)
+                // Do not keep polling while auth is missing; user must sign in.
                 return
             }
 
@@ -286,9 +293,12 @@ class MQFollowerManager(
                     MQRegistry.clearAuthToken(context)
                     setStatus(
                         Phase.IDLE,
-                        localizedString(R.string.mq_login_expired_status, "MQ login expired"),
+                        localizedString(
+                            R.string.mq_follower_login_expired_action,
+                            "Sign in again to resume follower updates",
+                        ),
                     )
-                    scheduleRefresh(RETRY_INTERVAL_MS)
+                    // Stop silent polling until the user signs in again.
                     return
                 }
 
@@ -353,9 +363,11 @@ class MQFollowerManager(
                 MQRegistry.clearAuthToken(context)
                 setStatus(
                     Phase.IDLE,
-                    localizedString(R.string.mq_login_expired_status, "MQ login expired"),
+                    localizedString(
+                        R.string.mq_follower_login_expired_action,
+                        "Sign in again to resume follower updates",
+                    ),
                 )
-                scheduleRefresh(RETRY_INTERVAL_MS)
                 return
             }
             if (!snapshotState.success) {
@@ -396,9 +408,11 @@ class MQFollowerManager(
                 MQRegistry.clearAuthToken(context)
                 setStatus(
                     Phase.IDLE,
-                    localizedString(R.string.mq_login_expired_status, "MQ login expired"),
+                    localizedString(
+                        R.string.mq_follower_login_expired_action,
+                        "Sign in again to resume follower updates",
+                    ),
                 )
-                scheduleRefresh(RETRY_INTERVAL_MS)
                 return
             }
             val history = if (historyResult.history.isNotEmpty()) {

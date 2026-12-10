@@ -48,6 +48,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.WearJournalSync
+import com.zkcarl.zhitang.data.journal.WearJournalIob
 import com.zkcarl.zhitang.data.journal.WearJournalIobDisplay
 
 /** Active insulin and carbs decay with time; once a minute is enough for a one-decimal figure. */
@@ -83,8 +84,12 @@ fun JournalScreen(
             tick++
         }
     }
+    val nowMs = remember(tick) { System.currentTimeMillis() }
     val activity = remember(journal, tick) {
-        WearJournalIobDisplay.of(journal, System.currentTimeMillis())
+        WearJournalIobDisplay.of(journal, nowMs)
+    }
+    val journalPossiblyTruncated = remember(journal, tick) {
+        WearJournalIob.isPossiblyTruncated(journal, nowMs)
     }
 
     ScreenScaffold(timeText = { TimeText() }) {
@@ -124,6 +129,17 @@ fun JournalScreen(
                     Button(
                         onClick = onAddCarbs,
                         label = { Text(stringResource(R.string.wear_journal_carbs)) },
+                    )
+                }
+            }
+            if (journalPossiblyTruncated) {
+                item {
+                    Text(
+                        text = stringResource(R.string.wear_journal_data_incomplete),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
             }

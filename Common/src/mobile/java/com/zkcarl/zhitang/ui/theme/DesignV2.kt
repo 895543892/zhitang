@@ -25,12 +25,13 @@ import androidx.compose.ui.unit.sp
 import com.zkcarl.zhitang.R
 
 /**
- * Design V2 — "深色仪器" shell.
+ * Design V2 — cool neutral chrome + interactive blue accent.
  *
- * Tokens + [LocalAppStyle] switch (default [AppStyle.V2]).
- * Wired from [com.zkcarl.zhitang.ui.ZhitangTheme].
+ * Large areas stay near-gray (3–5% blue cast). Only interactive chrome is blue.
+ * Glucose band colors live in [com.zkcarl.zhitang.GlucoseRangeColors] — independent
+ * presets; brand blue must never paint hypo/hyper digits.
  *
- * Rules locked for later phases:
+ * Structure rules:
  * 1. Level by type scale, not bold/color blocks.
  * 2. Group by surface steps + section space, not card strokes.
  * 3. No gradient chrome, blur glass, glow, or colored shadows.
@@ -51,34 +52,46 @@ val LocalAppStyleCurrent: AppStyle
 // -----------------------------------------------------------------------------
 
 object AppTokensV2 {
-    // Dark (product default)
-    val bgDark = Color(0xFF08090B)
-    val surface1Dark = Color(0xFF111318)
-    val surface2Dark = Color(0xFF191C22)
-    val overlayDark = Color(0xFF22262D)
+    // Dark (default) — cool neutrals; accent only on interaction
+    val bgDark = Color(0xFF0B0D11)
+    val surface1Dark = Color(0xFF12151B)
+    val surface2Dark = Color(0xFF1A1E26)
+    val overlayDark = Color(0xFF232833)
     val hairlineDark = Color(0x14FFFFFF)
-    val textPrimaryDark = Color(0xFFF4F5F7)
-    val textSecondaryDark = Color(0xFF9BA1AA)
-    val textTertiaryDark = Color(0xFF6A7079)
-    val accentDark = Color(0xFFC8A165)
-    val onAccentDark = Color(0xFF1A1206)
+    val textPrimaryDark = Color(0xFFF2F4F7)
+    val textSecondaryDark = Color(0xFF9AA1AC)
+    val textTertiaryDark = Color(0xFF6E7582)
+    /** Interactive blue on dark. */
+    val accentDark = Color(0xFF5B8CFF)
+    val onAccentDark = Color(0xFF0A1226)
+    /** Selected / chip wash — low-sat blue over surface-2. */
+    val accentWashDark = Color(0xFF1A2438)
 
-    // Light (day)
-    val bgLight = Color(0xFFF7F6F3)
+    // Light (day) — gray page, white cards, black type; blue only interactive
+    val bgLight = Color(0xFFF6F7F9)
     val surface1Light = Color(0xFFFFFFFF)
-    val surface2Light = Color(0xFFEFEDE8)
+    val surface2Light = Color(0xFFECF0F6)
     val overlayLight = Color(0xFFFFFFFF)
     val hairlineLight = Color(0x14000000)
-    val textPrimaryLight = Color(0xFF14161A)
+    val textPrimaryLight = Color(0xFF14171C)
     val textSecondaryLight = Color(0xFF5A6068)
     val textTertiaryLight = Color(0xFF8A9099)
-    val accentLight = Color(0xFF8A6A32)
-    val onAccentLight = Color(0xFFFFF8EE)
+    /** Text / icon accent. */
+    val accentLight = Color(0xFF1E4FBF)
+    /** Filled-button accent (+ white label). */
+    val accentFillLight = Color(0xFF2A5FD9)
+    val onAccentLight = Color(0xFFFFFFFF)
+    /** Selected / chip wash. */
+    val accentWashLight = Color(0xFFE8EFFC)
 
-    // Status — data only (glucose digits, chart, alerts). Never chrome.
-    val statusLow = Color(0xFF6FA8DC)
-    val statusHigh = Color(0xFFE08585)
-    val statusTarget = Color(0xFF7FC3A0)
+    // Chrome helpers that still need a status tint (not glucose digits — those
+    // come from GlucoseRangeColors presets). Light = MUTED pressed; dark = lifted.
+    val statusLow = Color(0xFF3E63DD)
+    val statusLowDark = Color(0xFF6B86E8)
+    val statusHigh = Color(0xFFE5484D)
+    val statusHighDark = Color(0xFFE06B6E)
+    val statusTarget = Color(0xFF30A46C)
+    val statusTargetDark = Color(0xFF4EBA85)
 
     val scrimSheet = Color(0x14000000)
 }
@@ -102,16 +115,16 @@ object ColorSchemeV2 {
     val dark: ColorScheme = darkColorScheme(
         primary = AppTokensV2.accentDark,
         onPrimary = AppTokensV2.onAccentDark,
-        primaryContainer = AppTokensV2.surface2Dark,
+        primaryContainer = AppTokensV2.accentWashDark,
         onPrimaryContainer = AppTokensV2.accentDark,
-        inversePrimary = AppTokensV2.accentLight,
+        inversePrimary = AppTokensV2.accentFillLight,
         secondary = AppTokensV2.textSecondaryDark,
         onSecondary = AppTokensV2.bgDark,
-        secondaryContainer = AppTokensV2.surface2Dark,
+        secondaryContainer = AppTokensV2.accentWashDark,
         onSecondaryContainer = AppTokensV2.textPrimaryDark,
         tertiary = AppTokensV2.textTertiaryDark,
         onTertiary = AppTokensV2.bgDark,
-        tertiaryContainer = AppTokensV2.surface1Dark,
+        tertiaryContainer = AppTokensV2.surface2Dark,
         onTertiaryContainer = AppTokensV2.textSecondaryDark,
         background = AppTokensV2.bgDark,
         onBackground = AppTokensV2.textPrimaryDark,
@@ -139,19 +152,20 @@ object ColorSchemeV2 {
     )
 
     val light: ColorScheme = lightColorScheme(
-        primary = AppTokensV2.accentLight,
+        // Filled controls use fill blue; ink blue sits on wash via onPrimaryContainer.
+        primary = AppTokensV2.accentFillLight,
         onPrimary = AppTokensV2.onAccentLight,
-        primaryContainer = AppTokensV2.surface2Light,
+        primaryContainer = AppTokensV2.accentWashLight,
         onPrimaryContainer = AppTokensV2.accentLight,
         inversePrimary = AppTokensV2.accentDark,
         secondary = AppTokensV2.textSecondaryLight,
         onSecondary = AppTokensV2.bgLight,
-        secondaryContainer = AppTokensV2.surface2Light,
+        secondaryContainer = AppTokensV2.accentWashLight,
         onSecondaryContainer = AppTokensV2.textPrimaryLight,
         tertiary = AppTokensV2.textTertiaryLight,
         onTertiary = AppTokensV2.bgLight,
         tertiaryContainer = AppTokensV2.surface2Light,
-        onTertiaryContainer = AppTokensV2.textSecondaryLight,
+        onTertiaryContainer = AppTokensV2.accentLight,
         background = AppTokensV2.bgLight,
         onBackground = AppTokensV2.textPrimaryLight,
         surface = AppTokensV2.bgLight,

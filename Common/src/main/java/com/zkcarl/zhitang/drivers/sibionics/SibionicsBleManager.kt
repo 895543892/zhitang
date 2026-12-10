@@ -126,6 +126,11 @@ class SibionicsBleManager(
         // samples, ~11 s); waiting the full reconnect delay on top of that made
         // a 17 000-sample catch-up 40% idle time.
         private const val BACKLOG_RECONNECT_DELAY_MS = 1_500L
+        // Cap reconnect storms during journal/algorithm recovery so the card
+        // does not look like a broken hardware link.
+        private const val RECONNECT_RATE_WINDOW_MS = 60_000L
+        private const val RECONNECT_RATE_MAX = 8
+        private const val RECONNECT_RATE_PENALTY_MS = 12_000L
         // A live sample landed while the source journal still has holes: let go
         // of the link so the next connection can fetch the next journal page.
         private const val JOURNAL_BACKFILL_RECONNECT_DELAY_MS = 1_000L
@@ -2973,6 +2978,7 @@ class SibionicsBleManager(
             isVendorConnected = mBluetoothGatt != null && phase == Phase.STREAMING,
             catchingUp = (historyTransferActive || algorithmRehydrating) &&
                 System.currentTimeMillis() - historyGrewAtMs < CATCH_UP_GROWTH_WINDOW_MS,
+            algorithmRehydrating = algorithmRehydrating,
             sensorRemainingHours = remainingHours(),
             sensorAgeHours = ageHours(),
             batteryPercent = if (variant == SibionicsConstants.Variant.SIBIONICS2) lastBatteryPercent else -1,
@@ -3126,9 +3132,7 @@ class SibionicsBleManager(
         val end = expectedEndMs()
         if (end <= 0L) return -1
         val remaining = end - System.currentTimeMillis()
-        if (remaining <= 0L) {
-            return if (com.zkcarl.zhitang.SensorExpirySettings.ignoreSensorExpiry(Applic.app)) -1 else 0
-        }
+        if (remaining <= 0L) return 0
         return (remaining / 3_600_000L).toInt()
     }
 
@@ -3151,6 +3155,12 @@ class SibionicsBleManager(
         runCatching { Applic.app.getString(R.string.status_waiting_for_data) }.getOrDefault("Connected, waiting for data...")
 
     private fun historyProgressStatus(): String {
+        if (algorithmRehydrating) {
+            return appString(
+                R.string.history_gap_rehydrating,
+                "Restoring algorithm data — keep the sensor connected",
+            )
+        }
         val label = runCatching { Applic.app.getString(R.string.historyname) }.getOrDefault("History")
         return "$label ${historyReceivedCount.coerceAtLeast(0)}/${historyTotalCount.coerceAtLeast(historyReceivedCount)}"
     }
@@ -3231,12 +3241,30 @@ class SibionicsBleManager(
         connectDevice(0)
     }
 
+    @Volatile private var reconnectRateWindowStartMs: Long = 0L
+    @Volatile private var reconnectAttemptsInWindow: Int = 0
+
     private fun scheduleReconnect(reason: String, delayMs: Long = RECONNECT_DELAY_MS) {
         if (stop || uiPaused) return
-        Log.i(SibionicsConstants.TAG, "schedule reconnect in ${delayMs}ms: $reason")
-        val delay = delayMs.coerceAtLeast(0L)
+        val now = System.currentTimeMillis()
+        if (now - reconnectRateWindowStartMs > RECONNECT_RATE_WINDOW_MS) {
+            reconnectRateWindowStartMs = now
+            reconnectAttemptsInWindow = 0
+        }
+        reconnectAttemptsInWindow++
+        val ratePenalty = if (reconnectAttemptsInWindow > RECONNECT_RATE_MAX) {
+            RECONNECT_RATE_PENALTY_MS * (reconnectAttemptsInWindow - RECONNECT_RATE_MAX)
+        } else {
+            0L
+        }
+        val delay = (delayMs.coerceAtLeast(0L) + ratePenalty)
+        Log.i(
+            SibionicsConstants.TAG,
+            "schedule reconnect in ${delay}ms: $reason" +
+                if (ratePenalty > 0L) " (rate-limited #$reconnectAttemptsInWindow)" else "",
+        )
         handler.removeCallbacks(reconnectRunnable)
-        reconnectDueAtMs = System.currentTimeMillis() + delay
+        reconnectDueAtMs = now + delay
         if (phase == Phase.IDLE) idleReason = SibionicsIdleReason.RECONNECT_SCHEDULED
         handler.postDelayed(reconnectRunnable, delay)
         armLinkWatchdog()

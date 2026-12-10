@@ -9,9 +9,6 @@
 
 package com.zkcarl.zhitang.ui.setup
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
-import com.zkcarl.zhitang.ui.theme.paperButtonShapes
-
 import com.zkcarl.zhitang.ui.components.SensorWizardHero
 import com.zkcarl.zhitang.ui.components.HeroCompanion
 import com.zkcarl.zhitang.ui.components.rememberSensorHeroCompact
@@ -49,7 +46,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -299,7 +295,6 @@ private fun connectOttaiSensor(
     bleAddress: String? = null,
     activate: Boolean,
     alreadyActive: Boolean,
-    preferExtendedLifetime: Boolean = true,
 ): Boolean {
     val canonical = OttaiConstants.canonicalSensorId(mac).ifEmpty { return false }
     if (OttaiFirmwareSession.hasPendingSetup(context, canonical)) return false
@@ -317,7 +312,6 @@ private fun connectOttaiSensor(
         // The managed connection checks the authenticated command status before it activates.
         activateIfNeeded = !alreadyActive,
         alreadyActive = alreadyActive,
-        preferExtendedLifetime = preferExtendedLifetime,
     ) != null
 }
 
@@ -848,7 +842,6 @@ fun OttaiSetupWizard(
         val targetId = OttaiConstants.canonicalSensorId(target.mac)
         AlertDialog(
             onDismissRequest = { if (!busy) pendingCloudUnbind = null },
-            shape = RoundedCornerShape(AppRadii.sheet),
             icon = {
                 Icon(
                     Symbols.LinkOffFilled,
@@ -905,7 +898,7 @@ fun OttaiSetupWizard(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                     ),
-                    shapes = paperButtonShapes(),
+                    shapes = ButtonDefaults.shapes(),
                     contentPadding = ButtonDefaults.ContentPadding,
                 ) {
                     Text(stringResource(R.string.ottai_cloud_unbind_confirm))
@@ -915,7 +908,7 @@ fun OttaiSetupWizard(
                 OutlinedButton(
                     onClick = { pendingCloudUnbind = null },
                     enabled = !busy,
-                    shapes = paperButtonShapes(),
+                    shapes = ButtonDefaults.shapes(),
                     contentPadding = ButtonDefaults.ContentPadding,
                 ) {
                     Text(stringResource(R.string.cancel))
@@ -927,10 +920,9 @@ fun OttaiSetupWizard(
     pendingDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            shape = RoundedCornerShape(AppRadii.sheet),
             icon = {
                 Icon(
-                    Symbols.Delete,
+                    Symbols.DeleteFilled,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
                 )
@@ -957,7 +949,7 @@ fun OttaiSetupWizard(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                     ),
-                    shapes = paperButtonShapes(),
+                    shapes = ButtonDefaults.shapes(),
                     contentPadding = ButtonDefaults.ContentPadding,
                 ) {
                     Text(stringResource(R.string.delete))
@@ -966,7 +958,7 @@ fun OttaiSetupWizard(
             dismissButton = {
                 OutlinedButton(
                     onClick = { pendingDelete = null },
-                    shapes = paperButtonShapes(),
+                    shapes = ButtonDefaults.shapes(),
                     contentPadding = ButtonDefaults.ContentPadding,
                 ) {
                     Text(stringResource(R.string.cancel))
@@ -1086,8 +1078,7 @@ fun OttaiSetupWizard(
                         OttaiRegistry.loadAcceptedMaxActive(context, canonical))
                     connectOttaiSensor(context, canonical, setupAddress,
                         activate = !alreadyActive && state == OttaiMaterialState.READY_TO_ACTIVATE,
-                        alreadyActive = alreadyActive,
-                        preferExtendedLifetime = true)
+                        alreadyActive = alreadyActive)
                 }
                 if (connected) {
                     currentMaterials = materials
@@ -1239,8 +1230,7 @@ fun OttaiSetupWizard(
             pendingTransfer -> R.string.ottai_connect_saved
             needsGlobalSignIn && !hasMaterials -> R.string.ottai_login_button
             needsSerialLookup -> R.string.search
-            materialState == OttaiMaterialState.READY_TO_ACTIVATE ->
-                R.string.ottai_connect_activate_30d
+            materialState == OttaiMaterialState.READY_TO_ACTIVATE -> R.string.ottai_connect_activate
             else -> R.string.ottai_connect_saved
         }
 
@@ -1324,13 +1314,6 @@ fun OttaiSetupWizard(
         )
     }) else null
 
-    val wizardStepIndex = when (step) {
-        OttaiSetupStep.SEARCH -> 0
-        OttaiSetupStep.QR, OttaiSetupStep.SAVED_SENSORS, OttaiSetupStep.REGISTER -> 1
-        OttaiSetupStep.CONNECTING -> 2
-        OttaiSetupStep.SUCCESS -> 3
-    }
-    val wizardStepCount = 4
     AppScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -1346,23 +1329,6 @@ fun OttaiSetupWizard(
                 navigationContentDescription = stringResource(
                     if (atRoot) R.string.cancel else R.string.navigate_back,
                 ),
-                below = {
-                    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-                        Text(
-                            text = stringResource(R.string.wizard_steps_remaining, wizardStepIndex + 1, wizardStepCount),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        LinearWavyProgressIndicator(
-                            progress = { (wizardStepIndex + 1f) / wizardStepCount },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 6.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        )
-                    }
-                },
             )
         },
     ) { padding ->
@@ -1800,7 +1766,7 @@ private fun OttaiSearchStep(
                     TextButton(
                         onClick = onScanQr,
                         enabled = enabled,
-                        shapes = paperButtonShapes(),
+                        shapes = ButtonDefaults.shapes(),
                         contentPadding = ButtonDefaults.TextButtonContentPadding,
                     ) {
                         Icon(Symbols.QrCodeScannerFilled, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1854,7 +1820,7 @@ private fun OttaiSearchStep(
                             }
                         },
                         modifier = Modifier.heightIn(min = ui.buttonHeight),
-                        shapes = paperButtonShapes(),
+                        shapes = ButtonDefaults.shapes(),
                         contentPadding = ButtonDefaults.ContentPadding,
                     ) {
                         Text(stringResource(buttonRes))
@@ -1874,7 +1840,7 @@ private fun OttaiSearchStep(
             ListItem(
                 headlineContent = { Text(device.displayName.ifBlank { stringResource(R.string.unknown) }) },
                 supportingContent = { Text(supporting) },
-                leadingContent = { Icon(Symbols.Bluetooth, null) },
+                leadingContent = { Icon(Symbols.BluetoothFilled, null) },
                 modifier = Modifier.clickable(enabled = enabled) { onAddressSelected(device.address) },
             )
             HorizontalDivider()

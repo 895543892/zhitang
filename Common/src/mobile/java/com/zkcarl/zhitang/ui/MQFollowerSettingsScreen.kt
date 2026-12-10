@@ -264,6 +264,16 @@ fun MQFollowerSettingsContent(onBack: () -> Unit) {
                 NotSignedInCard()
             }
 
+            val accountState = remember(statusText, followerEnabled) {
+                MQRegistry.loadAccountState(context)
+            }
+            val loginExpired = followerEnabled &&
+                !accountState.hasToken &&
+                (accountState.hasCredentials || signedIn)
+            if (loginExpired) {
+                LoginExpiredCard()
+            }
+
             MasterSwitchCard(
                 title = stringResource(R.string.mq_follower_title),
                 subtitle = stringResource(R.string.mq_follower_desc),
@@ -413,6 +423,32 @@ private fun NotSignedInCard() {
             )
             Text(
                 text = stringResource(R.string.mq_follower_requires_login),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LoginExpiredCard() {
+    Card(
+        shape = RoundedCornerShape(AppRadii.control),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.mq_login_expired_status),
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Text(
+                text = stringResource(R.string.mq_follower_login_expired_action),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )

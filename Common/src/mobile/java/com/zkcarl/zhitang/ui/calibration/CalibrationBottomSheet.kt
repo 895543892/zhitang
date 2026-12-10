@@ -330,11 +330,24 @@ fun CalibrationBottomSheet(
                         if (v.isFinite() && v > 0f) p.timestamp to v else null
                     }
                 }
-                val verdict = remember(samples, selectedTimestamp) {
+                val journalEntries by remember {
+                    com.zkcarl.zhitang.data.journal.JournalRepository().observeEntries()
+                }.collectAsStateWithLifecycle(initialValue = emptyList())
+                val lastMealAtMs = remember(journalEntries, selectedTimestamp) {
+                    journalEntries
+                        .asSequence()
+                        .filter {
+                            it.type == com.zkcarl.zhitang.data.journal.JournalEntryType.CARBS &&
+                                it.timestamp <= selectedTimestamp
+                        }
+                        .maxByOrNull { it.timestamp }
+                        ?.timestamp
+                }
+                val verdict = remember(samples, selectedTimestamp, lastMealAtMs) {
                     com.zkcarl.zhitang.data.calibration.CalibrationTimingAdvisor.verdict(
                         nowMs = selectedTimestamp,
                         recentMgdl = samples,
-                        lastMealAtMs = null,
+                        lastMealAtMs = lastMealAtMs,
                     )
                 }
                 if (!verdict.allowPrompt) {

@@ -53,7 +53,6 @@ internal object SettingsSearchAnchors {
     const val HEALTH_CONNECT = "phone-apps/health-connect"
     const val APP_TREND = "phone-apps/app-trend"
     const val HANDOVER = "connection/handover"
-    const val IGNORE_EXPIRY = "connection/ignore-expiry"
     const val TURBO = "connection/turbo"
     const val AUTOCONNECT = "connection/autoconnect"
     const val VOICE_CHIME = "talker/chime"
@@ -595,9 +594,6 @@ internal object SettingsSearchIndex {
             route(ShareFollowRoutes.NIGHTSCOUT_FOLLOW),
             keywords = listOf(R.string.nightscout_follow_desc, R.string.nightscout_desc),
             condition = SettingsSearchCondition.NIGHTSCOUT_FOLLOW),
-        SettingsSearchEntry(R.string.nightscout_settings_title, SHARE_AND_FOLLOW, Symbols.CloudUpload, T,
-            route(ShareFollowRoutes.NIGHTSCOUT),
-            keywords = listOf(R.string.nightscout_desc)),
         SettingsSearchEntry(R.string.nightscout_send_log_title, NIGHTSCOUT, Symbols.History, T,
             route(ShareFollowRoutes.NIGHTSCOUT_SEND_LOG), keywords = listOf(R.string.nightscout_send_log_desc),
             terms = listOf("upload", "log")),
@@ -729,8 +725,6 @@ internal object SettingsSearchIndex {
             route("settings/sensor-connection"), keywords = listOf(R.string.settings_sensor_connection_desc)),
         SettingsSearchEntry(R.string.sensor_handover_title, CONNECTION, Symbols.SwapHorizFilled, N,
             route("settings/sensor-connection"), anchor = SettingsSearchAnchors.HANDOVER),
-        SettingsSearchEntry(R.string.ignore_sensor_expiry_title, CONNECTION, Symbols.Science, N,
-            route("settings/sensor-connection"), anchor = SettingsSearchAnchors.IGNORE_EXPIRY),
         SettingsSearchEntry(R.string.settings_turbo_title, CONNECTION, Symbols.SpeedFilled, N,
             route("settings/sensor-connection"), terms = listOf("Turbo"), anchor = SettingsSearchAnchors.TURBO),
         SettingsSearchEntry(R.string.settings_autoconnect_title, CONNECTION, Symbols.AutorenewFilled, N,

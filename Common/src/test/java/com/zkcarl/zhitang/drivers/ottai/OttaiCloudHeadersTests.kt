@@ -15,14 +15,15 @@ class OttaiCloudHeadersTests {
             mac = "001122334455",
             deviceVersion = "V2.5.S2417.2",
             userId = "test-user",
-            activeTime = 123_456L,
+            activeTimeMs = 123_456_000L,
             contract = OttaiCloudClient.BindContract.LEGACY,
+            apiBase = OttaiConstants.API_BASE,
         )
 
         assertEquals("001122334455", body.getString("mac"))
         assertEquals("cgm", body.getString("deviceType"))
         assertEquals("test-user", body.getString("userId"))
-        assertEquals(123_456L, body.getLong("activeTime"))
+        assertEquals(123_456_000L, body.getLong("activeTime"))
         assertFalse(body.has("patientId"))
         assertFalse(body.has("newBindType"))
     }
@@ -35,8 +36,9 @@ class OttaiCloudHeadersTests {
             mac = "001122334455",
             deviceVersion = "E1.1.4(V1.7.S2530.1)",
             userId = "test-user",
-            activeTime = 123_456L,
+            activeTimeMs = 123_456_000L,
             contract = OttaiCloudClient.BindContract.V3,
+            apiBase = OttaiConstants.API_BASE,
         )
 
         assertEquals("cgm", body.getString("deviceType"))

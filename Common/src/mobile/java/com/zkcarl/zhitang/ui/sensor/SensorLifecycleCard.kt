@@ -9,8 +9,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.zkcarl.zhitang.R
+import com.zkcarl.zhitang.data.sensor.CalibrationHealthKind
+import com.zkcarl.zhitang.data.sensor.SensorLifetimeStatusKind
 import com.zkcarl.zhitang.data.sensor.SensorLifecycleSnapshot
+import com.zkcarl.zhitang.data.sensor.SignalNoiseKind
 import com.zkcarl.zhitang.ui.components.PaperSurface
 import com.zkcarl.zhitang.ui.components.PaperWeight
 import com.zkcarl.zhitang.ui.theme.AppTokens
@@ -30,25 +35,47 @@ fun SensorLifecycleCard(snapshot: SensorLifecycleSnapshot, modifier: Modifier = 
         hours < 24f -> AppTokens.warn
         else -> AppTokens.target
     }
+    val statusText = when (snapshot.lifetimeStatusKind) {
+        SensorLifetimeStatusKind.UNKNOWN -> stringResource(R.string.sensor_lifecycle_remaining_unknown)
+        SensorLifetimeStatusKind.EXPIRED -> stringResource(R.string.sensor_lifecycle_expired)
+        SensorLifetimeStatusKind.HOURS_LEFT ->
+            stringResource(R.string.sensor_lifecycle_hours_left, snapshot.lifetimeStatusAmount)
+        SensorLifetimeStatusKind.DAYS_LEFT ->
+            stringResource(R.string.sensor_lifecycle_days_left, snapshot.lifetimeStatusAmount)
+    }
     PaperSurface(modifier = modifier, weight = PaperWeight.Hero) {
         Text(
-            "传感健康",
+            stringResource(R.string.sensor_lifecycle_title),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(snapshot.displayName, style = MaterialTheme.typography.titleMedium)
         snapshot.serial?.let {
             Text(
-                "序列号 $it",
+                stringResource(R.string.sensor_lifecycle_serial, it),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Text(
-            snapshot.statusZh,
+            statusText,
             style = MaterialTheme.typography.bodyMedium,
             color = statusColor,
         )
+        if (snapshot.expiryBehaviourResId != 0) {
+            Text(
+                stringResource(snapshot.expiryBehaviourResId),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (snapshot.pastRatedWear) {
+            Text(
+                stringResource(R.string.sensor_lifecycle_past_rated),
+                style = MaterialTheme.typography.labelMedium,
+                color = AppTokens.warn,
+            )
+        }
         snapshot.signalQualityPercent?.let { q ->
             val signalColor = when {
                 q >= 70 -> AppTokens.target
@@ -57,7 +84,7 @@ fun SensorLifecycleCard(snapshot: SensorLifecycleSnapshot, modifier: Modifier = 
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "信号质量 $q%",
+                    stringResource(R.string.sensor_lifecycle_signal_quality, q),
                     style = MaterialTheme.typography.labelMedium,
                     color = signalColor,
                 )
@@ -76,19 +103,28 @@ fun SensorLifecycleCard(snapshot: SensorLifecycleSnapshot, modifier: Modifier = 
                 else -> AppTokens.high
             }
             Text(
-                "近次校准平均误差 ≈ ${mae.toInt()} mg/dL",
+                stringResource(R.string.sensor_lifecycle_cal_mae, mae.toInt()),
                 style = MaterialTheme.typography.bodySmall,
                 color = driftColor,
             )
         }
-        snapshot.calibrationHealthZh?.let { tip ->
+        snapshot.calibrationHealthKind?.let { kind ->
+            val tip = when (kind) {
+                CalibrationHealthKind.STABLE -> stringResource(R.string.sensor_lifecycle_cal_stable)
+                CalibrationHealthKind.DRIFT -> stringResource(R.string.sensor_lifecycle_cal_drift)
+                CalibrationHealthKind.LARGE_ERROR -> stringResource(R.string.sensor_lifecycle_cal_large_error)
+            }
             Text(
                 tip,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        snapshot.noiseHintZh?.let { tip ->
+        snapshot.signalNoiseKind?.let { kind ->
+            val tip = when (kind) {
+                SignalNoiseKind.FAIR -> stringResource(R.string.sensor_lifecycle_noise_fair)
+                SignalNoiseKind.WEAK -> stringResource(R.string.sensor_lifecycle_noise_weak)
+            }
             Text(
                 tip,
                 style = MaterialTheme.typography.labelMedium,
@@ -96,27 +132,25 @@ fun SensorLifecycleCard(snapshot: SensorLifecycleSnapshot, modifier: Modifier = 
             )
         }
         if (snapshot.recentCalibrations.isNotEmpty()) {
-            Text("最近校准", style = MaterialTheme.typography.labelMedium)
+            Text(
+                stringResource(R.string.sensor_lifecycle_recent_calibrations),
+                style = MaterialTheme.typography.labelMedium,
+            )
             snapshot.recentCalibrations.take(3).forEach { row ->
                 val time = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
                     .format(Date(row.atMs))
-                val err = row.errorMgdl?.let { "偏差 ${it.toInt()}" } ?: "—"
+                val err = row.errorMgdl?.let {
+                    stringResource(R.string.sensor_lifecycle_cal_error, it.toInt())
+                } ?: "—"
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(time, style = MaterialTheme.typography.bodySmall)
                     Text(
-                        "指血 ${row.meterMgdl.toInt()} · $err",
+                        stringResource(R.string.sensor_lifecycle_cal_row, row.meterMgdl.toInt(), err),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-        }
-        if (snapshot.ignoreExpiryExperimental) {
-            Text(
-                "实验：已忽略探头到期",
-                style = MaterialTheme.typography.labelSmall,
-                color = AppTokens.warn,
-            )
         }
     }
 }
