@@ -2632,7 +2632,7 @@ fun SensorCard(
                     expiryBehaviourResId = com.zkcarl.zhitang.ui.sensor.SensorExpiryBehaviour.resIdFor(sensor),
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             com.zkcarl.zhitang.ui.sensor.SensorLifecycleCard(
                 snapshot = lifecycleSnapshot,
                 modifier = Modifier.fillMaxWidth(),
@@ -2657,10 +2657,10 @@ fun SensorCard(
                 )
             }
             com.zkcarl.zhitang.data.sensor.HistoryGapPolicy.messageResId(gapState)?.let { resId ->
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
                     text = stringResource(resId),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

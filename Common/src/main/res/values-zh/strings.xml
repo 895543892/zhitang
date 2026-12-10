@@ -997,8 +997,11 @@
     <string name="sensor_lifecycle_hours_left">剩余约 %1$d 小时</string>
     <string name="sensor_lifecycle_days_left">剩余约 %1$d 天</string>
     <string name="sensor_lifecycle_past_rated">已过额定佩戴期 — 仍在延长寿命倒计时</string>
+    <string name="sensor_lifecycle_signal_label">信号</string>
+    <string name="sensor_lifecycle_cal_label">校准</string>
     <string name="sensor_lifecycle_signal_quality">信号质量 %1$d%%</string>
     <string name="sensor_lifecycle_cal_mae">近次校准平均误差 ≈ %1$d mg/dL</string>
+    <string name="sensor_lifecycle_cal_mae_short">±%1$d mg/dL</string>
     <string name="sensor_lifecycle_cal_stable">校正健康：近次偏差稳定</string>
     <string name="sensor_lifecycle_cal_drift">校正健康：偶有漂移，建议增加指尖比对</string>
     <string name="sensor_lifecycle_cal_large_error">校正健康：偏差偏大，建议复核校准</string>
