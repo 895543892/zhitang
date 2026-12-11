@@ -182,23 +182,11 @@ fun ExpressiveSettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // Dialog states
+    // Dialog states (infrequent backup / danger dialogs live on DataManagementSettingsScreen)
     var showUnitDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
-    var showClearHistoryDialog by remember { mutableStateOf(false) }
-    var showFactoryResetDialog by remember { mutableStateOf(false) }
-    var showExportDialog by remember { mutableStateOf(false) }
-    var showScheduledBackupDialog by remember { mutableStateOf(false) }
     var showSealGraceDialog by remember { mutableStateOf(false) }
-    var scheduledBackupConfig by remember {
-        mutableStateOf(ScheduledBackupSettings.load(context))
-    }
-    LaunchedEffect(Unit) {
-        ScheduledBackupWorker.initialize(context)
-    }
-    var pendingSettingsImportUri by remember { mutableStateOf<Uri?>(null) }
-    var pendingExportPackageImportUri by remember { mutableStateOf<Uri?>(null) }
 
     // Search. The query survives a trip into a result's screen, so Back lands on the
     // same results and the next one is a tap away.
@@ -295,48 +283,11 @@ fun ExpressiveSettingsScreen(
             }
         }.joinToString(" · ")
     }
-    // Names of the apps on this phone that currently receive readings, so the row
-    // answers "who gets my glucose?" without opening it.
-    val phoneAppsLabel = buildList {
-        if (phoneBroadcastAdvanced && patchedLibreEnabled) {
-            add(stringResource(R.string.settings_app_name_patched_libre))
-        }
-        if (glucodataBroadcastEnabled) add(stringResource(R.string.settings_app_name_glucodata))
-        if (healthConnectEnabled) {
-            add(stringResource(R.string.health_connect_title))
-        }
-    }.joinToString(" · ").ifEmpty { stringResource(R.string.settings_phone_apps_none) }
-
-    val importLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-        onResult = { uri ->
-            if (uri != null) {
-                scope.launch {
-                    when (com.zkcarl.zhitang.data.ExportPackageExporter.detectImportFileType(context, uri)) {
-                        com.zkcarl.zhitang.data.ExportPackageExporter.ImportFileType.SETTINGS -> {
-                            withContext(Dispatchers.Main) { pendingSettingsImportUri = uri }
-                        }
-                        com.zkcarl.zhitang.data.ExportPackageExporter.ImportFileType.EXPORT_PACKAGE -> {
-                            withContext(Dispatchers.Main) { pendingExportPackageImportUri = uri }
-                        }
-                        com.zkcarl.zhitang.data.ExportPackageExporter.ImportFileType.OTHER -> {
-                            val result = com.zkcarl.zhitang.data.HistoryExporter.importFromCsv(context, uri)
-                            withContext(Dispatchers.Main) {
-                                val msg = if (result.success)
-                                    context.getString(R.string.imported_readings_count, result.successCount)
-                                else
-                                    context.getString(
-                                        R.string.import_failed_with_error,
-                                        result.errorMessage ?: context.getString(R.string.unknown_error)
-                                    )
-                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    )
+    val updateState by com.zkcarl.zhitang.update.AppUpdateController.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        com.zkcarl.zhitang.update.AppUpdateController.initialize(context)
+    }
+    val showUpdateBanner = updateState.supported && updateState.available != null
 
     // Restricted mode: the tab opens to the switch to full mode and a few safe settings.
     val restrictedState by com.zkcarl.zhitang.RestrictedMode.state.collectAsStateWithLifecycle()
@@ -345,13 +296,7 @@ fun ExpressiveSettingsScreen(
     LaunchedEffect(restrictedState.locked) {
         if (!restrictedState.locked) return@LaunchedEffect
         showUnitDialog = false
-        showClearHistoryDialog = false
-        showFactoryResetDialog = false
-        showExportDialog = false
-        showScheduledBackupDialog = false
         showSealGraceDialog = false
-        pendingSettingsImportUri = null
-        pendingExportPackageImportUri = null
     }
 
     fun openSearchResult(result: ResolvedSettingsSearchEntry) {
@@ -366,12 +311,15 @@ fun ExpressiveSettingsScreen(
                 SettingsSearchAction.LANGUAGE -> showLanguageDialog = true
                 SettingsSearchAction.UNIT -> showUnitDialog = true
                 SettingsSearchAction.KEEP_DISPLAYED_VALUES -> showSealGraceDialog = true
-                SettingsSearchAction.BACKUPS -> showScheduledBackupDialog = true
-                SettingsSearchAction.EXPORT -> showExportDialog = true
-                SettingsSearchAction.IMPORT -> importLauncher.launch(importMimeTypes)
-                SettingsSearchAction.RESTART -> context.findActivity()?.fullRestart()
-                SettingsSearchAction.CLEAR_HISTORY -> showClearHistoryDialog = true
-                SettingsSearchAction.FACTORY_RESET -> showFactoryResetDialog = true
+                SettingsSearchAction.BACKUPS,
+                SettingsSearchAction.EXPORT,
+                SettingsSearchAction.IMPORT,
+                SettingsSearchAction.RESTART,
+                SettingsSearchAction.CLEAR_HISTORY,
+                SettingsSearchAction.FACTORY_RESET -> {
+                    SettingsSearchReveal.request(result.anchor)
+                    navController.navigate("settings/data-management")
+                }
             }
         }
     }
@@ -430,32 +378,58 @@ fun ExpressiveSettingsScreen(
             return@LazyColumn
         }
 
-        item(key = "license_and_updates") {
-            val statusSubtitle = when (licenseStatus.message) {
-                "licensed" -> buildString {
-                    append(stringResource(R.string.license_status_licensed))
-                    licenseStatus.plan?.let { append(" · ").append(it) }
-                }
-                "expired" -> stringResource(R.string.license_status_expired)
-                else -> stringResource(R.string.license_status_locked)
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // Attention strip: only when something needs action.
+        if (!licenseStatus.entitled) {
+            item(key = "license_attention") {
                 SettingsItem(
                     title = stringResource(R.string.license_title),
-                    subtitle = statusSubtitle + "\n" + stringResource(R.string.license_settings_desc),
+                    subtitle = stringResource(R.string.license_status_locked) + "\n" +
+                        stringResource(R.string.license_settings_desc),
                     icon = Symbols.KeyFilled,
-                    iconTint = if (licenseStatus.entitled) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    },
-                    position = CardPosition.TOP,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    position = CardPosition.SINGLE,
                     onClick = { navController.navigate("settings/license") },
                 )
+            }
+        }
+        if (showUpdateBanner) {
+            item(key = "updates_attention") {
                 AppUpdatesSettingsItem(
                     iconTint = MaterialTheme.colorScheme.primary,
-                    position = CardPosition.BOTTOM,
+                    position = CardPosition.SINGLE,
                     onOpen = { navController.navigate("settings/app-updates") }
+                )
+            }
+        }
+
+        // === GENERAL === unit first; theme and language stay with it
+        item(key = "general_label") { PaperSectionLabel(stringResource(R.string.settings_section_general)) }
+        item(key = "general_group") {
+            val generalColor = MaterialTheme.colorScheme.primary
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsItem(
+                    title = stringResource(R.string.settings_unit_title),
+                    subtitle = unit,
+                    icon = Symbols.Straighten,
+                    iconTint = generalColor,
+                    position = CardPosition.TOP,
+                    onClick = { showUnitDialog = true }
+                )
+                SettingsItem(
+                    title = stringResource(R.string.theme_title),
+                    subtitle = themeLabel,
+                    icon = if (themeMode == ThemeMode.LIGHT) Symbols.LightMode else Symbols.DarkMode,
+                    iconTint = generalColor,
+                    position = CardPosition.MIDDLE,
+                    onClick = { showThemeDialog = true }
+                )
+                SettingsItem(
+                    title = stringResource(R.string.languagename),
+                    subtitle = currentLangName,
+                    icon = Symbols.Language,
+                    iconTint = generalColor,
+                    position = CardPosition.BOTTOM,
+                    onClick = { showLanguageDialog = true }
                 )
             }
         }
@@ -488,6 +462,23 @@ fun ExpressiveSettingsScreen(
                     },
                     onClick = { navController.navigate("settings/calibrations") },
                     icon = Symbols.WaterDrop,
+                    iconTint = everydayColor,
+                    position = CardPosition.MIDDLE
+                )
+                SettingsNavSwitchItem(
+                    title = stringResource(R.string.freeze_displayed_values),
+                    subtitle = if (freezeDisplayedValues) {
+                        stringResource(
+                            R.string.freeze_displayed_values_after,
+                            pluralStringResource(R.plurals.duration_hours, sealGraceHours, sealGraceHours)
+                        )
+                    } else {
+                        stringResource(R.string.freeze_displayed_values_off)
+                    },
+                    checked = freezeDisplayedValues,
+                    onCheckedChange = { CalibrationManager.setFreezeDisplayedValues(it) },
+                    onClick = { showSealGraceDialog = true },
+                    icon = Symbols.Lock,
                     iconTint = everydayColor,
                     position = CardPosition.MIDDLE
                 )
@@ -595,42 +586,21 @@ fun ExpressiveSettingsScreen(
             }
         }
 
-        // === SHARING === apps on this phone first, then the network
+        // === SHARING === one hub; phone apps live inside it. Ottai belongs with devices.
         item(key = "sharing_label") { PaperSectionLabel(stringResource(R.string.settings_section_sharing)) }
 
         item(key = "sharing_group") {
-            val sharingColor = MaterialTheme.colorScheme.tertiary
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SettingsItem(
-                    title = stringResource(R.string.settings_phone_apps_title),
-                    subtitle = phoneAppsLabel,
-                    icon = Symbols.PhoneAndroidFilled,
-                    iconTint = sharingColor,
-                    position = CardPosition.TOP,
-                    onClick = { navController.navigate(ShareFollowRoutes.PHONE_APPS) }
-                )
-                SettingsItem(
-                    title = stringResource(R.string.share_and_follow_title),
-                    subtitle = stringResource(R.string.share_and_follow_desc),
-                    icon = Symbols.HubFilled,
-                    iconTint = sharingColor,
-                    position = if (showOttaiSettings) CardPosition.MIDDLE else CardPosition.BOTTOM,
-                    onClick = { navController.navigate(ShareFollowRoutes.HUB) }
-                )
-                if (showOttaiSettings) {
-                    SettingsItem(
-                        title = stringResource(R.string.ottai_setup_title),
-                        subtitle = stringResource(R.string.settings_ottai_desc),
-                        icon = Symbols.SensorsFilled,
-                        iconTint = sharingColor,
-                        position = CardPosition.BOTTOM,
-                        onClick = { navController.navigate("settings/ottai") }
-                    )
-                }
-            }
+            SettingsItem(
+                title = stringResource(R.string.share_and_follow_title),
+                subtitle = stringResource(R.string.share_and_follow_desc),
+                icon = Symbols.HubFilled,
+                iconTint = MaterialTheme.colorScheme.tertiary,
+                position = CardPosition.SINGLE,
+                onClick = { navController.navigate(ShareFollowRoutes.HUB) }
+            )
         }
 
-        // === DEVICES ===
+        // === DEVICES === peripherals + sensor connection / readiness
         item(key = "devices_label") { PaperSectionLabel(stringResource(R.string.settings_section_devices)) }
 
         item(key = "devices_group") {
@@ -659,185 +629,50 @@ fun ExpressiveSettingsScreen(
                     subtitle = stringResource(R.string.glucose_meters_desc),
                     icon = Symbols.Bloodtype,
                     iconTint = devicesColor,
-                    position = CardPosition.BOTTOM,
+                    position = CardPosition.MIDDLE,
                     onClick = { navController.navigate("settings/glucose-meters") }
                 )
-            }
-        }
-
-        // === BACKUP AND RESTORE ===
-        item(key = "backup_label") { PaperSectionLabel(stringResource(R.string.settings_section_backup)) }
-
-        item(key = "backup_group") {
-            val backupColor = MaterialTheme.colorScheme.secondary
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (showOttaiSettings) {
+                    SettingsItem(
+                        title = stringResource(R.string.ottai_setup_title),
+                        subtitle = stringResource(R.string.settings_ottai_desc),
+                        icon = Symbols.SensorsFilled,
+                        iconTint = devicesColor,
+                        position = CardPosition.MIDDLE,
+                        onClick = { navController.navigate("settings/ottai") }
+                    )
+                }
                 SettingsItem(
-                    title = stringResource(R.string.scheduled_backup_title),
-                    subtitle = scheduledBackupSummary(scheduledBackupConfig),
-                    icon = Symbols.Backup,
-                    iconTint = backupColor,
-                    position = CardPosition.TOP,
-                    onClick = { showScheduledBackupDialog = true }
-                )
-                SettingsItem(
-                    title = stringResource(R.string.settings_export_title),
-                    subtitle = stringResource(R.string.export_data_settings_desc),
-                    icon = Symbols.Upload,
-                    iconTint = backupColor,
+                    title = stringResource(R.string.settings_sensor_connection_title),
+                    subtitle = stringResource(R.string.settings_sensor_connection_desc),
+                    icon = Symbols.Bluetooth,
+                    iconTint = devicesColor,
                     position = CardPosition.MIDDLE,
-                    onClick = { showExportDialog = true }
-                )
-                SettingsItem(
-                    title = stringResource(R.string.settings_import_title),
-                    subtitle = stringResource(R.string.import_data_settings_desc),
-                    icon = Symbols.FolderOpen,
-                    iconTint = backupColor,
-                    position = CardPosition.BOTTOM,
-                    onClick = { importLauncher.launch(importMimeTypes) }
-                )
-            }
-        }
-
-        // === ADVANCED ===
-        item(key = "advanced_label") { PaperSectionLabel(stringResource(R.string.advanced_title)) }
-
-        item(key = "advanced_group") {
-            val advancedColor = MaterialTheme.colorScheme.onSurfaceVariant
-            val restrictedMode by com.zkcarl.zhitang.RestrictedMode.state.collectAsStateWithLifecycle()
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SettingsItem(
-                    title = stringResource(R.string.debug_logs),
-                    subtitle = stringResource(R.string.debug_logs_desc),
-                    icon = Symbols.BugReport,
-                    iconTint = advancedColor,
-                    position = CardPosition.TOP,
-                    onClick = { navController.navigate("settings/debug") }
-                )
-                SettingsItem(
-                    title = stringResource(R.string.lab_switches_title),
-                    subtitle = stringResource(R.string.lab_switches_desc),
-                    icon = Symbols.Science,
-                    iconTint = advancedColor,
-                    position = CardPosition.MIDDLE,
-                    onClick = { navController.navigate("settings/lab-switches") }
+                    onClick = { navController.navigate("settings/sensor-connection") }
                 )
                 SettingsItem(
                     title = stringResource(R.string.cgm_readiness_title),
                     subtitle = stringResource(R.string.cgm_readiness_settings_desc),
                     icon = Symbols.Security,
-                    iconTint = advancedColor,
-                    position = CardPosition.MIDDLE,
+                    iconTint = devicesColor,
+                    position = CardPosition.BOTTOM,
                     onClick = { navController.navigate("settings/cgm-readiness") }
                 )
-                SettingsItem(
-                    title = stringResource(R.string.settings_sensor_connection_title),
-                    subtitle = stringResource(R.string.settings_sensor_connection_desc),
-                    icon = Symbols.Bluetooth,
-                    iconTint = advancedColor,
-                    position = CardPosition.MIDDLE,
-                    onClick = { navController.navigate("settings/sensor-connection") }
-                )
-                // A reading's displayed value is a record, not a derivation —
-                // see com.zkcarl.zhitang.data.ReadingDisplay. Its subtitle carries the
-                // current behaviour so the common question is answered in place;
-                // the body picks how long a value stays revisable, the switch
-                // turns keeping off.
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.freeze_displayed_values),
-                    subtitle = if (freezeDisplayedValues) {
-                        stringResource(
-                            R.string.freeze_displayed_values_after,
-                            pluralStringResource(R.plurals.duration_hours, sealGraceHours, sealGraceHours)
-                        )
-                    } else {
-                        stringResource(R.string.freeze_displayed_values_off)
-                    },
-                    checked = freezeDisplayedValues,
-                    onCheckedChange = { CalibrationManager.setFreezeDisplayedValues(it) },
-                    onClick = { showSealGraceDialog = true },
-                    icon = Symbols.Lock,
-                    iconTint = advancedColor,
-                    position = CardPosition.MIDDLE
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.restricted_mode_title),
-                    subtitle = stringResource(R.string.restricted_mode_desc),
-                    checked = restrictedMode.config.enabled,
-                    onCheckedChange = { on ->
-                        com.zkcarl.zhitang.RestrictedMode.update(context) { it.copy(enabled = on) }
-                    },
-                    onClick = { navController.navigate("settings/restricted-mode") },
-                    icon = Symbols.ChildCare,
-                    iconTint = advancedColor,
-                    position = CardPosition.BOTTOM,
-                )
             }
         }
 
-        item(key = "appearance_label") { PaperSectionLabel(stringResource(R.string.appearance)) }
-        item(key = "appearance_group") {
-            val appearanceColor = MaterialTheme.colorScheme.primary
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SettingsItem(
-                    title = stringResource(R.string.theme_title),
-                    subtitle = themeLabel,
-                    icon = if (themeMode == ThemeMode.LIGHT) Symbols.LightMode else Symbols.DarkMode,
-                    iconTint = appearanceColor,
-                    position = CardPosition.TOP,
-                    onClick = { showThemeDialog = true }
-                )
-                SettingsItem(
-                    title = stringResource(R.string.languagename),
-                    subtitle = currentLangName,
-                    icon = Symbols.Language,
-                    iconTint = appearanceColor,
-                    position = CardPosition.MIDDLE,
-                    onClick = { showLanguageDialog = true }
-                )
-                SettingsItem(
-                    title = stringResource(R.string.settings_unit_title),
-                    subtitle = unit,
-                    icon = Symbols.Straighten,
-                    iconTint = appearanceColor,
-                    position = CardPosition.BOTTOM,
-                    onClick = { showUnitDialog = true }
-                )
-            }
+        // Infrequent / high-stakes rows live one level down.
+        item(key = "data_management") {
+            SettingsItem(
+                title = stringResource(R.string.settings_data_management_title),
+                subtitle = stringResource(R.string.settings_data_management_desc),
+                icon = Symbols.FolderOpen,
+                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                position = CardPosition.SINGLE,
+                onClick = { navController.navigate("settings/data-management") },
+            )
         }
 
-        // === DANGER ===
-        item(key = "danger_label") { PaperSectionLabel(stringResource(R.string.danger_zone), isError = true) }
-
-        item(key = "danger_group") {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                DangerItem(
-                    title = stringResource(R.string.restart_app),
-                    subtitle = stringResource(R.string.restart_app_desc),
-                    icon = Symbols.Refresh,
-                    position = CardPosition.TOP,
-                    severity = DangerSeverity.LOW,
-                    onClick = { context.findActivity()?.fullRestart() }
-                )
-                DangerItem(
-                    title = stringResource(R.string.clear_history),
-                    subtitle = stringResource(R.string.clear_history_desc),
-                    icon = Symbols.History,
-                    position = CardPosition.MIDDLE,
-                    severity = DangerSeverity.MEDIUM,
-                    onClick = { showClearHistoryDialog = true }
-                )
-                DangerItem(
-                    title = stringResource(R.string.factory_reset),
-                    subtitle = stringResource(R.string.factory_reset_desc),
-                    icon = Symbols.Warning,
-                    position = CardPosition.BOTTOM,
-                    severity = DangerSeverity.HIGH,
-                    onClick = { showFactoryResetDialog = true }
-                )
-            }
-        }
-
-        // === ABOUT ===
         item(key = "about") {
             Column(
                 modifier = Modifier
@@ -882,144 +717,11 @@ fun ExpressiveSettingsScreen(
     }, { showUnitDialog = false })
     if (showThemeDialog) ThemePickerDialog(themeMode, { onThemeChanged(it); showThemeDialog = false }, { showThemeDialog = false })
     if (showLanguageDialog) LanguagePickerDialog { showLanguageDialog = false }
-    if (showClearHistoryDialog) ClearHistoryDialog(
-        onConfirm = { clearScope ->
-            showClearHistoryDialog = false
-            scope.launch {
-                val cleared = com.zkcarl.zhitang.data.DataManagement.clearHistory(clearScope)
-                Toast.makeText(
-                    context,
-                    if (cleared) R.string.clear_history_done else R.string.clear_history_failed,
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        },
-        onDismiss = { showClearHistoryDialog = false }
-    )
-    if (showFactoryResetDialog) ConfirmActionDialog(
-        stringResource(R.string.factory_reset_confirm),
-        stringResource(R.string.factory_reset_message),
-        Symbols.Warning,
-        {
-            showFactoryResetDialog = false
-            scope.launch {
-                // On success the system ends this process, so nothing below runs.
-                if (!com.zkcarl.zhitang.data.DataManagement.factoryReset()) {
-                    Toast.makeText(context, R.string.factory_reset_failed, Toast.LENGTH_LONG).show()
-                }
-            }
-        },
-        { showFactoryResetDialog = false },
-        isDestructive = true,
-        confirmLabel = stringResource(R.string.factory_reset_action)
-    )
-    
-    if (showExportDialog) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ExportDataSettingsSheet(
-            onDismiss = { showExportDialog = false },
-            sheetState = sheetState
-        )
-    }
-    if (showScheduledBackupDialog) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ScheduledBackupSettingsSheet(
-            onDismiss = { showScheduledBackupDialog = false },
-            sheetState = sheetState,
-            onConfigurationChanged = { scheduledBackupConfig = it }
-        )
-    }
-    pendingSettingsImportUri?.let { uri ->
-        ConfirmActionDialog(
-            title = stringResource(R.string.settings_import_confirm_title),
-            message = stringResource(R.string.settings_import_confirm_message),
-            icon = Symbols.SettingsFilled,
-            onConfirm = {
-                pendingSettingsImportUri = null
-                scope.launch {
-                    val result = com.zkcarl.zhitang.data.SettingsExporter.importFromJson(context, uri)
-                    withContext(Dispatchers.Main) {
-                        if (result.isSuccess) {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.settings_import_successful),
-                                Toast.LENGTH_LONG
-                            ).show()
-                            context.findActivity()?.fullRestart()
-                        } else {
-                            Toast.makeText(
-                                context,
-                                context.getString(
-                                    R.string.import_failed_with_error,
-                                    result.exceptionOrNull()?.localizedMessage
-                                        ?: context.getString(R.string.unknown_error)
-                                ),
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
-                }
-            },
-            onDismiss = { pendingSettingsImportUri = null }
-        )
-    }
-    pendingExportPackageImportUri?.let { uri ->
-        ConfirmActionDialog(
-            title = stringResource(R.string.import_data_settings),
-            message = stringResource(R.string.settings_import_confirm_message),
-            icon = Symbols.FolderOpen,
-            onConfirm = {
-                pendingExportPackageImportUri = null
-                scope.launch {
-                    val result = com.zkcarl.zhitang.data.ExportPackageExporter.importFromJson(context, uri)
-                    withContext(Dispatchers.Main) {
-                        if (result.isSuccess) {
-                            val summary = result.getOrThrow()
-                            Toast.makeText(
-                                context,
-                                if (summary.restartRequired) {
-                                    context.getString(R.string.settings_import_successful)
-                                } else {
-                                    context.getString(
-                                        R.string.imported_readings_count,
-                                        summary.historyReadings
-                                    )
-                                },
-                                Toast.LENGTH_LONG
-                            ).show()
-                            if (summary.historyReadings > 0) {
-                                viewModel.onHistoryImported()
-                            } else {
-                                viewModel.refreshData()
-                            }
-                            if (summary.restartRequired) {
-                                context.findActivity()?.fullRestart()
-                            }
-                        } else {
-                            Toast.makeText(
-                                context,
-                                context.getString(
-                                    R.string.import_failed_with_error,
-                                    result.exceptionOrNull()?.localizedMessage
-                                        ?: context.getString(R.string.unknown_error)
-                                ),
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
-                }
-            },
-            onDismiss = { pendingExportPackageImportUri = null }
-        )
-    }
-
-    // ... Bottom of function ...
-
 }
 
 
 @Composable
-private fun PaperSectionLabel(
+internal fun PaperSectionLabel(
     text: String,
     isError: Boolean = false,
     topPadding: Dp = AppSpace.section,
@@ -1636,7 +1338,7 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun ConfirmActionDialog(
+internal fun ConfirmActionDialog(
     title: String,
     message: String,
     icon: ImageVector,
@@ -1694,7 +1396,7 @@ internal fun hasActiveDexcomSensor(): Boolean = runCatching {
 }.getOrDefault(false)
 
 /** What Import offers in the file picker: Zhitang exports and history CSV/TSV files. */
-private val importMimeTypes = arrayOf(
+internal val importMimeTypes = arrayOf(
     "application/json",
     "application/gzip",
     "application/zstd",

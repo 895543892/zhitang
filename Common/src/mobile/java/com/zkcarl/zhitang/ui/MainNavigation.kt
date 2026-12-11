@@ -1407,6 +1407,7 @@ private fun NavGraphBuilder.appDestinations(
     gatedComposable("settings/aod-display") { AodSettingsScreen(navController) }
 
     gatedComposable("settings/turnserver") { com.zkcarl.zhitang.ui.TurnServerSettingsScreen(navController) }
+    gatedComposable("settings/data-management") { DataManagementSettingsScreen(navController) }
     gatedComposable("settings/debug") { DebugSettingsScreen(navController) }
     gatedComposable("settings/lab-switches") {
         com.zkcarl.zhitang.ui.settings.LabSwitchesScreen(onBack = { navController.popBackStack() })

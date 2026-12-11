@@ -199,6 +199,20 @@ fun ShareAndFollowSettingsScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            // Phone apps sit above the outbound/follow tabs: same "who sees my glucose" hub.
+            item(key = "phone_apps") {
+                SettingsItem(
+                    title = stringResource(R.string.settings_phone_apps_title),
+                    subtitle = stringResource(R.string.settings_phone_apps_desc),
+                    icon = Symbols.PhoneAndroidFilled,
+                    iconTint = sharingColor,
+                    position = CardPosition.SINGLE,
+                    onClick = { navController.navigate(ShareFollowRoutes.PHONE_APPS) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp),
+                )
+            }
             itemsIndexed(entries, key = { _, entry -> entry.key }) { index, entry ->
                 val position = when {
                     entries.size == 1 -> CardPosition.SINGLE

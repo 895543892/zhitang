@@ -1046,11 +1046,11 @@
     <string name="trend_rising">血糖趋势上升了 %1$s%%。</string>
     <string name="trend_unchanged">血糖趋势保持平稳。</string>
     <string name="turnserver">TURN 服务器</string>
-    <string name="hybrid_configuration">Hybrid 配置</string>
-    <string name="hybrid_configuration_summary">本地发现、交会服务器、STUN 和 TURN</string>
+    <string name="hybrid_configuration">镜像网络</string>
+    <string name="hybrid_configuration_summary">本地发现、交会服务器与中继</string>
     <string name="clone_ice_services">ICE 服务</string>
-    <string name="clone_local_discovery">在局域网中查找已配对的 Clone</string>
-    <string name="clone_local_discovery_summary">无需交会服务器，直接连接同一局域网中已知的 Hybrid 配对设备。配对密钥绝不会被公开。</string>
+    <string name="clone_local_discovery">在局域网中查找已配对的镜像</string>
+    <string name="clone_local_discovery_summary">无需交会服务器，直接连接同一局域网中已知的镜像配对设备。配对密钥绝不会被公开。</string>
     <string name="clone_prefer_ipv4">优先使用 IPv4</string>
     <string name="clone_prefer_ipv4_summary">新连接优先使用 IPv4，保留 IPv6 作为备用。请在两部手机上启用。现有连接不受影响。</string>
     <string name="clone_allow_fallback_servers">允许备用服务器</string>
@@ -2128,7 +2128,7 @@
     <string name="mirror_scan_prompt">扫描知糖镜像二维码</string>
     <string name="mirror_connect_device_title">连接到此设备？</string>
     <string name="mirror_connect_qr_message">已扫描知糖镜像二维码。这会与远程设备同步血糖数据。</string>
-    <string name="mirror_connect_qr_turn_message">此混合二维码还会替换本设备的混合连接配置。</string>
+    <string name="mirror_connect_qr_turn_message">此镜像二维码还会替换本设备的网络设置。</string>
     <string name="mirror_connect_action">连接</string>
     <string name="mirror_connect_nearby_title">连接到 %1$s？</string>
     <string name="mirror_connection_data_missing">缺少连接数据</string>
@@ -2139,11 +2139,11 @@
     <string name="mirror_turn_server_desc">用于远程连接的 TURN 中继</string>
     <string name="mirror_connections">连接</string>
     <string name="mirror_default_local_label">本地克隆</string>
-    <string name="mirror_default_hybrid_label">混合克隆</string>
+    <string name="mirror_default_hybrid_label">镜像</string>
     <string name="clone_history_recovery">历史记录恢复</string>
     <string name="clone_history_direction_send">发送</string>
     <string name="clone_history_direction_pull">恢复</string>
-    <string name="clone_history_pull_intro">将此 Clone 接收端保存的历史记录复制到本手机。</string>
+    <string name="clone_history_pull_intro">将此镜像接收端保存的历史记录复制到本手机。</string>
     <string name="clone_history_pull_missing_desc">向本手机添加缺失的记录，保留现有历史记录</string>
     <string name="clone_history_pull_full_desc">用接收端的副本替换本手机上选定的历史记录</string>
     <string name="clone_history_pull_confirm_title">替换本手机的历史记录？</string>
@@ -2151,7 +2151,7 @@
     <string name="clone_history_pull_receiving">正在接收历史记录…</string>
     <string name="clone_history_pull_importing">正在本手机上验证并导入历史记录…</string>
     <string name="clone_history_send">发送历史记录</string>
-    <string name="clone_history_intro">将已保存的历史记录发送到此 Clone 接收端。传输期间实时读数不会中断。</string>
+    <string name="clone_history_intro">将已保存的历史记录发送到此镜像接收端。传输期间实时读数不会中断。</string>
     <string name="clone_history_mode">历史记录模式</string>
     <string name="clone_history_only_missing">仅缺失部分</string>
     <string name="clone_history_only_missing_desc">添加接收端尚未拥有的记录，保留现有历史记录</string>
@@ -2183,7 +2183,7 @@
     <string name="clone_history_done">完成</string>
     <string name="clone_history_try_again">重试</string>
     <string name="clone_history_cancel_transfer">取消传输</string>
-    <string name="mirror_background_liveness">让 Clone 在后台保持活动</string>
+    <string name="mirror_background_liveness">让镜像在后台保持活动</string>
     <string name="mirror_background_liveness_desc">帮助接收端在后台保持响应，并为克隆读数和提醒快速重新连接。会消耗更多电量。</string>
     <string name="mirror_no_connections">没有连接。使用快速配对或点击 + 添加。</string>
     <string name="mirror_delete_connection_title">删除连接？</string>
@@ -3134,7 +3134,7 @@
     <plurals name="duration_hours">
         <item quantity="other">%1$d 小时</item>
     </plurals>
-    <string name="clone_source_label">Clone</string>
+    <string name="clone_source_label">镜像</string>
     <string name="clone_transport_local_ice">点对点</string>
     <string name="clone_transport_connected">已连接</string>
     <string name="clone_transport_turn_ice">TURN 中继</string>
@@ -3143,13 +3143,13 @@
     <string name="mirror_stun_server">STUN 服务器</string>
     <string name="mirror_certificate_verification">证书验证</string>
     <string name="mirror_app_turn_server">应用提供的 TURN</string>
-    <string name="clone_source_turn_description">通过 TURN 中继的 Clone</string>
-    <string name="clone_source_local_ice_description">通过点对点连接的 Clone</string>
+    <string name="clone_source_turn_description">通过中继的镜像连接</string>
+    <string name="clone_source_local_ice_description">通过点对点连接的镜像</string>
     <string name="mirror_connection_setup">连接设置</string>
     <string name="turn_help_how_body">交会服务器只负责让两台设备互相认识：各自把可能的地址留在那里，并取走对方的地址。血糖数据从不经过它。系统优先选择直连；只有在直连都不通时 TURN 才转发流量，且转发的内容始终保持加密。\n\n两个开关都关闭时，使用应用自带的交会服务器和中继。打开其中一个，就只有那一部分归你所有；两个都打开后，离开你服务器的就只剩公网地址查询了——除非“将 TURN 用于 STUN”把它也发往你的中继。\n\n在同一网络中，“查找附近已配对的设备”会让两者直接相连，跳过交会服务器。</string>
     <string name="turn_credentials_too_long">用户名或密码过长，无法用于此 TURN 配置。</string>
-    <string name="clone_network_title">Clone 网络</string>
-    <string name="clone_network_settings">Clone 网络设置</string>
+    <string name="clone_network_title">镜像网络</string>
+    <string name="clone_network_settings">网络与服务器</string>
     <string name="clone_add_custom_connection">添加自定义连接</string>
     <string name="clone_servers">服务器</string>
     <string name="clone_server_default">应用默认服务器</string>
@@ -3160,7 +3160,7 @@
     <string name="clone_stun_needs_server">请先配置 TURN 服务器</string>
     <string name="clone_stun_short_desc">向自己的 TURN 服务器询问公网地址，而不是公共 STUN 服务器</string>
     <string name="clone_apply">应用</string>
-    <string name="clone_server_edit_hint">更改服务器将重新连接 Clone。请在两台设备上使用相同的设置。</string>
+    <string name="clone_server_edit_hint">更改服务器将重新连接镜像。请在两台设备上使用相同的设置。</string>
     <string name="clone_use_default_server">使用默认服务器</string>
     <string name="clone_custom_server">自定义服务器</string>
     <string name="clone_qr_instruction">在另一部手机上打开“%1$s”，然后点按“%2$s”。</string>
@@ -3329,11 +3329,16 @@
     <string name="history_stream_mode">历史+蓝牙</string>
     <string name="libre_history_mode_caption">历史是传感器自身的数值，每 15 分钟保存一次，比蓝牙数据晚约 16 分钟。某一分钟的历史到达之前，以蓝牙数据代替。</string>
     <!-- Settings tab -->
+    <string name="settings_section_general">通用</string>
     <string name="settings_section_core">核心功能</string>
     <string name="settings_section_display">显示</string>
-    <string name="settings_section_sharing">共享</string>
+    <string name="settings_section_sharing">共享与集成</string>
     <string name="settings_section_backup">备份与恢复</string>
     <string name="settings_section_devices">设备</string>
+    <string name="settings_section_security">安全</string>
+    <string name="settings_section_developer">开发者</string>
+    <string name="settings_data_management_title">数据与系统</string>
+    <string name="settings_data_management_desc">安全、备份、开发者工具与重置</string>
     <string name="settings_unit_title">血糖单位</string>
     <string name="settings_alerts_desc">低血糖、高血糖、快速变化和信号丢失</string>
     <string name="settings_alerts_off_desc">所有提醒已关闭</string>
@@ -3350,12 +3355,13 @@
     <string name="settings_lock_screen_off_desc">在无障碍设置中开启</string>
     <string name="settings_journal_desc">餐食、胰岛素、活动和备注</string>
     <string name="settings_phone_apps_title">本机应用</string>
+    <string name="settings_phone_apps_desc">本机广播与 Health Connect</string>
     <string name="settings_phone_apps_none">未发送给任何应用</string>
     <string name="settings_app_name_patched_libre">修改版 Libre</string>
     <string name="settings_mirror_desc">在你的设备之间发送或接收读数</string>
     <string name="settings_webserver_desc">供知糖客户端（手表、配套应用）使用的本机血糖 API。对局域网或非本机访问请先设置 API 密钥。</string>
     <string name="share_and_follow_title">共享与跟随</string>
-    <string name="share_and_follow_desc">把血糖推出去，或把跟随源拉进来</string>
+    <string name="share_and_follow_desc">本机应用、云端上传与跟随源</string>
     <string name="share_and_follow_outbound_tab">外发</string>
     <string name="share_and_follow_follow_tab">跟随</string>
     <string name="nightscout_upload_hub_desc">把血糖与治疗记录上传到 Nightscout</string>
@@ -3374,6 +3380,7 @@
     <string name="settings_xdrip_broadcast_desc">用于 xDrip+ 和 AAPS</string>
     <string name="settings_patched_libre_title">xDrip+（修改版 Libre）</string>
     <string name="settings_patched_libre_desc">在 xDrip+ 中选择“Libre2 (patched App)”作为数据源</string>
+    <string name="settings_patched_libre_lab_hint">在「开发者 → 实验开关」中启用「本机广播（高级）」</string>
     <string name="settings_glucodata_title">知糖广播</string>
     <string name="settings_glucodata_desc">把实时血糖发给本机其他应用</string>
     <string name="settings_health_connect_desc">与健康应用共享读数</string>

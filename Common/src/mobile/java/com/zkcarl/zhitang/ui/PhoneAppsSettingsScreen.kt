@@ -27,6 +27,7 @@ import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
 import com.zkcarl.zhitang.ui.components.SectionLabel
+import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
 import com.zkcarl.zhitang.ui.util.findActivity
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
@@ -97,6 +98,16 @@ fun PhoneAppsSettingsScreen(
                             searchAnchor = SettingsSearchAnchors.PATCHED_LIBRE,
                             onCheckedChange = { viewModel.togglePatchedLibreBroadcast(it) }
                         )
+                    } else {
+                        SettingsItem(
+                            title = stringResource(R.string.settings_patched_libre_title),
+                            subtitle = stringResource(R.string.settings_patched_libre_lab_hint),
+                            icon = Symbols.Share,
+                            iconTint = appColor,
+                            position = CardPosition.TOP,
+                            searchAnchor = SettingsSearchAnchors.PATCHED_LIBRE,
+                            onClick = { navController.navigate("settings/lab-switches") },
+                        )
                     }
                     SettingsSwitchItem(
                         title = stringResource(R.string.settings_glucodata_title),
@@ -104,12 +115,7 @@ fun PhoneAppsSettingsScreen(
                         checked = glucodataBroadcastEnabled,
                         icon = Symbols.SendFilled,
                         iconTint = appColor,
-                        position = when {
-                            broadcastAdvanced && healthConnectSupported -> CardPosition.MIDDLE
-                            broadcastAdvanced -> CardPosition.BOTTOM
-                            healthConnectSupported -> CardPosition.TOP
-                            else -> CardPosition.SINGLE
-                        },
+                        position = if (healthConnectSupported) CardPosition.MIDDLE else CardPosition.BOTTOM,
                         searchAnchor = SettingsSearchAnchors.GLUCODATA,
                         onCheckedChange = { viewModel.toggleGlucodataBroadcast(it) }
                     )

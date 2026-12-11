@@ -260,9 +260,9 @@ internal object SettingsSearchIndex {
     private fun row(@StringRes title: Int) = SettingsSearchAnchors.forRow(title)
     private fun action(action: SettingsSearchAction) = SettingsSearchTarget.Action(action)
 
-    // Paths, by group. The first two groups have no label on screen, so their rows say
-    // "Settings"; what lies inside them starts at the screen, as the user reaches it.
-    private val TOP = listOf(R.string.settings)
+    // Paths, by group on the Settings tab (left → right in search result subtitles).
+    private val GENERAL = listOf(R.string.settings_section_general)
+    private val CORE = listOf(R.string.settings_section_core)
     private val ALERTS = listOf(R.string.glucose_alerts_title)
     private val TALKER = ALERTS + R.string.talker
     private val JOURNAL = listOf(R.string.journal_title)
@@ -280,7 +280,7 @@ internal object SettingsSearchIndex {
     private val LOCK_SCREEN = DISPLAY + R.string.settings_lock_screen_title
     private val SHARING = listOf(R.string.settings_section_sharing)
     private val SHARE_AND_FOLLOW = SHARING + R.string.share_and_follow_title
-    private val PHONE_APPS = SHARING + R.string.settings_phone_apps_title
+    private val PHONE_APPS = SHARE_AND_FOLLOW + R.string.settings_phone_apps_title
     private val NIGHTSCOUT = SHARE_AND_FOLLOW + R.string.nightscout_settings_title
     private val LIBREVIEW = SHARE_AND_FOLLOW + R.string.libreview_config
     private val MIRROR = SHARE_AND_FOLLOW + R.string.mirror
@@ -288,11 +288,14 @@ internal object SettingsSearchIndex {
     private val WEB_SERVER = SHARE_AND_FOLLOW + R.string.webserver
     private val DEVICES = listOf(R.string.settings_section_devices)
     private val WATCH = DEVICES + R.string.watches
-    private val BACKUP = listOf(R.string.settings_section_backup)
-    private val ADVANCED = listOf(R.string.advanced_title)
-    private val CONNECTION = ADVANCED + R.string.settings_sensor_connection_title
-    private val RESTRICTED = ADVANCED + R.string.restricted_mode_title
-    private val DANGER = listOf(R.string.danger_zone)
+    private val CONNECTION = DEVICES + R.string.settings_sensor_connection_title
+    private val DATA_MGMT = listOf(R.string.settings_data_management_title)
+    private val BACKUP = DATA_MGMT + R.string.settings_section_backup
+    private val SECURITY = DATA_MGMT + R.string.settings_section_security
+    private val RESTRICTED = SECURITY + R.string.restricted_mode_title
+    private val DEVELOPER = DATA_MGMT + R.string.settings_section_developer
+    private val DANGER = DATA_MGMT + R.string.danger_zone
+    private val LAB = DEVELOPER + R.string.lab_switches_title
 
     private val P = SettingsSearchTone.PRIMARY
     private val S = SettingsSearchTone.SECONDARY
@@ -306,13 +309,15 @@ internal object SettingsSearchIndex {
      * deeper setting opens the screen that holds it.
      */
     val entries: List<SettingsSearchEntry> = listOf(
-        // General (first group, no label)
-        SettingsSearchEntry(R.string.theme_title, TOP, Symbols.DarkMode, P, action(SettingsSearchAction.THEME),
-            keywords = listOf(R.string.theme_light, R.string.theme_dark)),
-        SettingsSearchEntry(R.string.languagename, TOP, Symbols.Language, P, action(SettingsSearchAction.LANGUAGE)),
-        SettingsSearchEntry(R.string.settings_unit_title, TOP, Symbols.Straighten, P, action(SettingsSearchAction.UNIT),
+        // General
+        SettingsSearchEntry(R.string.settings_unit_title, GENERAL, Symbols.Straighten, P, action(SettingsSearchAction.UNIT),
             terms = listOf("mg/dL", "mmol/L")),
-        SettingsSearchEntry(R.string.app_updates_title, TOP, Symbols.SystemUpdateFilled, P, route("settings/app-updates")),
+        SettingsSearchEntry(R.string.theme_title, GENERAL, Symbols.DarkMode, P, action(SettingsSearchAction.THEME),
+            keywords = listOf(R.string.theme_light, R.string.theme_dark)),
+        SettingsSearchEntry(R.string.languagename, GENERAL, Symbols.Language, P, action(SettingsSearchAction.LANGUAGE)),
+        SettingsSearchEntry(R.string.settings_data_management_title, DATA_MGMT, Symbols.FolderOpen, N,
+            route("settings/data-management"), keywords = listOf(R.string.settings_data_management_desc)),
+        SettingsSearchEntry(R.string.app_updates_title, DATA_MGMT, Symbols.SystemUpdateFilled, P, route("settings/app-updates")),
         SettingsSearchEntry(R.string.app_updates_auto_title, APP_UPDATES, Symbols.NotificationsActiveFilled, P,
             route("settings/app-updates"), condition = SettingsSearchCondition.APP_UPDATES_SUPPORTED,
             anchor = row(R.string.app_updates_auto_title)),
@@ -320,10 +325,10 @@ internal object SettingsSearchIndex {
             route("settings/app-updates"), terms = listOf("GitHub"), condition = SettingsSearchCondition.APP_UPDATES_SUPPORTED,
             anchor = row(R.string.app_updates_source_title)),
 
-        // Everyday (second group, no label)
+        // Core
         SettingsSearchEntry(R.string.alert_event_log_title, ALERTS, Symbols.History, E, route("settings/alerts/history"),
             keywords = listOf(R.string.alert_event_log_desc), terms = listOf("alarm", "history")),
-        SettingsSearchEntry(R.string.glucose_alerts_title, TOP, Symbols.AddAlert, E, route("settings/alerts"),
+        SettingsSearchEntry(R.string.glucose_alerts_title, CORE, Symbols.AddAlert, E, route("settings/alerts"),
             keywords = listOf(R.string.settings_alerts_desc)),
         SettingsSearchEntry(R.string.low_alerts_title, ALERTS, Symbols.TrendingDownFilled, E, route("settings/alerts"),
             keywords = listOf(R.string.alert_very_low, R.string.alert_forecast_low),
@@ -360,8 +365,10 @@ internal object SettingsSearchIndex {
             route("settings/alerts/talker"), anchor = row(R.string.voice_quick_dashboard)),
         SettingsSearchEntry(R.string.voice_quick_notification, TALKER, Symbols.NotificationsFilled, E,
             route("settings/alerts/talker"), anchor = row(R.string.voice_quick_notification)),
-        SettingsSearchEntry(R.string.settings_calibration_title, TOP, Symbols.WaterDrop, P, route("settings/calibrations"),
+        SettingsSearchEntry(R.string.settings_calibration_title, CORE, Symbols.WaterDrop, P, route("settings/calibrations"),
             terms = listOf("fingerstick")),
+        SettingsSearchEntry(R.string.freeze_displayed_values, CORE, Symbols.Lock, P,
+            action(SettingsSearchAction.KEEP_DISPLAYED_VALUES)),
         // The calibration switches are toggle rows in one card that a result cannot scroll to.
         SettingsSearchEntry(R.string.calibration_from_journal_title, CALIBRATION, Symbols.WaterDrop, P,
             route("settings/calibrations"), terms = listOf("fingerstick"), inner = true),
@@ -377,7 +384,7 @@ internal object SettingsSearchIndex {
             route("settings/calibrations"), inner = true),
         SettingsSearchEntry(R.string.calibration_keep_disabled_history_title, CALIBRATION, Symbols.WaterDrop, P,
             route("settings/calibrations"), inner = true),
-        SettingsSearchEntry(R.string.journal_title, TOP, Symbols.EditNoteFilled, P, route("settings/journal"),
+        SettingsSearchEntry(R.string.journal_title, CORE, Symbols.EditNoteFilled, P, route("settings/journal"),
             keywords = listOf(R.string.settings_journal_desc)),
         SettingsSearchEntry(R.string.journal_food_library, JOURNAL, Symbols.Restaurant, P,
             route("settings/journal/foods")),
@@ -465,10 +472,10 @@ internal object SettingsSearchIndex {
             Symbols.Palette, S, route("settings/display-colors"), anchor = SettingsSearchAnchors.READING_AGE),
         SettingsSearchEntry(R.string.preview_window_title, DISPLAY + R.string.settings_dashboard_charts_title,
             Symbols.CropSquareFilled, S, route("settings/display-colors"), anchor = SettingsSearchAnchors.PREVIEW_WINDOW),
-        SettingsSearchEntry(R.string.graph_smoothing_title, listOf(R.string.settings_section_core), Symbols.TrendingUp, S, route("settings/data-smoothing"),
+        SettingsSearchEntry(R.string.graph_smoothing_title, CORE, Symbols.TrendingUp, S, route("settings/data-smoothing"),
             keywords = listOf(R.string.data_smoothing_window_title, R.string.data_smoothing_collapse_title,
                 R.string.data_smoothing_scope_title, R.string.data_smoothing_target_sent_title)),
-        SettingsSearchEntry(R.string.data_smoothing_causal_title, DISPLAY + R.string.graph_smoothing_title,
+        SettingsSearchEntry(R.string.data_smoothing_causal_title, CORE + R.string.graph_smoothing_title,
             Symbols.FunctionsFilled, S, route("settings/data-smoothing"), terms = listOf("Kalman"),
             anchor = SettingsSearchAnchors.SMOOTHING_CAUSAL),
         SettingsSearchEntry(R.string.predictive_simulation_title, DISPLAY, Symbols.ShowChart, S,
@@ -569,13 +576,17 @@ internal object SettingsSearchIndex {
             route("settings/aod-display"), anchor = row(R.string.show_chart)),
 
         // Sharing
-        SettingsSearchEntry(R.string.settings_phone_apps_title, SHARING, Symbols.PhoneAndroidFilled, T, route(ShareFollowRoutes.PHONE_APPS),
+        SettingsSearchEntry(R.string.settings_phone_apps_title, SHARE_AND_FOLLOW, Symbols.PhoneAndroidFilled, T, route(ShareFollowRoutes.PHONE_APPS),
+            keywords = listOf(R.string.settings_phone_apps_desc),
             terms = listOf("xDrip", "AAPS", "AndroidAPS", "GlucoDataHandler", "GDH", "Zhitang", "LibreLink", "broadcast")),
         SettingsSearchEntry(R.string.settings_patched_libre_title, PHONE_APPS, Symbols.Share, T,
-            route(ShareFollowRoutes.PHONE_APPS), keywords = listOf(R.string.settings_patched_libre_desc),
+            route(ShareFollowRoutes.PHONE_APPS),
+            keywords = listOf(R.string.settings_patched_libre_desc, R.string.settings_patched_libre_lab_hint),
             terms = listOf("xDrip", "patched Libre", "LibreLink", "broadcast"),
             condition = SettingsSearchCondition.PHONE_BROADCAST_ADVANCED,
-            anchor = SettingsSearchAnchors.PATCHED_LIBRE),
+            anchor = SettingsSearchAnchors.PATCHED_LIBRE,
+            // Tip row on Phone Apps wears the same anchor while the lab switch is off.
+            otherwise = SettingsSearchAnchors.PATCHED_LIBRE),
         SettingsSearchEntry(R.string.settings_glucodata_title, PHONE_APPS, Symbols.SendFilled, T,
             route(ShareFollowRoutes.PHONE_APPS), terms = listOf("GlucoDataHandler", "GDH"), anchor = SettingsSearchAnchors.GLUCODATA),
         SettingsSearchEntry(R.string.health_connect_title, PHONE_APPS, Symbols.HealthAndSafetyFilled, T,
@@ -642,7 +653,7 @@ internal object SettingsSearchIndex {
             condition = SettingsSearchCondition.MQ_ACCOUNT),
         SettingsSearchEntry(R.string.mq_follower_settings_title, SHARE_AND_FOLLOW, Symbols.PersonAddFilled, T,
             route(ShareFollowRoutes.MQ_FOLLOWER), keywords = listOf(R.string.mq_follower_settings_subtitle), terms = listOf("Glutec", "follower")),
-        SettingsSearchEntry(R.string.ottai_setup_title, SHARING, Symbols.SensorsFilled, T, route("settings/ottai"),
+        SettingsSearchEntry(R.string.ottai_setup_title, DEVICES, Symbols.SensorsFilled, P, route("settings/ottai"),
             keywords = listOf(R.string.settings_ottai_desc), condition = SettingsSearchCondition.OTTAI),
         SettingsSearchEntry(R.string.mirror, SHARE_AND_FOLLOW, Symbols.Devices, T, route(ShareFollowRoutes.MIRROR),
             keywords = listOf(R.string.settings_mirror_desc, R.string.mirror_send_data, R.string.mirror_receive_data),
@@ -709,32 +720,33 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry(R.string.meterlist, DEVICES, Symbols.Bloodtype, P, route("settings/glucose-meters"),
             keywords = listOf(R.string.glucose_meters_desc)),
 
-        // Backup and restore
-        SettingsSearchEntry(R.string.scheduled_backup_title, BACKUP, Symbols.Backup, S, action(SettingsSearchAction.BACKUPS)),
-        SettingsSearchEntry(R.string.settings_export_title, BACKUP, Symbols.Upload, S, action(SettingsSearchAction.EXPORT),
-            keywords = listOf(R.string.export_data_settings_desc), terms = listOf("CSV")),
-        SettingsSearchEntry(R.string.settings_import_title, BACKUP, Symbols.FolderOpen, S, action(SettingsSearchAction.IMPORT),
-            keywords = listOf(R.string.import_data_settings_desc), terms = listOf("CSV", "restore")),
+        // Backup and restore (on Data and system)
+        SettingsSearchEntry(R.string.scheduled_backup_title, BACKUP, Symbols.Backup, S,
+            route("settings/data-management"), anchor = row(R.string.scheduled_backup_title)),
+        SettingsSearchEntry(R.string.settings_export_title, BACKUP, Symbols.Upload, S,
+            route("settings/data-management"), keywords = listOf(R.string.export_data_settings_desc),
+            terms = listOf("CSV"), anchor = row(R.string.settings_export_title)),
+        SettingsSearchEntry(R.string.settings_import_title, BACKUP, Symbols.FolderOpen, S,
+            route("settings/data-management"), keywords = listOf(R.string.import_data_settings_desc),
+            terms = listOf("CSV", "restore"), anchor = row(R.string.settings_import_title)),
 
-        // Advanced
-        SettingsSearchEntry(R.string.debug_logs, ADVANCED, Symbols.BugReport, N, route("settings/debug"),
-            keywords = listOf(R.string.debug_logs_desc), terms = listOf("logcat", "trace")),
-        SettingsSearchEntry(R.string.cgm_readiness_title, ADVANCED, Symbols.Security, N, route("settings/cgm-readiness"),
+        // Devices: connection / readiness
+        SettingsSearchEntry(R.string.cgm_readiness_title, DEVICES, Symbols.Security, P, route("settings/cgm-readiness"),
             keywords = listOf(R.string.cgm_readiness_settings_desc), terms = listOf("CGM readiness")),
-        SettingsSearchEntry(R.string.settings_sensor_connection_title, ADVANCED, Symbols.Bluetooth, N,
+        SettingsSearchEntry(R.string.settings_sensor_connection_title, DEVICES, Symbols.Bluetooth, P,
             route("settings/sensor-connection"), keywords = listOf(R.string.settings_sensor_connection_desc)),
-        SettingsSearchEntry(R.string.sensor_handover_title, CONNECTION, Symbols.SwapHorizFilled, N,
+        SettingsSearchEntry(R.string.sensor_handover_title, CONNECTION, Symbols.SwapHorizFilled, P,
             route("settings/sensor-connection"), anchor = SettingsSearchAnchors.HANDOVER),
-        SettingsSearchEntry(R.string.settings_turbo_title, CONNECTION, Symbols.SpeedFilled, N,
+        SettingsSearchEntry(R.string.settings_turbo_title, CONNECTION, Symbols.SpeedFilled, P,
             route("settings/sensor-connection"), terms = listOf("Turbo"), anchor = SettingsSearchAnchors.TURBO),
-        SettingsSearchEntry(R.string.settings_autoconnect_title, CONNECTION, Symbols.AutorenewFilled, N,
+        SettingsSearchEntry(R.string.settings_autoconnect_title, CONNECTION, Symbols.AutorenewFilled, P,
             route("settings/sensor-connection"), terms = listOf("AutoConnect"), anchor = SettingsSearchAnchors.AUTOCONNECT),
-        SettingsSearchEntry(R.string.freeze_displayed_values, ADVANCED, Symbols.Lock, N,
-            action(SettingsSearchAction.KEEP_DISPLAYED_VALUES)),
-        SettingsSearchEntry(R.string.license_title, emptyList(), Symbols.KeyFilled, P,
+
+        // Security
+        SettingsSearchEntry(R.string.license_title, SECURITY, Symbols.KeyFilled, P,
             route("settings/license"), keywords = listOf(R.string.license_settings_desc),
             terms = listOf("license", "activation", "key", "授权", "激活")),
-        SettingsSearchEntry(R.string.restricted_mode_title, ADVANCED, Symbols.ChildCare, N,
+        SettingsSearchEntry(R.string.restricted_mode_title, SECURITY, Symbols.ChildCare, N,
             route("settings/restricted-mode"), keywords = listOf(R.string.restricted_mode_desc),
             terms = listOf("PIN", "child", "kid", "parental", "elderly", "simple")),
         SettingsSearchEntry(R.string.restricted_pin_title, RESTRICTED, Symbols.PasswordFilled, N,
@@ -750,10 +762,28 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry(R.string.restricted_allow_alarm_stop, RESTRICTED, Symbols.AlarmOffFilled, N,
             route("settings/restricted-mode"), anchor = row(R.string.restricted_allow_alarm_stop)),
 
+        // Developer
+        SettingsSearchEntry(R.string.debug_logs, DEVELOPER, Symbols.BugReport, N, route("settings/debug"),
+            keywords = listOf(R.string.debug_logs_desc), terms = listOf("logcat", "trace")),
+        SettingsSearchEntry(R.string.lab_switches_title, DEVELOPER, Symbols.Science, N, route("settings/lab-switches"),
+            keywords = listOf(R.string.lab_switches_desc), terms = listOf("lab", "experiment", "实验")),
+        SettingsSearchEntry(R.string.lab_biphasic_title, LAB, Symbols.Science, N, route("settings/lab-switches"),
+            keywords = listOf(R.string.lab_biphasic_risk), anchor = row(R.string.lab_biphasic_title)),
+        SettingsSearchEntry(R.string.lab_calibration_advisor_title, LAB, Symbols.Science, N, route("settings/lab-switches"),
+            keywords = listOf(R.string.lab_calibration_advisor_risk),
+            anchor = row(R.string.lab_calibration_advisor_title)),
+        SettingsSearchEntry(R.string.lab_phone_broadcast_title, LAB, Symbols.Science, N, route("settings/lab-switches"),
+            keywords = listOf(R.string.lab_phone_broadcast_risk, R.string.settings_patched_libre_lab_hint),
+            terms = listOf("broadcast", "LibreLink", "patched"),
+            anchor = row(R.string.lab_phone_broadcast_title)),
+
         // Danger zone: restart acts at once, as its row does; the rest ask for confirmation.
-        SettingsSearchEntry(R.string.restart_app, DANGER, Symbols.Refresh, E, action(SettingsSearchAction.RESTART),
-            keywords = listOf(R.string.restart_app_desc)),
-        SettingsSearchEntry(R.string.clear_history, DANGER, Symbols.History, E, action(SettingsSearchAction.CLEAR_HISTORY)),
-        SettingsSearchEntry(R.string.factory_reset, DANGER, Symbols.Warning, E, action(SettingsSearchAction.FACTORY_RESET)),
+        SettingsSearchEntry(R.string.restart_app, DANGER, Symbols.Refresh, E,
+            route("settings/data-management"), keywords = listOf(R.string.restart_app_desc),
+            anchor = row(R.string.restart_app)),
+        SettingsSearchEntry(R.string.clear_history, DANGER, Symbols.History, E,
+            route("settings/data-management"), anchor = row(R.string.clear_history)),
+        SettingsSearchEntry(R.string.factory_reset, DANGER, Symbols.Warning, E,
+            route("settings/data-management"), anchor = row(R.string.factory_reset)),
     )
 }

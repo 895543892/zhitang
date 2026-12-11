@@ -525,12 +525,12 @@ Pressing OK will generate a connection on this phone and display a QR code that 
 <string name="QRmirror">Mirror via QR</string>
     <string name="turnservers">TURN Servers</string>
     <string name="turnserver">TURN server</string>
-    <string name="hybrid_configuration">Hybrid configuration</string>
-    <string name="hybrid_configuration_summary">Local discovery, rendezvous, STUN and TURN</string>
+    <string name="hybrid_configuration">Mirror network</string>
+    <string name="hybrid_configuration_summary">Local discovery, rendezvous, and relay servers</string>
     <string name="clone_ice_services">ICE services</string>
     <string name="mirror_connection_setup">Connection setup</string>
-    <string name="clone_local_discovery">Find paired Clones on local network</string>
-    <string name="clone_local_discovery_summary">Connect to known Hybrid pairs on the same local network without a rendezvous server. Pairing secrets are never announced.</string>
+    <string name="clone_local_discovery">Find paired mirrors on local network</string>
+    <string name="clone_local_discovery_summary">Connect to known mirror pairs on the same local network without a rendezvous server. Pairing secrets are never announced.</string>
     <string name="clone_prefer_ipv4">Prefer IPv4</string>
     <string name="clone_prefer_ipv4_summary">Prefer IPv4 for new connections, keeping IPv6 as a fallback. Enable on both phones. Existing connections are unchanged.</string>
     <string name="clone_allow_fallback_servers">Allow fallback servers</string>
@@ -2756,7 +2756,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="mirror_scan_prompt">Scan 知糖 Mirror QR</string>
     <string name="mirror_connect_device_title">Connect to this device?</string>
     <string name="mirror_connect_qr_message">A 知糖 Mirror QR code was scanned. This will sync glucose data with the remote device.</string>
-    <string name="mirror_connect_qr_turn_message">This Hybrid QR also replaces this device\'s Hybrid configuration.</string>
+    <string name="mirror_connect_qr_turn_message">This mirror QR also replaces this device\'s network settings.</string>
     <string name="mirror_connect_action">Connect</string>
     <string name="mirror_connect_nearby_title">Connect to %1$s?</string>
     <string name="mirror_connection_data_missing">Connection data missing</string>
@@ -2767,11 +2767,11 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="mirror_turn_server_desc">TURN relay for remote connections</string>
     <string name="mirror_connections">Connections</string>
     <string name="mirror_default_local_label">Local clone</string>
-    <string name="mirror_default_hybrid_label">Hybrid clone</string>
+    <string name="mirror_default_hybrid_label">Mirror</string>
     <string name="clone_history_recovery">History recovery</string>
     <string name="clone_history_direction_send">Send</string>
     <string name="clone_history_direction_pull">Recover</string>
-    <string name="clone_history_pull_intro">Copy stored history from this Clone receiver to this phone.</string>
+    <string name="clone_history_pull_intro">Copy stored history from this mirror receiver to this phone.</string>
     <string name="clone_history_pull_missing_desc">Add missing records to this phone. Existing history is kept</string>
     <string name="clone_history_pull_full_desc">Replace the selected history on this phone with a copy from the receiver</string>
     <string name="clone_history_pull_confirm_title">Replace this phone’s history?</string>
@@ -2779,7 +2779,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="clone_history_pull_receiving">Receiving history…</string>
     <string name="clone_history_pull_importing">Verifying and importing history on this phone…</string>
     <string name="clone_history_send">Send history</string>
-    <string name="clone_history_intro">Send stored history to this Clone receiver. Live readings continue while the transfer runs.</string>
+    <string name="clone_history_intro">Send stored history to this mirror receiver. Live readings continue while the transfer runs.</string>
     <string name="clone_history_mode">History mode</string>
     <string name="clone_history_only_missing">Only missing</string>
     <string name="clone_history_only_missing_desc">Add records the receiver does not already have. Existing history is kept</string>
@@ -2811,7 +2811,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="clone_history_done">Done</string>
     <string name="clone_history_try_again">Try again</string>
     <string name="clone_history_cancel_transfer">Cancel transfer</string>
-    <string name="mirror_background_liveness">Keep Clone live in background</string>
+    <string name="mirror_background_liveness">Keep mirror live in background</string>
     <string name="mirror_background_liveness_desc">Helps the receiver stay responsive and reconnect promptly for cloned readings and alerts in the background. Uses more battery.</string>
     <string name="mirror_no_connections">No connections. Use Quick Pair or tap + to add.</string>
     <string name="mirror_delete_connection_title">Delete connection?</string>
@@ -3410,7 +3410,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>
     </plurals>
-    <string name="clone_source_label">Clone</string>
+    <string name="clone_source_label">Mirror</string>
     <string name="clone_transport_local_ice">Peer-to-peer</string>
     <string name="clone_transport_connected">Connected</string>
     <string name="clone_transport_turn_ice">TURN relay</string>
@@ -3419,12 +3419,12 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="mirror_stun_server">STUN server</string>
     <string name="mirror_certificate_verification">Certificate verification</string>
     <string name="mirror_app_turn_server">App-provided TURN</string>
-    <string name="clone_source_turn_description">Clone via TURN relay</string>
-    <string name="clone_source_local_ice_description">Clone via peer-to-peer</string>
+    <string name="clone_source_turn_description">Mirror via relay</string>
+    <string name="clone_source_local_ice_description">Mirror via peer-to-peer</string>
     <string name="turn_help_how_body">The rendezvous server only introduces two devices: each leaves its possible addresses there and collects the other’s. It never carries glucose data. A direct route is preferred; TURN relays the traffic only when no direct route works, and what it relays stays encrypted.\n\nWith both switches off, the app’s own rendezvous and relay are used. Turn one on and only that part becomes yours; turn both on and only the public-address lookup still leaves your servers, unless TURN for STUN sends that to your relay too.\n\nOn one network, Find paired devices nearby connects the two directly and skips the rendezvous.</string>
     <string name="turn_credentials_too_long">The username or password is too long for this TURN configuration.</string>
-    <string name="clone_network_title">Clone network</string>
-    <string name="clone_network_settings">Clone network settings</string>
+    <string name="clone_network_title">Mirror network</string>
+    <string name="clone_network_settings">Network and servers</string>
     <string name="clone_add_custom_connection">Add custom connection</string>
     <string name="clone_servers">Servers</string>
     <string name="clone_server_default">App default</string>
@@ -3435,7 +3435,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="clone_stun_needs_server">Configure a TURN server first</string>
     <string name="clone_stun_short_desc">Ask your TURN server for your public address instead of a public STUN server</string>
     <string name="clone_apply">Apply</string>
-    <string name="clone_server_edit_hint">Server changes reconnect Clone. Use the same settings on both devices.</string>
+    <string name="clone_server_edit_hint">Server changes reconnect the mirror. Use the same settings on both devices.</string>
     <string name="clone_use_default_server">Use app default</string>
     <string name="clone_custom_server">Custom server</string>
     <string name="clone_qr_instruction">On the other phone, open %1$s and tap %2$s.</string>
@@ -3580,11 +3580,16 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="settings_watch_desc" translatable="false">Wear OS · Garmin · Watchdrip · Gadgetbridge</string>
     <string name="settings_app_name_xdrip" translatable="false">xDrip+</string>
     <string name="settings_app_name_glucodata" translatable="false">Zhitang</string>
+    <string name="settings_section_general">General</string>
     <string name="settings_section_core">Core</string>
     <string name="settings_section_display">Display</string>
-    <string name="settings_section_sharing">Sharing</string>
+    <string name="settings_section_sharing">Sharing and integrations</string>
     <string name="settings_section_backup">Backup and restore</string>
     <string name="settings_section_devices">Devices</string>
+    <string name="settings_section_security">Security</string>
+    <string name="settings_section_developer">Developer</string>
+    <string name="settings_data_management_title">Data and system</string>
+    <string name="settings_data_management_desc">Security, backup, developer tools, and resets</string>
     <string name="settings_unit_title">Glucose unit</string>
     <string name="settings_alerts_desc">Lows, highs, fast changes and signal loss</string>
     <string name="settings_alerts_off_desc">All alerts are off</string>
@@ -3603,12 +3608,13 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="aod_settings_title">AOD settings</string>
     <string name="settings_journal_desc">Meals, insulin, activity and notes</string>
     <string name="settings_phone_apps_title">Apps on this phone</string>
+    <string name="settings_phone_apps_desc">Broadcasts and Health Connect on this device</string>
     <string name="settings_phone_apps_none">Not sending to any app</string>
     <string name="settings_app_name_patched_libre">Patched Libre</string>
     <string name="settings_mirror_desc">Send or receive readings between your devices</string>
     <string name="settings_webserver_desc">Local glucose API for Zhitang clients (watch and companion apps). Set an API secret before exposing beyond this device.</string>
     <string name="share_and_follow_title">Share and follow</string>
-    <string name="share_and_follow_desc">Push glucose out, or pull follower sources in</string>
+    <string name="share_and_follow_desc">Phone apps, cloud uploads, and follower sources</string>
     <string name="share_and_follow_outbound_tab">Outbound</string>
     <string name="share_and_follow_follow_tab">Follow</string>
     <string name="nightscout_upload_hub_desc">Upload glucose and treatments to Nightscout</string>
@@ -3627,6 +3633,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="settings_xdrip_broadcast_desc">For xDrip+ and AAPS</string>
     <string name="settings_patched_libre_title">xDrip+ (patched Libre)</string>
     <string name="settings_patched_libre_desc">In xDrip+, select “Libre2 (patched App)” as the data source</string>
+    <string name="settings_patched_libre_lab_hint">Enable “Phone broadcast (advanced)” under Developer → Lab switches</string>
     <string name="settings_glucodata_title">Zhitang broadcast</string>
     <string name="settings_glucodata_desc">Share live glucose with other apps on this phone</string>
     <string name="settings_health_connect_desc">Share readings with health apps</string>

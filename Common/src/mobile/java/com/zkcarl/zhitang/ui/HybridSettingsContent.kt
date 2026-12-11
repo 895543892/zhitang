@@ -145,7 +145,18 @@ internal fun HybridSettingsContent(
     onBack: () -> Unit,
 ) {
     var showHelp by rememberSaveable { mutableStateOf(false) }
+    // Open when the user already customised servers, so their setup stays visible.
+    var advancedExpanded by rememberSaveable {
+        mutableStateOf(draft.customTurn || draft.customRendezvous || draft.useTurnForStun)
+    }
     val accent = MaterialTheme.colorScheme.tertiary
+    val anyCustom = draft.customTurn || draft.customRendezvous
+    val turnAvailable = draft.turnEndpoint != null
+    val advancedSummary = buildList {
+        if (draft.customTurn) add(stringResource(R.string.turnserver))
+        if (draft.customRendezvous) add(stringResource(R.string.use_custom_rendezvous_server))
+        if (draft.useTurnForStun && turnAvailable) add(stringResource(R.string.clone_stun_short))
+    }.joinToString(" · ").ifEmpty { stringResource(R.string.clone_network_summary) }
     AppScaffold(
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
@@ -164,49 +175,7 @@ internal fun HybridSettingsContent(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState().scrollsUnderTopBar())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            SectionLabel(stringResource(R.string.clone_servers), topPadding = 8.dp)
-            TurnServerSetting(
-                draft = draft,
-                saved = saved,
-                onDraftChange = onDraftChange,
-                showApply = liveConnection && draft.turnValid && draft.turnChanged(saved),
-                onApply = onApplyTurn,
-                accent = accent,
-            )
-            Spacer(Modifier.height(2.dp))
-            val anyCustom = draft.customTurn || draft.customRendezvous
-            RendezvousServerSetting(
-                draft = draft,
-                saved = saved,
-                onDraftChange = onDraftChange,
-                showApply = liveConnection && draft.rendezvousValid && draft.rendezvousChanged(saved),
-                onApply = onApplyRendezvous,
-                accent = accent,
-                lastInGroup = !anyCustom,
-            )
-            // Only means something next to a server of the user's own: without
-            // one, the app's servers are all there is.
-            AnimatedVisibility(
-                visible = anyCustom,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
-            ) {
-                Column {
-                    Spacer(Modifier.height(2.dp))
-                    SettingsSwitchItem(
-                        title = stringResource(R.string.clone_allow_fallback_servers),
-                        searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_allow_fallback_servers),
-                        subtitle = stringResource(R.string.clone_allow_fallback_servers_desc),
-                        icon = Symbols.AltRouteFilled,
-                        iconTint = accent,
-                        checked = draft.allowFallbackServers,
-                        onCheckedChange = { onDraftChange(draft.copy(allowFallbackServers = it)) },
-                        position = CardPosition.BOTTOM,
-                    )
-                }
-            }
-
-            SectionLabel(stringResource(R.string.clone_connection_options))
+            SectionLabel(stringResource(R.string.clone_connection_options), topPadding = 8.dp)
             SettingsSwitchItem(
                 title = stringResource(R.string.clone_local_short),
                 searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_local_short),
@@ -216,19 +185,6 @@ internal fun HybridSettingsContent(
                 checked = draft.useLocalDiscovery,
                 onCheckedChange = { onDraftChange(draft.copy(useLocalDiscovery = it)) },
                 position = CardPosition.TOP,
-            )
-            Spacer(Modifier.height(2.dp))
-            val turnAvailable = draft.turnEndpoint != null
-            SettingsSwitchItem(
-                title = stringResource(R.string.clone_stun_short),
-                searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_stun_short),
-                subtitle = stringResource(if (turnAvailable) R.string.clone_stun_short_desc else R.string.clone_stun_needs_server),
-                icon = Symbols.HubFilled,
-                iconTint = accent,
-                checked = draft.useTurnForStun && turnAvailable,
-                enabled = turnAvailable,
-                onCheckedChange = { onDraftChange(draft.copy(useTurnForStun = it)) },
-                position = CardPosition.MIDDLE,
             )
             Spacer(Modifier.height(2.dp))
             SettingsSwitchItem(
@@ -241,6 +197,71 @@ internal fun HybridSettingsContent(
                 onCheckedChange = { onDraftChange(draft.copy(preferIPv4 = it)) },
                 position = CardPosition.BOTTOM,
             )
+
+            Spacer(Modifier.height(12.dp))
+            ExpandableSettingsCard(
+                title = stringResource(R.string.settings_section_advanced_sharing),
+                summary = advancedSummary,
+                icon = Symbols.HubFilled,
+                expanded = advancedExpanded,
+                onExpandedChange = { advancedExpanded = it },
+                position = CardPosition.SINGLE,
+                iconTint = accent,
+            ) {
+                Column {
+                    TurnServerSetting(
+                        draft = draft,
+                        saved = saved,
+                        onDraftChange = onDraftChange,
+                        showApply = liveConnection && draft.turnValid && draft.turnChanged(saved),
+                        onApply = onApplyTurn,
+                        accent = accent,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    RendezvousServerSetting(
+                        draft = draft,
+                        saved = saved,
+                        onDraftChange = onDraftChange,
+                        showApply = liveConnection && draft.rendezvousValid && draft.rendezvousChanged(saved),
+                        onApply = onApplyRendezvous,
+                        accent = accent,
+                        lastInGroup = false,
+                    )
+                    AnimatedVisibility(
+                        visible = anyCustom,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut(),
+                    ) {
+                        Column {
+                            Spacer(Modifier.height(2.dp))
+                            SettingsSwitchItem(
+                                title = stringResource(R.string.clone_allow_fallback_servers),
+                                searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_allow_fallback_servers),
+                                subtitle = stringResource(R.string.clone_allow_fallback_servers_desc),
+                                icon = Symbols.AltRouteFilled,
+                                iconTint = accent,
+                                checked = draft.allowFallbackServers,
+                                onCheckedChange = { onDraftChange(draft.copy(allowFallbackServers = it)) },
+                                position = CardPosition.MIDDLE,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    SettingsSwitchItem(
+                        title = stringResource(R.string.clone_stun_short),
+                        searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_stun_short),
+                        subtitle = stringResource(
+                            if (turnAvailable) R.string.clone_stun_short_desc else R.string.clone_stun_needs_server
+                        ),
+                        icon = Symbols.HubFilled,
+                        iconTint = accent,
+                        checked = draft.useTurnForStun && turnAvailable,
+                        enabled = turnAvailable,
+                        onCheckedChange = { onDraftChange(draft.copy(useTurnForStun = it)) },
+                        position = CardPosition.BOTTOM,
+                    )
+                }
+            }
         }
     }
     if (showHelp) {

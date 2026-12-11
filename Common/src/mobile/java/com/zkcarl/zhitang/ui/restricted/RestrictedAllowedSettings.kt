@@ -44,6 +44,9 @@ internal fun RestrictedAllowedSettings(
     val displayColor = MaterialTheme.colorScheme.secondary
     val generalColor = MaterialTheme.colorScheme.primary
     val rows = buildList {
+        // Match full-settings priority: appearance first when available.
+        add(AllowedRow(stringResource(R.string.theme_title), themeLabel, themeIcon, generalColor, onTheme))
+        add(AllowedRow(stringResource(R.string.languagename), languageLabel, Symbols.Language, generalColor, onLanguage))
         if (config.allowAlarmSettings) {
             add(
                 AllowedRow(
@@ -112,8 +115,6 @@ internal fun RestrictedAllowedSettings(
                 )
             )
         }
-        add(AllowedRow(stringResource(R.string.theme_title), themeLabel, themeIcon, generalColor, onTheme))
-        add(AllowedRow(stringResource(R.string.languagename), languageLabel, Symbols.Language, generalColor, onLanguage))
         add(
             AllowedRow(
                 title = stringResource(R.string.cgm_readiness_title),
