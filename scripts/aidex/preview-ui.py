@@ -74,7 +74,7 @@ def main():
         source.write_text(ACTIVITY)
         (root / "AndroidManifest.xml").write_text(MANIFEST)
         subprocess.run([str(REPO / "gradlew"), "--offline", "--no-daemon", ":Common:assembleMobileDebug",
-            "-x", ":Common:externalNativeBuildMobileDebug", "-PjugglucoAbi=arm64-v8a"], cwd=REPO, check=True)
+            "-x", ":Common:externalNativeBuildMobileDebug", "-PzhitangAbi=arm64-v8a"], cwd=REPO, check=True)
         apks = list((REPO / "Common/build/outputs/apk/mobile/debug").glob("*.apk"))
         if len(apks) != 1:
             raise RuntimeError(f"Expected one harness APK, got {len(apks)}")

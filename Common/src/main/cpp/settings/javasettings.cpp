@@ -1563,12 +1563,80 @@ extern "C" JNIEXPORT void JNICALL fromjava(setApiSecret)(JNIEnv *env, jclass cl,
   jint len = env->GetStringUTFLength(japisecret);
   settings->data()->apisecret[len] = '\0';
   settings->data()->apisecretlength = len;
+  // Empty secret must not leave a previously-enabled LAN web server open.
+  if (len == 0 && settings->data()->remotelyxdripserver) {
+    settings->data()->remotelyxdripserver = false;
+    stopconnection = true;
+  }
   makesha1secret();
 #endif
 }
 extern "C" JNIEXPORT jstring JNICALL fromjava(getApiSecret)(JNIEnv *env,
                                                             jclass cl) {
   return myNewStringUTF(env, settings->data()->apisecret);
+}
+
+#ifndef WEAROS
+static void scrubTingsSecrets(Tings &t) {
+  t.apisecretlength = 0;
+  std::memset(t.apisecret, 0, sizeof(t.apisecret));
+  t.nightuploadnamelen = 0;
+  std::memset(t.nightuploadname, 0, sizeof(t.nightuploadname));
+  std::memset(t.nightuploadsecret, 0, sizeof(t.nightuploadsecret));
+  t.librepasslen = 0;
+  std::memset(t.librepass, 0, sizeof(t.librepass));
+  std::memset(t.libreemail, 0, sizeof(t.libreemail));
+  t.tokensize = 0;
+  std::memset(t.libreviewUserToken, 0, sizeof(t.libreviewUserToken));
+  t.tokensize3 = 0;
+  std::memset(t.libreviewUserToken3, 0, sizeof(t.libreviewUserToken3));
+  std::memset(t.newYuApiKey, 0, sizeof(t.newYuApiKey));
+  std::memset(t.newYuApiKey3, 0, sizeof(t.newYuApiKey3));
+  t.authstart = 0;
+  t.authend = 0;
+  std::memset(t.authdata, 0, sizeof(t.authdata));
+  // A scrubbed restore must not reopen LAN access without a secret.
+  t.remotelyxdripserver = false;
+}
+#endif
+
+extern "C" JNIEXPORT jbyteArray JNICALL fromjava(settingsDatForExport)(JNIEnv *env,
+                                                                       jclass cl) {
+#ifndef WEAROS
+  if (!settings || !settings->data())
+    return nullptr;
+  Tings copy = *settings->data();
+  scrubTingsSecrets(copy);
+  jbyteArray out = env->NewByteArray(static_cast<jsize>(sizeof(Tings)));
+  if (!out)
+    return nullptr;
+  env->SetByteArrayRegion(out, 0, static_cast<jsize>(sizeof(Tings)),
+                          reinterpret_cast<const jbyte *>(&copy));
+  return out;
+#else
+  return nullptr;
+#endif
+}
+
+extern "C" JNIEXPORT jbyteArray JNICALL fromjava(scrubSettingsDatExport)(
+    JNIEnv *env, jclass cl, jbyteArray jin) {
+#ifndef WEAROS
+  if (!jin)
+    return nullptr;
+  const jsize len = env->GetArrayLength(jin);
+  if (len < static_cast<jsize>(sizeof(Tings)))
+    return jin;
+  std::vector<jbyte> buf(static_cast<size_t>(len));
+  env->GetByteArrayRegion(jin, 0, len, buf.data());
+  scrubTingsSecrets(*reinterpret_cast<Tings *>(buf.data()));
+  jbyteArray out = env->NewByteArray(len);
+  if (!out)
+    return nullptr;
+  env->SetByteArrayRegion(out, 0, len, buf.data());
+  return out;
+#else
+  return jin;
+#endif
 }
 extern void stopsslwatchthread();
 extern std::string startsslwatchthread();

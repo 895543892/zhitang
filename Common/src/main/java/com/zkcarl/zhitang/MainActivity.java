@@ -820,8 +820,7 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
         super.onResume();
         thisone = this;
         com.zkcarl.zhitang.license.LicenseManager.refresh(this);
-        if (com.zkcarl.zhitang.license.LicenseRuntime.entitled() && Applic.nativesLoaded()
-                && Natives.getusebluetooth()) {
+        if (Applic.nativesLoaded() && Natives.getusebluetooth()) {
             Applic.possiblybluetooth(this);
         }
         // HyperOS / high-Hz panels: stay on the peak refresh mode while foreground.

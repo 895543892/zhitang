@@ -529,9 +529,6 @@ public class Applic extends Application implements androidx.work.Configuration.P
     }
 
     void initbluetooth(boolean usebluetooth, Context context, boolean frommain) {
-        if (!com.zkcarl.zhitang.license.LicenseRuntime.entitled()) {
-            usebluetooth = false;
-        }
         usingbluetooth = usebluetooth;
         if (doLog) {
             Log.i(LOG_ID, "initbluetooth " + usebluetooth);
@@ -1283,9 +1280,6 @@ public class Applic extends Application implements androidx.work.Configuration.P
     @Keep
     static void doglucose(String SerialNumber, int mgdl, float gl, float rate, int alarm, long timmsec,
             boolean wasblueoff, long sensorstartmsec, long sensorptr, int sensorgen) {
-        if (!com.zkcarl.zhitang.license.LicenseRuntime.entitled()) {
-            return;
-        }
         if (doLog) {
             Log.i(LOG_ID,
                     "doglucose " + SerialNumber + " " + mgdl + " " + gl + " " + rate + " " + alarm + " " + timmsec + " "

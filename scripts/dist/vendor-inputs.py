@@ -93,7 +93,7 @@ def rebaseline(tag):
         # Includes production certificate, version/package, both ABIs, all desired
         # hashes and absence of removed inputs. An unrelated APK cannot become baseline.
         if set(dist.abis()) != set(dist.ARM_ABIS):
-            raise ValueError('Rebaseline requires both ARM ABIs (unset jugglucoAbi)')
+            raise ValueError('Rebaseline requires both ARM ABIs (unset zhitangAbi)')
         dist.verify_apk(apk, 'mobile', 'release')
         data['source'] = {'url': url, 'sha256': dist.digest(apk.read_bytes())}
     data.pop('bootstrapRequired', None)

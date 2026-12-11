@@ -294,7 +294,10 @@ static void watchserverloop(int *sockptr,bool secure)  {
          }
       const namehost name(addrptr);
       const char * namestr=name;
-const bool localhostonly=!settings->data()->remotelyxdripserver&&!secure;
+      // HTTPS must not bypass the localhost-only setting. With an empty API secret,
+      // force localhost even if "remote web server" is enabled.
+      const bool localhostonly=!settings->data()->remotelyxdripserver
+            || settings->data()->apisecretlength==0;
       if(localhostonly&&strcmp(namestr,"::ffff:127.0.0.1")&&strcmp(namestr,"127.0.0.1") )  {
          struct sockaddr_in6 own_addr;
          bool sameaddress(const  struct sockaddr *addr, const struct sockaddr_in6  *known);
@@ -419,8 +422,13 @@ static bool plainwatchcommands(int sock) {
 
 
 static bool alloworigin(std::string_view origin) {
-       return settings->data()->remotelyxdripserver||(origin.size()>0&&(origin[0]=='*'||settings->data()->apisecretlength>7));
-   }
+       // Echo a concrete Origin only when LAN access is intentional and a real API
+       // secret is set. Never reflect "*" and never open CORS for localhost-only.
+       return settings->data()->remotelyxdripserver
+             && settings->data()->apisecretlength>7
+             && origin.size()>0
+             && origin[0]!='*';
+}
 
 static bool mkhtml(recdata *outdata,std::string_view origin,std::string_view header,std::string_view bodyhtml,bool dark=false) {
     static constexpr const char startresponse[]="HTTP/1.1 200 OK";

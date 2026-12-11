@@ -27,17 +27,45 @@ object SettingsExporter {
     private const val TAG = "SettingsExporter"
 
     /**
-     * Preference files too sensitive to export: vendor credentials, and restricted mode (a
-     * restored backup must not lift a child's restrictions, and its PIN hash is not something
-     * to hand around in a file). They never enter an export (values or raw XML) and are
-     * therefore never restored by an import either.
+     * Preference files too sensitive to export: vendor credentials, license material, and
+     * restricted mode (a restored backup must not lift a child's restrictions, and its PIN
+     * hash is not something to hand around in a file). They never enter an export (values or
+     * raw XML) and are therefore never restored by an import either.
      */
     internal val SECRET_PREFERENCE_FILES = setOf(
-        "ican_cloud", "dexcom_share", com.zkcarl.zhitang.RestrictedMode.PREFS_NAME,
+        "ican_cloud",
+        "dexcom_share",
+        "zhitang_license",
+        com.zkcarl.zhitang.RestrictedMode.PREFS_NAME,
+    )
+
+    /**
+     * Keys inside otherwise-exportable preference files (notably
+     * `com.zkcarl.zhitang_preferences`) that must not travel with a backup.
+     */
+    internal val SECRET_PREFERENCE_KEYS = setOf(
+        com.zkcarl.zhitang.drivers.mq.MQConstants.PREF_AUTH_PHONE_KEY,
+        com.zkcarl.zhitang.drivers.mq.MQConstants.PREF_AUTH_PASSWORD_KEY,
+        com.zkcarl.zhitang.drivers.mq.MQConstants.PREF_AUTH_TOKEN_KEY,
+        com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_ACCESS_TOKEN,
+        com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_GLUCOSE_SECRET,
+        "nightscout_follower_secret",
+    )
+
+    private val SECRET_PREFERENCE_KEY_PREFIXES = listOf(
+        com.zkcarl.zhitang.drivers.mq.MQConstants.PREF_QR_CONTENT_PREFIX,
+        com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_KEYA_PREFIX,
+        com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_METHOD_PREFIX,
+        com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_COEFF_PREFIX,
     )
 
     internal fun isSecretPreferenceFile(name: String): Boolean =
         name in SECRET_PREFERENCE_FILES
+
+    internal fun isSecretPreferenceKey(key: String): Boolean =
+        key in SECRET_PREFERENCE_KEYS ||
+            SECRET_PREFERENCE_KEY_PREFIXES.any { key.startsWith(it) }
+
     internal const val SCHEMA = "com.zkcarl.zhitang.settings-export"
     private const val SCHEMA_VERSION = 4
 
@@ -270,21 +298,28 @@ object SettingsExporter {
         prefFiles.forEach { file ->
             val name = file.name.removeSuffix(".xml")
             val values = JSONObject()
+            var strippedSecret = false
             context.getSharedPreferences(name, Context.MODE_PRIVATE)
                 .all
                 .toSortedMap()
                 .forEach { (key, value) ->
+                    if (isSecretPreferenceKey(key)) {
+                        strippedSecret = true
+                        return@forEach
+                    }
                     values.put(key, preferenceEntry(value))
                 }
 
-            result.put(
-                name,
-                JSONObject()
-                    .put("byteCount", file.length())
-                    .put("lastModifiedEpochMillis", file.lastModified())
-                    .put("values", values)
-                    .put("rawXmlBase64", encodeFile(file))
-            )
+            // Skip raw XML whenever secrets were stripped: the on-disk file still
+            // contains them even after values filtering.
+            val entry = JSONObject()
+                .put("byteCount", file.length())
+                .put("lastModifiedEpochMillis", file.lastModified())
+                .put("values", values)
+            if (!strippedSecret) {
+                entry.put("rawXmlBase64", encodeFile(file))
+            }
+            result.put(name, entry)
         }
         return result
     }
@@ -321,6 +356,7 @@ object SettingsExporter {
             val editor = importEditor(name)
 
             values.keySet().sorted().forEach valueLoop@ { key ->
+                if (isSecretPreferenceKey(key)) return@valueLoop
                 if (name == aidexName && historyKey(key)) return@valueLoop
                 putPreferenceValue(editor, key, values.getJSONObject(key))
                 if (name == aidexName && key.startsWith("algorithmMode_")) {
@@ -425,17 +461,28 @@ object SettingsExporter {
         val result = JSONObject()
         nativeSettingsFiles.forEach { name ->
             val file = File(context.filesDir, name)
-            if (file.isFile) {
-                result.put(
-                    name,
-                    JSONObject()
-                        .put("byteCount", file.length())
-                        .put("lastModifiedEpochMillis", file.lastModified())
-                        .put("base64", encodeFile(file))
-                )
+            if (!file.isFile) return@forEach
+            // settings.dat holds API / Nightscout / Libre / auth secrets; export a
+            // scrubbed live snapshot when natives are loaded, otherwise skip it.
+            val bytes = when (name) {
+                "settings.dat" -> scrubbedSettingsDatBytes() ?: return@forEach
+                else -> file.readBytes()
             }
+            result.put(
+                name,
+                JSONObject()
+                    .put("byteCount", bytes.size.toLong())
+                    .put("lastModifiedEpochMillis", file.lastModified())
+                    .put("base64", Base64.encodeToString(bytes, Base64.NO_WRAP))
+                    .put("secretsScrubbed", name == "settings.dat")
+            )
         }
         return result
+    }
+
+    private fun scrubbedSettingsDatBytes(): ByteArray? {
+        if (!com.zkcarl.zhitang.Applic.nativesLoaded()) return null
+        return runCatching { Natives.settingsDatForExport() }.getOrNull()?.takeIf { it.isNotEmpty() }
     }
 
     private fun importNativeSettingsFiles(
@@ -446,7 +493,12 @@ object SettingsExporter {
         nativeSettingsFiles.forEach { name ->
             val entry = exportedFiles.optJSONObject(name) ?: return@forEach
             val encoded = entry.optString("base64").takeIf { it.isNotBlank() } ?: return@forEach
-            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            var bytes = Base64.decode(encoded, Base64.DEFAULT)
+            // Legacy backups may still carry secrets inside settings.dat; scrub
+            // before writing so a restore cannot reintroduce them.
+            if (name == "settings.dat" && com.zkcarl.zhitang.Applic.nativesLoaded()) {
+                bytes = runCatching { Natives.scrubSettingsDatExport(bytes) }.getOrDefault(bytes)
+            }
             File(context.filesDir, name).outputStream().use { output ->
                 output.write(bytes)
             }

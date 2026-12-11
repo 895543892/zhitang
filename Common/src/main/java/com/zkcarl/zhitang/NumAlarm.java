@@ -5,7 +5,6 @@ package com.zkcarl.zhitang;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.Application;
-import android.app.KeyguardManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -30,30 +29,12 @@ static final private String LOG_ID="NumAlarm";
 	   {if(doLog) {Log.i(LOG_ID,"onReceive "+((action!=null)?action:" null"));};};
 	   handlealarm(app);
 	   if(action!=null) {
-       /*
-	   	if(Notify.closename.equals(action)) {
-				if( ((KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked()) {
-					{if(doLog) {Log.i(LOG_ID,"Don't kill myself in locked state");};};
-				}else {
-					killprogram(0);
-					}
-			}
-         else 
-*/
-         {
-             if(RemoteGlucose.stopalarmAction.equals(action)) {
-                {if(doLog) {Log.i(LOG_ID,"Stop Alarm");};};
-	        Notify.stopalarm();
-                }
-             else {
-                if(scheduleProfileAlarm.equals(action)) {
+             if(scheduleProfileAlarm.equals(action)) {
                         if(Natives.set2Schedule()) {
                             SuperGattCallback.initAlarmTalk();
                             VoiceReadings.changed();
                             }
                         }
-                }
-            }
 		}
 //		if(!keeprunning.started&&(Intent.ACTION_BOOT_COMPLETED.equals(action))) 
 	if(!keeprunning.started) {

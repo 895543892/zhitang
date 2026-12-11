@@ -1175,6 +1175,14 @@ fun WebServerSettingsScreen(navController: NavController) {
         }
 
         Natives.setApiSecret(key)
+        if (key.isEmpty() && !localOnly) {
+            localOnly = true
+            Toast.makeText(
+                context,
+                context.getString(R.string.webserver_localonly_forced_no_secret),
+                Toast.LENGTH_LONG,
+            ).show()
+        }
         if (port != Natives.getsslport()) {
             Natives.setsslport(port)
         }
@@ -1387,7 +1395,19 @@ fun WebServerSettingsScreen(navController: NavController) {
                     onValueChange = {
                         apiSecret = it
                         if (it.trim().length < 80) {
-                            Natives.setApiSecret(it.trim())
+                            val trimmed = it.trim()
+                            Natives.setApiSecret(trimmed)
+                            // Clearing the secret must collapse LAN access; native also
+                            // forces local-only, keep the switch in sync.
+                            if (trimmed.isEmpty() && !localOnly) {
+                                localOnly = true
+                                Natives.setXdripServerLocal(true)
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.webserver_localonly_forced_no_secret),
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            }
                         }
                     },
                     enabled = childEnabled,

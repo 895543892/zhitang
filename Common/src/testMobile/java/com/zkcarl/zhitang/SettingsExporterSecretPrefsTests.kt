@@ -27,8 +27,23 @@ class SettingsExporterSecretPrefsTests {
     fun vendorCredentialPreferencesAreNeverExported() {
         assertTrue(SettingsExporter.isSecretPreferenceFile("ican_cloud"))
         assertTrue(SettingsExporter.isSecretPreferenceFile("dexcom_share"))
+        assertTrue(SettingsExporter.isSecretPreferenceFile("zhitang_license"))
         assertTrue(SettingsExporter.isSecretPreferenceFile(com.zkcarl.zhitang.RestrictedMode.PREFS_NAME))
         assertFalse(SettingsExporter.isSecretPreferenceFile("com.zkcarl.zhitang_preferences"))
+    }
+
+    @Test
+    fun accountTokensAreSecretPreferenceKeys() {
+        assertTrue(SettingsExporter.isSecretPreferenceKey("mq_auth_token"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("mq_auth_password"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("mq_auth_phone"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("ottai_access_token"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("ottai_glucose_secret_key"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("ottai_keya_ABC123"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("nightscout_follower_secret"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("mq_qr_content_SN1"))
+        assertFalse(SettingsExporter.isSecretPreferenceKey("mq_cloud_sync_enabled"))
+        assertFalse(SettingsExporter.isSecretPreferenceKey("nightscout_follower_url"))
     }
 
     @Test
@@ -49,7 +64,11 @@ class SettingsExporterSecretPrefsTests {
                 "com.zkcarl.zhitang_preferences",
                 JSONObject().put(
                     "values",
-                    JSONObject().put("some_key", stringEntry("keep")),
+                    JSONObject()
+                        .put("some_key", stringEntry("keep"))
+                        .put("mq_auth_token", stringEntry("leaked-token"))
+                        .put("ottai_access_token", stringEntry("leaked-ottai"))
+                        .put("nightscout_follower_secret", stringEntry("leaked-ns")),
                 ),
             )
 
@@ -59,10 +78,10 @@ class SettingsExporterSecretPrefsTests {
             context.getSharedPreferences("ican_cloud", Context.MODE_PRIVATE)
                 .contains("ican_cloud_token"),
         )
-        assertEquals(
-            "keep",
-            context.getSharedPreferences("com.zkcarl.zhitang_preferences", Context.MODE_PRIVATE)
-                .getString("some_key", ""),
-        )
+        val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", Context.MODE_PRIVATE)
+        assertEquals("keep", prefs.getString("some_key", ""))
+        assertFalse(prefs.contains("mq_auth_token"))
+        assertFalse(prefs.contains("ottai_access_token"))
+        assertFalse(prefs.contains("nightscout_follower_secret"))
     }
 }

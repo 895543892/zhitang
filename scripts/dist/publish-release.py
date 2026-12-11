@@ -39,7 +39,7 @@ def bootstrap():
     os.environ['TAG'] = dist.version()[0]
     preflight()
     if set(dist.abis()) != set(dist.ARM_ABIS):
-        raise ValueError('Bootstrap release requires both ARM ABIs (unset jugglucoAbi)')
+        raise ValueError('Bootstrap release requires both ARM ABIs (unset zhitangAbi)')
     dist.inputs_check()
     # Same Gradle/signing path as Actions, with the existing local key properties.
     subprocess.run([str(dist.ROOT / 'scripts/build-dist.sh'), 'all', '--no-daemon', '--no-configuration-cache'],

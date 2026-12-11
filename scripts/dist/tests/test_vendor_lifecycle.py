@@ -42,7 +42,7 @@ class Lifecycle(unittest.TestCase):
         data = {'schema': 1, 'source': {'url': 'https://example.invalid/old.apk', 'sha256': dist.digest(self.old_apk.read_bytes())},
                 'files': [{'path': path, 'size': len(content), 'sha256': dist.digest(content)} for path, content in sorted(self.initial.items())]}
         self.inventory_path.write_text(json.dumps(data, indent=2) + '\n')
-        for p in [patch.object(dist, 'ROOT', self.root), patch.object(dist, 'version', return_value=('1.2.3-Alpha', 1023)), patch.dict('os.environ', {'ORG_GRADLE_PROJECT_jugglucoAbi': ','.join(dist.ARM_ABIS)})]:
+        for p in [patch.object(dist, 'ROOT', self.root), patch.object(dist, 'version', return_value=('1.2.3-Alpha', 1023)), patch.dict('os.environ', {'ORG_GRADLE_PROJECT_zhitangAbi': ','.join(dist.ARM_ABIS)})]:
             p.start()
             self.addCleanup(p.stop)
 

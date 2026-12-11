@@ -116,8 +116,6 @@ class RemoteGlucose {
       baseForegroundColor = glucosePaint.getColor();
    }
 
-   static final String stopalarmAction = "StopAlarm";
-
    int getBaseForegroundColor() {
       return baseForegroundColor;
    }
@@ -225,8 +223,8 @@ class RemoteGlucose {
       RemoteViews remoteViews = new RemoteViews(Applic.app.getPackageName(),
             alarm ? R.layout.alarm : R.layout.arrowandvalue);
       if (alarm) {
-         Intent closeintent = new Intent(Applic.app, NumAlarm.class);
-         closeintent.setAction(stopalarmAction);
+         Intent closeintent = new Intent(Applic.app, com.zkcarl.zhitang.receivers.AlarmActionReceiver.class);
+         closeintent.setAction(com.zkcarl.zhitang.receivers.AlarmActionReceiver.ACTION_STOP_ALARM);
          PendingIntent closepending = PendingIntent.getBroadcast(Applic.app, stopalarmrequest, closeintent,
                PendingIntent.FLAG_UPDATE_CURRENT | penmutable);
          remoteViews.setOnClickPendingIntent(R.id.stopalarm, closepending);

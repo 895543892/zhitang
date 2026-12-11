@@ -1052,6 +1052,12 @@ public class Natives {
 
         public static native String getApiSecret();
 
+        /** Live settings.dat snapshot with API / Nightscout / Libre / auth secrets zeroed. */
+        public static native byte[] settingsDatForExport();
+
+        /** Scrub secret fields inside a settings.dat byte image (legacy backup import). */
+        public static native byte[] scrubSettingsDatExport(byte[] settingsDat);
+
         public static native String setuseSSL(boolean val);
 
         public static native boolean getuseSSL();

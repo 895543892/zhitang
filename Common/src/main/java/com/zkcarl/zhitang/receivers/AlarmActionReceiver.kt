@@ -21,6 +21,8 @@ class AlarmActionReceiver : BroadcastReceiver() {
         const val ACTION_SNOOZE = "com.zkcarl.zhitang.ACTION_SNOOZE"
         const val ACTION_DISMISS = "com.zkcarl.zhitang.ACTION_DISMISS"
         const val ACTION_IGNORE = "com.zkcarl.zhitang.ACTION_IGNORE"
+        /** Non-exported stop path for ringing glucose alarms (was on exported NumAlarm). */
+        const val ACTION_STOP_ALARM = "com.zkcarl.zhitang.ACTION_STOP_ALARM"
         const val EXTRA_ALERT_TYPE_ID = "alert_type_id"
         const val EXTRA_SNOOZE_MINUTES = "snooze_minutes"
     }
@@ -30,6 +32,11 @@ class AlarmActionReceiver : BroadcastReceiver() {
         val fallbackAlertTypeId = intent.getIntExtra(EXTRA_ALERT_TYPE_ID, -1)
 
         when (intent.action) {
+            ACTION_STOP_ALARM -> {
+                Log.i(LOG_ID, "Stop Alarm")
+                Notify.stopalarm()
+            }
+
             ACTION_DISMISS -> {
                 val kind = fallbackAlertTypeId.takeIf { it >= 0 } ?: Notify.resolveAlertKind(-1)
                 com.zkcarl.zhitang.alerts.AlarmDeliveryJournal.noteAcknowledged(kind, customAlertId)

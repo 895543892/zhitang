@@ -44,7 +44,8 @@ def filename(flavor, build_type):
 
 
 def abis():
-    value = os.environ.get('ORG_GRADLE_PROJECT_jugglucoAbi', ','.join(ARM_ABIS))
+    value = os.environ.get('ORG_GRADLE_PROJECT_zhitangAbi',
+                           os.environ.get('ORG_GRADLE_PROJECT_jugglucoAbi', ','.join(ARM_ABIS)))
     result = value.split(',')
     if not result or len(set(result)) != len(result) or any(a not in ARM_ABIS for a in result):
         raise ValueError('Distribution supports only arm64-v8a and armeabi-v7a')

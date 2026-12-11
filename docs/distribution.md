@@ -34,7 +34,7 @@ inventoried JNI payload. Missing production signing properties fail before build
 the fallback key is also rejected by APK certificate verification.
 
 For a local single-ABI dev build, set
-`ORG_GRADLE_PROJECT_jugglucoAbi=arm64-v8a` (or `armeabi-v7a`). A release requires
+`ORG_GRADLE_PROJECT_zhitangAbi=arm64-v8a` (or `armeabi-v7a`). A release requires
 both ABIs. Additional Gradle options can follow the target, e.g. `--offline
 --no-daemon`. Actions does not cache signing Gradle configuration or private keys.
 

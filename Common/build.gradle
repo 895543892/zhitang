@@ -31,10 +31,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1082
+    appVersionCode = 1083
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2.52'
+    appVersionName = '1.2.53'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -102,11 +102,11 @@ android {
         // armeabi-v7a stays: minSdk is 26, and 32-bit ARM handsets of that vintage are
         // exactly what people leave plugged in as a dedicated CGM receiver.
         //
-        // Build for one architecture when asked: -PzhitangAbi=arm64-v8a (-PzhitangAbiLegacy still works).
+        // Build for one architecture when asked: -PzhitangAbi=arm64-v8a
+        // (zhitangAbiLegacy / jugglucoAbi still accepted as aliases).
         // The property replaces this list rather than narrowing it, so x86_64 still builds an emulator APK.
         ndk {
-            def abiProp = project.hasProperty('zhitangAbi') ? 'zhitangAbi'
-                    : project.hasProperty('zhitangAbiLegacy') ? 'zhitangAbiLegacy' : null
+            def abiProp = ['zhitangAbi', 'zhitangAbiLegacy', 'jugglucoAbi'].find { project.hasProperty(it) }
             abiFilters(*(abiProp != null
                     ? project.property(abiProp).split(',').collect { it.trim() }
                     : ['arm64-v8a', 'armeabi-v7a']))

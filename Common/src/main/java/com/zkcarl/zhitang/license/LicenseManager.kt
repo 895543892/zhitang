@@ -38,15 +38,21 @@ object LicenseManager {
         val message: String,
     )
 
+    /**
+     * Temporary kill-switch: when false, every FeatureGate / pipeline gate treats the
+     * install as entitled. Flip back to true to restore commercial enforcement.
+     */
+    private const val ENFORCEMENT_ENABLED = false
+
     private val _status = MutableStateFlow(
         Status(
-            entitled = false,
-            enforcementEnabled = true,
+            entitled = !ENFORCEMENT_ENABLED,
+            enforcementEnabled = ENFORCEMENT_ENABLED,
             hasLicense = false,
             plan = null,
             expiresAtMs = null,
             deviceId = "",
-            message = "locked",
+            message = if (ENFORCEMENT_ENABLED) "locked" else "unenforced",
         )
     )
     val status: StateFlow<Status> = _status.asStateFlow()
@@ -69,6 +75,7 @@ object LicenseManager {
 
     @JvmStatic
     fun isEntitled(): Boolean {
+        if (!isEnforcementEnabled()) return true
         if (!initialized) return true
         val ctx = appContext
         val now = android.os.SystemClock.elapsedRealtime()
@@ -80,7 +87,7 @@ object LicenseManager {
     }
 
     @JvmStatic
-    fun isEnforcementEnabled(): Boolean = true
+    fun isEnforcementEnabled(): Boolean = ENFORCEMENT_ENABLED
 
     @JvmStatic
     fun currentLicenseKey(context: Context): String =
@@ -119,8 +126,10 @@ object LicenseManager {
         val key = prefs(ctx).getString(KEY_PAYLOAD, "").orEmpty()
         val parsed = key.takeIf { it.isNotBlank() }?.let { verifyKey(it, deviceId) }
         val licenseValid = parsed != null && (parsed.expiresAtMs <= 0L || parsed.expiresAtMs >= now)
-        val entitled = envOk && clockOk && licenseValid
+        val enforce = isEnforcementEnabled()
+        val entitled = if (!enforce) true else (envOk && clockOk && licenseValid)
         val message = when {
+            !enforce -> "unenforced"
             !envOk || !clockOk -> "locked"
             licenseValid -> "licensed"
             parsed != null -> "expired"
@@ -129,7 +138,7 @@ object LicenseManager {
         lastEvalElapsed = android.os.SystemClock.elapsedRealtime()
         _status.value = Status(
             entitled = entitled,
-            enforcementEnabled = true,
+            enforcementEnabled = enforce,
             hasLicense = licenseValid && envOk && clockOk,
             plan = parsed?.plan,
             expiresAtMs = parsed?.expiresAtMs?.takeIf { it > 0L },

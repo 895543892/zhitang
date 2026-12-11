@@ -6013,9 +6013,6 @@ public class Notify {
 
     public void arrowglucosenotification(int kind, float glvalue, String message, notGlucose glucose, String type,
             boolean once) {
-        if (!com.zkcarl.zhitang.license.LicenseRuntime.entitled()) {
-            return;
-        }
         {
             if (doLog) {
                 Log.i(LOG_ID, "notify " + message);
