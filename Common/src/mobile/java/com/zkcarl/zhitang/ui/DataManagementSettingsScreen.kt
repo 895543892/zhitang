@@ -122,6 +122,7 @@ fun DataManagementSettingsScreen(navController: NavController) {
                 SettingsSearchAnchors.forRow(R.string.settings_import_title),
                 SettingsSearchAnchors.forRow(R.string.debug_logs),
                 SettingsSearchAnchors.forRow(R.string.lab_switches_title),
+                SettingsSearchAnchors.forRow(R.string.shizuku_settings_title),
                 SettingsSearchAnchors.forRow(R.string.restart_app),
                 SettingsSearchAnchors.forRow(R.string.clear_history),
                 SettingsSearchAnchors.forRow(R.string.factory_reset),
@@ -147,7 +148,7 @@ fun DataManagementSettingsScreen(navController: NavController) {
                         onCheckedChange = { on ->
                             com.zkcarl.zhitang.RestrictedMode.update(context) { it.copy(enabled = on) }
                         },
-                        onClick = { navController.navigate("settings/restricted-mode") },
+                        onClick = { navController.navigate(SettingsRoutes.RESTRICTED_MODE) },
                         icon = Symbols.ChildCare,
                         iconTint = securityColor,
                         position = if (licenseStatus.entitled) CardPosition.TOP else CardPosition.SINGLE,
@@ -165,7 +166,7 @@ fun DataManagementSettingsScreen(navController: NavController) {
                             iconTint = MaterialTheme.colorScheme.primary,
                             position = CardPosition.BOTTOM,
                             searchAnchor = SettingsSearchAnchors.forRow(R.string.license_title),
-                            onClick = { navController.navigate("settings/license") },
+                            onClick = { navController.navigate(SettingsRoutes.LICENSE) },
                         )
                     }
                 }
@@ -220,16 +221,25 @@ fun DataManagementSettingsScreen(navController: NavController) {
                         iconTint = developerColor,
                         position = CardPosition.TOP,
                         searchAnchor = SettingsSearchAnchors.forRow(R.string.debug_logs),
-                        onClick = { navController.navigate("settings/debug") },
+                        onClick = { navController.navigate(SettingsRoutes.DEBUG) },
                     )
                     SettingsItem(
                         title = stringResource(R.string.lab_switches_title),
                         subtitle = stringResource(R.string.lab_switches_desc),
                         icon = Symbols.Science,
                         iconTint = developerColor,
-                        position = CardPosition.BOTTOM,
+                        position = CardPosition.MIDDLE,
                         searchAnchor = SettingsSearchAnchors.forRow(R.string.lab_switches_title),
-                        onClick = { navController.navigate("settings/lab-switches") },
+                        onClick = { navController.navigate(SettingsRoutes.LAB_SWITCHES) },
+                    )
+                    SettingsItem(
+                        title = stringResource(R.string.shizuku_settings_title),
+                        subtitle = stringResource(R.string.shizuku_settings_desc),
+                        icon = Symbols.Security,
+                        iconTint = developerColor,
+                        position = CardPosition.BOTTOM,
+                        searchAnchor = SettingsSearchAnchors.forRow(R.string.shizuku_settings_title),
+                        onClick = { navController.navigate(SettingsRoutes.SHIZUKU) },
                     )
                 }
             }
@@ -238,7 +248,7 @@ fun DataManagementSettingsScreen(navController: NavController) {
                 AppUpdatesSettingsItem(
                     iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                     position = CardPosition.SINGLE,
-                    onOpen = { navController.navigate("settings/app-updates") },
+                    onOpen = { navController.navigate(SettingsRoutes.APP_UPDATES) },
                 )
             }
 

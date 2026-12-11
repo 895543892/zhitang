@@ -76,7 +76,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -142,7 +146,9 @@ private data class CgmReadinessItem(
     val icon: ImageVector,
     val action: CgmReadinessAction? = null,
     val actionLabelRes: Int? = null,
-    val showInBanners: Boolean = true
+    val showInBanners: Boolean = true,
+    /** Optional live detail that overrides [detailRes] (OEM probe text). */
+    val detailText: String? = null,
 ) {
     val needsAttention: Boolean
         get() = status == CgmReadinessStatus.Critical ||
@@ -174,6 +180,12 @@ fun CgmReadinessScreen(navController: NavController) {
     var refreshTick by remember { mutableIntStateOf(0) }
     val snapshot = remember(refreshTick) { buildCgmReadinessSnapshot(context) }
     val actionHandler = rememberCgmReadinessActionHandler { refreshTick++ }
+    val shizukuReady = remember(refreshTick) {
+        com.zkcarl.zhitang.shizuku.ShizukuAccess.isReady()
+    }
+    var shizukuBusy by remember { mutableStateOf(false) }
+    var shizukuMessage by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     RefreshReadinessOnResume { refreshTick++ }
 
@@ -205,13 +217,60 @@ fun CgmReadinessScreen(navController: NavController) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "summary") {
-                CgmReadinessHero(snapshot = snapshot)
+                CgmReadinessHero(
+                    snapshot = snapshot,
+                    shizukuReady = shizukuReady,
+                    shizukuBusy = shizukuBusy,
+                    shizukuMessage = shizukuMessage,
+                    onFixWithShizuku = {
+                        if (shizukuBusy) return@CgmReadinessHero
+                        shizukuBusy = true
+                        scope.launch {
+                            val batch = withContext(Dispatchers.IO) {
+                                com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.fixAll(context)
+                            }
+                            shizukuMessage = context.getString(
+                                R.string.shizuku_fix_result,
+                                batch.fixedCount,
+                                batch.failedCount,
+                            )
+                            shizukuBusy = false
+                            refreshTick++
+                        }
+                    },
+                    onOpenShizukuSettings = {
+                        navController.navigate(com.zkcarl.zhitang.ui.SettingsRoutes.SHIZUKU)
+                    },
+                )
             }
 
             items(snapshot.items, key = { it.id }) { item ->
                 CgmReadinessDetailRow(
                     item = item,
-                    onAction = { action -> actionHandler(action) }
+                    shizukuReady = shizukuReady,
+                    shizukuBusy = shizukuBusy,
+                    onAction = { action -> actionHandler(action) },
+                    onShizukuFix = { id ->
+                        if (shizukuBusy) return@CgmReadinessDetailRow
+                        shizukuBusy = true
+                        scope.launch {
+                            val result = withContext(Dispatchers.IO) {
+                                com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.fixItem(context, id)
+                            }
+                            shizukuMessage = when (result.outcome) {
+                                com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.Outcome.Fixed,
+                                com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.Outcome.AlreadyOk ->
+                                    context.getString(R.string.shizuku_fix_result, 1, 0)
+                                com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.Outcome.NeedShizuku ->
+                                    context.getString(R.string.shizuku_fix_need_shizuku)
+                                else -> result.detail.ifBlank {
+                                    context.getString(R.string.shizuku_fix_result, 0, 1)
+                                }
+                            }
+                            shizukuBusy = false
+                            refreshTick++
+                        }
+                    },
                 )
             }
         }
@@ -363,7 +422,14 @@ fun CgmReadinessSetupBanner(
 }
 
 @Composable
-private fun CgmReadinessHero(snapshot: CgmReadinessSnapshot) {
+private fun CgmReadinessHero(
+    snapshot: CgmReadinessSnapshot,
+    shizukuReady: Boolean = false,
+    shizukuBusy: Boolean = false,
+    shizukuMessage: String? = null,
+    onFixWithShizuku: (() -> Unit)? = null,
+    onOpenShizukuSettings: (() -> Unit)? = null,
+) {
     val criticalCount = snapshot.criticalItems.size
     val attentionCount = snapshot.attentionItems.size
     val ready = attentionCount == 0
@@ -383,32 +449,66 @@ private fun CgmReadinessHero(snapshot: CgmReadinessSnapshot) {
         },
         border = BorderStroke(1.dp, color.copy(alpha = 0.24f))
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            StatusIconSurface(
-                icon = if (ready) Symbols.CheckCircleFilled else Symbols.Security,
-                color = color
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = if (ready) {
-                        stringResource(R.string.cgm_readiness_ready_title)
-                    } else {
-                        stringResource(R.string.cgm_readiness_attention_title)
-                    },
-                    style = MaterialTheme.typography.titleLargeEmphasized,)
-                Text(
-                    text = if (ready) {
-                        stringResource(R.string.cgm_readiness_ready_body)
-                    } else {
-                        stringResource(R.string.cgm_readiness_attention_body, attentionCount)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StatusIconSurface(
+                    icon = if (ready) Symbols.CheckCircleFilled else Symbols.Security,
+                    color = color
                 )
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (ready) {
+                            stringResource(R.string.cgm_readiness_ready_title)
+                        } else {
+                            stringResource(R.string.cgm_readiness_attention_title)
+                        },
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                    )
+                    Text(
+                        text = if (ready) {
+                            stringResource(R.string.cgm_readiness_ready_body)
+                        } else {
+                            stringResource(R.string.cgm_readiness_attention_body, attentionCount)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (!ready) {
+                Spacer(Modifier.height(12.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (shizukuReady && onFixWithShizuku != null) {
+                        Button(
+                            onClick = onFixWithShizuku,
+                            enabled = !shizukuBusy,
+                            shapes = paperButtonShapes(),
+                            contentPadding = ButtonDefaults.ContentPadding,
+                        ) {
+                            Text(stringResource(R.string.shizuku_fix_all_action))
+                        }
+                    } else if (onOpenShizukuSettings != null) {
+                        OutlinedButton(
+                            onClick = onOpenShizukuSettings,
+                            shapes = paperButtonShapes(),
+                            contentPadding = ButtonDefaults.ContentPadding,
+                        ) {
+                            Text(stringResource(R.string.shizuku_settings_title))
+                        }
+                    }
+                }
+                shizukuMessage?.let {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
@@ -528,9 +628,13 @@ private fun CgmReadinessSummaryCard(
 @Composable
 private fun CgmReadinessDetailRow(
     item: CgmReadinessItem,
-    onAction: (CgmReadinessAction) -> Unit
+    onAction: (CgmReadinessAction) -> Unit,
+    shizukuReady: Boolean = false,
+    shizukuBusy: Boolean = false,
+    onShizukuFix: ((com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId) -> Unit)? = null,
 ) {
     val color = item.status.statusColor()
+    val shizukuItemId = readinessItemToShizukuFix(item.id)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(AppRadii.card),
@@ -554,26 +658,64 @@ private fun CgmReadinessDetailRow(
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(item.detailRes),
+                    text = item.detailText ?: stringResource(item.detailRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (item.action != null && item.actionLabelRes != null) {
+                if (item.action != null && item.actionLabelRes != null ||
+                    (shizukuReady && shizukuItemId != null && item.status != CgmReadinessStatus.Ready)
+                ) {
                     Spacer(Modifier.height(12.dp))
-                    FilledTonalButton(onClick = { onAction(item.action) }, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.ContentPadding) {
-                        Text(stringResource(item.actionLabelRes))
-                        Spacer(Modifier.width(8.dp))
-                        Icon(
-                            Symbols.OpenInNewFilled,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (item.action != null && item.actionLabelRes != null) {
+                            FilledTonalButton(
+                                onClick = { onAction(item.action) },
+                                shapes = paperButtonShapes(),
+                                contentPadding = ButtonDefaults.ContentPadding,
+                            ) {
+                                Text(stringResource(item.actionLabelRes))
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    Symbols.OpenInNewFilled,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                        if (shizukuReady && shizukuItemId != null &&
+                            item.status != CgmReadinessStatus.Ready &&
+                            onShizukuFix != null
+                        ) {
+                            OutlinedButton(
+                                onClick = { onShizukuFix(shizukuItemId) },
+                                enabled = !shizukuBusy,
+                                shapes = paperButtonShapes(),
+                                contentPadding = ButtonDefaults.ContentPadding,
+                            ) {
+                                Text(stringResource(R.string.shizuku_fix_this_action))
+                            }
+                        }
                     }
                 }
             }
         }
     }
 }
+
+private fun readinessItemToShizukuFix(id: String): com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId? =
+    when (id) {
+        "battery_optimization" -> com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.Battery
+        "overlay" -> com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.Overlay
+        "exact_alarms" -> com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.ExactAlarm
+        "full_screen_intent" -> com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.FullScreenIntent
+        "notification_permission", "notifications" ->
+            com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.Notifications
+        "data_saver" -> com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.DataSaver
+        else -> null
+    }
 
 @Composable
 private fun CgmReadinessCompactIssue(item: CgmReadinessItem) {
@@ -778,7 +920,7 @@ private fun buildCgmReadinessSnapshot(
             overlayItem(appContext),
             dataSaverItem(appContext),
             if (shouldCheckNfc) nfcItem(appContext) else null,
-            manufacturerBackgroundItem()
+            manufacturerBackgroundItem(appContext)
         ).filterNotNull()
     )
 }
@@ -1092,14 +1234,19 @@ private fun nfcItem(context: Context): CgmReadinessItem? {
     )
 }
 
-private fun manufacturerBackgroundItem(): CgmReadinessItem {
+private fun manufacturerBackgroundItem(context: Context): CgmReadinessItem {
+    val probe = com.zkcarl.zhitang.shizuku.OemBackgroundProbe.probe(context)
+    val detail = context.getString(R.string.cgm_readiness_manufacturer_probed_detail, probe.detail)
     return CgmReadinessItem(
         id = "manufacturer_background",
         titleRes = R.string.cgm_readiness_manufacturer_title,
         detailRes = R.string.cgm_readiness_manufacturer_detail,
+        detailText = detail,
         status = CgmReadinessStatus.Manual,
         icon = Symbols.SettingsFilled,
-        showInBanners = false
+        showInBanners = false,
+        action = CgmReadinessAction.OpenAppSettings,
+        actionLabelRes = R.string.shizuku_oem_open_title,
     )
 }
 
@@ -1169,6 +1316,10 @@ private fun Context.startReadinessSettingsActivity(action: CgmReadinessAction) {
             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri)
         }
         CgmReadinessAction.OpenAppSettings -> {
+            // Prefer OEM autostart / battery page when we know the family.
+            if (com.zkcarl.zhitang.shizuku.OemBackgroundProbe.openVendorPage(this)) {
+                return
+            }
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
         }
         CgmReadinessAction.RequestBlePermissions,

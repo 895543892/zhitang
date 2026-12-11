@@ -313,94 +313,16 @@ fun AlertSettingsScreen(
                 }
             }
 
-            // === HIGH ALERTS SECTION ===
-            item(key = "high-alerts-header") {
-                SectionHeader(
-                    title = stringResource(R.string.high_alerts_title),
-                    icon = Symbols.TrendingUp, // Using TrendingUp for Highs
-                    searchAnchor = SettingsSearchAnchors.HIGH_ALERTS
-                )
-            }
-
-            // Standard High Alerts
-            items(highAlerts, key = { it.name }) { type ->
-                val config = configs[type] ?: return@items
-                val position = getCardPosition(type, highAlerts)
-
-                AlertCard(
-                    config = config,
-                    isMmol = isMmol,
-                    isExpanded = expandedType == type,
-                    position = position,
-                    onToggle = { enabled ->
-                        persistConfigIfChanged(config.copy(enabled = enabled))
-                    },
-                    onExpand = { expandedType = if (expandedType == type) null else type },
-                    onConfigChange = { updated ->
-                        persistConfigIfChanged(updated)
-                    },
-                    onPickSound = {
-                        soundPickerRequest = config.soundPickerRequest { uri ->
-                            persistConfigIfChanged(config.copy(customSoundUri = uri))
-                            soundPickerRequest = null
-                        }
-                    }
-                )
-            }
-
-            // Custom High Alerts
-            if (customHighs.isNotEmpty()) {
-                item(key = "custom-highs-spacer") { Spacer(Modifier.height(4.dp)) }
-
-                items(customHighs, key = { it.id }) { alert ->
-                    var isExpanded by remember { mutableStateOf(false) }
-                    val position = getCardPosition(alert, customHighs)
-                    
-                    CustomAlertCard(
-                        alert = alert,
-                        isMmol = isMmol,
-                        isExpanded = isExpanded,
-                        position = position,
-                        onToggle = { enabled ->
-                            upsertCustomAlert(alert.copy(enabled = enabled))
-                        },
-                        onExpand = { isExpanded = !isExpanded },
-                        onUpdate = { updated ->
-                            upsertCustomAlert(updated)
-                        },
-                        onDelete = {
-                            removeCustomAlert(alert.id)
-                        },
-                        onPickSound = { config ->
-                            soundPickerRequest = config.soundPickerRequest { uri ->
-                                val updated = config.copy(soundUri = uri)
-                                upsertCustomAlert(updated)
-                                soundPickerRequest = null
-                            }
-                        }
-                    )
-                }
-            }
-
-            // Add High Alert Button
-            item(key = "add-high-alert") {
-                AddCustomAlertButton(
-                    text = stringResource(R.string.add_high_alert),
-                    onClick = { createDefaultCustomAlert(CustomAlertType.HIGH) }
-                )
-            }
-
+            // Lows first: medically the more urgent band.
             // === LOW ALERTS SECTION ===
             item(key = "low-alerts-header") {
-                Spacer(Modifier.height(8.dp))
                 SectionHeader(
                     title = stringResource(R.string.low_alerts_title),
-                    icon = Symbols.TrendingDownFilled, // Using TrendingDown for Lows
+                    icon = Symbols.TrendingDownFilled,
                     searchAnchor = SettingsSearchAnchors.LOW_ALERTS
                 )
             }
 
-            // Standard Low Alerts
             items(lowAlerts, key = { it.name }) { type ->
                 val config = configs[type] ?: return@items
                 val position = getCardPosition(type, lowAlerts)
@@ -426,14 +348,13 @@ fun AlertSettingsScreen(
                 )
             }
 
-            // Custom Low Alerts
             if (customLows.isNotEmpty()) {
                 item(key = "custom-lows-spacer") { Spacer(Modifier.height(4.dp)) }
 
                 items(customLows, key = { it.id }) { alert ->
                     var isExpanded by remember { mutableStateOf(false) }
                     val position = getCardPosition(alert, customLows)
-                    
+
                     CustomAlertCard(
                         alert = alert,
                         isMmol = isMmol,
@@ -460,11 +381,85 @@ fun AlertSettingsScreen(
                 }
             }
 
-            // Add Low Alert Button
             item(key = "add-low-alert") {
                 AddCustomAlertButton(
                     text = stringResource(R.string.add_low_alert),
                     onClick = { createDefaultCustomAlert(CustomAlertType.LOW) }
+                )
+            }
+
+            // === HIGH ALERTS SECTION ===
+            item(key = "high-alerts-header") {
+                Spacer(Modifier.height(8.dp))
+                SectionHeader(
+                    title = stringResource(R.string.high_alerts_title),
+                    icon = Symbols.TrendingUp,
+                    searchAnchor = SettingsSearchAnchors.HIGH_ALERTS
+                )
+            }
+
+            items(highAlerts, key = { it.name }) { type ->
+                val config = configs[type] ?: return@items
+                val position = getCardPosition(type, highAlerts)
+
+                AlertCard(
+                    config = config,
+                    isMmol = isMmol,
+                    isExpanded = expandedType == type,
+                    position = position,
+                    onToggle = { enabled ->
+                        persistConfigIfChanged(config.copy(enabled = enabled))
+                    },
+                    onExpand = { expandedType = if (expandedType == type) null else type },
+                    onConfigChange = { updated ->
+                        persistConfigIfChanged(updated)
+                    },
+                    onPickSound = {
+                        soundPickerRequest = config.soundPickerRequest { uri ->
+                            persistConfigIfChanged(config.copy(customSoundUri = uri))
+                            soundPickerRequest = null
+                        }
+                    }
+                )
+            }
+
+            if (customHighs.isNotEmpty()) {
+                item(key = "custom-highs-spacer") { Spacer(Modifier.height(4.dp)) }
+
+                items(customHighs, key = { it.id }) { alert ->
+                    var isExpanded by remember { mutableStateOf(false) }
+                    val position = getCardPosition(alert, customHighs)
+
+                    CustomAlertCard(
+                        alert = alert,
+                        isMmol = isMmol,
+                        isExpanded = isExpanded,
+                        position = position,
+                        onToggle = { enabled ->
+                            upsertCustomAlert(alert.copy(enabled = enabled))
+                        },
+                        onExpand = { isExpanded = !isExpanded },
+                        onUpdate = { updated ->
+                            upsertCustomAlert(updated)
+                        },
+                        onDelete = {
+                            removeCustomAlert(alert.id)
+                        },
+                        onPickSound = { config ->
+                            soundPickerRequest = config.soundPickerRequest { uri ->
+                                val updated = config.copy(soundUri = uri)
+                                upsertCustomAlert(updated)
+                                soundPickerRequest = null
+                            }
+                        }
+                    )
+                }
+            }
+
+            item(key = "add-high-alert") {
+                AddCustomAlertButton(
+                    text = stringResource(R.string.add_high_alert),
+                    onClick = { createDefaultCustomAlert(CustomAlertType.HIGH) }
                 )
             }
 

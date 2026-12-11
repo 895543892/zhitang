@@ -2,6 +2,7 @@ package com.zkcarl.zhitang.ui.restricted
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.zkcarl.zhitang.RestrictedModeConfig
+import com.zkcarl.zhitang.ui.SettingsRoutes
 
 /**
  * Which screens a restricted phone opens without unlocking. One list, read by the
@@ -9,13 +10,13 @@ import com.zkcarl.zhitang.RestrictedModeConfig
  * notification tap — is checked the same way.
  */
 internal object RestrictedModeRoutes {
-    const val ALARMS = "settings/alerts"
-    const val VOICE = "settings/alerts/talker"
-    const val DISPLAY_CHARTS = "settings/display-colors"
-    const val DISPLAY_NOTIFICATION = "settings/notification-display"
-    const val DISPLAY_FLOATING = "settings/floating-display"
-    const val DISPLAY_LOCK_SCREEN = "settings/aod-display"
-    const val READINESS = "settings/cgm-readiness"
+    const val ALARMS = SettingsRoutes.ALERTS
+    const val VOICE = SettingsRoutes.TALKER
+    const val DISPLAY_CHARTS = SettingsRoutes.DISPLAY_COLORS
+    const val DISPLAY_NOTIFICATION = SettingsRoutes.NOTIFICATION_DISPLAY
+    const val DISPLAY_FLOATING = SettingsRoutes.FLOATING_DISPLAY
+    const val DISPLAY_LOCK_SCREEN = SettingsRoutes.AOD_DISPLAY
+    const val READINESS = SettingsRoutes.CGM_READINESS
 
     /**
      * How readings look, not what they are: smoothing and prediction change the numbers
@@ -30,7 +31,7 @@ internal object RestrictedModeRoutes {
         "history",
         // The Settings tab opens to its restricted page: the way to full mode, and the few
         // settings that are safe to change.
-        "settings",
+        SettingsRoutes.HOME,
         // Readiness only checks permissions and battery settings that keep a sensor working.
         READINESS,
     )

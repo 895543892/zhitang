@@ -147,12 +147,12 @@ private fun DashboardRoute(
         calibrations = calibrations,
         onNavigateToCalibrations = { navController.navigate("calibrations") },
         onNavigateToHistory = { navController.navigate("history") },
-        onNavigateToMqAccount = { navController.navigate("settings/mq-account") },
-        onNavigateToReadiness = { navController.navigate("settings/cgm-readiness") },
-        onNavigateToAppUpdates = { navController.navigate("settings/app-updates") },
-        onNavigateToQuietWindow = { navController.navigate("settings/alerts") },
+        onNavigateToMqAccount = { navController.navigate(ShareFollowRoutes.MQ_ACCOUNT) },
+        onNavigateToReadiness = { navController.navigate(SettingsRoutes.CGM_READINESS) },
+        onNavigateToAppUpdates = { navController.navigate(SettingsRoutes.APP_UPDATES) },
+        onNavigateToQuietWindow = { navController.navigate(SettingsRoutes.ALERTS) },
         onNavigateToPredictionModelProfile = {
-            navController.navigate("settings/predictive-simulation/model-profile")
+            navController.navigate(SettingsRoutes.PREDICTIVE_MODEL_PROFILE)
         },
         // Placed as a tab tap would, so the bar keeps working from there.
         onNavigateToSensors = {
@@ -162,7 +162,7 @@ private fun DashboardRoute(
                 restoreState = true
             }
         },
-        onNavigateToFoodLibrary = { navController.navigate("settings/journal/foods") },
+        onNavigateToFoodLibrary = { navController.navigate(SettingsRoutes.JOURNAL_FOODS) },
         onTriggerCalibration = onTriggerCalibration
     )
 }
@@ -487,8 +487,8 @@ private fun JournalRoute(
                 presetDurationMinutes = 200
             )
         },
-        onOpenFoodLibrary = { navController.navigate("settings/journal/foods") },
-        onOpenInsulinLibrary = { navController.navigate("settings/journal/insulin") },
+        onOpenFoodLibrary = { navController.navigate(SettingsRoutes.JOURNAL_FOODS) },
+        onOpenInsulinLibrary = { navController.navigate(SettingsRoutes.JOURNAL_INSULIN) },
         modifier = modifier,
         showTitle = showTitle,
         useStatusBarsPadding = useStatusBarsPadding,
@@ -1344,13 +1344,13 @@ private fun NavGraphBuilder.appDestinations(
     gatedComposable("stats") { FontScaleCap { com.zkcarl.zhitang.ui.stats.StatsScreen() } }
     gatedComposable("sensors") {
         SensorScreen(
-            onNavigateToMqAccount = { navController.navigate("settings/mq-account") },
-            onNavigateToReadiness = { navController.navigate("settings/cgm-readiness") }
+            onNavigateToMqAccount = { navController.navigate(ShareFollowRoutes.MQ_ACCOUNT) },
+            onNavigateToReadiness = { navController.navigate(SettingsRoutes.CGM_READINESS) }
         )
     }
     gatedComposable("settings") { ExpressiveSettingsScreen(navController, themeMode, onThemeChanged, dashboardViewModel) }
-    gatedComposable("settings/restricted-mode") { RestrictedModeSettingsScreen(navController) }
-    gatedComposable("settings/restricted-mode/pin") { RestrictedPinSetupScreen(navController) }
+    gatedComposable(SettingsRoutes.RESTRICTED_MODE) { RestrictedModeSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.RESTRICTED_PIN) { RestrictedPinSetupScreen(navController) }
     gatedComposable(ShareFollowRoutes.NIGHTSCOUT) { NightscoutSettingsScreen(navController) }
     gatedComposable(ShareFollowRoutes.NIGHTSCOUT_UPLOAD) {
         NightscoutSettingsScreen(navController, initialMode = com.zkcarl.zhitang.drivers.nightscout.NightscoutModePreference.Mode.UPLOAD)
@@ -1359,84 +1359,87 @@ private fun NavGraphBuilder.appDestinations(
         NightscoutSettingsScreen(navController, initialMode = com.zkcarl.zhitang.drivers.nightscout.NightscoutModePreference.Mode.FOLLOW)
     }
     gatedComposable(ShareFollowRoutes.NIGHTSCOUT_SEND_LOG) { NightscoutSendLogScreen(navController) }
-    gatedComposable("settings/license") { LicenseSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.LICENSE) { LicenseSettingsScreen(navController) }
     gatedComposable(ShareFollowRoutes.LIBREVIEW) { LibreViewSettingsScreen(navController) }
     gatedComposable(ShareFollowRoutes.MQ_ACCOUNT) { MQAccountSettingsScreen(navController) }
     gatedComposable(ShareFollowRoutes.MQ_FOLLOWER) { MQFollowerSettingsScreen(navController) }
-    gatedComposable("settings/ottai") { com.zkcarl.zhitang.ui.setup.OttaiSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.OTTAI) { com.zkcarl.zhitang.ui.setup.OttaiSettingsScreen(navController) }
     gatedComposable(ShareFollowRoutes.MIRROR) { MirrorSettingsScreen(navController) }
     gatedComposable(ShareFollowRoutes.OUTBOUND_API) { OutboundApiSettingsScreen(navController) }
     gatedComposable(ShareFollowRoutes.DEXCOM_SHARE) { DexcomShareSettingsScreen(navController) }
     gatedComposable(ShareFollowRoutes.API_SOURCE) { ApiSourceSettingsScreen(navController) }
-    gatedComposable("settings/glucose-meters") { GlucoseMeterSettingsScreen(navController) }
-    gatedComposable("settings/insulin-pens") { InsulinPenSettingsScreen(navController) }
-    gatedComposable("settings/watch") { WatchSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.GLUCOSE_METERS) { GlucoseMeterSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.INSULIN_PENS) { InsulinPenSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.WATCH) { WatchSettingsScreen(navController) }
     gatedComposable(ShareFollowRoutes.PHONE_APPS) { PhoneAppsSettingsScreen(navController, dashboardViewModel) }
-    gatedComposable("settings/sensor-connection") { SensorConnectionSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.SENSOR_CONNECTION) { SensorConnectionSettingsScreen(navController) }
     // Keep legacy route for backward compatibility.
-    gatedComposable("settings/weartransport") { WatchSettingsScreen(navController) }
-    gatedComposable("settings/watch/wearos-config") { WearOsConfigScreen(navController) }
-    gatedComposable("settings/watch/garmin-status") { GarminStatusScreen(navController) }
+    gatedComposable(SettingsRoutes.WEAR_TRANSPORT) { WatchSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.WEAROS_CONFIG) { WearOsConfigScreen(navController) }
+    gatedComposable(SettingsRoutes.GARMIN_STATUS) { GarminStatusScreen(navController) }
     gatedComposable(ShareFollowRoutes.HUB) { ShareAndFollowSettingsScreen(navController, initialTab = 0) }
     gatedComposable(ShareFollowRoutes.HUB_FOLLOW) { ShareAndFollowSettingsScreen(navController, initialTab = 1) }
     gatedComposable(ShareFollowRoutes.WEB_SERVER) { WebServerSettingsScreen(navController) }
-    gatedComposable("settings/notification-display") {
+    gatedComposable(SettingsRoutes.NOTIFICATION_DISPLAY) {
         NotificationSettingsScreen(navController, dashboardViewModel)
     }
-    gatedComposable("settings/display-colors") {
+    gatedComposable(SettingsRoutes.DISPLAY_COLORS) {
         DisplayAndColorSettingsScreen(navController, dashboardViewModel)
     }
-    gatedComposable("settings/data-smoothing") {
+    gatedComposable(SettingsRoutes.DATA_SMOOTHING) {
         DataSmoothingSettingsScreen(navController, dashboardViewModel)
     }
-    gatedComposable("settings/predictive-simulation") {
+    gatedComposable(SettingsRoutes.PREDICTIVE_SIMULATION) {
         PredictiveSimulationSettingsScreen(navController, dashboardViewModel)
     }
-    gatedComposable("settings/predictive-simulation/model-profile") {
+    gatedComposable(SettingsRoutes.PREDICTIVE_MODEL_PROFILE) {
         PredictionModelProfileScreen(navController, dashboardViewModel)
     }
-    gatedComposable("settings/predictive-simulation/analysis") {
+    gatedComposable(SettingsRoutes.PREDICTIVE_ANALYSIS) {
         PredictionAnalysisScreen(navController, dashboardViewModel)
     }
-    gatedComposable("settings/predictive-simulation/analysis/forecasts") {
+    gatedComposable(SettingsRoutes.PREDICTIVE_FORECASTS) {
         PredictionInspectorScreen(navController, dashboardViewModel)
     }
-    gatedComposable("settings/floating-display") {
+    gatedComposable(SettingsRoutes.FLOATING_DISPLAY) {
         FloatingGlucoseSettingsScreen(navController, dashboardViewModel)
     }
-    gatedComposable("settings/aod-display") { AodSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.AOD_DISPLAY) { AodSettingsScreen(navController) }
 
-    gatedComposable("settings/turnserver") { com.zkcarl.zhitang.ui.TurnServerSettingsScreen(navController) }
-    gatedComposable("settings/data-management") { DataManagementSettingsScreen(navController) }
-    gatedComposable("settings/debug") { DebugSettingsScreen(navController) }
-    gatedComposable("settings/lab-switches") {
+    gatedComposable(SettingsRoutes.TURN_SERVER) { com.zkcarl.zhitang.ui.TurnServerSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.DATA_MANAGEMENT) { DataManagementSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.DEBUG) { DebugSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.LAB_SWITCHES) {
         com.zkcarl.zhitang.ui.settings.LabSwitchesScreen(onBack = { navController.popBackStack() })
     }
-    gatedComposable("settings/cgm-readiness") { CgmReadinessScreen(navController) }
-    gatedComposable("settings/app-updates") { AppUpdatesScreen(navController) }
-    gatedComposable("settings/alerts") { com.zkcarl.zhitang.ui.alerts.AlertSettingsScreen(navController) }
-    gatedComposable("settings/alerts/history") { AlertEventLogScreen(navController) }
-    gatedComposable("settings/alerts/talker") { com.zkcarl.zhitang.ui.alerts.TalkerSettingsScreen(navController) }
-    gatedComposable("settings/journal") { JournalSettingsScreen(navController, dashboardViewModel) }
-    gatedComposable("settings/journal/calculations") { JournalCalculationsSettingsScreen(navController, dashboardViewModel) }
-    gatedComposable("settings/journal/entry-types") { JournalEntryTypesSettingsScreen(navController, dashboardViewModel) }
-    gatedComposable("settings/journal/history") {
+    gatedComposable(SettingsRoutes.SHIZUKU) {
+        com.zkcarl.zhitang.ui.settings.ShizukuSettingsScreen(navController)
+    }
+    gatedComposable(SettingsRoutes.CGM_READINESS) { CgmReadinessScreen(navController) }
+    gatedComposable(SettingsRoutes.APP_UPDATES) { AppUpdatesScreen(navController) }
+    gatedComposable(SettingsRoutes.ALERTS) { com.zkcarl.zhitang.ui.alerts.AlertSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.ALERT_HISTORY) { AlertEventLogScreen(navController) }
+    gatedComposable(SettingsRoutes.TALKER) { com.zkcarl.zhitang.ui.alerts.TalkerSettingsScreen(navController) }
+    gatedComposable(SettingsRoutes.JOURNAL) { JournalSettingsScreen(navController, dashboardViewModel) }
+    gatedComposable(SettingsRoutes.JOURNAL_CALCULATIONS) { JournalCalculationsSettingsScreen(navController, dashboardViewModel) }
+    gatedComposable(SettingsRoutes.JOURNAL_ENTRY_TYPES) { JournalEntryTypesSettingsScreen(navController, dashboardViewModel) }
+    gatedComposable(SettingsRoutes.JOURNAL_HISTORY) {
         JournalSettingsHistoryRoute(
             dashboardViewModel = dashboardViewModel,
             navController = navController,
             onTriggerCalibration = onTriggerCalibration
         )
     }
-    gatedComposable("settings/journal/foods") { JournalFoodLibraryScreen(navController, dashboardViewModel) }
-    gatedComposable("settings/journal/insulin") { JournalInsulinLibraryScreen(navController, dashboardViewModel) }
-    gatedComposable("settings/calibrations") {
+    gatedComposable(SettingsRoutes.JOURNAL_FOODS) { JournalFoodLibraryScreen(navController, dashboardViewModel) }
+    gatedComposable(SettingsRoutes.JOURNAL_INSULIN) { JournalInsulinLibraryScreen(navController, dashboardViewModel) }
+    gatedComposable(SettingsRoutes.CALIBRATIONS) {
         CalibrationListRoute(
             dashboardViewModel = dashboardViewModel,
             navController = navController,
             onTriggerCalibration = onTriggerCalibration
         )
     }
-    gatedComposable("settings/calibrations/model-table") {
+    gatedComposable(SettingsRoutes.CALIBRATIONS_MODEL_TABLE) {
         CalibrationModelTableRoute(
             dashboardViewModel = dashboardViewModel,
             navController = navController,

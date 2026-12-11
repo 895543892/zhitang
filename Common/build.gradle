@@ -31,10 +31,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1079
+    appVersionCode = 1080
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2.49'
+    appVersionName = '1.2.50'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -474,6 +474,11 @@ dependencies {
     mobileImplementation 'com.google.android.material:material:1.14.0'
     mobileImplementation 'androidx.health.connect:connect-client:1.1.0'
     mobileImplementation 'com.garmin.connectiq:ciq-companion-app-sdk:2.4.0@aar'
+    // Optional system enhancement (CGM readiness one-tap fix / diagnostics). Core
+    // glucose reading never depends on Shizuku being installed or authorized.
+    def shizuku_version = '13.1.5'
+    mobileImplementation "dev.rikka.shizuku:api:$shizuku_version"
+    mobileImplementation "dev.rikka.shizuku:provider:$shizuku_version"
 
     // Room Database for independent history storage
     def room_version = "2.8.4"

@@ -10,22 +10,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.RestrictedModeConfig
+import com.zkcarl.zhitang.ui.SettingsHomeCatalog
+import com.zkcarl.zhitang.ui.SettingsHomeRowSpec
+import com.zkcarl.zhitang.ui.SettingsSearchTone
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.SettingsItem
-import com.zkcarl.zhitang.ui.symbols.Symbols
-
-private class AllowedRow(
-    val title: String,
-    val subtitle: String,
-    val icon: ImageVector,
-    val tint: Color,
-    val onClick: () -> Unit,
-)
 
 /**
- * The settings under the switch to full mode on the restricted Settings tab: what the adult
- * opened, then theme, language and readiness, which are always open. The rows read as they
- * do in the full settings, but none has a switch of its own: each opens its screen.
+ * The settings under the switch to full mode on the restricted Settings tab.
+ * Row membership comes from [SettingsHomeCatalog] so full-mode and restricted stay aligned.
  */
 @Composable
 internal fun RestrictedAllowedSettings(
@@ -40,91 +33,30 @@ internal fun RestrictedAllowedSettings(
     onLanguage: () -> Unit,
     onOpen: (route: String) -> Unit,
 ) {
-    val alertColor = MaterialTheme.colorScheme.error
-    val displayColor = MaterialTheme.colorScheme.secondary
-    val generalColor = MaterialTheme.colorScheme.primary
-    val rows = buildList {
-        // Match full-settings priority: appearance first when available.
-        add(AllowedRow(stringResource(R.string.theme_title), themeLabel, themeIcon, generalColor, onTheme))
-        add(AllowedRow(stringResource(R.string.languagename), languageLabel, Symbols.Language, generalColor, onLanguage))
-        if (config.allowAlarmSettings) {
-            add(
-                AllowedRow(
-                    title = stringResource(R.string.glucose_alerts_title),
-                    subtitle = stringResource(
-                        if (alertsEnabled) R.string.settings_alerts_desc else R.string.settings_alerts_off_desc
-                    ),
-                    icon = Symbols.AddAlert,
-                    tint = alertColor,
-                    onClick = { onOpen(RestrictedModeRoutes.ALARMS) },
-                )
-            )
-        }
-        if (config.allowVoiceSettings) {
-            add(
-                AllowedRow(
-                    title = stringResource(R.string.talker),
-                    subtitle = stringResource(R.string.speakglucose) + " • " + stringResource(R.string.speakalarms),
-                    icon = Symbols.VolumeUpFilled,
-                    tint = displayColor,
-                    onClick = { onOpen(RestrictedModeRoutes.VOICE) },
-                )
-            )
-        }
-        if (config.allowDisplaySettings) {
-            add(
-                AllowedRow(
-                    title = stringResource(R.string.settings_dashboard_charts_title),
-                    subtitle = stringResource(R.string.settings_dashboard_charts_desc),
-                    icon = Symbols.Palette,
-                    tint = displayColor,
-                    onClick = { onOpen(RestrictedModeRoutes.DISPLAY_CHARTS) },
-                )
-            )
-            add(
-                AllowedRow(
-                    title = stringResource(R.string.notification_settings_title),
-                    subtitle = stringResource(R.string.notification_settings_subtitle),
-                    icon = Symbols.ClearAll,
-                    tint = displayColor,
-                    onClick = { onOpen(RestrictedModeRoutes.DISPLAY_NOTIFICATION) },
-                )
-            )
-            add(
-                AllowedRow(
-                    title = stringResource(R.string.floatglucose),
-                    subtitle = stringResource(
-                        if (floatingAllowed) R.string.settings_floating_desc
-                        else R.string.settings_floating_permission_desc
-                    ),
-                    icon = Symbols.PictureInPictureFilled,
-                    tint = displayColor,
-                    onClick = { onOpen(RestrictedModeRoutes.DISPLAY_FLOATING) },
-                )
-            )
-            add(
-                AllowedRow(
-                    title = stringResource(R.string.settings_lock_screen_title),
-                    subtitle = stringResource(
-                        if (lockScreenEnabled) R.string.settings_lock_screen_desc
-                        else R.string.settings_lock_screen_off_desc
-                    ),
-                    icon = Symbols.ScreenLockPortraitFilled,
-                    tint = displayColor,
-                    onClick = { onOpen(RestrictedModeRoutes.DISPLAY_LOCK_SCREEN) },
-                )
-            )
-        }
-        add(
-            AllowedRow(
-                title = stringResource(R.string.cgm_readiness_title),
-                subtitle = stringResource(R.string.cgm_readiness_settings_desc),
-                icon = Symbols.Security,
-                tint = generalColor,
-                onClick = { onOpen(RestrictedModeRoutes.READINESS) },
-            )
+    val rows = SettingsHomeCatalog.restrictedRows(config).map { spec ->
+        RestrictedRow(
+            spec = spec,
+            title = stringResource(spec.title),
+            subtitle = restrictedSubtitle(
+                spec = spec,
+                themeLabel = themeLabel,
+                languageLabel = languageLabel,
+                alertsEnabled = alertsEnabled,
+                floatingAllowed = floatingAllowed,
+                lockScreenEnabled = lockScreenEnabled,
+            ),
+            icon = if (spec.id == "theme") themeIcon else spec.icon,
+            tint = toneColor(spec.tone),
+            onClick = {
+                when (spec.id) {
+                    "theme" -> onTheme()
+                    "language" -> onLanguage()
+                    else -> spec.route?.let(onOpen)
+                }
+            },
         )
     }
+
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         rows.forEachIndexed { index, row ->
             SettingsItem(
@@ -141,4 +73,48 @@ internal fun RestrictedAllowedSettings(
             )
         }
     }
+}
+
+private data class RestrictedRow(
+    val spec: SettingsHomeRowSpec,
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val tint: Color,
+    val onClick: () -> Unit,
+)
+
+@Composable
+private fun restrictedSubtitle(
+    spec: SettingsHomeRowSpec,
+    themeLabel: String,
+    languageLabel: String,
+    alertsEnabled: Boolean,
+    floatingAllowed: Boolean,
+    lockScreenEnabled: Boolean,
+): String = when (spec.id) {
+    "theme" -> themeLabel
+    "language" -> languageLabel
+    "alerts" -> stringResource(
+        if (alertsEnabled) R.string.settings_alerts_desc else R.string.settings_alerts_off_desc
+    )
+    "voice" -> stringResource(R.string.speakglucose) + " • " + stringResource(R.string.speakalarms)
+    "floating" -> stringResource(
+        if (floatingAllowed) R.string.settings_floating_desc
+        else R.string.settings_floating_permission_desc
+    )
+    "lock_screen" -> stringResource(
+        if (lockScreenEnabled) R.string.settings_lock_screen_desc
+        else R.string.settings_lock_screen_off_desc
+    )
+    else -> spec.staticSubtitle?.let { stringResource(it) }.orEmpty()
+}
+
+@Composable
+private fun toneColor(tone: SettingsSearchTone): Color = when (tone) {
+    SettingsSearchTone.PRIMARY -> MaterialTheme.colorScheme.primary
+    SettingsSearchTone.SECONDARY -> MaterialTheme.colorScheme.secondary
+    SettingsSearchTone.TERTIARY -> MaterialTheme.colorScheme.tertiary
+    SettingsSearchTone.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
+    SettingsSearchTone.ERROR -> MaterialTheme.colorScheme.error
 }

@@ -525,12 +525,18 @@ fun FloatingGlucoseSettingsScreen(
             checked = isEnabled,
             onCheckedChange = { enabled ->
                 if (enabled && !hasPermission) {
-                    context.startActivity(
-                        Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:${context.packageName}")
-                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
+                    val granted = com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ensureOverlayPermission(context)
+                    hasPermission = Settings.canDrawOverlays(context)
+                    if (granted || hasPermission) {
+                        viewModel.toggleFloatingGlucose(true)
+                    } else {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:${context.packageName}")
+                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
                 } else {
                     viewModel.toggleFloatingGlucose(enabled)
                 }

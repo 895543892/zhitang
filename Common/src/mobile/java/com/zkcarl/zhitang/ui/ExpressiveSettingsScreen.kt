@@ -86,7 +86,6 @@ import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.labelLargeExpressive
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
-import com.zkcarl.zhitang.ui.viewmodel.PredictionAnalysisViewModel
 //import com.zkcarl.zhitang.ui.components.ExportDataDialog
 import com.zkcarl.zhitang.ui.components.*
 import kotlin.math.roundToInt
@@ -318,11 +317,145 @@ fun ExpressiveSettingsScreen(
                 SettingsSearchAction.CLEAR_HISTORY,
                 SettingsSearchAction.FACTORY_RESET -> {
                     SettingsSearchReveal.request(result.anchor)
-                    navController.navigate("settings/data-management")
+                    navController.navigate(SettingsRoutes.DATA_MANAGEMENT)
                 }
             }
         }
     }
+
+    val freezeSubtitle = if (freezeDisplayedValues) {
+        stringResource(
+            R.string.freeze_displayed_values_after,
+            pluralStringResource(R.plurals.duration_hours, sealGraceHours, sealGraceHours)
+        )
+    } else {
+        stringResource(R.string.freeze_displayed_values_off)
+    }
+    val alertsSubtitle = stringResource(
+        if (alertsMasterEnabled) R.string.settings_alerts_desc else R.string.settings_alerts_off_desc
+    )
+    val calibrationSubtitle = stringResource(
+        R.string.settings_calibration_desc,
+        stringResource(if (isRawCalibrationMode) R.string.raw else R.string.auto)
+    )
+    val journalSubtitle = stringResource(R.string.settings_journal_desc)
+    val dashboardChartsSubtitle = stringResource(R.string.settings_dashboard_charts_desc)
+    val predictionSubtitle = stringResource(R.string.settings_prediction_desc)
+    val notificationSubtitle = stringResource(R.string.notification_settings_subtitle)
+    val floatingSubtitle = stringResource(
+        if (floatingOverlayAllowed) R.string.settings_floating_desc
+        else R.string.settings_floating_permission_desc
+    )
+    val lockScreenSubtitle = stringResource(
+        if (aodServiceEnabled) R.string.settings_lock_screen_desc
+        else R.string.settings_lock_screen_off_desc
+    )
+    val shareHubSubtitle = stringResource(R.string.share_and_follow_desc)
+    val watchSubtitle = stringResource(R.string.settings_watch_desc)
+    val insulinPensSubtitle = stringResource(R.string.insulin_pens_desc)
+    val metersSubtitle = stringResource(R.string.glucose_meters_desc)
+    val ottaiSubtitle = stringResource(R.string.settings_ottai_desc)
+    val sensorConnectionSubtitle = stringResource(R.string.settings_sensor_connection_desc)
+    val readinessSubtitle = stringResource(R.string.cgm_readiness_settings_desc)
+    val dataManagementSubtitle = stringResource(R.string.settings_data_management_desc)
+    val alertsErrorTint = MaterialTheme.colorScheme.error
+    val homeBindings = mapOf(
+        "unit" to SettingsHomeBinding.Nav(subtitle = unit, onClick = { showUnitDialog = true }),
+        "theme" to SettingsHomeBinding.Nav(
+            subtitle = themeLabel,
+            iconOverride = if (themeMode == ThemeMode.LIGHT) Symbols.LightMode else Symbols.DarkMode,
+            onClick = { showThemeDialog = true }
+        ),
+        "language" to SettingsHomeBinding.Nav(subtitle = currentLangName, onClick = { showLanguageDialog = true }),
+        "alerts" to SettingsHomeBinding.NavSwitch(
+            subtitle = alertsSubtitle,
+            checked = alertsMasterEnabled,
+            onCheckedChange = { viewModel.setAlertsMasterEnabled(it) },
+            iconTintOverride = alertsErrorTint,
+            onClick = { navController.navigate(SettingsRoutes.ALERTS) },
+        ),
+        "calibration" to SettingsHomeBinding.NavSwitch(
+            subtitle = calibrationSubtitle,
+            checked = calibrationEnabled,
+            onCheckedChange = {
+                CalibrationManager.setEnabledForMode(isRawCalibrationMode, it, sensorName)
+            },
+            onClick = { navController.navigate(SettingsRoutes.CALIBRATIONS) },
+        ),
+        "freeze" to SettingsHomeBinding.NavSwitch(
+            subtitle = freezeSubtitle,
+            checked = freezeDisplayedValues,
+            onCheckedChange = { CalibrationManager.setFreezeDisplayedValues(it) },
+            onClick = { showSealGraceDialog = true },
+        ),
+        "journal" to SettingsHomeBinding.NavSwitch(
+            subtitle = journalSubtitle,
+            checked = journalEnabled,
+            onCheckedChange = { viewModel.setJournalEnabled(it) },
+            onClick = { navController.navigate(SettingsRoutes.JOURNAL) },
+        ),
+        "smoothing" to SettingsHomeBinding.NavSwitch(
+            subtitle = graphSmoothingLabel,
+            checked = chartSmoothingMinutes > 0,
+            onCheckedChange = { viewModel.setDataSmoothingEnabled(it) },
+            onClick = { navController.navigate(SettingsRoutes.DATA_SMOOTHING) },
+        ),
+        "dashboard_charts" to SettingsHomeBinding.Nav(subtitle = dashboardChartsSubtitle, onClick = { navController.navigate(SettingsRoutes.DISPLAY_COLORS) }),
+        "prediction" to SettingsHomeBinding.NavSwitch(
+            subtitle = predictionSubtitle,
+            checked = predictiveSimulationEnabled,
+            onCheckedChange = { viewModel.setPredictiveSimulationEnabled(it) },
+            onClick = { navController.navigate(SettingsRoutes.PREDICTIVE_SIMULATION) },
+        ),
+        "notification" to SettingsHomeBinding.Nav(subtitle = notificationSubtitle, onClick = { navController.navigate(SettingsRoutes.NOTIFICATION_DISPLAY) }),
+        "floating" to SettingsHomeBinding.NavSwitch(
+            subtitle = floatingSubtitle,
+            checked = floatingOverlayEnabled,
+            onCheckedChange = { enabled ->
+                if (enabled && !floatingOverlayAllowed) {
+                    val granted = com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ensureOverlayPermission(context)
+                    floatingOverlayAllowed = android.provider.Settings.canDrawOverlays(context)
+                    if (granted || floatingOverlayAllowed) {
+                        viewModel.toggleFloatingGlucose(true)
+                    } else {
+                        context.startActivity(
+                            Intent(
+                                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:${context.packageName}")
+                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                } else {
+                    viewModel.toggleFloatingGlucose(enabled)
+                }
+            },
+            onClick = { navController.navigate(SettingsRoutes.FLOATING_DISPLAY) },
+        ),
+        "lock_screen" to SettingsHomeBinding.NavSwitch(
+            subtitle = lockScreenSubtitle,
+            checked = aodServiceEnabled,
+            onCheckedChange = {
+                context.startActivity(
+                    Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            },
+            onClick = { navController.navigate(SettingsRoutes.AOD_DISPLAY) },
+        ),
+        "share_hub" to SettingsHomeBinding.Nav(subtitle = shareHubSubtitle, onClick = { navController.navigate(ShareFollowRoutes.HUB) }),
+        "watch" to SettingsHomeBinding.Nav(subtitle = watchSubtitle, onClick = { navController.navigate(SettingsRoutes.WATCH) }),
+        "insulin_pens" to SettingsHomeBinding.NavSwitch(
+            subtitle = insulinPensSubtitle,
+            checked = insulinPensEnabled,
+            onCheckedChange = { com.zkcarl.zhitang.InsulinPenManager.setEnabled(it) },
+            onClick = { navController.navigate(SettingsRoutes.INSULIN_PENS) },
+        ),
+        "meters" to SettingsHomeBinding.Nav(subtitle = metersSubtitle, onClick = { navController.navigate(SettingsRoutes.GLUCOSE_METERS) }),
+        "ottai" to SettingsHomeBinding.Nav(subtitle = ottaiSubtitle, onClick = { navController.navigate(SettingsRoutes.OTTAI) }),
+        "sensor_connection" to SettingsHomeBinding.Nav(subtitle = sensorConnectionSubtitle, onClick = { navController.navigate(SettingsRoutes.SENSOR_CONNECTION) }),
+        "readiness" to SettingsHomeBinding.Nav(subtitle = readinessSubtitle, onClick = { navController.navigate(SettingsRoutes.CGM_READINESS) }),
+        "data_management" to SettingsHomeBinding.Nav(subtitle = dataManagementSubtitle, onClick = { navController.navigate(SettingsRoutes.DATA_MANAGEMENT) }),
+    )
 
     LazyColumn(
         modifier = Modifier
@@ -388,7 +521,7 @@ fun ExpressiveSettingsScreen(
                     icon = Symbols.KeyFilled,
                     iconTint = MaterialTheme.colorScheme.error,
                     position = CardPosition.SINGLE,
-                    onClick = { navController.navigate("settings/license") },
+                    onClick = { navController.navigate(SettingsRoutes.LICENSE) },
                 )
             }
         }
@@ -397,280 +530,13 @@ fun ExpressiveSettingsScreen(
                 AppUpdatesSettingsItem(
                     iconTint = MaterialTheme.colorScheme.primary,
                     position = CardPosition.SINGLE,
-                    onOpen = { navController.navigate("settings/app-updates") }
+                    onOpen = { navController.navigate(SettingsRoutes.APP_UPDATES) }
                 )
             }
         }
 
-        // === GENERAL === unit first; theme and language stay with it
-        item(key = "general_label") { PaperSectionLabel(stringResource(R.string.settings_section_general)) }
-        item(key = "general_group") {
-            val generalColor = MaterialTheme.colorScheme.primary
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SettingsItem(
-                    title = stringResource(R.string.settings_unit_title),
-                    subtitle = unit,
-                    icon = Symbols.Straighten,
-                    iconTint = generalColor,
-                    position = CardPosition.TOP,
-                    onClick = { showUnitDialog = true }
-                )
-                SettingsItem(
-                    title = stringResource(R.string.theme_title),
-                    subtitle = themeLabel,
-                    icon = if (themeMode == ThemeMode.LIGHT) Symbols.LightMode else Symbols.DarkMode,
-                    iconTint = generalColor,
-                    position = CardPosition.MIDDLE,
-                    onClick = { showThemeDialog = true }
-                )
-                SettingsItem(
-                    title = stringResource(R.string.languagename),
-                    subtitle = currentLangName,
-                    icon = Symbols.Language,
-                    iconTint = generalColor,
-                    position = CardPosition.BOTTOM,
-                    onClick = { showLanguageDialog = true }
-                )
-            }
-        }
-
-        item(key = "core_label") { PaperSectionLabel(stringResource(R.string.settings_section_core)) }
-        item(key = "everyday_group") {
-            val everydayColor = MaterialTheme.colorScheme.primary
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.glucose_alerts_title),
-                    subtitle = stringResource(
-                        if (alertsMasterEnabled) R.string.settings_alerts_desc else R.string.settings_alerts_off_desc
-                    ),
-                    checked = alertsMasterEnabled,
-                    onCheckedChange = { viewModel.setAlertsMasterEnabled(it) },
-                    onClick = { navController.navigate("settings/alerts") },
-                    icon = Symbols.AddAlert,
-                    iconTint = MaterialTheme.colorScheme.error,
-                    position = CardPosition.TOP,
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.settings_calibration_title),
-                    subtitle = stringResource(
-                        R.string.settings_calibration_desc,
-                        stringResource(if (isRawCalibrationMode) R.string.raw else R.string.auto)
-                    ),
-                    checked = calibrationEnabled,
-                    onCheckedChange = {
-                        CalibrationManager.setEnabledForMode(isRawCalibrationMode, it, sensorName)
-                    },
-                    onClick = { navController.navigate("settings/calibrations") },
-                    icon = Symbols.WaterDrop,
-                    iconTint = everydayColor,
-                    position = CardPosition.MIDDLE
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.freeze_displayed_values),
-                    subtitle = if (freezeDisplayedValues) {
-                        stringResource(
-                            R.string.freeze_displayed_values_after,
-                            pluralStringResource(R.plurals.duration_hours, sealGraceHours, sealGraceHours)
-                        )
-                    } else {
-                        stringResource(R.string.freeze_displayed_values_off)
-                    },
-                    checked = freezeDisplayedValues,
-                    onCheckedChange = { CalibrationManager.setFreezeDisplayedValues(it) },
-                    onClick = { showSealGraceDialog = true },
-                    icon = Symbols.Lock,
-                    iconTint = everydayColor,
-                    position = CardPosition.MIDDLE
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.journal_title),
-                    subtitle = stringResource(R.string.settings_journal_desc),
-                    checked = journalEnabled,
-                    onCheckedChange = { viewModel.setJournalEnabled(it) },
-                    onClick = { navController.navigate("settings/journal") },
-                    icon = Symbols.EditNoteFilled,
-                    iconTint = everydayColor,
-                    position = CardPosition.MIDDLE
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.graph_smoothing_title),
-                    subtitle = graphSmoothingLabel,
-                    checked = chartSmoothingMinutes > 0,
-                    onCheckedChange = { viewModel.setDataSmoothingEnabled(it) },
-                    onClick = { navController.navigate("settings/data-smoothing") },
-                    icon = Symbols.TrendingUp,
-                    iconTint = everydayColor,
-                    position = CardPosition.BOTTOM
-                )
-            }
-        }
-
-        // === DISPLAY ===
-        item(key = "display_label") { PaperSectionLabel(stringResource(R.string.settings_section_display)) }
-
-        item(key = "display_group") {
-            val displayColor = MaterialTheme.colorScheme.secondary
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SettingsItem(
-                    title = stringResource(R.string.settings_dashboard_charts_title),
-                    subtitle = stringResource(R.string.settings_dashboard_charts_desc),
-                    icon = Symbols.Palette,
-                    iconTint = displayColor,
-                    position = CardPosition.TOP,
-                    onClick = { navController.navigate("settings/display-colors") }
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.predictive_simulation_title),
-                    subtitle = stringResource(R.string.settings_prediction_desc),
-                    checked = predictiveSimulationEnabled,
-                    onCheckedChange = { viewModel.setPredictiveSimulationEnabled(it) },
-                    onClick = { navController.navigate("settings/predictive-simulation") },
-                    icon = Symbols.ShowChart,
-                    iconTint = displayColor,
-                    position = CardPosition.MIDDLE
-                )
-                SettingsItem(
-                    title = stringResource(R.string.notification_settings_title),
-                    subtitle = stringResource(R.string.notification_settings_subtitle),
-                    icon = Symbols.ClearAll,
-                    iconTint = displayColor,
-                    position = CardPosition.MIDDLE,
-                    onClick = { navController.navigate("settings/notification-display") }
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.floatglucose),
-                    subtitle = stringResource(
-                        if (floatingOverlayAllowed) R.string.settings_floating_desc
-                        else R.string.settings_floating_permission_desc
-                    ),
-                    checked = floatingOverlayEnabled,
-                    // The overlay cannot start without the system grant, so the switch
-                    // sends you to give it rather than flipping to a state it can't hold.
-                    onCheckedChange = { enabled ->
-                        if (enabled && !floatingOverlayAllowed) {
-                            context.startActivity(
-                                Intent(
-                                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                    Uri.parse("package:${context.packageName}")
-                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            )
-                        } else {
-                            viewModel.toggleFloatingGlucose(enabled)
-                        }
-                    },
-                    onClick = { navController.navigate("settings/floating-display") },
-                    icon = Symbols.PictureInPictureFilled,
-                    iconTint = displayColor,
-                    position = CardPosition.MIDDLE
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.settings_lock_screen_title),
-                    subtitle = stringResource(
-                        if (aodServiceEnabled) R.string.settings_lock_screen_desc
-                        else R.string.settings_lock_screen_off_desc
-                    ),
-                    checked = aodServiceEnabled,
-                    // The lock-screen overlay is an accessibility service: only the system
-                    // settings screen can turn it on or off.
-                    onCheckedChange = {
-                        context.startActivity(
-                            Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    },
-                    onClick = { navController.navigate("settings/aod-display") },
-                    icon = Symbols.ScreenLockPortraitFilled,
-                    iconTint = displayColor,
-                    position = CardPosition.BOTTOM
-                )
-            }
-        }
-
-        // === SHARING === one hub; phone apps live inside it. Ottai belongs with devices.
-        item(key = "sharing_label") { PaperSectionLabel(stringResource(R.string.settings_section_sharing)) }
-
-        item(key = "sharing_group") {
-            SettingsItem(
-                title = stringResource(R.string.share_and_follow_title),
-                subtitle = stringResource(R.string.share_and_follow_desc),
-                icon = Symbols.HubFilled,
-                iconTint = MaterialTheme.colorScheme.tertiary,
-                position = CardPosition.SINGLE,
-                onClick = { navController.navigate(ShareFollowRoutes.HUB) }
-            )
-        }
-
-        // === DEVICES === peripherals + sensor connection / readiness
-        item(key = "devices_label") { PaperSectionLabel(stringResource(R.string.settings_section_devices)) }
-
-        item(key = "devices_group") {
-            val devicesColor = MaterialTheme.colorScheme.primary
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SettingsItem(
-                    title = stringResource(R.string.watches),
-                    subtitle = stringResource(R.string.settings_watch_desc),
-                    icon = Symbols.Watch,
-                    iconTint = devicesColor,
-                    position = CardPosition.TOP,
-                    onClick = { navController.navigate("settings/watch") }
-                )
-                SettingsNavSwitchItem(
-                    title = stringResource(R.string.insulin_pens_title),
-                    subtitle = stringResource(R.string.insulin_pens_desc),
-                    checked = insulinPensEnabled,
-                    onCheckedChange = { com.zkcarl.zhitang.InsulinPenManager.setEnabled(it) },
-                    onClick = { navController.navigate("settings/insulin-pens") },
-                    icon = Symbols.Vaccines,
-                    iconTint = devicesColor,
-                    position = CardPosition.MIDDLE
-                )
-                SettingsItem(
-                    title = stringResource(R.string.meterlist),
-                    subtitle = stringResource(R.string.glucose_meters_desc),
-                    icon = Symbols.Bloodtype,
-                    iconTint = devicesColor,
-                    position = CardPosition.MIDDLE,
-                    onClick = { navController.navigate("settings/glucose-meters") }
-                )
-                if (showOttaiSettings) {
-                    SettingsItem(
-                        title = stringResource(R.string.ottai_setup_title),
-                        subtitle = stringResource(R.string.settings_ottai_desc),
-                        icon = Symbols.SensorsFilled,
-                        iconTint = devicesColor,
-                        position = CardPosition.MIDDLE,
-                        onClick = { navController.navigate("settings/ottai") }
-                    )
-                }
-                SettingsItem(
-                    title = stringResource(R.string.settings_sensor_connection_title),
-                    subtitle = stringResource(R.string.settings_sensor_connection_desc),
-                    icon = Symbols.Bluetooth,
-                    iconTint = devicesColor,
-                    position = CardPosition.MIDDLE,
-                    onClick = { navController.navigate("settings/sensor-connection") }
-                )
-                SettingsItem(
-                    title = stringResource(R.string.cgm_readiness_title),
-                    subtitle = stringResource(R.string.cgm_readiness_settings_desc),
-                    icon = Symbols.Security,
-                    iconTint = devicesColor,
-                    position = CardPosition.BOTTOM,
-                    onClick = { navController.navigate("settings/cgm-readiness") }
-                )
-            }
-        }
-
-        // Infrequent / high-stakes rows live one level down.
-        item(key = "data_management") {
-            SettingsItem(
-                title = stringResource(R.string.settings_data_management_title),
-                subtitle = stringResource(R.string.settings_data_management_desc),
-                icon = Symbols.FolderOpen,
-                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                position = CardPosition.SINGLE,
-                onClick = { navController.navigate("settings/data-management") },
-            )
+        SettingsHomeCatalog.homeSections.forEach { section ->
+            settingsHomeSection(section, homeBindings, showOttai = showOttaiSettings)
         }
 
         item(key = "about") {
@@ -734,273 +600,6 @@ internal fun PaperSectionLabel(
     )
 }
 
-@Composable
-fun PredictiveSimulationSettingsScreen(
-    navController: NavController,
-    viewModel: DashboardViewModel
-) {
-    val journalEnabled by viewModel.journalEnabled.collectAsStateWithLifecycle()
-    val predictiveSimulationEnabled by viewModel.predictiveSimulationEnabled.collectAsStateWithLifecycle()
-    val notificationChartPredictionEnabled by viewModel.predictiveSimulationNotificationChartEnabled.collectAsStateWithLifecycle()
-    val trendMomentumEnabled by viewModel.predictionTrendMomentumEnabled.collectAsStateWithLifecycle()
-    val modelProfile by viewModel.predictionModelProfile.collectAsStateWithLifecycle()
-    val horizonMinutes by viewModel.predictionHorizonMinutes.collectAsStateWithLifecycle()
-    val analysisEnabled by viewModel.predictionAnalysisEnabled.collectAsStateWithLifecycle()
-    val adaptiveEnabled by viewModel.predictionAdaptiveEnabled.collectAsStateWithLifecycle()
-    val analysisViewModel: PredictionAnalysisViewModel = viewModel()
-    val analysisSnapshot by analysisViewModel.snapshot.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    // The model's state is read once per visit; it changes at most once a day.
-    val adaptiveStatus = remember(adaptiveEnabled) {
-        com.zkcarl.zhitang.data.prediction.analysis.AdaptivePredictionStore.status(context)
-    }
-    LaunchedEffect(Unit) { analysisViewModel.refresh() }
-
-    AppScaffold(
-        contentWindowInsets = WindowInsets(0.dp),
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.predictive_simulation_title),
-                onNavigateBack = { navController.popBackStack() },
-            )
-        }
-    ) { padding ->
-        val listState = rememberLazyListState().scrollsUnderTopBar()
-        RevealSettingsSearchAnchor(
-            listState,
-            setOf(
-                SettingsSearchAnchors.PREDICTION_MOMENTUM,
-                SettingsSearchAnchors.PREDICTION_NOTIFICATION_CHART,
-                SettingsSearchAnchors.PREDICTION_HORIZON,
-                SettingsSearchAnchors.PREDICTION_RECORD,
-                SettingsSearchAnchors.PREDICTION_ADAPTIVE,
-            )
-        )
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(start = AppSpace.gutter, end = AppSpace.gutter, top = AppSpace.tile, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(AppSpace.section)
-        ) {
-            item(key = "master") {
-                MasterSwitchCard(
-                    title = stringResource(R.string.predictive_simulation_title),
-                    subtitle = stringResource(R.string.predictive_simulation_summary),
-                    checked = predictiveSimulationEnabled,
-                    onCheckedChange = { viewModel.setPredictiveSimulationEnabled(it) },
-                    icon = Symbols.ShowChart,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    bordered = false,
-                )
-            }
-
-            item(key = "behavior") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    SettingsSwitchItem(
-                        title = stringResource(R.string.predictive_trend_momentum),
-                        checked = trendMomentumEnabled,
-                        onCheckedChange = { viewModel.setPredictionTrendMomentumEnabled(it) },
-                        position = CardPosition.TOP,
-                        enabled = predictiveSimulationEnabled,
-                        searchAnchor = SettingsSearchAnchors.PREDICTION_MOMENTUM
-                    )
-                    SettingsSwitchItem(
-                        title = stringResource(R.string.predictive_notification_chart),
-                        subtitle = stringResource(R.string.predictive_notification_chart_summary),
-                        checked = notificationChartPredictionEnabled,
-                        onCheckedChange = { viewModel.setPredictiveSimulationNotificationChartEnabled(it) },
-                        position = CardPosition.BOTTOM,
-                        enabled = predictiveSimulationEnabled,
-                        searchAnchor = SettingsSearchAnchors.PREDICTION_NOTIFICATION_CHART
-                    )
-                }
-            }
-
-            item(key = "horizon") {
-                PredictiveSimulationSettingsCard(
-                    enabled = predictiveSimulationEnabled,
-                    searchAnchor = SettingsSearchAnchors.PREDICTION_HORIZON,
-                ) {
-                    PredictiveSimulationParameterRow(
-                        title = stringResource(R.string.predictive_forecast_horizon),
-                        valueLabel = stringResource(R.string.predictive_horizon_value, horizonMinutes),
-                        value = horizonMinutes.toFloat(),
-                        valueRange = 30f..360f,
-                        enabled = predictiveSimulationEnabled,
-                        onValueChange = { viewModel.setPredictionHorizonMinutes(it.roundToInt()) }
-                    )
-                }
-            }
-
-            if (journalEnabled) {
-                item(key = "model") {
-                    SettingsItem(
-                        title = stringResource(R.string.predictive_model_tuning),
-                        subtitle = if (modelProfile.blocks.size == 1) {
-                            stringResource(R.string.predictive_model_profile_summary_single)
-                        } else {
-                            stringResource(
-                                R.string.predictive_model_profile_summary_count,
-                                modelProfile.blocks.size
-                            )
-                        },
-                        onClick = {
-                            navController.navigate("settings/predictive-simulation/model-profile")
-                        },
-                        icon = Symbols.ScheduleFilled,
-                        iconTint = MaterialTheme.colorScheme.secondary
-                    )
-                }
-            }
-
-            item(key = "analysis") {
-                PredictionAnalysisSettingsGroup(
-                    analysisEnabled = analysisEnabled,
-                    onAnalysisEnabledChange = { viewModel.setPredictionAnalysisEnabled(it) },
-                    accuracySummary = predictionAccuracySummary(analysisSnapshot, adaptiveEnabled),
-                    onOpenAccuracy = { navController.navigate("settings/predictive-simulation/analysis") },
-                    adaptiveEnabled = adaptiveEnabled,
-                    adaptiveStatus = adaptiveStatus,
-                    onAdaptiveEnabledChange = { viewModel.setPredictionAdaptiveEnabled(it) },
-                    predictionEnabled = predictiveSimulationEnabled,
-                )
-            }
-        }
-    }
-}
-
-/**
- * Recording, its results, and the experimental adaptive forecast: one group, because the
- * accuracy screen is where the adaptive forecast earns its switch.
- */
-@Composable
-internal fun PredictionAnalysisSettingsGroup(
-    analysisEnabled: Boolean,
-    onAnalysisEnabledChange: (Boolean) -> Unit,
-    accuracySummary: String,
-    onOpenAccuracy: () -> Unit,
-    adaptiveEnabled: Boolean,
-    adaptiveStatus: com.zkcarl.zhitang.data.prediction.analysis.AdaptivePredictionStore.Status,
-    onAdaptiveEnabledChange: (Boolean) -> Unit,
-    predictionEnabled: Boolean,
-) {
-    Column {
-        PaperSectionLabel(stringResource(R.string.prediction_analysis_section), topPadding = 0.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            SettingsSwitchItem(
-                title = stringResource(R.string.prediction_analysis_record),
-                subtitle = stringResource(R.string.prediction_analysis_record_summary),
-                checked = analysisEnabled,
-                onCheckedChange = onAnalysisEnabledChange,
-                icon = Symbols.History,
-                iconTint = MaterialTheme.colorScheme.secondary,
-                position = CardPosition.TOP,
-                searchAnchor = SettingsSearchAnchors.PREDICTION_RECORD,
-            )
-            SettingsItem(
-                title = stringResource(R.string.prediction_analysis_accuracy),
-                subtitle = accuracySummary,
-                onClick = onOpenAccuracy,
-                icon = Symbols.InsightsFilled,
-                iconTint = MaterialTheme.colorScheme.secondary,
-                position = CardPosition.MIDDLE,
-            )
-            SettingsSwitchItem(
-                title = stringResource(R.string.prediction_adaptive_title),
-                subtitle = when (adaptiveStatus) {
-                    // Nothing learns while it is off, so "learning" would not be true yet.
-                    is com.zkcarl.zhitang.data.prediction.analysis.AdaptivePredictionStore.Status.Learning ->
-                        stringResource(if (adaptiveEnabled) R.string.prediction_adaptive_learning else R.string.prediction_adaptive_summary)
-                    is com.zkcarl.zhitang.data.prediction.analysis.AdaptivePredictionStore.Status.NotBetter ->
-                        stringResource(R.string.prediction_adaptive_not_better)
-                    is com.zkcarl.zhitang.data.prediction.analysis.AdaptivePredictionStore.Status.Ready -> {
-                        val days = adaptiveStatus.trainingDays.roundToInt().coerceAtLeast(1)
-                        pluralStringResource(R.plurals.prediction_adaptive_ready, days, days)
-                    }
-                },
-                checked = adaptiveEnabled,
-                onCheckedChange = onAdaptiveEnabledChange,
-                icon = Symbols.AutoAwesomeFilled,
-                iconTint = MaterialTheme.colorScheme.tertiary,
-                position = CardPosition.BOTTOM,
-                enabled = predictionEnabled,
-                searchAnchor = SettingsSearchAnchors.PREDICTION_ADAPTIVE,
-            )
-        }
-        Text(
-            text = stringResource(R.string.prediction_adaptive_caption),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = AppSpace.gutter, end = AppSpace.gutter, top = AppSpace.tile)
-        )
-    }
-}
-
-/** The accuracy row's subtitle: the 30-minute figure of the forecast on the chart, or why there is none. */
-@Composable
-private fun predictionAccuracySummary(
-    snapshot: com.zkcarl.zhitang.data.prediction.analysis.PredictionAnalysisSnapshot?,
-    adaptiveShown: Boolean,
-): String {
-    val shown = if (adaptiveShown) com.zkcarl.zhitang.data.prediction.analysis.ForecastModel.ADAPTIVE
-    else com.zkcarl.zhitang.data.prediction.analysis.ForecastModel.STANDARD
-    val horizon = snapshot?.report?.model(shown)?.horizons?.firstOrNull { it.horizonMinutes == 30 }
-    if (horizon == null || horizon.count < com.zkcarl.zhitang.data.prediction.analysis.PredictionAccuracy.MIN_RELIABLE_COUNT) {
-        return stringResource(R.string.prediction_analysis_accuracy_waiting)
-    }
-    val isMmol = com.zkcarl.zhitang.ui.util.GlucoseFormatter.isMmolApp()
-    val value = com.zkcarl.zhitang.ui.util.GlucoseFormatter.formatFromMgDl(horizon.meanAbsoluteError, isMmol) + " " +
-        stringResource(if (isMmol) R.string.unit_mmol else R.string.unit_mg)
-    return stringResource(R.string.prediction_analysis_accuracy_summary, value)
-}
-
-@Composable
-private fun PredictiveSimulationSettingsCard(
-    enabled: Boolean,
-    searchAnchor: String? = null,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .settingsSearchAnchor(searchAnchor, cardShape(CardPosition.SINGLE))
-            .alpha(if (enabled) 1f else 0.66f),
-        shape = cardShape(CardPosition.SINGLE),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = AppSpace.gutter, vertical = AppSpace.tile),
-            content = content
-        )
-    }
-}
-
-@Composable
-internal fun PredictiveSimulationParameterRow(
-    title: String,
-    valueLabel: String,
-    value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
-    enabled: Boolean,
-    onValueChange: (Float) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(SliderHeaderGap)
-    ) {
-        SliderHeader(label = title, value = valueLabel, enabled = enabled)
-        Slider(
-            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            enabled = enabled
-        )
-    }
-}
 
 // Components moved to com.zkcarl.zhitang.ui.components.SettingsComponents.kt
 
@@ -1093,248 +692,107 @@ private fun SealGraceDialog(currentHours: Int, onSave: (Int) -> Unit, onDismiss:
 
 @Composable
 private fun UnitPickerDialog(isMmol: Boolean, onSelect: (Int) -> Unit, onDismiss: () -> Unit) {
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
-        ) {
-            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
-                Text(
-                    text = stringResource(R.string.select_unit),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
-                listOf(stringResource(R.string.unit_mg) to 2, stringResource(R.string.unit_mmol) to 1).forEach { (label, value) ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .clickable { onSelect(value) }
-                            .padding(horizontal = 24.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = (if (isMmol) 1 else 2) == value, onClick = null)
-                        Spacer(Modifier.width(16.dp))
-                        Text(label, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) }
-                }
-            }
-        }
-    }
+    SingleChoiceDialog(
+        title = stringResource(R.string.select_unit),
+        options = listOf(
+            stringResource(R.string.unit_mg) to 2,
+            stringResource(R.string.unit_mmol) to 1,
+        ),
+        selected = if (isMmol) 1 else 2,
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable
 private fun ThemePickerDialog(current: ThemeMode, onSelect: (ThemeMode) -> Unit, onDismiss: () -> Unit) {
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
-        ) {
-            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
-                Text(
-                    text = stringResource(R.string.choose_theme),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
-                ThemeMode.values().forEach { mode ->
-                    val label = when(mode) { ThemeMode.SYSTEM -> stringResource(R.string.theme_system); ThemeMode.LIGHT -> stringResource(R.string.theme_light); ThemeMode.DARK -> stringResource(R.string.theme_dark) }
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .clickable { onSelect(mode) }
-                            .padding(horizontal = 24.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = current == mode, onClick = null)
-                        Spacer(Modifier.width(16.dp))
-                        Text(label, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) }
-                }
+    SingleChoiceDialog(
+        title = stringResource(R.string.choose_theme),
+        options = ThemeMode.entries.map { mode ->
+            val label = when (mode) {
+                ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+                ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+                ThemeMode.DARK -> stringResource(R.string.theme_dark)
             }
-        }
-    }
+            label to mode
+        },
+        selected = current,
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable
 internal fun SensorHandoverActionPickerDialog(
     currentAction: Int,
     onSelect: (Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
-    val options = listOf(
-        stringResource(R.string.sensor_handover_action_deactivate) to SensorHandoverRuntime.OLD_ACTION_DEACTIVATE,
-        stringResource(R.string.sensor_handover_action_remove) to SensorHandoverRuntime.OLD_ACTION_REMOVE
+    SingleChoiceDialog(
+        title = stringResource(R.string.sensor_handover_old_action_title),
+        description = stringResource(R.string.sensor_handover_old_action_desc),
+        options = listOf(
+            stringResource(R.string.sensor_handover_action_deactivate) to SensorHandoverRuntime.OLD_ACTION_DEACTIVATE,
+            stringResource(R.string.sensor_handover_action_remove) to SensorHandoverRuntime.OLD_ACTION_REMOVE,
+        ),
+        selected = currentAction,
+        onSelect = onSelect,
+        onDismiss = onDismiss,
     )
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
-        ) {
-            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
-                Text(
-                    text = stringResource(R.string.sensor_handover_old_action_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
-                Text(
-                    text = stringResource(R.string.sensor_handover_old_action_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
-                )
-                options.forEach { (label, value) ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .clickable { onSelect(value) }
-                            .padding(horizontal = 24.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = currentAction == value, onClick = null)
-                        Spacer(Modifier.width(16.dp))
-                        Text(label, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) }
-                }
-            }
-        }
-    }
 }
 
 @Composable
 internal fun PreviewWindowPickerDialog(
     currentMode: Int,
     onSelect: (Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
-    val options = listOf(
-        stringResource(R.string.preview_window_expanded_only) to 0,
-        stringResource(R.string.preview_window_always) to 1,
-        stringResource(R.string.preview_window_never) to 2
+    SingleChoiceDialog(
+        title = stringResource(R.string.preview_window_title),
+        description = stringResource(R.string.preview_window_desc),
+        options = listOf(
+            stringResource(R.string.preview_window_expanded_only) to 0,
+            stringResource(R.string.preview_window_always) to 1,
+            stringResource(R.string.preview_window_never) to 2,
+        ),
+        selected = currentMode,
+        onSelect = onSelect,
+        onDismiss = onDismiss,
     )
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
-        ) {
-            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
-                Text(
-                    text = stringResource(R.string.preview_window_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
-                Text(
-                    text = stringResource(R.string.preview_window_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
-                )
-                options.forEach { (label, value) ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .clickable { onSelect(value) }
-                            .padding(horizontal = 24.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = currentMode == value, onClick = null)
-                        Spacer(Modifier.width(16.dp))
-                        Text(label, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) }
-                }
-            }
-        }
-    }
 }
 
 @Composable
 private fun LanguagePickerDialog(onDismiss: () -> Unit) {
     val languages = listOf(
-        "System" to null,
+        "System" to null as String?,
         "English" to "en",
         "Chinese" to "zh",
     )
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
-        ) {
-            Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
-                Text(
-                    text = stringResource(R.string.select_language),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
-                Column(
-                    modifier = Modifier
-                        .heightIn(max = 400.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    languages.forEach { (name, tag) ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp)
-                                .clickable {
-                                    val locale = if (tag != null) LocaleListCompat.forLanguageTags(tag) else LocaleListCompat.getEmptyLocaleList()
-                                    AppCompatDelegate.setApplicationLocales(locale)
-                                    onDismiss()
-                                }
-                                .padding(horizontal = 24.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            if ((tag == null && AppCompatDelegate.getApplicationLocales().isEmpty) ||
-                                (tag != null && AppCompatDelegate.getApplicationLocales().toLanguageTags().contains(tag))) {
-                                Icon(Symbols.CheckFilled, null, tint = MaterialTheme.colorScheme.primary)
-                            }
-                        }
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.cancel)) }
-                }
-            }
+    val currentLocales = AppCompatDelegate.getApplicationLocales()
+    val selected = when {
+        currentLocales.isEmpty -> null
+        else -> languages.mapNotNull { it.second }.firstOrNull { tag ->
+            currentLocales.toLanguageTags().contains(tag)
         }
     }
+    SingleChoiceDialog(
+        title = stringResource(R.string.select_language),
+        options = languages,
+        selected = selected,
+        onSelect = { tag ->
+            val locale = if (tag != null) {
+                LocaleListCompat.forLanguageTags(tag)
+            } else {
+                LocaleListCompat.getEmptyLocaleList()
+            }
+            AppCompatDelegate.setApplicationLocales(locale)
+            onDismiss()
+        },
+        onDismiss = onDismiss,
+        mark = SingleChoiceMark.CHECK,
+        scrollable = true,
+        selectedEquals = { option, current -> option == current },
+    )
 }
 
 @Composable

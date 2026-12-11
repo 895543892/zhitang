@@ -56,11 +56,17 @@
 <uses-permission android:name="com.zkcarl.zhitang.permission.READ_LEGACY_DATA" />
 
 <queries> <package android:name="com.google.android.apps.healthdata" /> </queries>
+<queries> <package android:name="moe.shizuku.privileged.api" /> </queries>
 <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
     </queries>
+
+    <!-- Granted at runtime via Shizuku when the user opts into diagnostics. -->
+    <uses-permission
+        android:name="android.permission.READ_LOGS"
+        tools:ignore="ProtectedPermissions" />
 
 
     <queries> <intent> <action android:name="android.nfc.action.TECH_DISCOVERED" /> </intent> </queries>
@@ -213,6 +219,14 @@
             android:authorities="${applicationId}.legacydata"
             android:exported="true"
             android:permission="com.zkcarl.zhitang.permission.READ_LEGACY_DATA" />
+
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

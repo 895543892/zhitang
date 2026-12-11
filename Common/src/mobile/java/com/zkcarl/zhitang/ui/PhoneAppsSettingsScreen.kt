@@ -106,7 +106,7 @@ fun PhoneAppsSettingsScreen(
                             iconTint = appColor,
                             position = CardPosition.TOP,
                             searchAnchor = SettingsSearchAnchors.PATCHED_LIBRE,
-                            onClick = { navController.navigate("settings/lab-switches") },
+                            onClick = { navController.navigate(SettingsRoutes.LAB_SWITCHES) },
                         )
                     }
                     SettingsSwitchItem(
