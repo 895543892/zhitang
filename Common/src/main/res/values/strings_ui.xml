@@ -1,0 +1,342 @@
+<resources>
+    <string name="notification_chart_title">Notification Chart</string>
+
+    <string name="notification_chart_desc">Display glucose graph in notification bar</string>
+
+    <string name="google_scan_desc">Use Google Play Services for QR scanning</string>
+
+    <string name="nightscout_desc">Send or receive readings</string>
+
+    <string name="glucose_alerts_title">Alerts and alarms</string>
+
+    <string name="glucose_range_title">Glucose range</string>
+
+    <string name="target_short_title">Target</string>
+
+    <string name="chart_short_title">Chart</string>
+
+    <string name="target_range_title">Target range</string>
+
+    <string name="chart_limits_title">Chart range</string>
+
+    <string name="dashboard_range_hours">%1$dH</string>
+
+    <string name="dashboard_range_days">%1$dD</string>
+
+    <string name="sensor_age_hours_compact">%1$dh</string>
+
+    <string name="sensor_age_days_compact">%1$dd</string>
+
+    <string name="sensor_reading_age_seconds">%1$ds</string>
+
+    <string name="sensor_reading_age_minutes">%1$dm</string>
+
+    <string name="notification_reading_just_now">Just now</string>
+
+    <string name="notification_reading_minutes_ago">%1$d min ago</string>
+
+    <string name="notification_reading_hours_ago">%1$d h ago</string>
+
+    <string name="notification_reading_minutes_ago_plain">min ago</string>
+
+    <string name="notification_reading_hours_ago_plain">h ago</string>
+
+    <string name="notification_value_accessibility">Glucose value</string>
+
+    <string name="notification_trend_accessibility">Trend</string>
+
+    <string name="channel_reminders_name">Reminders</string>
+
+    <string name="channel_glucose_alarm_name">Glucose alarms</string>
+
+    <string name="channel_low_name">Low glucose</string>
+
+    <string name="channel_high_name">High glucose</string>
+
+    <string name="channel_signal_loss_name">Signal loss</string>
+
+    <string name="channel_low_description">Alerts when glucose is below target</string>
+
+    <string name="channel_high_description">Alerts when glucose is above target</string>
+
+    <string name="alert_forecast_arrival">in about %1$d min</string>
+
+    <string name="select_unit">Select unit</string>
+
+    <string name="select_theme">Select Theme</string>
+
+    <string name="select_language">Select language</string>
+
+    <string name="system_default">System Default</string>
+
+    <string name="scanner_label">Scanner</string>
+
+    <string name="dashboard">Dashboard</string>
+
+    <string name="stats">Stats</string>
+
+    <string name="trend_rising">The trend is rising by %1$s percent.</string>
+
+    <string name="trend_falling">The trend is falling by %1$s percent.</string>
+
+    <string name="trend_unchanged">The trend remains unchanged.</string>
+
+    <string name="in_use">%1$s in use</string>
+
+    <string name="remaining">%1$s remaining</string>
+
+    <string name="expired">Expired</string>
+
+    <string name="days_short">%1$dd</string>
+
+    <string name="hours_short">%1$dh</string>
+
+    <string name="import_history">Import history</string>
+
+    <string name="import_history_desc">Import glucose data from a 知糖 export or CSV file</string>
+
+    <string name="continue_without_sensor">Continue without a sensor</string>
+
+    <string name="continue_without_sensor_desc">Log insulin, food and fingersticks in the journal</string>
+
+    <string name="get_started_desc">Get started by adding your sensor</string>
+
+    <string name="select_sensor">Select Sensor Type</string>
+
+    <string name="or_divider">"  or  "</string>
+
+    <string name="no_sensors_connected">No sensors connected</string>
+
+    <string name="enter_sensor_codes">Enter sensor codes</string>
+
+    <string name="enter_sensor_label_desc">Enter the codes printed on the sensor label</string>
+
+    <string name="batch_code_label">Batch Code (10)</string>
+
+    <string name="batch_code_supporting">First code on label (8-16 chars), e.g. %1$s</string>
+
+    <string name="serial_number_label">Serial number</string>
+
+    <string name="serial_number_supporting">Second code (10-20 chars), e.g. %1$s</string>
+
+    <string name="confirm">Confirm</string>
+
+    <string name="enter_transmitter_code">Enter transmitter code</string>
+
+    <string name="enter_transmitter_desc">Enter the transmitter ID from the label</string>
+
+    <string name="transmitter_id_label">Transmitter ID</string>
+
+    <string name="transmitter_id_supporting">8-12 characters from transmitter label</string>
+
+    <string name="scan_sensor_title">Scan QR Code</string>
+
+    <string name="scan_sensor_instruction">Scan the QR code on your generic Sibionics sensor box.</string>
+
+    <string name="scan_sensor_instruction_sibionics2">Scan the connection code on the Sibionics 2 transmitter, or pick the transmitter from Bluetooth below.</string>
+
+    <string name="scan_qr_button">Scan QR code</string>
+
+    <string name="select_gallery_button">Select from Gallery</string>
+
+    <string name="skip_fake_sensor">Skip (Use Fake Sensor)</string>
+
+    <string name="enter_code_manually">Enter code manually</string>
+
+    <string name="continue_action">Continue</string>
+
+    <string name="sensor_init_failed">Sensor initialization failed</string>
+
+    <string name="sensor_lost_restart">Error: Sensor lost. Please restart setup.</string>
+
+    <string name="invalid_device_name">"Invalid device name: "</string>
+
+    <string name="failed_to_connect">"Failed to connect to "</string>
+
+    <string name="sensor_not_init">Sensor not initialized. Use \'Scan Sensor\' first.</string>
+
+    <string name="invalid_code_format">Invalid code format. Please try again.</string>
+
+    <string name="ican_full_box_serial_required">Activation requires the full 13-character serial number from the iCan box</string>
+
+    <string name="sibionics_code_wrong_type">This is a %1$s code. Go back and choose %1$s.</string>
+
+    <string name="sibionics_code_not_for_type">This code does not belong to %1$s. Go back and choose the matching sensor type.</string>
+
+    <string name="sibionics_serial_wrong_type">This serial does not match %1$s. Go back and choose the matching sensor type.</string>
+
+    <string name="no_qr_found">No QR code found in image</string>
+
+    <string name="go">Go</string>
+
+    <string name="filter_by_date">Filter by date</string>
+
+    <string name="select_export_format">Select Export Format</string>
+
+    <string name="csv_file">CSV File (.csv)</string>
+
+    <string name="csv_desc">Best for Excel/Analysis</string>
+
+    <string name="text_file">Readable Text (.txt)</string>
+
+    <string name="text_desc">Best for sharing/printing</string>
+
+    <string name="export_button">Export</string>
+
+    <string name="export_history_title">Export history</string>
+
+    <string name="export_history_sub">Save glucose readings to CSV or text file</string>
+
+    <string name="import_history_title">Import History</string>
+
+    <string name="import_history_sub">Restore glucose readings from a 知糖 export or CSV file</string>
+
+    <string name="delete_reading_title">Delete Reading?</string>
+
+    <string name="delete_reading_confirmation">Remove this glucose reading from local history.</string>
+
+    <string name="alert_sound">Alert sound</string>
+
+    <string name="about_text">Author zkcarl</string>
+
+    <string name="about_branding">知糖 v1.0</string>
+
+    <string name="package_migration_title">Move data from the old app</string>
+
+    <string name="package_migration_provider_missing">The previous install (com.zkcarl.zhitang.ng) is still on this phone, but that build cannot export its files yet.\n\nInstall the bridge APK over the old app first (it keeps your glucose history), then open this app again. It will copy the data automatically. Do not uninstall the old app until the home screen still shows your history.\n\nOr export a backup in the old app and import it here.</string>
+
+    <string name="package_migration_ok">OK</string>
+
+    <string name="refreshing">Refreshing…</string>
+
+    <string name="auto_calibration_mode">Sensor algorithm</string>
+
+    <string name="sibionics_custom_algorithm">Adaptive sensor model (experimental)</string>
+
+    <string name="sibionics_custom_algorithm_desc">Sensor drift, physiological lag and artifact compensation</string>
+
+    <string name="sibionics_stock_algorithm_desc">Sibionics default</string>
+
+    <string name="sibionics_stock_algorithm_detail">Use calibrations inside the sensor algorithm</string>
+
+    <string name="sibionics_sensitivity">Sensitivity</string>
+
+    <string name="sibionics_sensor_sensitivity">Sensor value: %1$s</string>
+
+    <string name="sibionics_use_sensor_sensitivity">Use sensor value</string>
+
+    <string name="sibionics_restart_algorithm_desc">Rebuild the one-minute algorithm state from saved sensor history</string>
+
+    <string name="Zhitang_native">知糖 native</string>
+
+    <string name="window_label">window</string>
+
+    <string name="auto_restart_algorithm">Auto restart algorithm</string>
+
+    <string name="status_bluetooth_off">Bluetooth off</string>
+
+    <string name="status_connection_failed">Connection failed</string>
+
+    <string name="status_connected">Connected</string>
+
+    <string name="sensor_error">Sensor error</string>
+
+    <string name="sensor_replace">Replace sensor</string>
+
+    <string name="sensor_scan_needed">Scan the sensor</string>
+
+    <string name="sensor_ended">Sensor ended</string>
+
+    <string name="sensor_warming_up">Warming up</string>
+
+    <string name="sensor_error_code">Sensor error code</string>
+
+    <string name="status_disconnected">Disconnected</string>
+
+    <string name="status_waiting_for_data">Connected, waiting for data…</string>
+
+    <string name="status_sensor_not_found">Sensor not found nearby</string>
+
+    <string name="status_auth_failed">Authentication failed</string>
+
+    <string name="status_sensor_not_responding">Sensor not responding</string>
+
+    <string name="sensor_out_of_reach_title">No signal from sensor</string>
+
+    <string name="sensor_out_of_reach_title_short">No signal</string>
+
+    <string name="sensor_out_of_reach_body">Still trying to connect</string>
+
+    <string name="sensor_out_of_reach_battery">Sensor battery low (%1$d%%)</string>
+
+    <string name="sensor_waiting_for_reading">Waiting for a reading</string>
+
+    <string name="status_raw_values_received">Connected, raw values received</string>
+
+    <string name="status_invalid_glucose_from_sensor">Invalid glucose from sensor</string>
+
+    <string name="select_sensor_type">Select sensor type</string>
+
+    <string name="choose_theme">Choose theme</string>
+
+    <string name="libre_sensor" translatable="false">FreeStyle Libre</string>
+
+    <string name="libre_sensor_desc" translatable="false">2, 2 Plus, 3, 3 Plus</string>
+
+    <string name="dexcom_sensor" translatable="false">Dexcom</string>
+
+    <string name="dexcom_sensor_desc">G7, ONE+, Flex</string>
+
+    <string name="dexcom_15_day_models">%1$s (G7 / Flex)</string>
+
+    <string name="sibionics_sensor" translatable="false">Sibionics</string>
+
+    <string name="sibionics_sensor_desc" translatable="false">GS1, Sibionics 2, Hematonix</string>
+
+    <string name="aidex_sensor" translatable="false">AiDEX / LinX</string>
+
+    <string name="aidex_sensor_desc" translatable="false">X, Vista, Smart, Lumi</string>
+
+    <string name="ottai_sensor" translatable="false">Ottai / Syai</string>
+
+    <string name="ottai_sensor_desc" translatable="false">M8, X1</string>
+
+    <string name="medtrum_sensor" translatable="false">Medtrum TouchCare</string>
+
+    <string name="medtrum_sensor_models" translatable="false">S9 MD3660</string>
+
+    <string name="medtrum_sensor_desc">Enter the serial number printed on the transmitter (hexadecimal)</string>
+
+    <string name="medtrum_setup_saved_title">Sensor saved</string>
+
+    <string name="medtrum_setup_searching">Not connected yet. The transmitter connects on its own when it is in range.</string>
+
+    <string name="medtrum_setup_auth_failed">The transmitter rejected this serial number. Check the number printed on the transmitter.</string>
+
+    <string name="medtrum_setup_device_rejected">This device is not a Medtrum transmitter. Make sure the transmitter is in range and try again.</string>
+
+    <string name="medtrum_serial_hint" translatable="false">1B2C3D4E</string>
+
+    <string name="medtrum_serial_echo" translatable="false">SN %1$s = %2$d</string>
+
+    <string name="icanhealth_sensor" translatable="false">Sinocare iCan</string>
+
+    <string name="icanhealth_sensor_desc" translatable="false">i3, i6</string>
+
+    <string name="anytime_sensor" translatable="false">Yuwell Anytime</string>
+
+    <string name="anytime_sensor_desc" translatable="false">CT3, CT4, CT5</string>
+
+    <string name="accuchek_sensor" translatable="false">Accu-Chek</string>
+
+    <string name="accuchek_sensor_desc" translatable="false">SmartGuide</string>
+
+    <string name="caresens_air_sensor" translatable="false">CareSens</string>
+
+    <string name="caresens_air_sensor_desc" translatable="false">Air</string>
+
+    <string name="mq_sensor" translatable="false">MQ / Glutec</string>
+
+    <string name="mq_sensor_desc" translatable="false">RGMS-30, V3</string>
+
+</resources>

@@ -1,0 +1,307 @@
+<resources>
+    <string name="webserver_https_subtitle">HTTPS 加密</string>
+
+    <string name="webserver_certificate">证书</string>
+
+    <string name="webserver_cert_selfsigned">自签名，为本设备和当前网络生成</string>
+
+    <string name="webserver_cert_custom">自定义证书</string>
+
+    <string name="webserver_cert_none">尚无证书</string>
+
+    <string name="webserver_cert_generate">生成</string>
+
+    <string name="webserver_cert_regenerate">重新生成</string>
+
+    <string name="webserver_cert_import">导入</string>
+
+    <string name="webserver_cert_import_hint">请从您的证书颁发机构导入这两个文件。</string>
+
+    <string name="webserver_cert_generating">正在生成证书…</string>
+
+    <string name="webserver_cert_expires">有效期至 %1$s</string>
+
+    <string name="webserver_cert_expired">已过期</string>
+
+    <string name="webserver_cert_created">证书已生成</string>
+
+    <string name="webserver_cert_update">更新</string>
+
+    <string name="webserver_cert_needs_update">证书需要更新</string>
+
+    <string name="webserver_cert_address_changed">网络地址已变为 %1$s</string>
+
+    <string name="webserver_cert_export">导出</string>
+
+    <string name="webserver_cert_export_hint">在另一台设备上安装此证书即可信任本服务器。</string>
+
+    <string name="webserver_cert_export_certificate">证书</string>
+
+    <string name="webserver_cert_export_with_key">证书和私钥</string>
+
+    <string name="webserver_cert_export_key_warning">私钥可让其他设备冒充本服务器，请妥善保管。</string>
+
+    <string name="aidex_pairing_key_backup">配对密钥备份</string>
+
+    <string name="aidex_pairing_key_backup_warning">此文件包含传感器配对凭据。请妥善私密保存。</string>
+
+    <string name="aidex_pairing_key_saved">配对密钥备份已保存</string>
+
+    <string name="aidex_pairing_key_unavailable">尚无已验证的配对密钥</string>
+
+    <string name="aidex_restore_pairing_key">恢复配对密钥备份</string>
+
+    <string name="aidex_pairing_key_restored">配对密钥已恢复。请选择匹配的传感器。</string>
+
+    <string name="aidex_pairing_key_restore_failed">这不是有效的 AiDex 配对密钥备份</string>
+
+    <string name="aidex_pairing_key_conflict">此传感器已保存其他密钥；未覆盖任何内容</string>
+
+    <string name="aidex_pairing_key_delete">删除密钥</string>
+
+    <string name="aidex_pairing_key_delete_confirm">删除此配对密钥？需要重新配对传感器才能获取新密钥。</string>
+
+    <string name="aidex_pairing_key_deleted">配对密钥已删除</string>
+
+    <string name="rearm_margin_label">重新触发余量</string>
+
+    <string name="rearm_min_interval_label">警报最小间隔</string>
+
+    <string name="pre_low_evidence_label">考虑 IOB 和近期血糖</string>
+
+    <string name="pre_low_evidence_description">可能延迟预测警报，以确认血糖持续下降</string>
+
+    <string name="pre_high_iob_coverage_label">胰岛素覆盖</string>
+
+    <string name="alert_feature_off">关闭</string>
+
+    <string name="same_direction_suppression_title">趋势警报后的静默期</string>
+
+    <string name="same_direction_suppression_summary">距同方向的下一次警报</string>
+
+    <plurals name="duration_hours">
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
+
+    <string name="clone_source_label">镜像</string>
+
+    <string name="clone_transport_local_ice">点对点</string>
+
+    <string name="clone_transport_connected">已连接</string>
+
+    <string name="clone_transport_turn_ice">TURN 中继</string>
+
+    <string name="clone_transport_reconnecting">正在重新连接…</string>
+
+    <string name="mirror_route">路由</string>
+
+    <string name="mirror_stun_server">STUN 服务器</string>
+
+    <string name="mirror_certificate_verification">证书验证</string>
+
+    <string name="mirror_app_turn_server">应用提供的 TURN</string>
+
+    <string name="clone_source_turn_description">通过中继的镜像连接</string>
+
+    <string name="clone_source_local_ice_description">通过点对点连接的镜像</string>
+
+    <string name="mirror_connection_setup">连接设置</string>
+
+    <string name="turn_help_how_body">交会服务器只负责让两台设备互相认识：各自把可能的地址留在那里，并取走对方的地址。血糖数据从不经过它。系统优先选择直连；只有在直连都不通时 TURN 才转发流量，且转发的内容始终保持加密。\n\n两个开关都关闭时，使用应用自带的交会服务器和中继。打开其中一个，就只有那一部分归你所有；两个都打开后，离开你服务器的就只剩公网地址查询了——除非“将 TURN 用于 STUN”把它也发往你的中继。\n\n在同一网络中，“查找附近已配对的设备”会让两者直接相连，跳过交会服务器。</string>
+
+    <string name="turn_credentials_too_long">用户名或密码过长，无法用于此 TURN 配置。</string>
+
+    <string name="clone_network_title">镜像网络</string>
+
+    <string name="clone_network_settings">网络与服务器</string>
+
+    <string name="clone_add_custom_connection">添加自定义连接</string>
+
+    <string name="clone_servers">服务器</string>
+
+    <string name="clone_server_default">应用默认服务器</string>
+
+    <string name="clone_connection_options">连接选项</string>
+
+    <string name="clone_local_short">查找已配对设备</string>
+
+    <string name="clone_local_short_desc">通过局域网重新连接</string>
+
+    <string name="clone_stun_short">将 TURN 用于 STUN</string>
+
+    <string name="clone_stun_needs_server">请先配置 TURN 服务器</string>
+
+    <string name="clone_stun_short_desc">向自己的 TURN 服务器询问公网地址，而不是公共 STUN 服务器</string>
+
+    <string name="clone_apply">应用</string>
+
+    <string name="clone_server_edit_hint">更改服务器将重新连接镜像。请在两台设备上使用相同的设置。</string>
+
+    <string name="clone_use_default_server">使用默认服务器</string>
+
+    <string name="clone_custom_server">自定义服务器</string>
+
+    <string name="clone_qr_instruction">在另一部手机上打开“%1$s”，然后点按“%2$s”。</string>
+
+    <string name="clone_connect_title">连接另一部手机</string>
+
+    <string name="clone_scan_code">扫描二维码</string>
+
+    <string name="clone_get_readings">接收读数</string>
+
+    <string name="clone_code_any_network">任何网络</string>
+
+    <string name="clone_code_wifi_only">仅此 Wi-Fi</string>
+
+    <string name="clone_pairing_waiting">正在等待另一部手机…</string>
+
+    <string name="clone_pairing_announced">在此 Wi-Fi 上也显示为 %1$s</string>
+
+    <string name="clone_pairing_connected">已连接</string>
+
+    <string name="clone_send_readings">发送读数</string>
+
+    <string name="clone_on_this_wifi">此 Wi-Fi 上</string>
+
+    <string name="clone_nearby_empty">在此 Wi-Fi 上发送读数的手机会显示在这里</string>
+
+    <string name="clone_sharing_readings">正在发送读数</string>
+
+    <string name="clone_network_summary">服务器与本地发现</string>
+
+    <string name="clone_background_desc">会增加耗电量</string>
+
+    <string name="clone_other_phone">另一部手机</string>
+
+    <string name="clone_this_phone">本机</string>
+
+    <string name="clone_connected_since">连接时间</string>
+
+    <string name="clone_phase">阶段</string>
+
+    <string name="clone_ice_state">ICE 状态</string>
+
+    <string name="journal_chart_marker_count">×%1$d</string>
+
+    <plurals name="journal_chart_marker_count_description">
+        <item quantity="one">%d 条记录</item>
+        <item quantity="other">%d 条记录</item>
+    </plurals>
+
+    <string name="watch_transport_section">传输</string>
+
+    <string name="watch_wearos_enable_desc">启用 Wear OS 消息传输</string>
+
+    <string name="watch_gms_unavailable">Google Play 服务不可用</string>
+
+    <string name="watch_gms_unavailable_device">此设备上 Google Play 服务不可用</string>
+
+    <string name="watch_wearos_config_desc">Wear OS 设备和路由设置</string>
+
+    <string name="watch_wearos_config_disabled">启用 Wear OS 以配置路由</string>
+
+    <string name="watch_kerfstok_bridge">Kerfstok 传输桥</string>
+
+    <string name="watch_garmin_status_desc">连接状态和配对</string>
+
+    <string name="watch_garmin_enable_hint">启用 Kerfstok 以查看状态</string>
+
+    <string name="watch_help_forwarding">“血糖转发”决定手表和手环应用能从手机通知中获得什么。“标准 Android”：每次通知更新都带读数，因此部分手表每次都会振动。“每个新读数”和“按间隔”：每个读数只发送一次。“仅警报”：不发送读数。</string>
+
+    <string name="watch_help_wearos">启用 Wear OS 以在此应用中使用手表消息传输。</string>
+
+    <string name="watch_help_config">在“配置”中选择手表并设置传感器直连路由。</string>
+
+    <string name="watch_help_garmin">Garmin Connect IQ 通过 Kerfstok 工作，并有单独的状态控制。</string>
+
+    <string name="never">从未</string>
+
+    <string name="wearos_config_title">Wear OS 配置</string>
+
+    <string name="watch_status_section">手表状态</string>
+
+    <string name="watch_none_found">未找到 Wear OS 手表</string>
+
+    <string name="watch_none_found_hint">在手表上打开知糖，然后点按刷新</string>
+
+    <string name="watch_routing_section">路由</string>
+
+    <string name="watch_enter_amounts">在手表上输入数量</string>
+
+    <string name="watch_enter_amounts_on">在手表上输入的记录会被保存并同步到手机。</string>
+
+    <string name="watch_enter_amounts_off">只能在手机上输入数量。</string>
+
+    <string name="actions_section">操作</string>
+
+    <string name="watch_none_selected">未选择手表</string>
+
+    <string name="watch_sync_now">立即同步</string>
+
+    <string name="watch_restart_app">重启手表应用</string>
+
+    <string name="watch_send_defaults">发送默认设置</string>
+
+    <string name="garmin_status_title">Garmin 状态</string>
+
+    <string name="garmin_state_section">状态</string>
+
+    <string name="garmin_sdk_ready">SDK 就绪</string>
+
+    <string name="answer_yes">是</string>
+
+    <string name="answer_no">否</string>
+
+    <string name="garmin_registered">已注册</string>
+
+    <string name="garmin_last_send">上次发送</string>
+
+    <string name="garmin_last_received">上次接收</string>
+
+    <string name="garmin_queued_messages">排队的消息</string>
+
+    <string name="garmin_queue_waiting">等待中</string>
+
+    <string name="garmin_queue_empty">空</string>
+
+    <string name="kerfstok_watch_ui">Kerfstok 手表界面</string>
+
+    <string name="webserver_running">Web 服务器正在运行</string>
+
+    <string name="webserver_paused">Web 服务器已暂停</string>
+
+    <string name="webserver_local_only_desc">将服务器限制为 localhost</string>
+
+    <string name="webserver_wifi_unavailable">无 Wi-Fi IP，正在使用回环地址。</string>
+
+    <string name="webserver_loopback">回环：%1$s</string>
+
+    <string name="webserver_endpoint_current">当前</string>
+
+    <string name="webserver_endpoint_entries">条目</string>
+
+    <string name="webserver_endpoint_report">报告</string>
+
+    <string name="webserver_help_endpoints">为知糖客户端（手表、小组件、自有应用）提供的 Pebble 风格血糖端点。不用于 xDrip+ 或第三方 Nightscout 客户端。</string>
+
+    <string name="webserver_help_paths">基础 URL 提供 api/v1/entries/current、api/v1/entries 和 x/report 路径。</string>
+
+    <string name="webserver_help_local">建议默认保持「仅本地」。需要局域网访问时再关闭，并设置 API 密钥；超出回环访问时优先使用 HTTPS。</string>
+
+    <string name="webserver_help_ssl">启用 SSL 后应用会生成自己的证书；如有 CA 颁发的证书，请改为导入。</string>
+
+    <string name="qr_code">二维码</string>
+
+    <string name="chart_jump_to_date">跳转到日期</string>
+
+    <string name="chart_back_to_now">回到现在</string>
+
+    <string name="talker_media_sound">媒体</string>
+
+    <string name="ssl_port">SSL 端口</string>
+
+    <string name="calibration_cf_value">CF：%1$s</string>
+
+    <string name="calibration_offset_value">偏移量：%1$s</string>
+
+</resources>

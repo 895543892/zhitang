@@ -1,0 +1,350 @@
+<resources>
+    <string name="alarm_description">血糖过低或过高</string>
+
+    <string name="alert_sound">警报声音</string>
+
+    <string name="alert_active_from_to">警报在 %1$s 到 %2$s 之间启用</string>
+
+    <string name="alert_active_from_to_next_day">警报在 %1$s 到 %2$s 之间启用（次日）</string>
+
+    <string name="alert_after">在此之后警报</string>
+
+    <string name="alert_name">警报名称</string>
+
+    <string name="alert_reset_defaults">恢复默认设置</string>
+
+    <string name="alert_amount">数量提醒</string>
+
+    <string name="alert_forecast_high">可能偏高</string>
+
+    <string name="alert_forecast_low">可能偏低</string>
+
+    <string name="alert_high">高</string>
+
+    <string name="alert_loss">信号丢失</string>
+
+    <string name="alert_low">低</string>
+
+    <string name="alert_missed_reading">漏读</string>
+
+    <string name="alert_mode">提醒模式</string>
+
+    <string name="alert_persistent_high">持续偏高</string>
+
+    <string name="alert_sensor_expiry">传感器到期</string>
+
+    <string name="alert_value_available">数值可用</string>
+
+    <string name="alert_very_high">极高</string>
+
+    <string name="alert_very_low">极低</string>
+
+    <string name="alert_falling_fast">快速下降</string>
+
+    <string name="alert_rising_fast">快速上升</string>
+
+    <string name="outbound_api_preset_sms">紧急短信</string>
+
+    <string name="outbound_api_preset_sms_desc">当警报无人处理、数值进入危险区间或数据连接中断时，向他人发送短信</string>
+
+    <string name="sms_section_who">关于谁</string>
+
+    <string name="sms_subject_name">姓名</string>
+
+    <string name="sms_subject_name_help">放在每条消息开头，例如“Mia：低血糖警报无人处理”。</string>
+
+    <string name="sms_section_contacts">联系人</string>
+
+    <string name="sms_no_contacts">还没有联系人，不会发送任何消息。</string>
+
+    <string name="sms_add_contact">添加联系人</string>
+
+    <string name="sms_remove_contact">删除联系人</string>
+
+    <string name="sms_contact_number">电话号码</string>
+
+    <string name="sms_contact_label">姓名（可选）</string>
+
+    <string name="sms_contact_invalid">请输入有效的电话号码</string>
+
+    <string name="sms_contact_stage">何时通知此人</string>
+
+    <string name="sms_stage_first">第一顺位</string>
+
+    <string name="sms_stage_backup">备用</string>
+
+    <string name="sms_stage_last">最后手段</string>
+
+    <string name="sms_contact_relay">同时发送离线更新</string>
+
+    <string name="sms_contact_relay_short">离线更新</string>
+
+    <string name="sms_contact_relay_desc">在数据连接中断时发送的常规读数中包含此人。</string>
+
+    <string name="sms_section_safety_net">安全网</string>
+
+    <string name="sms_alarm_escalation_title">无人处理的警报</string>
+
+    <string name="sms_alarm_escalation_desc">当警报未在本机上关闭时，向联系人发送短信。</string>
+
+    <string name="sms_unacked_minutes">发送前等待（分钟）</string>
+
+    <string name="sms_alarm_types">触发升级的警报</string>
+
+    <string name="sms_alarm_types_desc">只有选中的警报可以发送短信。</string>
+
+    <string name="sms_critical_title">危险数值</string>
+
+    <string name="sms_critical_desc">血糖超出这些限值时发送。</string>
+
+    <string name="sms_critical_low">危险低值（%1$s）</string>
+
+    <string name="sms_critical_high">危险高值（%1$s）</string>
+
+    <string name="sms_critical_grace">缓冲时间（分钟）</string>
+
+    <string name="sms_critical_ignores_ack">关闭警报后仍然发送</string>
+
+    <string name="sms_critical_ignores_ack_desc">关闭警报并不等于已经处理低血糖。</string>
+
+    <string name="sms_no_data_title">传感器静默</string>
+
+    <string name="sms_no_data_desc">长时间没有收到读数时发送。</string>
+
+    <string name="sms_no_data_minutes">无数据时长（分钟）</string>
+
+    <string name="sms_section_escalation">升级</string>
+
+    <string name="sms_stage_step">联系人组之间的间隔（分钟）</string>
+
+    <string name="sms_repeat_minutes">未解决时重复（分钟）</string>
+
+    <string name="sms_max_sends">每次事件的消息数</string>
+
+    <string name="sms_all_clear_title">发送解除通知</string>
+
+    <string name="sms_all_clear_desc">情况结束后通知所有收到短信的人。</string>
+
+    <string name="sms_section_relay">离线中继</string>
+
+    <string name="sms_relay_mode">常规读数</string>
+
+    <string name="sms_relay_help">仅发送给标记了离线更新的联系人。</string>
+
+    <string name="sms_relay_off">从不</string>
+
+    <string name="sms_relay_when_offline">仅离线时</string>
+
+    <string name="sms_relay_always">始终</string>
+
+    <string name="sms_relay_interval">发送间隔（分钟）</string>
+
+    <string name="sms_relay_grace">离线多久后开始（分钟）</string>
+
+    <string name="sms_section_limits">限制</string>
+
+    <string name="sms_escalate_only_offline">仅在离线时升级</string>
+
+    <string name="sms_escalate_only_offline_desc">仅把短信作为备用，供平时通过网络查看警报的关注者使用。</string>
+
+    <string name="sms_max_per_hour">每小时最多消息数</string>
+
+    <string name="sms_max_per_day">每天最多消息数</string>
+
+    <string name="sms_sent_today">过去 24 小时已发送：%1$d</string>
+
+    <string name="sms_permission_desc">此目标需要知糖获得发送短信的权限才能工作。</string>
+
+    <string name="sms_permission_grant">授予</string>
+
+    <string name="sms_no_telephony">此设备无法发送短信。</string>
+
+    <string name="sms_preview_title">预览</string>
+
+    <string name="sms_send_test">发送测试短信</string>
+
+    <string name="sms_test_confirm_title">发送真实短信？</string>
+
+    <string name="sms_test_confirm_message">将向 %1$d 位联系人发送真实短信，运营商可能收费。</string>
+
+    <string name="sms_test_sent">测试消息已发送</string>
+
+    <string name="sms_test_no_contacts">请先添加联系人</string>
+
+    <string name="sms_test_no_permission">请先授予短信权限</string>
+
+    <string name="sms_test_no_telephony">此设备无法发送短信</string>
+
+    <string name="sms_test_budget">已达到每小时或每天上限</string>
+
+    <string name="sms_event_alarm_unacked">%1$s 警报已 %2$d 分钟无人处理</string>
+
+    <string name="sms_event_critical_low">危险低血糖</string>
+
+    <string name="sms_event_critical_high">危险高血糖</string>
+
+    <string name="sms_event_no_data">已 %1$d 分钟没有传感器数据</string>
+
+    <string name="sms_event_all_clear">已解除</string>
+
+    <string name="sms_event_relay">更新（无数据连接）</string>
+
+    <string name="sms_event_test">来自知糖的测试消息</string>
+
+    <string name="sms_body_no_reading">还没有读数</string>
+
+    <string name="quiet_window_title">安静时段</string>
+
+    <string name="quiet_window_active_until">警报安静至 %1$s</string>
+
+    <string name="quiet_window_chip">安静至 %1$s</string>
+
+    <string name="quiet_window_mode_title">时段期间</string>
+
+    <string name="quiet_window_mode_vibrate_only">仅振动</string>
+
+    <string name="quiet_window_mode_notification_only">仅通知</string>
+
+    <string name="quiet_window_mode_vibrate_only_desc">无声音；振动、通知和全屏警报保留</string>
+
+    <string name="quiet_window_mode_notification_only_desc">无声音也无振动——较不安全的选择</string>
+
+    <string name="quiet_window_start_for">开始，持续</string>
+
+    <string name="quiet_window_preset_until">直到…</string>
+
+    <string name="quiet_window_end_now">立即结束</string>
+
+    <string name="quiet_window_ended_title">警报已恢复</string>
+
+    <string name="quiet_window_ended_text">安静时段已结束。</string>
+
+    <string name="quiet_window_breakthrough_title">最多安静</string>
+
+    <string name="quiet_window_breakthrough_desc">被压低的警报持续超过此时长仍会响起；低血糖始终可破窗</string>
+
+    <string name="quiet_window_breakthrough_scope_title">仍会响起的警报</string>
+
+    <string name="quiet_window_breakthrough_scope_all">所有被压低的警报</string>
+
+    <string name="quiet_window_breakthrough_scope_very">极高、低和极低</string>
+
+    <string name="quiet_window_breakthrough_scope_all_desc">任何持续活动且未处理这么久的被压低警报都会再次响起。低血糖始终可破窗。</string>
+
+    <string name="quiet_window_breakthrough_scope_very_desc">低、极低或极高警报会再次响起；其他被压低的警报在整个安静期间保持安静。低血糖始终可破窗。</string>
+
+    <string name="quiet_window_tile_label">血糖警报</string>
+
+    <string name="quiet_window_tile_active">已启用</string>
+
+    <string name="quiet_window_tile_silent_until">安静至 %1$s</string>
+
+    <string name="quiet_window_tile_default_title">快捷设置图块</string>
+
+    <string name="quiet_window_tile_default_desc">点按图块一次开始的时长；再次点按结束时段</string>
+
+    <string name="quiet_window_add_tile">添加快捷设置图块</string>
+
+    <string name="quiet_window_add_tile_hint">可在状态栏的快捷设置编辑器中添加该图块。</string>
+
+    <string name="quiet_window_select_end_time">安静至</string>
+
+    <string name="sibionics_adaptive_v2">Adaptive V2（实验性）</string>
+
+    <string name="sibionics_adaptive_v2_desc">独立的传感器状态估计，并给出可能范围</string>
+
+    <string name="glucose_likely_range">可能范围</string>
+
+    <string name="glucose_likely_range_value">可能范围 %1$s–%2$s</string>
+
+    <string name="glucose_estimated">估计血糖</string>
+
+    <string name="glucose_uncertainty_elevated">传感器不确定性升高</string>
+
+    <string name="glucose_possible_artifact">可能存在瞬时传感器伪影</string>
+
+    <string name="sibionics_uncertainty_ribbon">不确定性色带</string>
+
+    <string name="sibionics_uncertainty_ribbon_desc">在血糖曲线周围显示可能范围色带</string>
+
+    <string name="freeze_displayed_values">锁定历史显示值</string>
+
+    <string name="freeze_displayed_values_desc">读数保留当时显示的数值。校准更改仅影响最近的读数。</string>
+
+    <string name="freeze_displayed_values_after">%1$s后锁定</string>
+
+    <string name="freeze_displayed_values_grace_desc">在此之前，读数仍会随校准变化而更新，因此稍后录入的指尖血糖仍可修正它。之后它将保留显示时的数值。</string>
+
+    <string name="freeze_displayed_values_off">每次改动后重算</string>
+
+    <string name="anytime_credentials_backup">备份 CT5 凭据</string>
+
+    <string name="anytime_credentials_backup_warning">此文件可在重新安装应用或移除传感器后恢复发射器会话。请安全保存。</string>
+
+    <string name="anytime_history_fetch_warning">要获取截至当前实时读数的完整发射器历史记录吗？这可能需要几分钟并增加蓝牙流量。实时读数仍会继续接收。</string>
+
+    <string name="anytime_restart_action">重启</string>
+
+    <string name="anytime_restart_title">重启传感器？</string>
+
+    <string name="anytime_restart_warning">结束当前发射器会话并开始新的配对周期？现有血糖历史记录将保留在应用中。</string>
+
+    <string name="anytime_history_action">历史</string>
+
+    <string name="nightscout_follow_interval_title">检查间隔</string>
+
+    <string name="nightscout_follow_interval_desc">较短的间隔能更快获取读数，但更耗电。较长的间隔可能延迟警报。跟随告警大约会延迟一个检查间隔——若依赖告警，建议使用 1–2 分钟。</string>
+
+    <string name="nightscout_follow_interval_doze">手机闲置时，Android 可能延迟间隔短于 9 分钟的检查。关闭电池优化可让检查更规律。</string>
+
+    <string name="trend_label_flat">平稳</string>
+
+    <string name="trend_label_slow_up">缓慢上升</string>
+
+    <string name="trend_label_up">上升中</string>
+
+    <string name="trend_label_fast_up">快速上升</string>
+
+    <string name="trend_label_down">下降中</string>
+
+    <string name="trend_label_fast_down">快速下降</string>
+
+    <string name="journal_metric_cob">COB</string>
+
+    <string name="tts_trend_stable">平稳</string>
+
+    <string name="tts_trend_increasing">上升</string>
+
+    <string name="tts_trend_decreasing">下降</string>
+
+    <string name="tts_trend_rising_quickly">快速上升</string>
+
+    <string name="tts_trend_falling_quickly">快速下降</string>
+
+    <string name="voice_readings">语音播报</string>
+
+    <string name="voice_turn_off">关闭语音</string>
+
+    <string name="voice_turn_on">开启语音</string>
+
+    <string name="voice_every_reading">每次读数</string>
+
+    <string name="voice_every_minutes">每 %1$d 分钟</string>
+
+    <string name="voice_resumes_at">%1$s 起</string>
+
+    <string name="voice_quick_dashboard">在主页显示</string>
+
+    <string name="voice_quick_dashboard_desc">图表顶部的一键开关</string>
+
+    <string name="voice_quick_notification">在通知中显示</string>
+
+    <string name="voice_quick_notification_desc">血糖通知上的语音按钮</string>
+
+    <string name="aidex_keys_before_connect">连接前，请导入或请求此传感器的密钥。</string>
+
+    <string name="aidex_delete_keys_message">要从此手机中删除 %1$s 已保存的配对密钥吗？如果以后可能还需要，请先将其导出。</string>
+
+    <string name="alert_signal_restored">信号已恢复</string>
+
+</resources>

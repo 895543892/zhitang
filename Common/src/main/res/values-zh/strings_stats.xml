@@ -1,0 +1,2559 @@
+<resources>
+    <string name="a1c_gmi_label">预估糖化 (GMI)</string>
+
+    <string name="cv_description">变异系数：标准差除以平均血糖。数值越低越平稳，常见目标低于 36%。</string>
+
+    <string name="std_dev_short">标准差</string>
+
+    <string name="std_dev_description">标准差：读数与平均血糖的典型距离。</string>
+
+    <string name="stats">报表</string>
+
+    <string name="remove_sensor_title">移除传感器？</string>
+
+    <string name="remove">删除</string>
+
+    <string name="sensor_battery_voltage">电池</string>
+
+    <string name="libre_setup_skip">跳过</string>
+
+    <string name="libre_setup_next">下一步</string>
+
+    <string name="time_in_range">范围内的时间</string>
+
+    <string name="average_glucose">平均</string>
+
+    <string name="variability_score">波动评分</string>
+
+    <string name="cv_percentage">CV：%1$d%%</string>
+
+    <string name="standard_deviation">标准差： %1$s %2$s</string>
+
+    <string name="gmi_title">血糖管理指标</string>
+
+    <string name="gmi_description">血糖管理指标由平均血糖估算糖化血红蛋白，只作参考，不能代替化验。</string>
+
+    <string name="gmi_target">达标</string>
+
+    <string name="gmi_target_value">&lt;7.0%</string>
+
+    <string name="hourly_patterns">分时段规律</string>
+
+    <string name="detailed_statistics">详细统计</string>
+
+    <string name="readings">读数</string>
+
+    <string name="range">范围</string>
+
+    <string name="variability_excellent">优秀</string>
+
+    <string name="variability_very_good">非常好</string>
+
+    <string name="variability_good">好</string>
+
+    <string name="variability_moderate">中等</string>
+
+    <string name="variability_high">高</string>
+
+    <string name="insight_excellent_control">控制力极好！</string>
+
+    <string name="show_sensors_only">仅显示传感器</string>
+
+    <string name="see_all_devices">查看所有设备</string>
+
+    <string name="aidex_not_recognized">%1$s • 未识别为 AiDex</string>
+
+    <string name="aidex_selectable_unrecognized">%1$s • 可选择的 AiDex 系列设备</string>
+
+    <string name="aidex_detected_via_ff30">%1$s • 可通过 FF30 检测进行选择</string>
+
+    <string name="insight_excellent_control_desc">你的达标时间（TIR）为 %1$d%%，高于 70%% 的目标！</string>
+
+    <string name="insight_good_progress">良好的进展</string>
+
+    <string name="insight_good_progress_desc">%1$d%% 时间在范围内。目标是 70%%+ 以实现最佳控制。</string>
+
+    <string name="insight_room_improvement">改进空间</string>
+
+    <string name="insight_room_improvement_desc">当前达标时间（TIR）为 %1$d%%，建议与医生讨论调整方案。</string>
+
+    <string name="insight_stable_glucose">稳定血糖</string>
+
+    <string name="insight_stable_glucose_desc">你的血糖波动（CV：%1$d%%）在目标范围内（&lt;36%%），保持得很好！</string>
+
+    <string name="insight_high_variability">高变异性</string>
+
+    <string name="insight_high_variability_desc">%1$d%% 的 CV 表明血糖波动显着。</string>
+
+    <string name="insight_great_a1c">很好的 A1C 估算</string>
+
+    <string name="insight_great_a1c_desc">估计 A1C (GMI)：%1$.1f%% - 在目标范围内！</string>
+
+    <string name="insight_a1c_estimate">A1C 估计</string>
+
+    <string name="insight_a1c_estimate_desc">GMI：%1$.1f%%。略高于 7%% 目标。</string>
+
+    <string name="gvi_title">血糖变异指数</string>
+
+    <string name="gvi_description">衡量血糖稳定性与波动模式</string>
+
+    <string name="psg_title">个人血糖状态</string>
+
+    <string name="psg_description">个人血糖状态：您在该时间范围内的典型血糖基线，并附带置信度和趋势背景。</string>
+
+    <string name="iqr_description">四分位距：中间 50% 血糖读数的跨度（P25–P75）。数值越低，表示血糖波动越窄、越稳定。</string>
+
+    <string name="range_3d">3D</string>
+
+    <string name="time_12am">上午 12 点</string>
+
+    <string name="time_6am">上午 6 点</string>
+
+    <string name="time_12pm">中午 12 点</string>
+
+    <string name="time_6pm">下午 6 点</string>
+
+    <string name="view_details">查看详情</string>
+
+    <string name="percentage_format">%1$d%%</string>
+
+    <string name="value_with_unit">%1$s %2$s</string>
+
+    <string name="low">低</string>
+
+    <string name="high">高</string>
+
+    <string name="variability">血糖波动</string>
+
+    <string name="gmi">GMI</string>
+
+    <string name="hourly_pattern">分时段规律</string>
+
+    <string name="tir">TIR</string>
+
+    <string name="stats_time_below">偏低时间</string>
+
+    <string name="stats_time_above">偏高时间</string>
+
+    <string name="stats_time_very_low">严重偏低</string>
+
+    <string name="stats_time_very_high">严重偏高</string>
+
+    <string name="stats_goal_prefix">合理</string>
+
+    <string name="stats_goal_tir">合理 ≥70%</string>
+
+    <string name="stats_goal_tbr">合理 &lt;4%</string>
+
+    <string name="stats_goal_tar">合理 &lt;25%</string>
+
+    <string name="stats_goal_very_low">合理 &lt;1%</string>
+
+    <string name="stats_goal_very_high">合理 &lt;5%</string>
+
+    <string name="stats_goal_cv">合理 ≤36%</string>
+
+    <string name="stats_goal_gmi">合理 &lt;7.0%</string>
+
+    <string name="stats_goal_coverage">合理 ≥70%</string>
+
+    <string name="stats_goal_tight">合理 ≥50%</string>
+
+    <string name="stats_goal_range">合理 %1$s</string>
+
+    <string name="stats_time_below_description">低于你设定的低血糖阈值的时间占比（1 级低血糖）。成人共识目标一般是低于 4%。</string>
+
+    <string name="stats_time_above_description">高于你设定的高血糖阈值的时间占比。成人共识目标一般是低于 25%。</string>
+
+    <string name="stats_time_very_low_description">低于严重低血糖阈值的时间占比（2 级低血糖）。共识目标是低于 1%。</string>
+
+    <string name="stats_time_very_high_description">高于严重高血糖阈值的时间占比。共识目标是低于 5%。</string>
+
+    <string name="total_readings">总阅读数</string>
+
+    <string name="cv">变异系数</string>
+
+    <string name="lowest">最低</string>
+
+    <string name="highest">最高</string>
+
+    <string name="typical">正常</string>
+
+    <string name="daily_pattern">每日模式</string>
+
+    <string name="detailed_stats">详细统计</string>
+
+    <string name="font_source">字体来源</string>
+
+    <string name="font_app_plex">应用默认（IBM Plex）</string>
+
+    <string name="font_system_sans">系统无字体</string>
+
+    <string name="font_system_google_sans">系统</string>
+
+    <string name="size_label">尺寸</string>
+
+    <string name="sp_value">%1$d sp</string>
+
+    <string name="font_weight_label">字体粗细</string>
+
+    <string name="regular">常规</string>
+
+    <string name="medium">中等</string>
+
+    <string name="DeviceList">设备列表</string>
+
+    <string name="GlucoseMeter">血糖仪</string>
+
+    <string name="GlucoseMeterList">血糖仪清单</string>
+
+    <string name="IOB">IOB</string>
+
+    <string name="IOBhelp">IOB 帮助</string>
+
+    <string name="NightPost">夜间邮报</string>
+
+    <string name="Nightscouthelp">夜巡帮助</string>
+
+    <string name="about">关于</string>
+
+    <string name="active_positions_randomized">活跃职位（随机）</string>
+
+    <string name="active_time_range">活跃时间范围</string>
+
+    <string name="add_custom_sound">添加自定义声音</string>
+
+    <string name="addconnection">添加连接</string>
+
+    <string name="adjust_sensor_readings">调整传感器读数</string>
+
+    <string name="advancedAlarmshelp">高级警报帮助</string>
+
+    <string name="aidex_probe_scanning">正在扫描 AiDex 设备…</string>
+
+    <string name="alarmhelp">报警帮助</string>
+
+    <string name="alert_name_example">例如黎明现象</string>
+
+    <string name="all_calibrations_cleared">所有校准均已清除</string>
+
+    <string name="anchor">锚</string>
+
+    <string name="api_secret_label">API秘密</string>
+
+    <string name="appearance">外观</string>
+
+    <string name="apply_to_all_alerts">适用于所有警报</string>
+
+    <string name="battery">电池</string>
+
+    <string name="bias_correction">偏差校正</string>
+
+    <string name="bias_correction_desc">补偿重置后前 48 小时内的低读数</string>
+
+    <string name="broadcast_only_mode_desc">无需配对或 GATT 连接</string>
+
+    <string name="broadcast_only_mode_title">仅广播模式</string>
+
+    <string name="calibrate_action">校准</string>
+
+    <string name="calibrate_after_24h">24小时后校准</string>
+
+    <string name="calibrate_connect_first">首先连接传感器进行校准。</string>
+
+    <string name="anytime_calibration_sent_status">校准已发送；正在等待传感器</string>
+
+    <string name="anytime_calibration_accepted_status">校准已接受；从第 %1$d 次读数开始应用</string>
+
+    <string name="anytime_calibration_used_status">校准已用于第 %1$d 次读数：%2$.0f mg/dL</string>
+
+    <string name="anytime_calibration_send_failed_status">校准发送失败</string>
+
+    <string name="anytime_calibration_waiting_for_reading_status">校准不可用；正在等待首次读数</string>
+
+    <string name="anytime_ct5_default_calibration_status">正在使用默认校准；请扫描传感器代码</string>
+
+    <string name="anytime_calibration_not_allowed_status">传感器当前不允许校准</string>
+
+    <string name="anytime_calibration_not_streaming_status">传感器未传输数据时无法校准</string>
+
+    <string name="anytime_calibration_after_24h_status">校准在前 24 小时不可用</string>
+
+    <string name="anytime_calibration_unstable_trend_status">校准不可用；请等待趋势稳定 (→)</string>
+
+    <string name="anytime_calibration_noisy_status">校准不可用；信号噪声过高</string>
+
+    <string name="calibrate_sensor_title">校准传感器</string>
+
+    <string name="calibration_deleted">校准已删除</string>
+
+    <string name="reading_deleted">读数已删除</string>
+
+    <string name="calibration_profile_exported">导出校准配置文件</string>
+
+    <string name="calibrationhelp">校准帮助</string>
+
+    <string name="calibrationslist">校准列表</string>
+
+    <string name="camerapermission">相机权限</string>
+
+    <string name="changestart">改变开始</string>
+
+    <string name="choose_what_to_clear">选择要清除的内容</string>
+
+    <string name="clear_calibrations_title">清除校准</string>
+
+    <string name="clear_disabled_only">仅清除禁用</string>
+
+    <string name="colorhelp">颜色帮助</string>
+
+    <string name="conditions_optimal">条件看起来最适合校准</string>
+
+    <string name="connectionoverview">连接概览</string>
+
+    <string name="correcting">纠正</string>
+
+    <string name="dash">-</string>
+
+    <string name="data_mode">数据模式</string>
+
+    <string name="days_hours_remaining">剩余 %1$d 天 %2$d 小时</string>
+
+    <string name="sensor_age_days_hours">%1$d 天 %2$d 小时</string>
+
+    <string name="sensor_age_hours">%1$d 小时</string>
+
+    <string name="deselect_all">取消全选</string>
+
+    <string name="display_secondary_values">显示次要值</string>
+
+    <string name="display_secondary_values_desc">在主要阅读内容旁边显示次要值</string>
+
+    <string name="displayhelp">显示帮助</string>
+
+    <string name="disturbhelp">打扰帮助</string>
+
+    <string name="dynamic_island_desc">停靠到相机切口</string>
+
+    <string name="dynamic_island_mode">动态孤岛模式</string>
+
+    <string name="edit_alert">编辑提醒</string>
+
+    <string name="edit_calibration_title">编辑校准</string>
+
+    <string name="edit_connection">编辑连接</string>
+
+    <string name="enable_bluetooth_first">首先启用蓝牙</string>
+
+    <string name="enable_calibration">启用校准</string>
+
+    <string name="enable_overlay">启用叠加</string>
+
+    <string name="enable_overlay_desc">在其他应用上层显示血糖悬浮窗</string>
+
+    <string name="exchangehelp">交换帮助</string>
+
+    <string name="experimental">实验性的</string>
+
+    <string name="export_complete_csv">导出完整的 CSV</string>
+
+    <string name="export_failed">导出失败</string>
+
+    <string name="export_profile">导出配置文件</string>
+
+    <string name="export_readable_report">导出可读报告</string>
+
+    <string name="report_style_title">报告视觉风格</string>
+
+    <string name="report_style_current">当前</string>
+
+    <string name="report_style_minimal_swiss">极简瑞士风</string>
+
+    <string name="report_style_medical_journal">医学期刊</string>
+
+    <string name="report_style_dark_ink">高级深色墨印</string>
+
+    <string name="report_style_elegant_typography">优雅排版</string>
+
+    <string name="export_successful">导出成功</string>
+
+    <string name="filled">充满</string>
+
+    <string name="firmware">固件</string>
+
+    <string name="flashpermission">闪光权限</string>
+
+    <string name="floating_permission_required">需要浮窗权限</string>
+
+    <string name="floatingconfig">悬浮窗设置</string>
+
+    <string name="garminconfig">Garmin 配置</string>
+
+    <string name="getaccountidhelp">获取帐户 ID 帮助</string>
+
+    <string name="getlib">获取库</string>
+
+    <string name="global_active">已启用</string>
+
+    <string name="global_all_alerts_disabled">所有警报已禁用</string>
+
+    <string name="hardware_reset">硬件复位</string>
+
+    <string name="hardware_reset_desc">清除内部存储，重新启动会话计数器，并启用偏差校正</string>
+
+    <string name="healthpermission">健康许可</string>
+
+    <string name="helpexport">帮助导出</string>
+
+    <string name="hours_remaining">剩余 %1$d 小时</string>
+
+    <string name="import_profile_merge">导入配置文件（合并）</string>
+
+    <string name="import_profile_replace">导入配置文件（替换）</string>
+
+    <string name="intercept">拦截</string>
+
+    <string name="introhelp">简介帮助</string>
+
+    <string name="invalid_profile">个人资料无效</string>
+
+    <string name="kerfstok">克尔夫斯托克</string>
+
+    <string name="labelhelp">标签帮助</string>
+
+    <string name="librenumhelp">图书馆帮助</string>
+
+    <string name="libreview">LibreView</string>
+
+    <string name="retry_constantly">持续</string>
+
+    <string name="retry_forever">持续重复</string>
+
+    <string name="retry_summary_constant">持续 • %1$d 次重复</string>
+
+    <string name="retry_summary_constant_forever">持续 • 一直重复</string>
+
+    <string name="retry_summary_forever">每 %1$d 分钟 • 持续重复</string>
+
+    <string name="locationpermission">位置许可</string>
+
+    <string name="loghelp">记录帮助</string>
+
+    <string name="master_alert_control">所有警报</string>
+
+    <string name="mealhelp">膳食帮助</string>
+
+    <string name="metrics">指标</string>
+
+    <string name="mirror_connection_settings_help_text">该镜像端点的连接设置。</string>
+
+    <string name="mirror_settings_help_text">配置发送/接收和镜像服务器设置。</string>
+
+    <string name="model">型号</string>
+
+    <string name="anytime_sensor_telemetry">Iw / Ib / T</string>
+
+    <string name="nearbypermission">附近的许可</string>
+
+    <string name="new_custom_alert">新的自定义警报</string>
+
+    <string name="newamount">新量</string>
+
+    <string name="newlabelhelp">新标签帮助</string>
+
+    <string name="nightnumhelp">Nightnum 帮助</string>
+
+    <string name="nightscout_enable_upload">启用 Nightscout 上传</string>
+
+    <string name="nightscout_send_amounts_desc">同步日志条目、修改和删除</string>
+
+    <string name="nightscout_send_long_insulin">包含长效胰岛素</string>
+
+    <string name="nightscout_send_long_insulin_desc">基础及超长效胰岛素剂量</string>
+
+    <string name="nightscout_receive_amounts">接收胰岛素和碳水记录</string>
+
+    <string name="nightscout_receive_amounts_desc">将 Nightscout 记录导入日志</string>
+
+    <string name="nightscout_settings_title">Nightscout</string>
+
+    <string name="nightscout_send_log_title">发送记录</string>
+
+    <string name="nightscout_send_log_desc">最近的 Nightscout 上传与删除</string>
+
+    <string name="nightscout_send_log_ok">HTTP %1$d</string>
+
+    <string name="nightscout_send_log_http">HTTP %1$d</string>
+
+    <string name="nightscout_send_log_no_token">无令牌</string>
+
+    <string name="nightscout_send_channel_entries">血糖 / 治疗</string>
+
+    <string name="nightscout_send_channel_device_status">设备状态</string>
+
+    <string name="nightscout_send_channel_sensor_start">传感器启动</string>
+
+    <string name="nightscout_send_channel_delete">删除</string>
+
+    <string name="alert_event_log_title">警报记录</string>
+
+    <string name="alert_event_log_desc">最近的触发、清除、贪睡与关闭</string>
+
+    <string name="alert_event_log_unknown_type">警报 %1$d</string>
+
+    <string name="alert_event_action_fired">触发</string>
+
+    <string name="alert_event_action_cleared">清除</string>
+
+    <string name="alert_event_action_snoozed">贪睡</string>
+
+    <string name="alert_event_action_dismissed">关闭</string>
+
+    <string name="alert_event_reason_new_reading">已有新读数</string>
+
+    <string name="alert_event_reason_persistent_high_cleared">已不在持续偏高</string>
+
+    <string name="alert_event_reason_persistent_high_falling">血糖正在下降</string>
+
+    <string name="alert_event_reason_sensor_expiry_not_due">传感器尚未到期</string>
+
+    <string name="alert_event_reason_time_inactive">不在警报时段</string>
+
+    <string name="alert_event_reason_disabled">警报已关闭</string>
+
+    <string name="event_log_empty">暂无记录</string>
+
+    <string name="event_log_clear">清空</string>
+
+    <string name="license_title">授权</string>
+
+    <string name="license_gate_title">需要授权</string>
+
+    <string name="license_gate_desc">Nightscout 上传、浮窗和高级分享需要授权。血糖读数和报警在未授权时仍可用。请复制设备 ID，获取密钥后在下方激活。</string>
+
+    <string name="license_settings_desc">查看设备 ID 并激活</string>
+
+    <string name="license_status_title">状态</string>
+
+    <string name="license_status_open">开放（未强制授权）</string>
+
+    <string name="license_status_licensed">已授权</string>
+
+    <string name="license_status_trial">试用中 · 剩余 %1$d 天</string>
+
+    <string name="license_status_expired">授权已过期</string>
+
+    <string name="license_status_locked">未授权</string>
+
+    <string name="license_expiry_label">到期：%1$s</string>
+
+    <string name="license_expiry_never">永久</string>
+
+    <string name="license_device_id_title">设备 ID</string>
+
+    <string name="license_device_id_copied">已复制设备 ID</string>
+
+    <string name="license_enforcement_title">启用授权校验</string>
+
+    <string name="license_enforcement_desc">付费功能需有效授权密钥</string>
+
+    <string name="license_activate_title">激活</string>
+
+    <string name="license_activate_desc">粘贴为本机签发的 ZT1… 密钥（或通用密钥）。无试用；未激活时整个应用不可用。</string>
+
+    <string name="license_key_label">授权密钥</string>
+
+    <string name="license_activate_action">激活</string>
+
+    <string name="license_clear_action">清除密钥</string>
+
+    <string name="license_activated">授权已激活</string>
+
+    <string name="license_error_empty">请输入授权密钥</string>
+
+    <string name="license_error_invalid">密钥无效或与本机不匹配</string>
+
+    <string name="license_error_expired">此授权已过期</string>
+
+    <string name="license_required_feature">此功能需要有效授权</string>
+
+    <string name="nightscout_url_label">服务器地址</string>
+
+    <string name="nightscout_url_placeholder">https://nightscout.example.com</string>
+
+    <string name="nightscout_use_v3_api">使用 v3 API</string>
+
+    <string name="nightscout_use_v3_api_desc">服务器不支持 v3 时关闭</string>
+
+    <string name="nightscout_follow_desc">从此 Nightscout URL 创建只读虚拟传感器。</string>
+
+    <string name="nightscout_follow_url_required">请先输入 Nightscout URL</string>
+
+    <string name="nightscout_test_testing">正在测试…</string>
+
+    <string name="nightscout_refresh_token">刷新令牌</string>
+
+    <string name="nightscout_token_refreshing">正在刷新令牌…</string>
+
+    <string name="nightscout_token_ok">令牌有效期至 %1$s - 权限：%2$s</string>
+
+    <string name="nightscout_token_error">刷新令牌失败 - %1$s</string>
+
+    <string name="nightscout_test_error">失败 - %1$s</string>
+
+    <string name="nightscout_test_ok">已连接 - HTTP %1$d</string>
+
+    <string name="nightscout_test_connection">测试连接</string>
+
+    <string name="nightscout_mode_follow">接收</string>
+
+    <string name="nightscout_mode_upload">发送</string>
+
+    <string name="no_active_sensor_selected">未选择有源传感器</string>
+
+    <string name="no_calibrations_to_export">无需导出校准</string>
+
+    <string name="not_implemented_natively">未原生实现</string>
+
+    <string name="notificationpermission">通知权限</string>
+
+    <string name="nutrients">营养素</string>
+
+    <string name="offset">偏移量</string>
+
+    <string name="override_silent_mode">忽略静音模式</string>
+
+    <string name="override_silent_mode_desc">当手机处于静音模式时播放提醒。</string>
+
+    <string name="pair">配对</string>
+
+    <string name="points">次读数</string>
+
+    <string name="position_layout">位置及布局</string>
+
+    <string name="floating_reset_position">重置位置</string>
+
+    <string name="floating_reset_position_desc">将悬浮血糖移回屏幕中央。</string>
+
+    <string name="preview">预览</string>
+
+    <string name="previous_calibrations">之前的校准</string>
+
+    <string name="show_less">显示较少</string>
+
+    <string name="show_more">显示更多</string>
+
+    <string name="show_all_count">显示全部 %1$d</string>
+
+    <string name="anytime_calibration_target_reading">读数 #%1$d</string>
+
+    <string name="anytime_calibration_applied_reading">已应用 #%1$d</string>
+
+    <string name="anytime_calibration_pending_record">等待下一次读数</string>
+
+    <string name="anytime_calibration_algorithm_output">输出：%1$s</string>
+
+    <string name="reinit_progress">重新初始化…</string>
+
+    <string name="reminders">提醒</string>
+
+    <string name="requesting_account_id">正在请求帐户 ID…</string>
+
+    <string name="resend_data_reset">重新发送数据（重置）</string>
+
+    <string name="resend_triggered">已触发重新发送</string>
+
+    <string name="reset_correction_desc">管理初始化偏差校正和硬件重置</string>
+
+    <string name="reset_correction_title">重置和修正</string>
+
+    <string name="restart_algorithm">重启算法</string>
+
+    <string name="restart_algorithm_to_apply">重新启动算法以应用更改</string>
+
+    <string name="restart_with_current_window">以当前窗口重新启动</string>
+
+    <string name="restart_with_standard_algorithm">使用标准算法重新启动</string>
+
+    <string name="ringtone">铃声</string>
+
+    <string name="schedulehelp">安排帮助</string>
+
+    <string name="searchhelp">搜索帮助</string>
+
+    <string name="select_alert_sound">选择警报声音</string>
+
+    <string name="select_all">选择全部</string>
+
+    <string name="send_receive">发送/接收</string>
+
+    <string name="send_to_colon">发送至：</string>
+
+    <string name="sending_now">正在发送…</string>
+
+    <string name="sensor_age">传感器寿命</string>
+
+    <string name="sensor_expired_text">传感器过期</string>
+
+    <string name="sensor_life">剩余</string>
+
+    <string name="sensorhelp">传感器帮助</string>
+
+    <string name="sensormirror">感应镜</string>
+
+    <string name="setlibrenumtype">设置库类型</string>
+
+    <string name="settinghelp">设置帮助</string>
+
+    <string name="settings_changed_press_to_apply">设置已更改 — 按应用</string>
+
+    <string name="shortcuthelp">快捷方式帮助</string>
+
+    <string name="show_trend_arrow">显示趋势箭头</string>
+
+    <string name="slope">坡度</string>
+
+    <string name="stathelp">统计帮助</string>
+
+    <string name="staticnum">静态数</string>
+
+    <string name="stop">停止</string>
+
+    <string name="syncing">正在同步…</string>
+
+    <string name="talkhelp">谈话帮助</string>
+
+    <string name="test_alert">测试警报</string>
+
+    <string name="text_alignment">文本对齐</string>
+
+    <string name="this_action_can_be_undone">此操作可以撤消。</string>
+
+    <string name="threshold_mgdl">阈值（毫克/分升）</string>
+
+    <string name="typography">字体与排版</string>
+
+    <string name="unable_to_open_destination_file">无法打开目标文件</string>
+
+    <string name="unable_to_open_source_file">无法打开源文件</string>
+
+    <string name="undo">撤消</string>
+
+    <string name="unknown_error">未知错误</string>
+
+    <string name="unpair">取消配对</string>
+
+    <string name="unpair_sensor_desc">删除传感器的蓝牙配对信息并清除已保存密钥，使其可与其他设备配对。传感器记录仍会保留在应用中，但不再自动连接。</string>
+
+    <string name="unpair_sensor_title">取消配对传感器</string>
+
+    <string name="update">更新</string>
+
+    <string name="urls">网址</string>
+
+    <string name="visuals">视觉效果</string>
+
+    <string name="wait_15m_unstable">血糖波动较大，建议等待约 15 分钟</string>
+
+    <string name="watchinfo">手表资讯</string>
+
+    <string name="wearosinfo">威罗斯资讯</string>
+
+    <string name="wipe_sensor_data_desc">从此设备删除传感器数据。</string>
+
+    <string name="wipe_sensor_data_title">擦除传感器数据</string>
+
+    <string name="report_generated_page">已生成 %1$s · 页 %2$d</string>
+
+    <string name="report_patient_information">患者信息</string>
+
+    <string name="report_not_enough_agp">读数不足，无法渲染 AGP 配置文件。</string>
+
+    <string name="report_p10_p90">P10-P90</string>
+
+    <string name="report_iqr_short">IQR</string>
+
+    <string name="report_not_enough_daily_trend">没有足够的每日数据来呈现趋势。</string>
+
+    <string name="report_no_readings_day">这一天没有读数。</string>
+
+    <string name="report_page1_title">知糖 CGM 临床报告</string>
+
+    <string name="report_page1_subtitle">范围 %1$s · 读数 %2$d · 窗口 %3$s 至 %4$s</string>
+
+    <string name="report_estimated_a1c">估计 A1C</string>
+
+    <string name="report_below_target">低于目标</string>
+
+    <string name="report_above_target">高于目标</string>
+
+    <string name="report_data_density">数据密度</string>
+
+    <string name="report_capture_cadence">%1$s 5 分钟节奏</string>
+
+    <string name="report_tir_distribution">时间范围分布</string>
+
+    <string name="report_goal_met">目标达成</string>
+
+    <string name="report_below_goal">低于目标</string>
+
+    <string name="report_tir_target">TIR 目标（70%%）：</string>
+
+    <string name="report_below_duration">下面：%1$s</string>
+
+    <string name="report_above_duration">上图：%1$s</string>
+
+    <string name="report_agp_section_title">动态血糖曲线（24 小时百分位带）</string>
+
+    <string name="report_reference_targets">参考目标：GMI &lt; 7.0%%，CV &lt;= 36%%，范围时间&gt;= 70%%。</string>
+
+    <string name="report_page2_title">知糖 CGM 每日趋势与解读</string>
+
+    <string name="report_page2_subtitle">每日变化、指标细分和解释说明</string>
+
+    <string name="report_daily_average_trend">日均趋势</string>
+
+    <string name="report_detailed_metrics">详细指标</string>
+
+    <string name="report_std_deviation">标准偏差</string>
+
+    <string name="report_psg_baseline">PSG 基线</string>
+
+    <string name="report_confidence_value">置信度 %1$s</string>
+
+    <string name="report_min_max_glucose">最低 / 最高血糖</string>
+
+    <string name="report_target_low_high">目标低/高</string>
+
+    <string name="report_very_low_high">极低 / 极高</string>
+
+    <string name="report_clinical_insights">临床见解</string>
+
+    <string name="report_no_generated_insights_title">没有生成见解</string>
+
+    <string name="report_no_generated_insights_message">在此时间范围内没有生成其他模式警告。</string>
+
+    <string name="report_agp_consensus_title">AGP共识参考</string>
+
+    <string name="report_agp_consensus_body">本报告中引用的目标遵循 AGP 国际共识风格：TIR 70-180 mg/dL (3.9-10.0 mmol/L)、TBR &lt;70 和 &lt;54 mg/dL、TAR &gt;180 和 &gt;250 mg/dL，CV 目标 &lt;=36%%。</string>
+
+    <string name="report_page3_title">知糖附录 I - AGP 和每日表格</string>
+
+    <string name="report_page3_subtitle">每小时百分位数和日级结果</string>
+
+    <string name="report_hourly_agp_table">每小时 AGP 配置文件表</string>
+
+    <string name="report_hour">小时</string>
+
+    <string name="report_samples">样品</string>
+
+    <string name="report_iqr">IQR (P25-P75)</string>
+
+    <string name="report_no_hourly_agp">此范围内没有可用的每小时 AGP 垃圾箱。</string>
+
+    <string name="report_daily_outcomes_table">每日结果表</string>
+
+    <string name="report_showing_latest_days">显示最近 %1$d 天，共 %2$d 天。</string>
+
+    <string name="report_page4_title">知糖附录 II - 活动和每日概况</string>
+
+    <string name="report_page4_subtitle">低/高暴露指标和日级概况图表</string>
+
+    <string name="report_hypo_hyper_events">低/过度暴露事件</string>
+
+    <string name="report_hours_per_day">小时/天</string>
+
+    <string name="report_events_per_day">活动/天</string>
+
+    <string name="report_avg_duration_h">平均持续时间（小时）</string>
+
+    <string name="report_daily_glucose_profiles">每日血糖曲线</string>
+
+    <string name="calibration_hide_initial_values">隐藏初始/源值</string>
+
+    <string name="calibration_hide_initial_values_subtitle">启用校准时，当前读数只显示校准值。</string>
+
+    <string name="calibration_initial_hidden_status">初始值隐藏</string>
+
+    <string name="calibration_initial_shown_status">显示初始值</string>
+
+    <string name="calibration_hide_chart_source_values">隐藏曲线原值</string>
+
+    <string name="calibration_hide_chart_source_values_subtitle">启用校准时，曲线只画校准后的数值。</string>
+
+    <string name="calibration_chart_source_hidden_status">曲线原值隐藏</string>
+
+    <string name="calibration_chart_source_shown_status">曲线显示原值</string>
+
+    <string name="calibration_lock_past_history_title">锁定历史数据</string>
+
+    <string name="calibration_lock_past_history_subtitle">每条读数仅使用该时间点及之前的校准点。</string>
+
+    <string name="calibration_from_journal_title">用血糖记录校准</string>
+
+    <string name="calibration_from_journal_subtitle">指尖血糖（血糖仪同步或手动输入）会作为校准点。打开后曲线不再画校准图标，指尖图标仍由主页格子控制。</string>
+
+    <string name="calibration_from_journal_badge">来自日志</string>
+
+    <string name="calibration_ignore_rapid_title">忽略剧烈波动时的校准</string>
+
+    <string name="calibration_ignore_rapid_subtitle">CGM 升降快于约 2 mg/dL·min 时，跳过对应指尖校准点——波动大时配对不可靠。</string>
+
+    <string name="sibionics_ble_probe_title">附近的 Sibionics BLE（FF30）</string>
+
+    <string name="sibionics_ble_probe_desc">如果传感器出现在这里，说明蓝牙正常。完整配置仍建议扫描二维码。</string>
+
+    <string name="sibionics_ble_probe_empty">暂未发现 FF30 Sibionics 设备。</string>
+
+    <string name="sibionics_ble_selected">已选择：%1$s</string>
+
+    <string name="sibionics_use_fake_qr_from_ble">使用该 BLE 名称生成伪二维码信息</string>
+
+    <string name="sibionics_use_ble_device">使用此 Bluetooth 设备</string>
+
+    <string name="sibionics_managed_sensor_added">已添加托管 Sibionics 传感器：%1$s</string>
+
+    <string name="wear_transport">手表数据传输</string>
+
+    <string name="wear_transport_desc">配置 Wear OS 数据传输与同步状态</string>
+
+    <string name="wear_transport_runtime_available">Wear OS 数据传输运行时可用。</string>
+
+    <string name="wear_transport_runtime_unavailable">当前会话中 Wear OS 数据传输运行时不可用。</string>
+
+    <string name="wear_transport_gms_unavailable">Google Play 服务不可用，Wear OS 传输已停用。</string>
+
+    <string name="wear_transport_reinit_desc">强制重新搜索手表并触发网络同步</string>
+
+    <string name="wear_watch_app_missing">手表应用未安装</string>
+
+    <string name="wear_watch_app_missing_hint">在这块手表上安装知糖，然后点按刷新。</string>
+
+    <string name="wear_auto_sensor_switch">自动切换传感器</string>
+
+    <string name="wear_auto_sensor_switch_on_desc">手机和手表会自行交接传感器，哪台设备在范围内就由哪台读取。</string>
+
+    <string name="wear_auto_sensor_switch_off_desc">只有你选择的设备读取传感器。</string>
+
+    <string name="wear_direct_sensor_on_watch">手表直接连接传感器</string>
+
+    <string name="wear_direct_sensor_watch_desc">手表搜索传感器，并在接受第一个读数后接管蓝牙。</string>
+
+    <string name="wear_direct_sensor_phone_desc">伴侣模式：手机扫描并发送读数。</string>
+
+    <string name="wear_claim_state_phone_owns">手机持有传感器</string>
+
+    <string name="wear_claim_state_requesting">手表正在请求传感器</string>
+
+    <string name="wear_claim_state_connected">手表已连接传感器</string>
+
+    <string name="web_server_desc">兼容 Nightscout 的 Web 服务器</string>
+
+    <string name="invalid_interval">间隔数值无效</string>
+
+    <string name="status_waiting_for_connection">等待连接</string>
+
+    <string name="status_ready_in_minutes">传感器将在 %1$d 分钟后就绪。</string>
+
+    <string name="navigate_back">返回</string>
+
+    <string name="nightscout_upload_title">Nightscout 上传</string>
+
+    <string name="nightscout_upload_active">后台上传中</string>
+
+    <string name="nightscout_upload_paused">上传已暂停</string>
+
+    <string name="nightscout_upload_options_title">上传选项</string>
+
+    <string name="nightscout_status_never">从未</string>
+
+    <string name="nightscout_status_paused">上传器已暂停</string>
+
+    <string name="nightscout_status_waiting">等待下一次上传</string>
+
+    <string name="nightscout_status_running">上传器正在运行</string>
+
+    <string name="nightscout_status_retry_in">将在 %1$d 分钟后重试</string>
+
+    <string name="nightscout_status_response_ok">上次响应：HTTP %1$d</string>
+
+    <string name="nightscout_status_response_error">上次响应：HTTP %1$d</string>
+
+    <string name="nightscout_status_response_error_detail">上次响应：HTTP %1$d，%2$s</string>
+
+    <string name="nightscout_status_response_invalid_url">服务器地址无效。</string>
+
+    <string name="nightscout_follow_title">Nightscout 跟随器</string>
+
+    <string name="nightscout_follow_status_idle">Nightscout 跟随器空闲</string>
+
+    <string name="nightscout_follow_status_following">正在跟随 Nightscout</string>
+
+    <string name="nightscout_follow_use_v3_api">使用 v3 API</string>
+
+    <string name="nightscout_follow_use_v3_api_desc">服务器不支持 v3 时关闭</string>
+
+    <string name="nightscout_follow_status_syncing">正在刷新 Nightscout</string>
+
+    <string name="nightscout_follow_status_paused">Nightscout 跟随器已暂停</string>
+
+    <string name="nightscout_follow_status_config_needed">输入 Nightscout URL</string>
+
+    <string name="nightscout_follow_status_no_readings">暂无 Nightscout 读数</string>
+
+    <string name="nightscout_follow_status_sync_failed">Nightscout 同步失败</string>
+
+    <string name="nightscout_status_response_404">上次响应：HTTP 404，检测到端点不匹配</string>
+
+    <string name="nightscout_status_response_413">上次响应：HTTP 413，负载过大</string>
+
+    <string name="nightscout_status_last_attempt">上次尝试：%1$s</string>
+
+    <string name="nightscout_status_last_success">上次成功：%1$s</string>
+
+    <string name="nightscout_status_treatments_never">治疗：尚未发送任何内容</string>
+
+    <string name="nightscout_status_treatments_ok">治疗：上次发送 %1$s</string>
+
+    <string name="nightscout_status_treatments_upload_failing">治疗：自 %1$s 起发送失败，最后尝试 %3$s（%2$s）</string>
+
+    <string name="nightscout_status_treatments_delete_failing">治疗：自 %1$s 起删除被拒绝，最后尝试 %3$s（%2$s）</string>
+
+    <string name="nightscout_status_treatments_no_response">无响应</string>
+
+    <string name="nightscout_status_iob_no_token">IOB 上传：已跳过 - 尚无 Nightscout 令牌</string>
+
+    <string name="nightscout_status_iob_rejected">IOB 上传：被拒绝（%1$s）</string>
+
+    <string name="nightscout_sync_actions_title">同步操作</string>
+
+    <string name="expand_action">展开</string>
+
+    <string name="collapse_action">收起</string>
+
+    <string name="range_custom">自定义</string>
+
+    <string name="stats_patterns">趋势规律</string>
+
+    <string name="stats_no_readings_in_range">此时间范围内暂无读数。</string>
+
+    <string name="stats_agp_no_sample">无 AGP 样本</string>
+
+    <string name="stats_no_agp_data">读数不足，无法绘制 AGP</string>
+
+    <string name="stats_no_daily_data">每日数据不足</string>
+
+    <string name="stats_coverage">覆盖率 %1$d/24</string>
+
+    <string name="stats_selected">已选</string>
+
+    <string name="stats_temperature_title">传感器温度</string>
+
+    <string name="stats_current_reading">当前读数</string>
+
+    <string name="stats_selected_reading">已选读数</string>
+
+    <string name="stats_temperature_vs_avg">%1$s · Δ %2$s °C（较均值）</string>
+
+    <string name="stats_trend">趋势</string>
+
+    <string name="insight_variability_rising">变异性上升</string>
+
+    <string name="insight_variability_rising_desc">CV %1$s%% 表明波动更大。</string>
+
+    <string name="insight_hypoglycemia_exposure">低血糖暴露</string>
+
+    <string name="insight_hypoglycemia_exposure_desc">严重低血糖范围占比 %1$s%%，需要尽快降低。</string>
+
+    <string name="insight_prolonged_hyperglycemia">持续高血糖</string>
+
+    <string name="insight_prolonged_hyperglycemia_desc">严重高血糖范围占比 %1$s%%，提示可能错过了纠正窗口。</string>
+
+    <string name="insight_overnight_drift">检测到夜间漂移</string>
+
+    <string name="insight_overnight_drift_desc">夜间血糖中位数高于白天，请检查晚间胰岛素或碳水摄入时间。</string>
+
+    <string name="insight_unstable_days">频繁不稳定日</string>
+
+    <string name="insight_unstable_days_desc">在此时间窗口中，有 %1$d 天的达标时间低于 50%%。</string>
+
+    <string name="mq_fetch_calibration_on_add">添加时恢复厂商会话</string>
+
+    <string name="mq_fetch_calibration_on_add_desc">如果有可用的二维码或已保存的 Glutec 凭据，知糖会在设置期间尝试恢复 MQ 会话状态。</string>
+
+    <string name="mq_bootstrap_button">恢复厂商会话</string>
+
+    <string name="mq_bootstrap_dialog_title">恢复厂商会话</string>
+
+    <string name="mq_bootstrap_dialog_desc">通过 Glutec 恢复厂商会话状态。如有需要，请在此输入传感器二维码；账号、同步和 API 设置位于 MQ / Glutec 账号中。</string>
+
+    <string name="mq_fetch_calibration_action">恢复厂商会话</string>
+
+    <string name="mq_api_url_label">API 地址</string>
+
+    <string name="mq_api_url_desc">默认使用 Glutec 的 HTTPS API。只有在使用自定义服务器或普通 HTTP 时才需要修改。</string>
+
+    <string name="mq_account_title">MQ / Glutec 账号</string>
+
+    <string name="mq_account_desc">在 MQ 传感器之间共享。用于恢复厂商会话和可选的 Glutec 同步。</string>
+
+    <string name="mq_account_linked_desc">管理 MQ 传感器使用的共享 MQ / Glutec 账号、API URL 和可选同步。</string>
+
+    <string name="mq_account_sign_in_action">登录</string>
+
+    <string name="mq_account_clear_action">清除账号</string>
+
+    <string name="mq_account_status_signed_in">已登录</string>
+
+    <string name="mq_account_status_saved">凭据已保存</string>
+
+    <string name="mq_account_status_missing">未登录</string>
+
+    <string name="mq_sync_title">Glutec 云同步</string>
+
+    <string name="mq_sync_desc">可选。使用共享账号将 MQ 会话开始、继续、结束、手动校准和实时报告上传到 Glutec。</string>
+
+    <string name="mq_sync_enabled_summary">同步已开启</string>
+
+    <string name="mq_sync_disabled_summary">同步已关闭</string>
+
+    <string name="mq_sms_section_title">短信登录与恢复</string>
+
+    <string name="mq_sms_code_label">短信验证码</string>
+
+    <string name="mq_sms_code_desc">用于短信登录、创建账号和重置密码。</string>
+
+    <string name="mq_request_login_code_action">发送登录验证码</string>
+
+    <string name="mq_request_signup_code_action">发送注册验证码</string>
+
+    <string name="mq_request_reset_code_action">发送重置验证码</string>
+
+    <string name="mq_account_sign_in_with_code_action">使用验证码登录</string>
+
+    <string name="mq_account_register_action">创建账号</string>
+
+    <string name="mq_account_reset_password_action">重置密码</string>
+
+    <string name="mq_account_check_session_action">检查会话</string>
+
+    <string name="mq_account_sign_out_action">退出登录</string>
+
+    <string name="mq_account_session_valid">会话有效</string>
+
+    <string name="mq_account_session_invalid">会话无效</string>
+
+    <string name="mq_manual_calibration_title">手动校准</string>
+
+    <string name="mq_manual_calibration_desc">仅在知糖本地生效。输入一个 %1$s 单位的指尖血糖值。需要最近的 MQ 实时数据包。</string>
+
+    <string name="mq_follower_title">Glutec 关注</string>
+
+    <string name="mq_follower_desc">通过厂商云端关注另一个 Glutec 账户。启用后，知糖会创建一个只读的关注传感器。</string>
+
+    <string name="mq_follower_account_label">要关注的账户</string>
+
+    <string name="mq_follower_account_desc">输入要关注的 Glutec 电话号码或账户。</string>
+
+    <string name="mq_follower_enabled_summary">关注已开启</string>
+
+    <string name="mq_follower_disabled_summary">关注已关闭</string>
+
+    <string name="mq_follower_requires_login">请先登录 MQ / Glutec。</string>
+
+    <string name="mq_follower_requires_target">请先输入要关注的账户。</string>
+
+    <string name="mq_follower_account_not_found">未找到要关注的账户。</string>
+
+    <string name="mq_follower_request_failed">发送关注请求失败。</string>
+
+    <string name="mq_follower_request_sent">关注请求已发送。关注传感器将等待批准。</string>
+
+    <string name="mq_follower_enabled_message">关注传感器已启用。</string>
+
+    <string name="mq_follower_disabled_message">关注传感器已停用。</string>
+
+    <string name="mq_follower_status_idle">关注器空闲</string>
+
+    <string name="mq_follower_status_syncing">正在刷新关注器</string>
+
+    <string name="mq_follower_status_paused">关注器已暂停</string>
+
+    <string name="mq_follower_status_following">正在关注</string>
+
+    <string name="mq_follower_status_enter_account">输入要关注的账户</string>
+
+    <string name="mq_follower_status_sign_in">请先登录 MQ / Glutec</string>
+
+    <string name="mq_follower_status_need_login">关注器需要 MQ 登录</string>
+
+    <string name="mq_follower_status_waiting_approval">等待共享批准</string>
+
+    <string name="mq_follower_status_no_active_session">没有活动的 Glutec 会话</string>
+
+    <string name="mq_follower_status_waiting_session">等待 Glutec 会话</string>
+
+    <string name="mq_follower_status_sync_failed">关注器同步失败</string>
+
+    <string name="mq_follower_status_no_readings">还没有 Glutec 读数</string>
+
+    <string name="mq_login_expired_status">MQ 登录已过期</string>
+
+    <string name="mq_friend_requests_title">收到的共享请求</string>
+
+    <string name="mq_friend_requests_desc">为当前登录的 Glutec 账户批准或拒绝关注请求。</string>
+
+    <string name="mq_friend_requests_empty">没有待处理的共享请求。</string>
+
+    <string name="mq_friend_request_approve_action">批准</string>
+
+    <string name="mq_friend_request_reject_action">拒绝</string>
+
+    <string name="mq_friend_request_approved_message">共享请求已批准。</string>
+
+    <string name="mq_friend_request_rejected_message">共享请求已拒绝。</string>
+
+    <string name="mq_friend_request_remark_format">留言：%1$s</string>
+
+    <string name="journal_title">日志</string>
+
+    <string name="journal_gate_desc">启用仪表板式日志，支持图表标记、快捷操作和胰岛素作用区间</string>
+
+    <string name="predictive_simulation_title">预测模拟</string>
+
+    <string name="predictive_simulation_summary">结合趋势、日志碳水、胰岛素曲线和活动预测血糖</string>
+
+    <string name="predictive_notification_chart">通知/AOD 图表</string>
+
+    <string name="predictive_notification_chart_summary">在通知和锁屏图表中显示预测线</string>
+
+    <string name="predictive_trend_momentum">趋势动量</string>
+
+    <string name="predictive_model_tuning">模型配置</string>
+
+    <string name="predictive_model_profile_summary_single">全天使用一个配置</string>
+
+    <string name="predictive_model_profile_summary_count">%1$d 个时段</string>
+
+    <string name="predictive_model_profile_explanation">碳水比、胰岛素敏感度和默认碳水吸收率按每条日志记录的时间选用。明确选择的餐食曲线优先。各时段无间隙地覆盖全天。</string>
+
+    <string name="predictive_add_time_period">添加时段</string>
+
+    <string name="predictive_add_time_period_title">新时段开始于</string>
+
+    <string name="predictive_edit_time_period_title">更改时段开始时间</string>
+
+    <string name="predictive_edit_period_start">编辑开始时间</string>
+
+    <string name="predictive_delete_time_period_title">删除这个时段？</string>
+
+    <string name="predictive_delete_time_period_message">前一个时段将覆盖这段时间。</string>
+
+    <string name="predictive_carb_ratio">碳水比</string>
+
+    <string name="predictive_carb_ratio_value">%1$s g/U</string>
+
+    <string name="predictive_insulin_sensitivity">胰岛素敏感度</string>
+
+    <string name="predictive_sensitivity_value_mgdl">%1$.0f mg/dL/U</string>
+
+    <string name="predictive_sensitivity_value_mmol">%1$.1f mmol/L/U</string>
+
+    <string name="predictive_carb_absorption">碳水吸收</string>
+
+    <string name="predictive_absorption_value">%1$.0f g/h</string>
+
+    <string name="predictive_dose_target">剂量目标</string>
+
+    <string name="predictive_dose_target_explanation">胰岛素和碳水化合物建议以此数值为校正目标。它与图表上显示的目标范围无关。</string>
+
+    <string name="predictive_estimate_from_journal">根据日志估算</string>
+
+    <string name="predictive_estimate_from_journal_title">应用估算的配置？</string>
+
+    <string name="predictive_estimate_not_enough">近两周至少要有 3 天记录了胰岛素，才能估算。餐时和长效都会计入日剂量。如果同时有 CGM 以及胰岛素和碳水记录，也可以根据血糖实际变化来估算。</string>
+
+    <string name="predictive_estimate_summary">近两周有 %1$d 天记录了胰岛素，日剂量中位数 %2$s U。</string>
+
+    <string name="predictive_estimate_summary_glucose">根据胰岛素和碳水之后血糖的实际变化估算。</string>
+
+    <string name="predictive_estimate_carb_ratio_rule">碳水比 %1$s g/U（500 规则）</string>
+
+    <string name="predictive_estimate_carb_ratio_meals">碳水比 %1$s g/U（%2$d 对餐时记录）</string>
+
+    <string name="predictive_estimate_carb_ratio_glucose">碳水比 %1$s g/U（由血糖反应估算）</string>
+
+    <string name="predictive_estimate_sensitivity_mgdl">敏感度 %1$.0f mg/dL/U（1800 规则）</string>
+
+    <string name="predictive_estimate_sensitivity_mmol">敏感度 %1$.1f mmol/L/U（1800 规则）</string>
+
+    <string name="predictive_estimate_sensitivity_mgdl_glucose">敏感度 %1$.0f mg/dL/U（由血糖反应估算）</string>
+
+    <string name="predictive_estimate_sensitivity_mmol_glucose">敏感度 %1$.1f mmol/L/U（由血糖反应估算）</string>
+
+    <string name="predictive_estimate_absorption">吸收 %1$.0f g/h（由餐时时长估算）</string>
+
+    <string name="predictive_estimate_absorption_kept">吸收率保持原值</string>
+
+    <string name="predictive_estimate_dose_target_unchanged">剂量目标是治疗目标，不会自动改。</string>
+
+    <string name="predictive_estimate_disclaimer">这是根据你日志的起始估算，不是处方。用于剂量前请对照医嘱核对。</string>
+
+    <string name="predictive_estimate_apply">应用</string>
+
+    <string name="state_dose_hint_title">剂量提示</string>
+
+    <string name="state_dose_hint_desc">偏低时建议碳水，偏高时建议校正</string>
+
+    <string name="state_dose_hint_in_range_title">允许范围内校正</string>
+
+    <string name="state_dose_hint_in_range_desc">血糖仍在范围内但高于剂量目标时也允许校正</string>
+
+    <string name="journal_calculations_suggestions_section">建议</string>
+
+    <string name="journal_calculations_desc">配置、吸收、活性胰岛素与剂量提示</string>
+
+    <string name="journal_calculations_title">计算</string>
+
+    <string name="state_dose_hint_horizon">剂量提示前瞻时长</string>
+
+    <string name="state_dose_hint_horizon_explanation">血糖下降时碳水建议向前看多远。越短越晚提示、提示越少；越长越早提示、提示越多。</string>
+
+    <string name="state_dose_hint_profile_notice_title">检查模型配置</string>
+
+    <string name="state_dose_hint_profile_notice_body">尚未保存模型配置，所以剂量提示按内置的敏感系数和碳水系数计算。建议照常显示；填入你自己的数值，算出的量才贴合你。</string>
+
+    <string name="state_dose_hint_profile_notice_open">打开模型配置</string>
+
+    <string name="predictive_dose_target_value_mmol">%1$.1f mmol/L</string>
+
+    <string name="predictive_dose_target_value_mgdl">%1$.0f mg/dL</string>
+
+    <string name="predictive_forecast_horizon">预测时长</string>
+
+    <string name="predictive_horizon_value">%1$d 分钟</string>
+
+    <string name="journal_dose_math_title">剂量计算器</string>
+
+    <string name="journal_food_macros_title">高级食物吸收</string>
+
+    <string name="journal_food_macros_desc">使用蛋白质和脂肪计算延迟的食物吸收</string>
+
+    <string name="journal_aaps_import_title">AAPS 治疗</string>
+
+    <string name="journal_aaps_import_desc">将 AAPS 的胰岛素和碳水添加到日志</string>
+
+    <string name="journal_aaps_carbs_title">AAPS 碳水</string>
+
+    <string name="journal_aaps_insulin_title">AAPS 胰岛素</string>
+
+    <string name="journal_food_library">食物库</string>
+
+    <string name="journal_food_library_count">%1$d 个启用 · 共 %2$d 个</string>
+
+    <string name="journal_insulin_library_count">%1$d 个启用 · 共 %2$d 个</string>
+
+    <string name="journal_food_disabled_library">已停用食物</string>
+
+    <string name="journal_add_food">添加食物</string>
+
+    <string name="journal_edit_food">编辑食物</string>
+
+    <string name="journal_food_choose">选择食物</string>
+
+    <string name="journal_food_choose_desc">搜索食物库或保留手动数量</string>
+
+    <string name="journal_food_manual">手动食物</string>
+
+    <string name="journal_food_search">搜索食物</string>
+
+    <string name="journal_food_presets">食物预设</string>
+
+    <string name="journal_food_fast_carbs">快速碳水</string>
+
+    <string name="journal_food_glucose_tabs">葡萄糖片</string>
+
+    <string name="journal_food_balanced_meal">均衡餐</string>
+
+    <string name="journal_food_fruit_yogurt">水果和酸奶</string>
+
+    <string name="journal_food_oats_cereal">燕麦/谷物</string>
+
+    <string name="journal_food_rice_pasta">米饭/意面碗</string>
+
+    <string name="journal_food_slow_meal">慢吸收餐</string>
+
+    <string name="journal_food_pizza">披萨/高脂餐</string>
+
+    <string name="journal_food_burger_fries">汉堡和薯条</string>
+
+    <string name="journal_food_low_carb_plate">低碳蛋白餐盘</string>
+
+    <string name="journal_food_dessert">甜点/糕点</string>
+
+    <string name="journal_food_protein_snack">蛋白零食</string>
+
+    <string name="journal_food_macro_summary">%1$s 克碳水 · %2$s 克蛋白质 · %3$s 克脂肪 · %4$d 分钟</string>
+
+    <string name="journal_food_carb_summary">%1$s 克碳水 · %2$d 分钟</string>
+
+    <string name="journal_food_absorption">吸收</string>
+
+    <string name="journal_food_protein">蛋白质</string>
+
+    <string name="journal_food_fat">脂肪</string>
+
+    <string name="journal_food_save_to_library">保存到食物库</string>
+
+    <string name="journal_food_protein_short">%1$s 克蛋白质</string>
+
+    <string name="journal_food_fat_short">%1$s 克脂肪</string>
+
+    <string name="journal_dose_calculator_desc">根据你的模型建议胰岛素或碳水</string>
+
+    <string name="journal_meal_shape">餐食曲线</string>
+
+    <string name="journal_meal_shape_fast">快速</string>
+
+    <string name="journal_meal_shape_mixed">混合</string>
+
+    <string name="journal_meal_shape_slow">缓慢</string>
+
+    <string name="journal_meal_shape_high_fat">高脂</string>
+
+    <string name="journal_meal_shape_extended">延长</string>
+
+    <string name="journal_high_fat_meal">高脂餐</string>
+
+    <string name="journal_daily_carb_target_title">今日碳水目标</string>
+
+    <string name="journal_daily_carb_target_desc">点食物格可查看今日进度，目标在这里改</string>
+
+    <string name="journal_daily_carb_target_grams">克</string>
+
+    <string name="journal_daily_carb_target_today">今日碳水目标 %1$s g</string>
+
+    <string name="journal_carb_progress_today">今日 %1$s / %2$s g</string>
+
+    <string name="journal_carb_today_amount">今日 %1$s g</string>
+
+    <string name="journal_insulin_today_amount">今日 %1$s U</string>
+
+    <string name="journal_fingerstick_today_none">今日还没有指尖血糖</string>
+
+    <string name="journal_insulin_today_none">今日还没有胰岛素记录</string>
+
+    <string name="journal_glucose_with_unit">%1$s %2$s</string>
+
+    <string name="journal_carb_remaining">还剩 %1$s g</string>
+
+    <string name="journal_carb_over">超出 %1$s g</string>
+
+    <string name="journal_metric_eiob_trailing">eIOB %1$s</string>
+
+    <string name="journal_food_log">记一笔</string>
+
+    <string name="food_frequent">我常吃</string>
+
+    <string name="food_frequent_times">近 14 天 %1$d 次</string>
+
+    <string name="meal_review_start">开餐 %1$s</string>
+
+    <string name="report_not_medical">知糖仅供参考，不能作为给药依据</string>
+
+    <string name="stats_compare_previous">相对上一时段  TIR %1$s%%  ·  均值 %2$s  ·  CV %3$s%%</string>
+
+    <string name="journal_daily_carb_target_value">%1$.0f g</string>
+
+    <string name="sensor_last_calibration">上次校准 %1$s · %2$s → %3$s</string>
+
+    <string name="sensor_last_calibration_none">还没有校准记录</string>
+
+    <string name="journal_import_health_activity">Health Connect 活动</string>
+
+    <string name="journal_dose_pair_insulin">配对胰岛素</string>
+
+    <string name="journal_dose_pair_carbs">配对碳水</string>
+
+    <string name="journal_dose_suggested_insulin">建议 %1$s U</string>
+
+    <string name="journal_amount_suggested">建议</string>
+
+    <string name="unit_insulin_value">%1$s U</string>
+
+    <string name="unit_insulin_short">U</string>
+
+    <string name="unit_carbs_value">%1$s g</string>
+
+    <string name="unit_carbs_short">g</string>
+
+    <string name="dashboard_iob_short">IoB %1$s</string>
+
+    <string name="dashboard_eiob_short">eIoB %1$s</string>
+
+    <string name="dashboard_iob_full">活性胰岛素 %1$s</string>
+
+    <string name="dashboard_eiob_full">当前有效 %1$s</string>
+
+    <string name="dashboard_dose_hint_short">≏ %1$s</string>
+
+    <string name="dashboard_dose_hint_short_in">≏ %1$s，约 %2$d 分钟后</string>
+
+    <string name="dashboard_dose_hint_carbs">≏ 碳水：%1$s g</string>
+
+    <string name="dashboard_dose_hint_carbs_in">≏ 碳水：%1$s g — 约 %3$d 分钟后低于 %2$s</string>
+
+    <string name="dashboard_dose_hint_carbs_below">≏ 碳水：%1$s g — 已低于 %2$s</string>
+
+    <string name="dashboard_dose_hint_insulin">≏ 胰岛素：%1$s U</string>
+
+    <string name="journal_dose_covers_carbs">覆盖 %1$s g</string>
+
+    <string name="journal_dose_food_component">餐食 %1$s</string>
+
+    <string name="journal_dose_correction_component">校正 %1$s</string>
+
+    <string name="journal_manage_title">日志设置</string>
+
+    <string name="journal_manage_desc">调整胰岛素类型和作用区间</string>
+
+    <string name="journal_quick_actions">快速记录</string>
+
+    <string name="journal_show_tab_title">显示日志标签</string>
+
+    <string name="journal_show_tab_desc">将日志加入底部导航</string>
+
+    <string name="journal_home_list_desc">胰岛素、碳水和其他记录</string>
+
+    <string name="journal_type_temp_basal">临时基础率</string>
+
+    <string name="journal_dashboard_types_title">在主屏幕上显示</string>
+
+    <string name="journal_dashboard_types_desc">隐藏的记录只会从主图表和读数列表中消失，仍会计入 IOB、COB、预测和剂量提示。</string>
+
+    <string name="journal_entry_types_order_desc">+ 菜单和图表的添加菜单按此顺序列出。拖动手柄即可移动。</string>
+
+    <string name="journal_import_health_activity_desc">将锻炼和步数添加到日志</string>
+
+    <string name="journal_section_main_screen">主屏幕</string>
+
+    <string name="journal_section_dosing">剂量</string>
+
+    <string name="journal_section_import">导入</string>
+
+    <string name="journal_entry_types_title">记录类型</string>
+
+    <string name="journal_entry_types_all_shown">全部显示</string>
+
+    <string name="journal_entry_types_all_hidden">全部隐藏</string>
+
+    <string name="journal_entry_types_hidden">已隐藏：%1$s</string>
+
+    <string name="journal_dashboard_temp_basal_desc">图表顶部的条形，表示来自 AAPS 的临时基础率</string>
+
+    <string name="journal_rate_units_per_hour">%1$s U/小时</string>
+
+    <string name="journal_events_today">今天 %1$d 个事件</string>
+
+    <string name="journal_metric_carbs_today">今日碳水</string>
+
+    <string name="journal_metric_insulin_today">今日胰岛素</string>
+
+    <string name="journal_metric_activity_today">今日活动</string>
+
+    <string name="journal_no_active_insulin">无活跃胰岛素</string>
+
+    <string name="journal_active_now_percent">%1$d%% 活跃</string>
+
+    <string name="journal_cob_value">COB %1$s</string>
+
+    <string name="dashboard_cob_full">活性碳水 %1$s</string>
+
+    <string name="journal_metric_iob">IOB</string>
+
+    <string name="journal_metric_iob_eiob">IOB · eIOB</string>
+
+    <string name="journal_metric_eiob_short">eIOB</string>
+
+    <string name="journal_iob_with_eiob">%1$s · %2$s</string>
+
+    <string name="journal_metric_eiob">eIOB %1$s U</string>
+
+    <string name="journal_eiob_display_title">有效 IOB（eIOB）</string>
+
+    <string name="journal_eiob_display_desc">在 IOB 旁显示按活动调整的胰岛素</string>
+
+    <string name="journal_iob_expanded">剩余 IoB：%1$s U</string>
+
+    <string name="journal_eiob_expanded">有效 eIoB：%1$s U</string>
+
+    <string name="journal_dashboard_quickadd_title">在仪表板快速添加</string>
+
+    <string name="journal_dashboard_quickadd_desc">在主页显示 + 按钮</string>
+
+    <string name="journal_quickadd_always_now_title">使用当前时间</string>
+
+    <string name="journal_quickadd_always_now_desc">即使已选择图表点，也从现在开始记录</string>
+
+    <string name="journal_visible_events">可见事件</string>
+
+    <string name="journal_empty">此时间窗口内还没有日志事件</string>
+
+    <string name="journal_type_insulin">胰岛素</string>
+
+    <string name="journal_type_food">食物</string>
+
+    <string name="journal_type_bg_short">血糖</string>
+
+    <string name="journal_type_glucose">血糖</string>
+
+    <string name="journal_type_fingerstick">指尖血糖</string>
+
+    <string name="journal_type_activity">活动</string>
+
+    <string name="journal_type_note">备注</string>
+
+    <string name="journal_source_pen">从胰岛素笔读取</string>
+
+    <string name="journal_source_nightscout">来自 Nightscout</string>
+
+    <string name="journal_source_aaps">来自 AAPS</string>
+
+    <string name="journal_source_api">通过 API 接收</string>
+
+    <string name="journal_source_health_connect">来自 Health Connect</string>
+
+    <string name="journal_source_meter">来自血糖仪</string>
+
+    <string name="journal_note_label">备注</string>
+
+    <string name="journal_onset_label">起效时间</string>
+
+    <string name="journal_add_preset">添加胰岛素类型</string>
+
+    <string name="journal_edit_preset">编辑胰岛素类型</string>
+
+    <string name="journal_active_window">作用区间：%1$s 至 %2$s</string>
+
+    <string name="journal_selected_time">所选时间</string>
+
+    <string name="journal_intensity_light">轻度</string>
+
+    <string name="journal_intensity_moderate">中等</string>
+
+    <string name="journal_intensity_intense">高强度</string>
+
+    <string name="journal_insulin_library">胰岛素库</string>
+
+    <string name="journal_insulin_chart_title">图表上的胰岛素</string>
+
+    <string name="journal_insulin_chart_stacked">堆叠</string>
+
+    <string name="journal_insulin_chart_stacked_with_doses">堆叠，并显示每次剂量</string>
+
+    <string name="journal_insulin_chart_separate">每次剂量分开显示</string>
+
+    <string name="notification_settings_title">通知设置</string>
+
+    <string name="notification_settings_subtitle">自定义通知栏</string>
+
+    <string name="lock_screen_aod">锁屏（AOD）</string>
+
+    <string name="aod_settings_title">AOD 设置</string>
+
+    <string name="aod_show_on_lockscreen">在锁定屏幕上显示</string>
+
+    <string name="aod_show_on_lockscreen_desc">屏幕点亮且已锁定时也显示</string>
+
+    <string name="customize_always_on_display">自定义息屏显示</string>
+
+    <string name="enable_overlay_service">启用悬浮窗服务</string>
+
+    <string name="accessibility_service_enabled">无障碍服务已启用</string>
+
+    <string name="open_accessibility_settings">打开无障碍设置</string>
+
+    <string name="show_chart">显示图表</string>
+
+    <string name="show_chart_expanded">显示图表（展开）</string>
+
+    <string name="show_chart_expanded_desc">通知展开时显示图表</string>
+
+    <string name="show_chart_collapsed">显示图表（折叠）</string>
+
+    <string name="show_chart_collapsed_desc">折叠视图中的紧凑图表</string>
+
+    <string name="show_target_range">显示目标范围</string>
+
+    <string name="show_target_range_desc">在图表上高亮目标血糖范围</string>
+
+    <string name="font_size_label">字体大小</string>
+
+    <string name="status_bar_icon_size_label">状态栏图标大小</string>
+
+    <string name="arrow_size_label">箭头大小</string>
+
+    <string name="opacity_label">不透明度</string>
+
+    <string name="text_size_label">文字大小</string>
+
+    <string name="chart_size_label">图表大小</string>
+
+    <string name="use_subtle_outline">使用细边框</string>
+
+    <string name="use_subtle_outline_desc">在悬浮窗边缘添加细微边框高光</string>
+
+    <string name="position_top">顶部</string>
+
+    <string name="position_center">居中</string>
+
+    <string name="position_bottom">底部</string>
+
+    <string name="alignment_left">左对齐</string>
+
+    <string name="alignment_center">居中</string>
+
+    <string name="alignment_right">右对齐</string>
+
+    <string name="cgm_readiness_title">系统检查</string>
+
+    <string name="cgm_readiness_dashboard_title">CGM 设置需要处理</string>
+
+    <string name="cgm_readiness_settings_desc">检查蓝牙、闹钟、电池、通知和后台运行</string>
+
+    <string name="cgm_readiness_ready_title">系统已就绪</string>
+
+    <string name="cgm_readiness_attention_title">需要注意</string>
+
+    <string name="cgm_readiness_ready_body">蓝牙、闹钟、通知和后台设置看起来已就绪。</string>
+
+    <string name="cgm_readiness_attention_body">在 CGM 传输完全可靠之前，有 %1$d 项设置需要处理。</string>
+
+    <string name="cgm_readiness_summary_body">%1$d 项可能影响传感器传输、警报或后台更新。</string>
+
+    <string name="cgm_readiness_setup_title">传感器设置前</string>
+
+    <string name="cgm_readiness_setup_body">%1$d 项可能阻止配对、传输、警报或后台更新。继续前请检查就绪状态。</string>
+
+    <string name="cgm_readiness_critical_count">%1$d 项关键</string>
+
+    <string name="cgm_readiness_warning_count">%1$d 项警告</string>
+
+    <string name="cgm_readiness_attention_count">%1$d 项检查</string>
+
+    <string name="cgm_readiness_status_ready">就绪</string>
+
+    <string name="cgm_readiness_status_critical">关键</string>
+
+    <string name="cgm_readiness_status_warning">警告</string>
+
+    <string name="cgm_readiness_status_recommended">建议</string>
+
+    <string name="cgm_readiness_status_manual">手动</string>
+
+    <string name="cgm_readiness_dismiss_action">忽略</string>
+
+    <string name="cgm_readiness_review_action">检查</string>
+
+    <string name="cgm_readiness_fix_action">修复</string>
+
+    <string name="cgm_readiness_allow_action">允许</string>
+
+    <string name="cgm_readiness_enable_bluetooth_action">打开蓝牙</string>
+
+    <string name="cgm_readiness_open_location_action">打开位置信息</string>
+
+    <string name="cgm_readiness_open_notifications_action">打开通知</string>
+
+    <string name="cgm_readiness_open_alarm_action">打开闹钟权限</string>
+
+    <string name="cgm_readiness_open_full_screen_action">允许全屏警报</string>
+
+    <string name="cgm_readiness_open_battery_action">打开电池设置</string>
+
+    <string name="cgm_readiness_open_dnd_action">打开勿扰权限</string>
+
+    <string name="cgm_readiness_open_overlay_action">打开悬浮窗权限</string>
+
+    <string name="cgm_readiness_open_data_saver_action">打开流量节省</string>
+
+    <string name="cgm_readiness_open_nfc_action">打开 NFC 设置</string>
+
+    <string name="cgm_readiness_settings_unavailable">此设备上没有可用的 Android 设置页面。</string>
+
+    <string name="cgm_readiness_bluetooth_title">蓝牙无线电</string>
+
+    <string name="cgm_readiness_bluetooth_ready_detail">蓝牙已打开，可用于 CGM 数据流。</string>
+
+    <string name="cgm_readiness_bluetooth_detail">打开蓝牙，以便 Libre、Dexcom、Sibionics、AiDex、iCan、MQ 和其他 BLE 传感器连接。</string>
+
+    <string name="cgm_readiness_nearby_title">附近设备权限</string>
+
+    <string name="cgm_readiness_nearby_ready_detail">已允许附近设备访问，可用于 BLE 扫描和连接。</string>
+
+    <string name="cgm_readiness_nearby_detail">允许附近设备，让 Android 可以扫描并连接蓝牙 CGM 发射器。</string>
+
+    <string name="cgm_readiness_location_permission_title">BLE 的位置权限</string>
+
+    <string name="cgm_readiness_location_permission_ready_detail">已允许旧版 BLE 扫描所需的位置权限。</string>
+
+    <string name="cgm_readiness_location_permission_detail">Android 6-11 要求应用在扫描 BLE 传感器前获得位置权限。</string>
+
+    <string name="cgm_readiness_location_services_title">位置服务</string>
+
+    <string name="cgm_readiness_location_services_ready_detail">位置服务已打开，可用于旧版 BLE 扫描。</string>
+
+    <string name="cgm_readiness_location_services_detail">在 Android 6-11 上，系统位置关闭时 BLE 扫描可能失败。</string>
+
+    <string name="cgm_readiness_notification_permission_title">通知权限</string>
+
+    <string name="cgm_readiness_notification_permission_ready_detail">通知权限已允许。</string>
+
+    <string name="cgm_readiness_notification_permission_detail">允许通知，以便接收实时血糖、信号丢失和警报提醒。</string>
+
+    <string name="cgm_readiness_notifications_title">应用通知</string>
+
+    <string name="cgm_readiness_notifications_ready_detail">应用通知已启用。</string>
+
+    <string name="cgm_readiness_notifications_detail">启用应用通知，以显示持续血糖状态和警报。</string>
+
+    <string name="cgm_readiness_exact_alarm_title">精确闹钟</string>
+
+    <string name="cgm_readiness_exact_alarm_ready_detail">已允许精确闹钟调度。</string>
+
+    <string name="cgm_readiness_exact_alarm_detail">允许精确闹钟，用于可靠提醒、重连检查和时间关键警报。</string>
+
+    <string name="cgm_readiness_full_screen_title">全屏警报</string>
+
+    <string name="cgm_readiness_full_screen_ready_detail">警报可以唤醒锁定的屏幕。</string>
+
+    <string name="cgm_readiness_full_screen_detail">没有此权限，警报将无法唤醒锁定的屏幕，只会显示为通知。Android 可能会在每次应用更新时收回该权限，请在更新后检查。</string>
+
+    <string name="cgm_readiness_battery_title">电池不受限制</string>
+
+    <string name="cgm_readiness_battery_ready_detail">已为此应用关闭 Android 电池优化。</string>
+
+    <string name="cgm_readiness_battery_detail">关闭电池优化，避免后台 BLE、警报和网络同步被停止。</string>
+
+    <string name="cgm_readiness_dnd_title">勿扰模式权限</string>
+
+    <string name="cgm_readiness_dnd_ready_detail">已允许勿扰模式权限用于警报行为。</string>
+
+    <string name="cgm_readiness_dnd_detail">如希望紧急血糖警报穿透静音模式，请授予勿扰权限。</string>
+
+    <string name="cgm_readiness_overlay_title">血糖悬浮窗</string>
+
+    <string name="cgm_readiness_overlay_not_needed_detail">血糖悬浮窗已关闭，无需悬浮窗权限。</string>
+
+    <string name="cgm_readiness_overlay_ready_detail">已具备血糖悬浮窗所需的上层显示权限。</string>
+
+    <string name="cgm_readiness_overlay_detail">使用血糖悬浮窗前，请允许在其他应用上层显示。</string>
+
+    <string name="cgm_readiness_data_saver_title">后台数据</string>
+
+    <string name="cgm_readiness_data_saver_ready_detail">流量节省未阻止后台网络使用。</string>
+
+    <string name="cgm_readiness_data_saver_detail">如果使用 Nightscout、镜像、手表、关注者同步或云服务，请允许后台数据。</string>
+
+    <string name="cgm_readiness_nfc_title">Libre 扫描 NFC</string>
+
+    <string name="cgm_readiness_nfc_ready_detail">NFC 已打开，可用于 Libre 扫描。</string>
+
+    <string name="cgm_readiness_nfc_detail">如果用手机扫描或启动 Libre 传感器，请打开 NFC。</string>
+
+    <string name="cgm_readiness_manufacturer_title">厂商后台控制</string>
+
+    <string name="cgm_readiness_manufacturer_detail">检查厂商电池、自动启动、休眠和后台活动控制。Android 无法报告所有厂商特定限制。</string>
+
+    <string name="overnight_alarm_morning_title">昨夜的警报可能没有送达</string>
+
+    <string name="overnight_alarm_morning_body">夜间警报已触发，但通知或全屏窗口没有出现。今晚之前先看送达记录。</string>
+
+    <string name="overnight_alarm_morning_repeat">已经连续 %1$d 晚警报没有送达。请在今天早上看夜间记录。</string>
+
+    <string name="mirror_invalid_qr_data">无效的二维码数据</string>
+
+    <string name="mirror_host_error_hostname_too_long">主机名太长</string>
+
+    <string name="mirror_host_error_database_busy">数据库忙，请重试</string>
+
+    <string name="mirror_host_error_ice_label_short">ICE 标签至少需要 16 个字符</string>
+
+    <string name="mirror_invalid_qr_code">无效的二维码</string>
+
+    <string name="mirror_scan_prompt">扫描知糖镜像二维码</string>
+
+    <string name="mirror_connect_device_title">连接到此设备？</string>
+
+    <string name="mirror_connect_qr_message">已扫描知糖镜像二维码。这会与远程设备同步血糖数据。</string>
+
+    <string name="mirror_connect_qr_turn_message">此镜像二维码还会替换本设备的网络设置。</string>
+
+    <string name="mirror_connect_action">连接</string>
+
+    <string name="mirror_connect_nearby_title">连接到 %1$s？</string>
+
+    <string name="mirror_connection_data_missing">缺少连接数据</string>
+
+    <string name="mirror_reconnect_all">全部重新连接</string>
+
+    <string name="mirror_broadcast_network">在网络中广播</string>
+
+    <string name="mirror_broadcast_network_desc">允许附近设备发现此设备</string>
+
+    <string name="mirror_relay">中继</string>
+
+    <string name="mirror_turn_server_desc">用于远程连接的 TURN 中继</string>
+
+    <string name="mirror_connections">连接</string>
+
+    <string name="mirror_default_local_label">本地克隆</string>
+
+    <string name="mirror_default_hybrid_label">镜像</string>
+
+    <string name="clone_history_recovery">历史记录恢复</string>
+
+    <string name="clone_history_direction_send">发送</string>
+
+    <string name="clone_history_direction_pull">恢复</string>
+
+    <string name="clone_history_pull_intro">将此镜像接收端保存的历史记录复制到本手机。</string>
+
+    <string name="clone_history_pull_missing_desc">向本手机添加缺失的记录，保留现有历史记录</string>
+
+    <string name="clone_history_pull_full_desc">用接收端的副本替换本手机上选定的历史记录</string>
+
+    <string name="clone_history_pull_confirm_title">替换本手机的历史记录？</string>
+
+    <string name="clone_history_pull_confirm_message">本手机上选定的历史记录将被接收端的副本替换。请先备份。</string>
+
+    <string name="clone_history_pull_receiving">正在接收历史记录…</string>
+
+    <string name="clone_history_pull_importing">正在本手机上验证并导入历史记录…</string>
+
+    <string name="clone_history_send">发送历史记录</string>
+
+    <string name="clone_history_intro">将已保存的历史记录发送到此镜像接收端。传输期间实时读数不会中断。</string>
+
+    <string name="clone_history_mode">历史记录模式</string>
+
+    <string name="clone_history_only_missing">仅缺失部分</string>
+
+    <string name="clone_history_only_missing_desc">添加接收端尚未拥有的记录，保留现有历史记录</string>
+
+    <string name="clone_history_full">完整历史记录</string>
+
+    <string name="clone_history_full_desc">清除接收端所选的历史记录，然后发送完整副本</string>
+
+    <string name="clone_history_data">数据</string>
+
+    <string name="clone_history_glucose">血糖历史记录</string>
+
+    <string name="clone_history_glucose_required">始终包含</string>
+
+    <string name="clone_history_journal">日志条目</string>
+
+    <string name="clone_history_journal_optional">可选。包含条目、修改和删除</string>
+
+    <string name="clone_history_journal_unsupported">此接收端版本不支持</string>
+
+    <string name="clone_history_checking_receiver">正在检查接收端…</string>
+
+    <string name="clone_history_unavailable">此连接无法传输历史记录。</string>
+
+    <string name="clone_history_full_confirm_title">替换接收端的历史记录？</string>
+
+    <string name="clone_history_full_confirm_message">这会先清除接收端的血糖历史记录和所选的可选数据，然后发送完整副本。此操作无法撤销。</string>
+
+    <string name="clone_history_replace_and_send">替换并发送</string>
+
+    <string name="clone_history_replace_and_recover">替换并恢复</string>
+
+    <string name="clone_history_send_action">开始传输</string>
+
+    <string name="clone_history_ready">接收端就绪</string>
+
+    <string name="clone_history_preparing">正在准备历史记录…</string>
+
+    <string name="clone_history_sending">正在发送历史记录…</string>
+
+    <string name="clone_history_finishing">接收端正在校验并导入历史记录…</string>
+
+    <string name="clone_history_cancelling">正在取消传输…</string>
+
+    <string name="clone_history_completed">历史记录传输完成</string>
+
+    <string name="clone_history_cancelled">历史记录传输已取消</string>
+
+    <string name="clone_history_failed">历史记录传输失败</string>
+
+    <string name="clone_history_package_summary">%1$s / %2$s · %3$d 条记录</string>
+
+    <string name="clone_history_start_another">重新开始</string>
+
+    <string name="clone_history_done">完成</string>
+
+    <string name="clone_history_try_again">重试</string>
+
+    <string name="clone_history_cancel_transfer">取消传输</string>
+
+    <string name="mirror_background_liveness">让镜像在后台保持活动</string>
+
+    <string name="mirror_background_liveness_desc">帮助接收端在后台保持响应，并为克隆读数和提醒快速重新连接。会消耗更多电量。</string>
+
+    <string name="mirror_no_connections">没有连接。使用快速配对或点击 + 添加。</string>
+
+    <string name="mirror_delete_connection_title">删除连接？</string>
+
+    <string name="mirror_delete_connection_message">%1$s 将被永久移除。</string>
+
+    <string name="mirror_connection_type">连接类型</string>
+
+    <string name="mirror_type_local">本地</string>
+
+    <string name="mirror_type_direct_ip">直接 IP</string>
+
+    <string name="mirror_type_local_hint">同一 Wi-Fi。自动检测 IP。</string>
+
+    <string name="mirror_type_ice_hint">通过 STUN/TURN 跨网络。</string>
+
+    <string name="mirror_type_direct_hint">指定 IP/主机名。</string>
+
+    <string name="mirror_details">详细信息</string>
+
+    <string name="mirror_auto_detect_ip">自动检测 IP</string>
+
+    <string name="mirror_auto_detect_ip_desc">对此连接使用本地网络发现</string>
+
+    <string name="mirror_ip_address">IP 地址</string>
+
+    <string name="mirror_ip_address_desc">此设备的手动本地 IP</string>
+
+    <string name="mirror_ice_label_desc">电子邮件或标识符 - 两台设备必须一致</string>
+
+    <string name="mirror_hostname_ip_address">主机名 / IP 地址</string>
+
+    <string name="mirror_hostname_ip_desc">例如 192.168.1.100 或 myserver.com</string>
+
+    <string name="mirror_port_default">默认：8795</string>
+
+    <string name="mirror_connection_label">连接标签（可选）</string>
+
+    <string name="mirror_connection_label_desc">此连接的易读名称</string>
+
+    <string name="mirror_direction">方向</string>
+
+    <string name="mirror_direction_passive">被动</string>
+
+    <string name="mirror_direction_active">主动</string>
+
+    <string name="mirror_direction_both">两者</string>
+
+    <string name="mirror_direction_passive_hint">仅监听传入连接。</string>
+
+    <string name="mirror_direction_active_hint">仅主动连接到另一台设备。</string>
+
+    <string name="mirror_direction_both_hint">同时监听并主动连接。</string>
+
+    <string name="mirror_role">角色</string>
+
+    <string name="mirror_receive_data">接收数据</string>
+
+    <string name="mirror_receive_data_desc">此设备接收血糖数据</string>
+
+    <string name="mirror_send_data">发送数据</string>
+
+    <string name="mirror_send_data_desc">此设备发送血糖数据</string>
+
+    <string name="mirror_security">安全</string>
+
+    <string name="mirror_password_desc">两台设备必须一致</string>
+
+    <string name="journal_active_insulin">活性胰岛素</string>
+
+    <string name="journal_active_insulin_subtitle">计入 IOB 和预测</string>
+
+    <string name="journal_use_for_calculation">用于计算</string>
+
+    <string name="journal_use_for_calculation_subtitle">允许提供剂量和碳水建议</string>
+
+    <string name="journal_active_insulin_summary">%1$d 剂 · %2$s U · 当前 %3$d%%</string>
+
+    <string name="journal_active_insulin_until">持续到 %1$s</string>
+
+    <string name="alert_delivery_notification">通知</string>
+
+    <string name="alert_delivery_alarm">闹钟</string>
+
+    <string name="alert_delivery_both">两者</string>
+
+    <string name="volume_profile_high">高</string>
+
+    <string name="volume_profile_medium">中</string>
+
+    <string name="volume_profile_ascending">渐强</string>
+
+    <string name="volume_profile_vibrate_only">仅振动</string>
+
+    <string name="volume_profile_silent">静音</string>
+
+    <string name="restart_app">重启应用</string>
+
+    <string name="restart_app_desc">强制重启应用</string>
+
+    <string name="haptics">触感</string>
+
+    <string name="sound_duration">声音时长</string>
+
+    <string name="haptic_profile_soft">柔和</string>
+
+    <string name="haptic_profile_steady">稳定</string>
+
+    <string name="haptic_profile_strong">强烈</string>
+
+    <string name="haptic_profile_escalating">递增</string>
+
+    <string name="outbound_api_title">API 目标</string>
+
+    <string name="outbound_api_desc">基于预设的聊天机器人、Webhook 和紧急短信发送</string>
+
+    <string name="outbound_api_settings_title">API 目标</string>
+
+    <string name="outbound_api_master_desc">将实时读数发送到已启用的目标</string>
+
+    <string name="outbound_api_destinations">目标</string>
+
+    <string name="outbound_api_add_destination">添加目标</string>
+
+    <string name="outbound_api_no_destinations">未添加目标</string>
+
+    <string name="outbound_api_delete_destination_message">%1$s 将被移除。</string>
+
+    <string name="outbound_api_destination_name">目标名称</string>
+
+    <string name="outbound_api_preset_custom_json">自定义 Webhook</string>
+
+    <string name="outbound_api_preset_telegram">Telegram 机器人</string>
+
+    <string name="outbound_api_preset_gluco_watch_vk">VK 私信</string>
+
+    <string name="outbound_api_preset_vk">VK 文本消息</string>
+
+    <string name="outbound_api_provider">目标类型</string>
+
+    <string name="outbound_api_provider_webhook">Webhook JSON</string>
+
+    <string name="outbound_api_provider_vk">VK 机器人</string>
+
+    <string name="outbound_api_connection">连接</string>
+
+    <string name="outbound_api_delivery">发送</string>
+
+    <string name="outbound_api_url_label">POST URL</string>
+
+    <string name="outbound_api_vk_token">VK 令牌</string>
+
+    <string name="outbound_api_telegram_token">Telegram 机器人令牌</string>
+
+    <string name="outbound_api_chat_id">聊天或 peer ID</string>
+
+    <string name="outbound_api_recipient_ids">接收者 ID</string>
+
+    <string name="outbound_api_vk_version">VK API 版本</string>
+
+    <string name="outbound_api_headers">请求头</string>
+
+    <string name="outbound_api_headers_placeholder">Authorization: Bearer token</string>
+
+    <string name="outbound_api_message_template">消息模板</string>
+
+    <string name="outbound_api_template_desc">点按下方令牌即可插入。</string>
+
+    <string name="outbound_api_insulin_tokens">胰岛素类型</string>
+
+    <string name="outbound_api_insulin_tokens_desc">每种启用的胰岛素类型都有对应的标记：上次剂量、时间、距今分钟数、剩余单位和今日总量。</string>
+
+    <string name="outbound_api_min_interval">最小间隔（分钟）</string>
+
+    <string name="outbound_api_min_interval_desc">0 会发送每个已接受的实时读数。</string>
+
+    <string name="outbound_api_trigger">触发条件</string>
+
+    <string name="outbound_api_change_trigger">更改</string>
+
+    <string name="outbound_api_trigger_always">每个已接受的读数</string>
+
+    <string name="outbound_api_trigger_always_desc">只使用重复和间隔限制。</string>
+
+    <string name="outbound_api_trigger_at_or_below">达到或低于低阈值</string>
+
+    <string name="outbound_api_trigger_at_or_below_desc">当血糖达到或低于低阈值时发送。</string>
+
+    <string name="outbound_api_trigger_at_or_above">达到或高于高阈值</string>
+
+    <string name="outbound_api_trigger_at_or_above_desc">当血糖达到或高于高阈值时发送。</string>
+
+    <string name="outbound_api_trigger_outside_range">超出低/高范围</string>
+
+    <string name="outbound_api_trigger_outside_range_desc">当血糖超出任一阈值时发送。</string>
+
+    <string name="outbound_api_trigger_low_threshold">低阈值（%1$s）</string>
+
+    <string name="outbound_api_trigger_high_threshold">高阈值（%1$s）</string>
+
+    <string name="outbound_api_trigger_summary_always">每个已接受的读数</string>
+
+    <string name="outbound_api_trigger_summary_low">达到或低于 %1$s %2$s</string>
+
+    <string name="outbound_api_trigger_summary_high">达到或高于 %1$s %2$s</string>
+
+    <string name="outbound_api_trigger_summary_range">达到或低于 %1$s，或达到或高于 %2$s %3$s</string>
+
+    <string name="outbound_api_bubble_title">Telegram 气泡</string>
+
+    <string name="outbound_api_bubble_refresh_title">就地刷新</string>
+
+    <string name="outbound_api_bubble_refresh_desc">在刷新窗口内编辑同一个气泡，而不是发布新消息。</string>
+
+    <string name="outbound_api_bubble_refresh_window">刷新窗口（分钟）</string>
+
+    <string name="outbound_api_bubble_suppress_title">数值未变化时跳过</string>
+
+    <string name="outbound_api_bubble_suppress_desc">当最新读数与上次发送的数值相同时，不编辑气泡。</string>
+
+    <string name="outbound_api_bubble_stale_title">静默时显示错过读数消息</string>
+
+    <string name="outbound_api_bubble_stale_desc">如果新读数未及时到达，则发布过期或错过读数消息。</string>
+
+    <string name="outbound_api_bubble_stale_threshold">过期阈值（分钟）</string>
+
+    <string name="outbound_api_bubble_missed_threshold">错过阈值（分钟）</string>
+
+    <string name="outbound_api_decrease_value">减小数值</string>
+
+    <string name="outbound_api_increase_value">增大数值</string>
+
+    <string name="outbound_api_send_test">发送测试消息</string>
+
+    <string name="outbound_api_test_queued">测试消息已排队</string>
+
+    <string name="outbound_api_no_current_reading">没有可用的当前读数</string>
+
+    <string name="outbound_api_not_configured">请先完成目标设置</string>
+
+    <string name="outbound_api_status_never">从不</string>
+
+    <string name="outbound_api_last_success_format">上次成功: %1$s</string>
+
+    <string name="outbound_api_last_attempt_format">上次尝试: %1$s</string>
+
+    <string name="outbound_api_last_code_format">响应: %1$d</string>
+
+    <string name="outbound_api_last_error_format">错误: %1$s</string>
+
+    <string name="api_source_title">API 源</string>
+
+    <string name="api_source_desc">从预设或自定义 API 接收血糖</string>
+
+    <string name="api_source_settings_title">API 源</string>
+
+    <string name="api_source_master_desc">通过轮询 API 导入血糖数据作为只读传感器</string>
+
+    <string name="api_source_url_required">请先完成来源设置</string>
+
+    <string name="api_source_credentials_required">请为此来源输入令牌和聊天 ID</string>
+
+    <string name="api_source_url_label">源 URL</string>
+
+    <string name="api_source_format">格式</string>
+
+    <string name="api_source_format_json">血糖 JSON</string>
+
+    <string name="api_source_format_gluco_watch">VK 紧凑文本</string>
+
+    <string name="api_source_poll_seconds">轮询间隔（秒）</string>
+
+    <string name="api_source_poll_seconds_desc">最少 30 秒。</string>
+
+    <string name="api_source_status_idle">API 源空闲</string>
+
+    <string name="api_source_status_following">正在跟随 API 源</string>
+
+    <string name="api_source_status_syncing">正在刷新 API 源</string>
+
+    <string name="api_source_status_paused">API 源已暂停</string>
+
+    <string name="api_source_status_config_needed">输入源 URL</string>
+
+    <string name="api_source_status_no_readings">还没有 API 读数</string>
+
+    <string name="api_source_status_sync_failed">API 源同步失败</string>
+
+    <string name="outbound_api_preset_sheet_title">选择目标预设</string>
+
+    <string name="outbound_api_preset_custom_json_desc">将标准化血糖 JSON 通过 POST 发送到任意端点</string>
+
+    <string name="outbound_api_preset_telegram_desc">通过 Telegram Bot API 发送文本。URL 可指向中继服务</string>
+
+    <string name="outbound_api_preset_gluco_watch_vk_desc">通过 VK 社区消息发送紧凑 GV 文本</string>
+
+    <string name="outbound_api_preset_vk_desc">通过 VK 社区消息发送可读血糖文本</string>
+
+    <string name="outbound_api_change_preset">更改</string>
+
+    <string name="outbound_api_telegram_recipient_help">使用数字 chat ID 或 @频道名。用户必须先启动机器人。</string>
+
+    <string name="outbound_api_vk_recipient_help">使用数字 VK 用户 ID 或 peer ID。每个接收者必须先给社区发消息。</string>
+
+    <string name="outbound_api_url_template_help">支持 {token}；如果无法访问 api.telegram.org，请使用中继 URL。</string>
+
+    <string name="api_source_preset">来源预设</string>
+
+    <string name="api_source_preset_sheet_title">选择来源预设</string>
+
+    <string name="api_source_preset_custom_json">自定义 JSON 端点</string>
+
+    <string name="api_source_preset_custom_json_desc">轮询返回标准化血糖 JSON 架构的 URL。</string>
+
+    <string name="api_source_preset_telegram">Telegram 机器人更新</string>
+
+    <string name="api_source_preset_telegram_desc">轮询 Telegram 机器人更新并导入 JSON 或紧凑 GV 读数。</string>
+
+    <string name="api_source_preset_vk_direct">VK 私信历史</string>
+
+    <string name="api_source_preset_vk_direct_desc">轮询 VK 消息并导入紧凑 GV 读数。</string>
+
+    <string name="api_source_vk_token">VK 令牌</string>
+
+    <string name="api_source_vk_sender_id">发送者或 peer ID</string>
+
+    <string name="api_source_vk_note">使用紧凑 VK 消息。超过 24 小时的消息可能消失。</string>
+
+    <string name="api_source_telegram_token">Telegram 机器人令牌</string>
+
+    <string name="api_source_telegram_chat_ids">允许的聊天 ID</string>
+
+    <string name="api_source_telegram_note">Telegram 最多保留机器人更新 24 小时。输入一个或多个允许导入机器人消息的聊天 ID/用户名。</string>
+
+    <string name="status_waiting_for_data">已连接，正在等待数据…</string>
+
+    <string name="status_sensor_not_found">附近未找到传感器</string>
+
+    <string name="status_auth_failed">认证失败</string>
+
+    <string name="status_sensor_not_responding">传感器无响应</string>
+
+    <string name="sensor_out_of_reach_title">未收到传感器信号</string>
+
+    <string name="sensor_out_of_reach_title_short">无信号</string>
+
+    <string name="sensor_out_of_reach_body">正在继续尝试连接</string>
+
+    <string name="sensor_out_of_reach_battery">传感器电量低（%1$d%%）</string>
+
+    <string name="sensor_waiting_for_reading">正在等待读数</string>
+
+    <string name="status_raw_values_received">已连接，已收到原始值</string>
+
+    <string name="status_invalid_glucose_from_sensor">传感器返回无效血糖值</string>
+
+    <string name="sensor_display_select">选择要显示的传感器</string>
+
+    <string name="sensor_display_selected">已选择显示传感器</string>
+
+    <string name="stats_coverage_active">覆盖率 %1$d%%</string>
+
+    <string name="stats_tight_range_chip">严格 %1$d%%</string>
+
+    <string name="stats_tight_range">严格范围</string>
+
+    <string name="stats_tight_range_description">处于 %1$s 之间的时间，比你的目标范围更严格一档，用来衡量一天有多接近非糖尿病水平。</string>
+
+    <string name="stats_more_metrics">更多指标</string>
+
+    <string name="stats_fewer_metrics">收起指标</string>
+
+    <string name="stats_duration_minutes">%1$d 分钟</string>
+
+    <string name="stats_duration_hours">%1$d 小时</string>
+
+    <string name="stats_duration_hours_minutes">%1$d 小时 %2$d 分钟</string>
+
+    <string name="stats_duration_days">%1$d天</string>
+
+    <string name="stats_duration_days_hours">%1$d天 %2$d小时</string>
+
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d 周</item>
+        <item quantity="other">%1$d 周</item>
+    </plurals>
+
+    <string name="stats_tab_days">按天</string>
+
+    <string name="stats_tab_hours">按小时</string>
+
+    <string name="stats_tab_weekdays">按星期</string>
+
+    <string name="stats_time_of_day_subtitle">六小时时段</string>
+
+    <string name="stats_weekday_subtitle">每周的同一天</string>
+
+    <string name="stats_best_stretch">最佳：%1$s</string>
+
+    <string name="stats_day_by_day">逐日概览</string>
+
+    <string name="stats_day_by_day_hint">不受上方 1天/3天 等范围影响。点近期任意一天即可查看详情和步数。</string>
+
+    <string name="stats_day_by_day_empty">这个时间范围内还没有可按天汇总的读数。</string>
+
+    <string name="stats_heat_worse">偏离目标</string>
+
+    <string name="stats_heat_better">目标范围内</string>
+
+    <string name="stats_day_lowest">最低</string>
+
+    <string name="stats_day_highest">最高</string>
+
+    <string name="stats_day_steps">步数</string>
+
+    <string name="stats_day_steps_value">%1$,d</string>
+
+    <string name="stats_day_steps_unavailable">暂无步数。请在 Health Connect 授权知糖读取步数，并让手机/手环把步数同步进去。</string>
+
+    <string name="stats_day_steps_summary">最近一天 · %1$,d 步</string>
+
+    <string name="stats_day_coverage">CGM 覆盖 %1$d%% · %2$d 个读数</string>
+
+    <string name="stats_finding_coverage">传感器缺口</string>
+
+    <string name="stats_finding_coverage_desc">CGM 只覆盖了此时间段的 %1$d%%。以上数字仅描述有读数的时间。</string>
+
+    <string name="stats_finding_lows_cluster">低血糖集中在 %1$s–%2$s</string>
+
+    <string name="stats_finding_lows_cluster_desc">%2$d 次低血糖事件中有 %1$d 次始于该时段。</string>
+
+    <string name="stats_finding_severe_lows">严重低血糖</string>
+
+    <string name="stats_finding_severe_lows_desc">%1$d 次跌破极低阈值，累计 %2$s 低于目标范围。</string>
+
+    <string name="stats_finding_long_highs">长时间高血糖</string>
+
+    <string name="stats_finding_long_highs_desc">最长一次持续 %1$s。高血糖事件：%2$d 次。</string>
+
+    <string name="stats_finding_daypart_high">%1$s最高</string>
+
+    <string name="stats_finding_daypart_low">%1$s最低</string>
+
+    <string name="stats_finding_daypart_desc">该时段平均 %1$s，与总体平均相差 %2$s。</string>
+
+    <string name="stats_finding_trend_up">正在上升</string>
+
+    <string name="stats_finding_trend_up_desc">目标范围内时间比上一时间段高 %1$d 个百分点（%2$d%%）。</string>
+
+    <string name="stats_finding_trend_down">正在下降</string>
+
+    <string name="stats_finding_trend_down_desc">目标范围内时间比上一时间段低 %1$d 个百分点（%2$d%%）。</string>
+
+    <string name="stats_finding_steady">稳定期</string>
+
+    <string name="stats_finding_steady_desc">全部 %1$d 天都保持在 70%% 以上。</string>
+
+    <string name="stats_finding_rough_days">起伏较大</string>
+
+    <string name="stats_finding_rough_days_desc">%2$d 天中有 %1$d 天低于 50%%。</string>
+
+    <string name="stats_finding_variability">波动偏大</string>
+
+    <string name="stats_finding_variability_desc">CV %1$d%%，已超过 36%% 这条会开始诱发低血糖的界线。</string>
+
+    <string name="stats_finding_on_target">达标</string>
+
+    <string name="stats_finding_on_target_desc">目标范围内 %1$d%%，CV %2$d%%。没有其他值得注意的地方。</string>
+
+    <string name="stats_card_overview">目标范围内时间</string>
+
+    <string name="stats_card_meal_review">餐后复盘</string>
+
+    <string name="stats_card_meal_review_empty">这段时间还没有碳水记录。</string>
+
+    <string name="stats_card_metrics">指标</string>
+
+    <string name="stats_card_coverage">覆盖率</string>
+
+    <string name="stats_card_coverage_description">传感器实际上报的时间占比。本屏所有百分比都只描述这段时间。</string>
+
+    <string name="stats_metric_none">无</string>
+
+    <string name="stats_metric_readings">%1$d 个读数</string>
+
+    <string name="stats_metrics_all_hidden">所有指标均已隐藏。可在“排列”中重新添加。</string>
+
+    <string name="stats_hourly_exposure">24 小时分布</string>
+
+    <string name="stats_arrange_title">排列</string>
+
+    <string name="stats_arrange_hint">拖动可调整顺序，点按眼睛可隐藏。</string>
+
+    <string name="stats_arrange_action">调整页面布局</string>
+
+    <string name="stats_arrange_sections">板块</string>
+
+    <string name="stats_arrange_metrics">指标 · 已固定 %1$d/%2$d 项到主页</string>
+
+    <string name="stats_arrange_reset">恢复默认</string>
+
+    <string name="stats_arrange_drag">调整顺序</string>
+
+    <string name="stats_arrange_pin">固定到主页</string>
+
+    <string name="stats_arrange_visibility">显示或隐藏</string>
+
+    <string name="stats_custom_range_title">自定义时间段</string>
+
+    <string name="stats_custom_range_hint">点按一天，再点第二天可选择区间。</string>
+
+    <string name="stats_apply_range">应用</string>
+
+    <string name="stats_span_days">%1$d 天</string>
+
+    <string name="stats_window_label">时间段</string>
+
+    <string name="stats_arrange_width">半宽或整宽</string>
+
+    <string name="stats_arrange_ring">以圆环显示</string>
+
+    <string name="stats_window_3d">3D</string>
+
+    <string name="stats_window_today">今天</string>
+
+    <string name="stats_window_24h">24H</string>
+
+    <string name="stats_metric_dawn">黎明升幅</string>
+
+    <string name="stats_metric_dawn_description">黎明现象的量化：从夜间最低点到随后清晨峰值的典型升幅。取各天的中位数，避免被一个糟糕的夜晚左右。</string>
+
+    <string name="stats_metric_mage">MAGE</string>
+
+    <string name="stats_metric_mage_description">血糖漂移平均幅度——超过一个标准差的波动的平均大小。两个时间段可能平均值和 CV 相同，波动方式却完全不同。</string>
+
+    <string name="stats_metric_modd">逐日差异</string>
+
+    <string name="stats_metric_modd_description">日间差异均值：同一时刻在相邻两天之间相差多少。数值低说明你的每天都在重复，而这正是作息可调的前提。</string>
+
+    <string name="stats_metric_streak">最佳连续</string>
+
+    <string name="stats_metric_streak_description">目标范围内达到 70%% 及以上的最长连续天数。</string>
+
+    <string name="stats_metric_streak_meta">天达到 70%+</string>
+
+    <string name="stats_pinned_add">添加</string>
+
+    <string name="stats_pinned_pick_title">显示在主页</string>
+
+    <string name="stats_pinned_remove">从主页移除</string>
+
+    <string name="stats_pinned_already">已固定</string>
+
+    <string name="stats_pinned_remove_short">移除</string>
+
+</resources>

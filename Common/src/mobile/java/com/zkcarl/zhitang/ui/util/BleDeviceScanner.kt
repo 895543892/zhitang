@@ -22,6 +22,8 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import com.zkcarl.zhitang.Applic
+import com.zkcarl.zhitang.CrashGuard
+import com.zkcarl.zhitang.GuardedScanCallback
 import com.zkcarl.zhitang.Log
 import java.util.UUID
 
@@ -86,7 +88,7 @@ class BleDeviceScanner(context: Context) {
             stopScan()
         }
 
-        scanCallback = object : ScanCallback() {
+        val inner = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult?) {
                 result?.let {
                     // Debug builds only: every setup wizard scans through here, and
@@ -108,6 +110,14 @@ class BleDeviceScanner(context: Context) {
                 Log.e(LOG_ID, "BLE scan failed with errorCode=$errorCode")
                 onError(ScanStartError.ScanFailed(errorCode))
             }
+        }
+        scanCallback = GuardedScanCallback(inner) { what, t ->
+            CrashGuard.recordFailure(LOG_ID, what, t)
+            stopScan()
+            onError(
+                if (t is SecurityException) ScanStartError.NoPermission
+                else ScanStartError.ScannerUnavailable
+            )
         }
 
         val settings = ScanSettings.Builder()
@@ -219,10 +229,11 @@ class BleDeviceScanner(context: Context) {
             // Keep track of found devices to avoid duplicates in the stream
             val foundDevices = mutableSetOf<String>()
 
-            val callback = object : ScanCallback() {
+            lateinit var callback: ScanCallback
+            val inner = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult?) {
                     result?.device?.let { device ->
-                        val name = device.name
+                        val name = runCatching { device.name }.getOrNull()
                         // Filter for devices starting with "P" (common for Sibionics/SiBio transmitters)
                         if (name != null && name.startsWith("P") && !foundDevices.contains(name)) {
                             foundDevices.add(name)
@@ -233,7 +244,7 @@ class BleDeviceScanner(context: Context) {
 
                 override fun onBatchScanResults(results: MutableList<ScanResult>?) {
                     results?.forEach { result ->
-                        val name = result.device.name
+                        val name = runCatching { result.device.name }.getOrNull()
                         if (name != null && name.startsWith("P") && !foundDevices.contains(name)) {
                             foundDevices.add(name)
                             trySend(name)
@@ -245,6 +256,11 @@ class BleDeviceScanner(context: Context) {
                     Log.e(LOG_ID, "Scan failed with error code: $errorCode")
                     close()
                 }
+            }
+            callback = GuardedScanCallback(inner) { what, t ->
+                CrashGuard.recordFailure(LOG_ID, what, t)
+                runCatching { scanner.stopScan(callback) }
+                close()
             }
 
             try {
@@ -318,15 +334,16 @@ class BleDeviceScanner(context: Context) {
             )
 
             val seenAddresses = mutableSetOf<String>()
-            val callback = object : ScanCallback() {
+            lateinit var callback: ScanCallback
+            val inner = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult?) {
                     if (result == null) return
-                    val address = result.device?.address ?: return
+                    val address = runCatching { result.device?.address }.getOrNull() ?: return
                     val record = result.scanRecord
                     val hasFf30 = record?.serviceUuids?.any { it.uuid == SIBIONICS_SERVICE_UUID } == true
                     if (!hasFf30) return
 
-                    val name = result.device?.name ?: record.deviceName
+                    val name = runCatching { result.device?.name }.getOrNull() ?: record.deviceName
                     if (name.isNullOrBlank()) return
                     if (!seenAddresses.add(address)) return
 
@@ -347,6 +364,11 @@ class BleDeviceScanner(context: Context) {
                     Log.e(LOG_ID, "FF30 scan failed with error code: $errorCode")
                     close()
                 }
+            }
+            callback = GuardedScanCallback(inner) { what, t ->
+                CrashGuard.recordFailure(LOG_ID, what, t)
+                runCatching { scanner.stopScan(callback) }
+                close()
             }
 
             try {

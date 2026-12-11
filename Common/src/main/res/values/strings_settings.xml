@@ -1,0 +1,492 @@
+<resources>
+    <string name="theme_title">Theme</string>
+
+    <string name="theme_system">System default</string>
+
+    <string name="theme_light">Light</string>
+
+    <string name="theme_dark">Dark</string>
+
+    <string name="advanced_title">Advanced</string>
+
+    <string name="debug_logs">Debug logs</string>
+
+    <string name="lab_switches_title">Lab switches</string>
+
+    <string name="lab_switches_desc">Biphasic absorption, calibration advisor, and other experiments (with risk notes)</string>
+
+    <string name="shizuku_settings_title">System enhancement (Shizuku)</string>
+
+    <string name="shizuku_settings_desc">Optional one-tap CGM readiness fixes and diagnostics. Glucose reading never requires Shizuku.</string>
+
+    <string name="shizuku_boundary_title">Optional — never required for readings</string>
+
+    <string name="shizuku_boundary_body">Sensors, alerts, and journal keep working without Shizuku. This only shortcuts settings hops and diagnostics. Accessibility / lock-screen overlays still need a manual system toggle.</string>
+
+    <string name="shizuku_status_title">Shizuku status</string>
+
+    <string name="shizuku_status_not_installed">Shizuku is not installed.</string>
+
+    <string name="shizuku_status_not_running">Shizuku is installed but not running. Open it and start via wireless debugging or root.</string>
+
+    <string name="shizuku_status_need_permission">Shizuku is running. Grant 知糖 access when prompted.</string>
+
+    <string name="shizuku_status_ready">Shizuku is ready.</string>
+
+    <string name="shizuku_install_action">Install Shizuku</string>
+
+    <string name="shizuku_install_desc">Opens the store listing or project site</string>
+
+    <string name="shizuku_open_action">Open Shizuku</string>
+
+    <string name="shizuku_open_desc">Start the Shizuku service, then return here</string>
+
+    <string name="shizuku_grant_action">Grant access</string>
+
+    <string name="shizuku_grant_desc">Ask Shizuku to authorize 知糖</string>
+
+    <string name="shizuku_open_failed">Could not open Shizuku</string>
+
+    <string name="shizuku_fix_all_title">Fix all readiness items</string>
+
+    <string name="shizuku_fix_all_desc">Battery whitelist, overlay, notifications, exact alarms, full-screen intents, background data</string>
+
+    <string name="shizuku_fix_result">Fixed %1$d · failed %2$d</string>
+
+    <string name="shizuku_fix_need_shizuku">Shizuku is not ready</string>
+
+    <string name="shizuku_fix_this_action">Fix with Shizuku</string>
+
+    <string name="shizuku_fix_all_action">Fix with Shizuku</string>
+
+    <string name="shizuku_export_diag_title">Export Shizuku diagnostic</string>
+
+    <string name="shizuku_export_diag_desc">Redacted logcat plus Bluetooth / OEM snapshot</string>
+
+    <string name="shizuku_export_failed">Diagnostic export failed</string>
+
+    <string name="shizuku_bt_restart_title">Restart Bluetooth adapter</string>
+
+    <string name="shizuku_bt_restart_desc">Soft cycle for stuck VGM / Ottai links — does not change sensor pairing</string>
+
+    <string name="shizuku_bt_restart_done">Bluetooth restart requested</string>
+
+    <string name="shizuku_bt_restart_failed">Bluetooth restart failed</string>
+
+    <string name="shizuku_oem_title">Manufacturer background</string>
+
+    <string name="shizuku_oem_body">%1$s / %2$s · %3$s</string>
+
+    <string name="shizuku_oem_open_title">Open OEM battery / autostart</string>
+
+    <string name="shizuku_oem_open_desc">Deep-link when available; otherwise app details</string>
+
+    <string name="cgm_readiness_manufacturer_probed_detail">%1$s. Shizuku cannot flip every OEM switch — open the vendor page if readings drop in the background.</string>
+
+    <string name="lab_biphasic_title">Meal Assist biphasic absorption</string>
+
+    <string name="lab_biphasic_risk">Fast starch rise plus slow fat/protein tail. Off falls back to a single-phase estimate.</string>
+
+    <string name="lab_calibration_advisor_title">Smart calibration timing</string>
+
+    <string name="lab_calibration_advisor_risk">Suppresses calibration prompts after meals or during rapid swings; never blocks manual calibration.</string>
+
+    <string name="lab_phone_broadcast_title">Phone broadcast advanced (Libre spoof)</string>
+
+    <string name="lab_phone_broadcast_risk">Patched LibreLink broadcast and “spoof as Libre 2” are experimental; misuse can confuse third-party apps.</string>
+
+    <string name="lab_risk_prefix">Risk note: %1$s</string>
+
+    <string name="medical_disclaimer_short">Risk and simulation guidance only — not dosing advice, and not a substitute for medical decisions.</string>
+
+    <string name="export_data">Export data</string>
+
+    <string name="export_data_desc">Save history to CSV/TSV</string>
+
+    <string name="export_settings">Export Settings</string>
+
+    <string name="export_settings_desc">Save all app settings, credentials, and device keys</string>
+
+    <string name="export_data_settings">Export data/settings</string>
+
+    <string name="export_data_settings_desc">Choose settings, history, calibrations, or a complete package</string>
+
+    <string name="export_compression">Compression</string>
+
+    <string name="export_compression_none">JSON</string>
+
+    <string name="export_compression_gzip">Gzip</string>
+
+    <string name="export_compression_zstd">Zstandard</string>
+
+    <string name="scheduled_backup_title">Automatic backups</string>
+
+    <string name="scheduled_backup_desc_off">Off</string>
+
+    <string name="scheduled_backup_desc_on">Daily at %1$s; keep %2$d daily, %3$d weekly, and %4$d monthly backups</string>
+
+    <string name="scheduled_backup_test">Test backup file</string>
+
+    <string name="scheduled_backup_test_success">Backup validation passed. Readings: %1$d\nJournal entries: %2$d\nFoods: %3$d\nInsulin presets: %4$d\nCalibrations: %5$d\nSettings: %6$s</string>
+
+    <string name="scheduled_backup_test_failed">Backup validation failed: %1$s</string>
+
+    <string name="scheduled_backup_enabled">Run automatically</string>
+
+    <string name="scheduled_backup_enabled_desc">Android may delay background work slightly to protect battery life</string>
+
+    <string name="scheduled_backup_folder">Backup folder</string>
+
+    <string name="scheduled_backup_choose_folder">Choose folder</string>
+
+    <string name="scheduled_backup_folder_error">The selected folder could not be granted permanent write access</string>
+
+    <string name="scheduled_backup_frequency">Schedule</string>
+
+    <string name="scheduled_backup_daily">Daily</string>
+
+    <string name="scheduled_backup_weekly">Weekly</string>
+
+    <string name="scheduled_backup_monthly">Monthly</string>
+
+    <string name="scheduled_backup_weekday">Day of week</string>
+
+    <string name="scheduled_backup_month_day">Day of month</string>
+
+    <string name="scheduled_backup_time">Run time</string>
+
+    <string name="scheduled_backup_retention">Backups to keep</string>
+
+    <string name="scheduled_backup_retention_summary">%1$d daily · %2$d weekly · %3$d monthly</string>
+
+    <string name="scheduled_backup_folder_none">No folder chosen</string>
+
+    <string name="scheduled_backup_run_now">Run backup now</string>
+
+    <string name="scheduled_backup_queued">Backup started</string>
+
+    <string name="scheduled_backup_run_success">Backup completed successfully</string>
+
+    <string name="scheduled_backup_run_failed">Backup failed. Check the status below.</string>
+
+    <string name="scheduled_backup_still_running">Backup is still running. Its status will update here when it finishes.</string>
+
+    <string name="scheduled_backup_stopped_by_system">Android stopped the backup before it finished. It will try again later.</string>
+
+    <string name="scheduled_backup_last_success">Last successful backup: %1$s</string>
+
+    <string name="scheduled_backup_never">No successful backup yet</string>
+
+    <string name="scheduled_backup_last_error">Last error: %1$s</string>
+
+    <string name="scheduled_backup_integrity_warning">Backup integrity warning</string>
+
+    <string name="scheduled_backup_integrity_explanation">The latest backup was unexpectedly smaller. Older backups were preserved.</string>
+
+    <string name="scheduled_backup_acknowledge">Acknowledge and use latest backup as baseline</string>
+
+    <string name="backup_integrity_channel">Backup integrity warnings</string>
+
+    <string name="backup_integrity_channel_desc">Critical warnings when an automatic backup may contain substantially less data</string>
+
+    <string name="backup_integrity_notification_title">Check your 知糖 backup</string>
+
+    <string name="backup_integrity_notification_text">The latest backup is unexpectedly smaller. Older backups were kept. Open backup settings to review it.</string>
+
+    <string name="export_everything">Everything</string>
+
+    <string name="export_history_data_desc">Glucose history, journal entries, and insulin presets</string>
+
+    <string name="export_calibrations_desc">Manual calibration points and calibration behavior</string>
+
+    <string name="export_range_title">History range</string>
+
+    <string name="export_range_30_days">30 days</string>
+
+    <string name="export_range_90_days">90 days</string>
+
+    <string name="export_range_365_days">365 days</string>
+
+    <string name="export_range_all">All history</string>
+
+    <string name="export_save_to_files">Save to files</string>
+
+    <string name="export_share_to_cloud">Share to cloud app</string>
+
+    <string name="export_nothing_selected">Choose at least one export item</string>
+
+    <string name="import_data">Import data</string>
+
+    <string name="import_data_desc">Load backup or Libreview file</string>
+
+    <string name="import_data_settings">Import Data/Settings</string>
+
+    <string name="import_data_settings_desc">Restore a history CSV or 知糖 export</string>
+
+    <string name="settings_import_confirm_title">Import settings?</string>
+
+    <string name="settings_import_confirm_message">This replaces app settings, credentials, device keys, and mirror configuration, then restarts the app.</string>
+
+    <string name="settings_import_successful">Settings imported. Restarting…</string>
+
+    <string name="days_to_export">Days to export</string>
+
+    <string name="quick_range">Quick range</string>
+
+    <string name="add_patient_info">Add patient information</string>
+
+    <string name="hide_patient_info">Hide patient information</string>
+
+    <string name="patient_info_optional">Optional details included in exported reports.</string>
+
+    <string name="patient_name_label">Patient name</string>
+
+    <string name="patient_id_label">Patient ID</string>
+
+    <string name="patient_dob_label">Date of birth</string>
+
+    <string name="patient_clinician_label">Care team</string>
+
+    <string name="danger_zone">Danger zone</string>
+
+    <string name="clear_history">Clear history</string>
+
+    <string name="factory_reset">Factory reset</string>
+
+    <string name="factory_reset_desc">Remove everything, return to first-run state</string>
+
+    <string name="factory_reset_confirm">Factory reset?</string>
+
+    <string name="factory_reset_message">Erases every reading, journal entry, sensor and setting, and the permissions you granted, then closes the app. Glucose monitoring and alerts stop until you set up a sensor again, and this can\'t be undone.</string>
+
+    <string name="factory_reset_action">Erase everything</string>
+
+    <string name="factory_reset_failed">Couldn\'t reset the app</string>
+
+    <string name="clean_history_confirm">Clear history?</string>
+
+    <string name="clear_history_desc">Remove readings, journal entries or both</string>
+
+    <string name="clear_history_scope_readings">Removes every glucose reading on this phone and can\'t be undone. Journal, sensors and settings stay.</string>
+
+    <string name="clear_history_scope_journal">Removes every journal entry, also from Nightscout if sent there, and can\'t be undone. Readings, insulin types and settings stay.</string>
+
+    <string name="clear_history_scope_both">Removes every glucose reading and journal entry, also from Nightscout if sent there, and can\'t be undone. Sensors, insulin types and settings stay.</string>
+
+    <string name="clear_history_done">History cleared</string>
+
+    <string name="clear_history_failed">Couldn\'t clear history</string>
+
+    <string name="graph_smoothing_title">Data smoothing</string>
+
+    <string name="graph_smoothing_desc">Smooth chart data and, unless Smooth only graph is enabled, resolved glucose values</string>
+
+    <string name="graph_smoothing_none">Disabled</string>
+
+    <string name="graph_smoothing_1_minute">1 minute</string>
+
+    <string name="graph_smoothing_2_minutes">2 minutes</string>
+
+    <string name="graph_smoothing_3_minutes">3 minutes</string>
+
+    <string name="graph_smoothing_5_minutes">5 minutes</string>
+
+    <string name="graph_smoothing_7_minutes">7 minutes</string>
+
+    <string name="data_smoothing_window_title">Smoothing window</string>
+
+    <string name="data_smoothing_graph_only_title">Chart only</string>
+
+    <string name="data_smoothing_exchange_only_title">Sent readings only</string>
+
+    <string name="data_smoothing_causal_title">Kalman filter for the current value</string>
+
+    <string name="data_smoothing_causal_desc">Estimates the newest reading from earlier ones only, so it won\'t shift later. Chart and Nightscout keep the smoothing window</string>
+
+    <string name="data_smoothing_collapse_title">Fewer readings</string>
+
+    <string name="data_smoothing_collapse_summary_format">Every %1$d min</string>
+
+    <string name="preview_window_title">Preview window</string>
+
+    <string name="preview_window_desc">Show a 24-hour mini navigator under the dashboard chart without changing the main chart behavior</string>
+
+    <string name="preview_window_expanded_only">Expanded view (default)</string>
+
+    <string name="preview_window_always">Always</string>
+
+    <string name="preview_window_never">Never</string>
+
+    <string name="debug_logs_desc">View trace.log and logcat</string>
+
+    <string name="unit_mg">mg/dL</string>
+
+    <string name="unit_mmol">mmol/L</string>
+
+    <string name="alert_mode">Alert mode</string>
+
+    <string name="sound_vibrate">Sound &amp; vibrate</string>
+
+    <string name="vibrate_only">Vibrate</string>
+
+    <string name="settings_watch_desc" translatable="false">Wear OS · Garmin · Watchdrip · Gadgetbridge</string>
+
+    <string name="settings_app_name_xdrip" translatable="false">xDrip+</string>
+
+    <string name="settings_app_name_glucodata" translatable="false">Zhitang</string>
+
+    <string name="settings_section_general">General</string>
+
+    <string name="settings_section_core">Core</string>
+
+    <string name="settings_section_display">Display</string>
+
+    <string name="settings_section_sharing">Sharing and integrations</string>
+
+    <string name="settings_section_backup">Backup and restore</string>
+
+    <string name="settings_section_devices">Devices</string>
+
+    <string name="settings_section_security">Security</string>
+
+    <string name="settings_section_developer">Developer</string>
+
+    <string name="settings_data_management_title">Data and system</string>
+
+    <string name="settings_data_management_desc">Security, backup, developer tools, and resets</string>
+
+    <string name="xiaomi_island_title">Xiaomi Hyper Island</string>
+
+    <string name="xiaomi_island_desc">Attach HyperOS Super Island extras to the glucose notification. Stock HyperOS only shows the island for Xiaomi-allowlisted apps (enterprise developer + scene review). Personal accounts cannot apply.</string>
+
+    <string name="xiaomi_island_status_default">Continuous glucose</string>
+
+    <string name="xiaomi_island_diag_title">Island diagnostics</string>
+
+    <string name="xiaomi_island_diag_ok">System reports focus permission — island may appear on HyperOS 3.</string>
+
+    <string name="xiaomi_island_diag_blocked">No Xiaomi focus/island permission for this package (canShowFocus=false). Extras are still sent; the stock system will keep a normal shade notification. Online “adapters” are usually LSPosed modules on the phone, not an app API.</string>
+
+    <string name="xiaomi_island_diag_no_device">Not a Xiaomi/HyperOS device (or properties hidden).</string>
+
+    <string name="xiaomi_island_diag_protocol">Focus protocol: %1$d (3 = HyperOS 3 island templates)</string>
+
+    <string name="settings_unit_title">Glucose unit</string>
+
+    <string name="settings_alerts_desc">Lows, highs, fast changes and signal loss</string>
+
+    <string name="settings_alerts_off_desc">All alerts are off</string>
+
+    <string name="settings_calibration_title">Calibration</string>
+
+    <string name="settings_calibration_desc">Fingerstick corrections · %1$s mode</string>
+
+    <string name="settings_smoothing_off_desc">Readings shown as measured</string>
+
+    <string name="settings_prediction_desc">Forecast glucose from trend, carbs and insulin</string>
+
+    <string name="settings_dashboard_charts_title">Dashboard and charts</string>
+
+    <string name="settings_dashboard_charts_desc">Target range, colors and readouts</string>
+
+    <string name="settings_floating_desc">Current reading on top of other apps</string>
+
+    <string name="settings_floating_permission_desc">Needs permission to show over other apps</string>
+
+    <string name="settings_lock_screen_title">Lock screen (AOD)</string>
+
+    <string name="settings_lock_screen_desc">Current reading on the lock screen and always-on display</string>
+
+    <string name="settings_lock_screen_off_desc">Turned on in Accessibility settings</string>
+
+    <string name="lock_screen_aod">Lock screen (AOD)</string>
+
+    <string name="aod_settings_title">AOD settings</string>
+
+    <string name="settings_journal_desc">Meals, insulin, activity and notes</string>
+
+    <string name="settings_phone_apps_title">Apps on this phone</string>
+
+    <string name="settings_phone_apps_desc">Broadcasts and Health Connect on this device</string>
+
+    <string name="settings_phone_apps_none">Not sending to any app</string>
+
+    <string name="settings_app_name_patched_libre">Patched Libre</string>
+
+    <string name="settings_mirror_desc">Send or receive readings between your devices</string>
+
+    <string name="settings_webserver_desc">Local glucose API for Zhitang clients (watch and companion apps). Set an API secret before exposing beyond this device.</string>
+
+    <string name="share_and_follow_title">Share and follow</string>
+
+    <string name="share_and_follow_desc">Phone apps, cloud uploads, and follower sources</string>
+
+    <string name="share_and_follow_outbound_tab">Outbound</string>
+
+    <string name="share_and_follow_follow_tab">Follow</string>
+
+    <string name="nightscout_upload_hub_desc">Upload glucose and treatments to Nightscout</string>
+
+    <string name="libreview_hub_desc">Upload and sync with Abbott LibreView</string>
+
+    <string name="settings_sensor_policy_section">Sensor</string>
+
+    <string name="webserver_expose_insecure_warning">Exposed on the network without HTTPS. Enable SSL or keep Local only.</string>
+
+    <string name="webserver_localonly_forced_no_secret">Local only is required until you set an API secret.</string>
+
+    <string name="webserver_localonly_blocked_no_secret">Set an API secret before allowing LAN access.</string>
+
+    <string name="settings_sensor_connection_title">Connection and handover</string>
+
+    <string name="settings_sensor_connection_desc">Sensor policy and Bluetooth link (handover, priority, auto-connect)</string>
+
+    <string name="settings_mq_account_desc">Account, server and sync for MQ sensors</string>
+
+    <string name="settings_ottai_desc">Account access and sensor setup</string>
+
+    <string name="settings_export_title">Export</string>
+
+    <string name="settings_import_title">Import</string>
+
+    <string name="settings_xdrip_broadcast_title">xDrip+ broadcast</string>
+
+    <string name="settings_xdrip_broadcast_desc">For xDrip+ and AAPS</string>
+
+    <string name="settings_patched_libre_title">xDrip+ (patched Libre)</string>
+
+    <string name="settings_patched_libre_desc">In xDrip+, select “Libre2 (patched App)” as the data source</string>
+
+    <string name="settings_patched_libre_lab_hint">Enable “Phone broadcast (advanced)” under Developer → Lab switches</string>
+
+    <string name="settings_glucodata_title">Zhitang broadcast</string>
+
+    <string name="settings_glucodata_desc">Share live glucose with other apps on this phone</string>
+
+    <string name="settings_health_connect_desc">Share readings with health apps</string>
+
+    <string name="settings_broadcast_options">Broadcast options</string>
+
+    <string name="settings_app_trend_title">Send the app’s trend</string>
+
+    <string name="settings_app_trend_desc">Use the app’s trend arrow instead of the sensor’s</string>
+
+    <string name="settings_bluetooth_section">Bluetooth</string>
+
+    <string name="settings_turbo_title">High connection priority</string>
+
+    <string name="settings_turbo_desc">Faster Bluetooth exchanges, at some battery cost</string>
+
+    <string name="settings_autoconnect_title">Auto-connect</string>
+
+    <string name="settings_autoconnect_desc">Let Android reconnect the sensor in the background</string>
+
+    <string name="settings_search_hint">Search settings</string>
+
+    <string name="settings_search_no_results">No settings match “%1$s”</string>
+
+    <string name="settings_search_related">Related settings</string>
+
+    <string name="settings_search_clear">Clear search</string>
+
+</resources>

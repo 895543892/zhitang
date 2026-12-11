@@ -11,6 +11,8 @@ import android.bluetooth.le.ScanSettings
 import android.content.Context
 import android.os.Handler
 import android.os.PowerManager
+import com.zkcarl.zhitang.CrashGuard
+import com.zkcarl.zhitang.GuardedScanCallback
 
 internal data class SibionicsAdvertisement(
     val device: BluetoothDevice,
@@ -49,12 +51,13 @@ internal class SibionicsAdvertisementRecovery(
         }.getOrNull() ?: return false
 
         lateinit var scanCallback: ScanCallback
-        scanCallback = object : ScanCallback() {
+        val inner = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 if (!result.device.address.equals(address, ignoreCase = true)) return
                 val advertisement = SibionicsAdvertisement(
                     device = result.device,
-                    name = result.scanRecord?.deviceName ?: result.device.name,
+                    name = result.scanRecord?.deviceName
+                        ?: runCatching { result.device.name }.getOrNull(),
                 )
                 handler.post { complete(scanCallback, advertisement) }
             }
@@ -62,6 +65,10 @@ internal class SibionicsAdvertisementRecovery(
             override fun onScanFailed(errorCode: Int) {
                 handler.post { complete(scanCallback, null) }
             }
+        }
+        scanCallback = GuardedScanCallback(inner) { what, t ->
+            CrashGuard.recordFailure("SiAdvertRecovery", what, t)
+            handler.post { complete(scanCallback, null) }
         }
 
         scanner = bluetoothScanner

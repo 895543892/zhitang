@@ -1,0 +1,68 @@
+<resources>
+    <string name="google_scan_desc">使用 Google Play 服务进行扫码</string>
+
+    <string name="nightscout_desc">发送或接收读数</string>
+
+    <string name="glucose_alerts_title">警报与提醒</string>
+
+    <string name="glucose_range_title">血糖范围</string>
+
+    <string name="target_short_title">目标</string>
+
+    <string name="chart_short_title">图表</string>
+
+    <string name="target_range_title">目标范围</string>
+
+    <string name="chart_limits_title">图表范围</string>
+
+    <string name="dashboard_range_hours">%1$dH</string>
+
+    <string name="dashboard_range_days">%1$dD</string>
+
+    <string name="sensor_age_hours_compact">%1$dh</string>
+
+    <string name="sensor_age_days_compact">%1$dd</string>
+
+    <string name="sensor_reading_age_seconds">%1$d秒</string>
+
+    <string name="sensor_reading_age_minutes">%1$d分</string>
+
+    <string name="notification_reading_just_now">刚刚</string>
+
+    <string name="notification_reading_minutes_ago">%1$d 分钟前</string>
+
+    <string name="notification_reading_hours_ago">%1$d 小时前</string>
+
+    <string name="notification_reading_minutes_ago_plain">分钟前</string>
+
+    <string name="notification_reading_hours_ago_plain">小时前</string>
+
+    <string name="notification_value_accessibility">血糖值</string>
+
+    <string name="notification_trend_accessibility">趋势</string>
+
+    <string name="channel_reminders_name">提醒</string>
+
+    <string name="channel_glucose_alarm_name">血糖警报</string>
+
+    <string name="channel_low_name">低血糖</string>
+
+    <string name="channel_high_name">高血糖</string>
+
+    <string name="channel_signal_loss_name">信号丢失</string>
+
+    <string name="channel_low_description">血糖低于目标时发出提醒</string>
+
+    <string name="channel_high_description">血糖高于目标时发出提醒</string>
+
+    <string name="alert_forecast_arrival">约 %1$d 分钟后</string>
+
+    <string name="select_unit">选择单位</string>
+
+    <string name="select_theme">选择主题</string>
+
+    <string name="select_language">选择语言</string>
+
+    <string name="system_default">系统默认</string>
+
+</resources>

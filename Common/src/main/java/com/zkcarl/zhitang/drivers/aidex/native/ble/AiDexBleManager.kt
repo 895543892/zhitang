@@ -33,7 +33,9 @@ import android.os.PowerManager
 import android.os.SystemClock
 import com.zkcarl.zhitang.Applic
 import com.zkcarl.zhitang.BatteryTrace
+import com.zkcarl.zhitang.CrashGuard
 import com.zkcarl.zhitang.ExchangeTrend
+import com.zkcarl.zhitang.GuardedScanCallback
 import com.zkcarl.zhitang.Log
 import com.zkcarl.zhitang.logd
 import com.zkcarl.zhitang.logi
@@ -6935,14 +6937,15 @@ class AiDexBleManager(
         broadcastScanner = scanner
 
         if (broadcastScanCallback == null) {
-            broadcastScanCallback = object : ScanCallback() {
+            val inner = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult) {
                     val device = result.device ?: return
                     val address = device.address
                     val scanRecord = result.scanRecord?.bytes ?: return
                     val targetAddress = mActiveDeviceAddress
                     val addressMatches = targetAddress != null && address == targetAddress
-                    val advertisedName = device.name ?: aiDexExtractLocalName(scanRecord)
+                    val advertisedName = runCatching { device.name }.getOrNull()
+                        ?: aiDexExtractLocalName(scanRecord)
                     val identityMatches = addressMatches ||
                         (advertisedName?.let { aiDexDeviceNameMatchesSerial(it, SerialNumber) } == true)
 
@@ -6971,6 +6974,14 @@ class AiDexBleManager(
                 override fun onScanFailed(errorCode: Int) {
                     Log.w(TAG, "Broadcast scan failed: $errorCode")
                     stopBroadcastScan("scan-failed-$errorCode", found = false)
+                }
+            }
+            broadcastScanCallback = GuardedScanCallback(inner) { what, t ->
+                CrashGuard.recordFailure(SerialNumber ?: TAG, what, t)
+                val reason = if (t is SecurityException) "scan-permission-lost" else "scan-callback-$what"
+                stopBroadcastScan(reason, found = false)
+                if (t is SecurityException) {
+                    Applic.Toaster(Applic.getContext().getString(R.string.turn_on_nearby_devices_permission))
                 }
             }
         }

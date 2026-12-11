@@ -1,0 +1,306 @@
+<resources>
+    <string name="webserver_https_subtitle">HTTPS encryption</string>
+
+    <string name="webserver_certificate">Certificate</string>
+
+    <string name="webserver_cert_selfsigned">Self-signed, generated for this device and current network</string>
+
+    <string name="webserver_cert_custom">Custom certificate</string>
+
+    <string name="webserver_cert_none">No certificate yet</string>
+
+    <string name="webserver_cert_generate">Generate</string>
+
+    <string name="webserver_cert_regenerate">Regenerate</string>
+
+    <string name="webserver_cert_import">Import</string>
+
+    <string name="webserver_cert_import_hint">Import both files from your certificate authority.</string>
+
+    <string name="webserver_cert_generating">Generating certificate…</string>
+
+    <string name="webserver_cert_expires">Expires %1$s</string>
+
+    <string name="webserver_cert_expired">Expired</string>
+
+    <string name="webserver_cert_created">Certificate created</string>
+
+    <string name="webserver_cert_update">Update</string>
+
+    <string name="webserver_cert_needs_update">Certificate needs updating</string>
+
+    <string name="webserver_cert_address_changed">Network address changed to %1$s</string>
+
+    <string name="webserver_cert_export">Export</string>
+
+    <string name="webserver_cert_export_hint">Install the certificate on another device to trust this server.</string>
+
+    <string name="webserver_cert_export_certificate">Certificate</string>
+
+    <string name="webserver_cert_export_with_key">Certificate and private key</string>
+
+    <string name="webserver_cert_export_key_warning">The private key lets another device impersonate this server. Keep it private.</string>
+
+    <string name="aidex_pairing_key_backup">Pairing key backup</string>
+
+    <string name="aidex_pairing_key_backup_warning">This file contains the sensor pairing credential. Store it privately.</string>
+
+    <string name="aidex_pairing_key_saved">Pairing key backup saved</string>
+
+    <string name="aidex_pairing_key_unavailable">No verified pairing key is available yet</string>
+
+    <string name="aidex_restore_pairing_key">Restore pairing key backup</string>
+
+    <string name="aidex_pairing_key_restored">Pairing key restored. Select the matching sensor.</string>
+
+    <string name="aidex_pairing_key_restore_failed">This is not a valid AiDex pairing key backup</string>
+
+    <string name="aidex_pairing_key_conflict">A different key is already stored for this sensor; nothing was overwritten</string>
+
+    <string name="aidex_pairing_key_delete">Delete key</string>
+
+    <string name="aidex_pairing_key_delete_confirm">Delete this pairing key? You will need to pair the sensor again to get a new one.</string>
+
+    <string name="aidex_pairing_key_deleted">Pairing key deleted</string>
+
+    <string name="rearm_margin_label">Re-arm margin</string>
+
+    <string name="rearm_min_interval_label">Minimum time between alarms</string>
+
+    <string name="pre_low_evidence_label">Consider IOB and recent glucose</string>
+
+    <string name="pre_low_evidence_description">May delay forecast alerts to confirm a sustained fall</string>
+
+    <string name="pre_high_iob_coverage_label">Insulin coverage</string>
+
+    <string name="alert_feature_off">Off</string>
+
+    <string name="same_direction_suppression_title">Quiet period after a trend alert</string>
+
+    <string name="same_direction_suppression_summary">Before the next one in that direction</string>
+
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+
+    <string name="clone_source_label">Mirror</string>
+
+    <string name="clone_transport_local_ice">Peer-to-peer</string>
+
+    <string name="clone_transport_connected">Connected</string>
+
+    <string name="clone_transport_turn_ice">TURN relay</string>
+
+    <string name="clone_transport_reconnecting">Reconnecting…</string>
+
+    <string name="mirror_route">Route</string>
+
+    <string name="mirror_stun_server">STUN server</string>
+
+    <string name="mirror_certificate_verification">Certificate verification</string>
+
+    <string name="mirror_app_turn_server">App-provided TURN</string>
+
+    <string name="clone_source_turn_description">Mirror via relay</string>
+
+    <string name="clone_source_local_ice_description">Mirror via peer-to-peer</string>
+
+    <string name="turn_help_how_body">The rendezvous server only introduces two devices: each leaves its possible addresses there and collects the other’s. It never carries glucose data. A direct route is preferred; TURN relays the traffic only when no direct route works, and what it relays stays encrypted.\n\nWith both switches off, the app’s own rendezvous and relay are used. Turn one on and only that part becomes yours; turn both on and only the public-address lookup still leaves your servers, unless TURN for STUN sends that to your relay too.\n\nOn one network, Find paired devices nearby connects the two directly and skips the rendezvous.</string>
+
+    <string name="turn_credentials_too_long">The username or password is too long for this TURN configuration.</string>
+
+    <string name="clone_network_title">Mirror network</string>
+
+    <string name="clone_network_settings">Network and servers</string>
+
+    <string name="clone_add_custom_connection">Add custom connection</string>
+
+    <string name="clone_servers">Servers</string>
+
+    <string name="clone_server_default">App default</string>
+
+    <string name="clone_connection_options">Connection options</string>
+
+    <string name="clone_local_short">Find paired devices nearby</string>
+
+    <string name="clone_local_short_desc">Reconnect over the same local network</string>
+
+    <string name="clone_stun_short">TURN for STUN</string>
+
+    <string name="clone_stun_needs_server">Configure a TURN server first</string>
+
+    <string name="clone_stun_short_desc">Ask your TURN server for your public address instead of a public STUN server</string>
+
+    <string name="clone_apply">Apply</string>
+
+    <string name="clone_server_edit_hint">Server changes reconnect the mirror. Use the same settings on both devices.</string>
+
+    <string name="clone_use_default_server">Use app default</string>
+
+    <string name="clone_custom_server">Custom server</string>
+
+    <string name="clone_qr_instruction">On the other phone, open %1$s and tap %2$s.</string>
+
+    <string name="clone_connect_title">Connect another phone</string>
+
+    <string name="clone_scan_code">Scan code</string>
+
+    <string name="clone_get_readings">Get readings</string>
+
+    <string name="clone_code_any_network">Any network</string>
+
+    <string name="clone_code_wifi_only">This Wi-Fi only</string>
+
+    <string name="clone_pairing_waiting">Waiting for the other phone…</string>
+
+    <string name="clone_pairing_announced">Also visible on this Wi-Fi as %1$s</string>
+
+    <string name="clone_pairing_connected">Connected</string>
+
+    <string name="clone_send_readings">Send readings</string>
+
+    <string name="clone_on_this_wifi">On this Wi-Fi</string>
+
+    <string name="clone_nearby_empty">Phones sending readings on this Wi-Fi appear here</string>
+
+    <string name="clone_sharing_readings">Sending readings</string>
+
+    <string name="clone_network_summary">Servers and local discovery</string>
+
+    <string name="clone_background_desc">Uses more battery</string>
+
+    <string name="clone_other_phone">Other phone</string>
+
+    <string name="clone_this_phone">This phone</string>
+
+    <string name="clone_connected_since">Connected since</string>
+
+    <string name="clone_phase">Phase</string>
+
+    <string name="clone_ice_state">ICE state</string>
+
+    <string name="journal_chart_marker_count">×%1$d</string>
+
+    <plurals name="journal_chart_marker_count_description">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+
+    <string name="watch_transport_section">Transport</string>
+
+    <string name="watch_wearos_enable_desc">Enable Wear OS message transport</string>
+
+    <string name="watch_gms_unavailable">Google Play Services unavailable</string>
+
+    <string name="watch_gms_unavailable_device">Google Play Services unavailable on this device</string>
+
+    <string name="watch_wearos_config_desc">Wear OS device and routing settings</string>
+
+    <string name="watch_wearos_config_disabled">Enable Wear OS to configure routing</string>
+
+    <string name="watch_kerfstok_bridge">Kerfstok transport bridge</string>
+
+    <string name="watch_garmin_status_desc">Connection status and pairing</string>
+
+    <string name="watch_garmin_enable_hint">Enable Kerfstok to view status</string>
+
+    <string name="watch_help_forwarding">“Glucose forwarding” decides what watch and band apps get from the phone notification. “Standard Android”: the reading with every notification update, so some watches buzz each time. “Every new reading” and “At an interval”: each reading once. “Alarms only”: no readings.</string>
+
+    <string name="watch_help_wearos">Enable Wear OS to use watch message transport in this app.</string>
+
+    <string name="watch_help_config">Use Config to pick a watch node and set direct sensor routing.</string>
+
+    <string name="watch_help_garmin">Garmin Connect IQ works through Kerfstok and has separate status controls.</string>
+
+    <string name="never">Never</string>
+
+    <string name="wearos_config_title">Wear OS config</string>
+
+    <string name="watch_status_section">Watch status</string>
+
+    <string name="watch_none_found">No Wear OS watches found</string>
+
+    <string name="watch_none_found_hint">Open 知糖 on the watch, then tap refresh</string>
+
+    <string name="watch_routing_section">Routing</string>
+
+    <string name="watch_enter_amounts">Enter amounts on watch</string>
+
+    <string name="watch_enter_amounts_on">Entries made on the watch are stored and synced to the phone.</string>
+
+    <string name="watch_enter_amounts_off">Amounts can only be entered on the phone.</string>
+
+    <string name="actions_section">Actions</string>
+
+    <string name="watch_none_selected">No watch selected</string>
+
+    <string name="watch_sync_now">Sync now</string>
+
+    <string name="watch_restart_app">Restart watch app</string>
+
+    <string name="watch_send_defaults">Send defaults</string>
+
+    <string name="garmin_status_title">Garmin status</string>
+
+    <string name="garmin_state_section">State</string>
+
+    <string name="garmin_sdk_ready">SDK ready</string>
+
+    <string name="answer_yes">Yes</string>
+
+    <string name="answer_no">No</string>
+
+    <string name="garmin_registered">Registered</string>
+
+    <string name="garmin_last_send">Last send</string>
+
+    <string name="garmin_last_received">Last received</string>
+
+    <string name="garmin_queued_messages">Queued messages</string>
+
+    <string name="garmin_queue_waiting">Waiting</string>
+
+    <string name="garmin_queue_empty">Empty</string>
+
+    <string name="kerfstok_watch_ui">Kerfstok watch UI</string>
+
+    <string name="webserver_running">Web server is running</string>
+
+    <string name="webserver_paused">Web server is paused</string>
+
+    <string name="webserver_local_only_desc">Restrict server to localhost</string>
+
+    <string name="webserver_wifi_unavailable">Wi-Fi IP unavailable, using loopback URL.</string>
+
+    <string name="webserver_loopback">Loopback: %1$s</string>
+
+    <string name="webserver_endpoint_current">Current</string>
+
+    <string name="webserver_endpoint_entries">Entries</string>
+
+    <string name="webserver_endpoint_report">Report</string>
+
+    <string name="webserver_help_endpoints">Pebble-style glucose endpoints for Zhitang clients (watch, widgets, your own apps). Not for xDrip+ or third-party Nightscout clients.</string>
+
+    <string name="webserver_help_paths">Base URL exposes api/v1/entries/current, api/v1/entries, and x/report paths.</string>
+
+    <string name="webserver_help_local">Keep Local only unless you intend LAN access. With Local off, set an API secret; prefer HTTPS when exposing beyond loopback.</string>
+
+    <string name="webserver_help_ssl">With Use SSL on, the app writes its own certificate. Import one instead if you have a CA-issued certificate.</string>
+
+    <string name="qr_code">QR code</string>
+
+    <string name="chart_jump_to_date">Jump to date</string>
+
+    <string name="chart_back_to_now">Back to now</string>
+
+    <string name="talker_media_sound">Media</string>
+
+    <string name="ssl_port">SSL port</string>
+
+    <string name="calibration_cf_value">CF: %1$s</string>
+
+    <string name="calibration_offset_value">Offset: %1$s</string>
+
+</resources>

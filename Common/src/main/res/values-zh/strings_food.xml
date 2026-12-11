@@ -1,0 +1,202 @@
+<resources>
+    <string name="food_scan_barcode">扫描条形码</string>
+
+    <string name="food_recent">最近</string>
+
+    <string name="food_my_foods">我的食物</string>
+
+    <string name="food_common_foods">常见食物</string>
+
+    <string name="food_reference_tables">食物成分表（英文）</string>
+
+    <string name="food_search_online">在 Open Food Facts 中搜索</string>
+
+    <string name="food_online_empty">Open Food Facts 中没有结果</string>
+
+    <string name="food_online_failed">无法连接 Open Food Facts</string>
+
+    <string name="food_enter_values">为“%1$s”输入数值</string>
+
+    <string name="food_enter_label_values">按标签输入数值</string>
+
+    <string name="food_barcode_looking">正在查找 %1$s…</string>
+
+    <string name="food_barcode_not_found">Open Food Facts 中没有条形码为 %1$s 的产品</string>
+
+    <string name="food_try_again">重试</string>
+
+    <string name="food_carbs">碳水化合物</string>
+
+    <string name="food_carbs_value">%1$s 克碳水</string>
+
+    <string name="food_amount_ml">%1$s 毫升</string>
+
+    <string name="food_unit_ml">毫升</string>
+
+    <string name="food_one_serving">1 份</string>
+
+    <string name="food_servings">份数</string>
+
+    <string name="food_weight">重量</string>
+
+    <string name="food_volume">容量</string>
+
+    <string name="food_portion_piece">个</string>
+
+    <string name="food_portion_slice">片</string>
+
+    <string name="food_portion_cup">杯</string>
+
+    <string name="food_portion_glass">玻璃杯</string>
+
+    <string name="food_portion_tbsp">汤匙</string>
+
+    <string name="food_portion_tsp">茶匙</string>
+
+    <string name="food_portion_serving">份</string>
+
+    <string name="food_portion_package">包</string>
+
+    <string name="food_per_100g_label">每 100 克，按标签</string>
+
+    <string name="food_sources">来源</string>
+
+    <string name="food_online_desc">在线搜索和条形码</string>
+
+    <string name="meal_photo_action">拍照识餐</string>
+
+    <string name="meal_photo_title">拍照识餐</string>
+
+    <string name="meal_photo_subtitle">一张照片可识别多道菜，确认后再记入日志。</string>
+
+    <string name="meal_photo_camera">拍照</string>
+
+    <string name="meal_photo_gallery">从相册选择</string>
+
+    <string name="meal_photo_demo">试用示例菜品</string>
+
+    <string name="meal_photo_recognizing">正在识别菜品…</string>
+
+    <string name="meal_photo_failed">未能识别这顿饭</string>
+
+    <string name="meal_photo_image_failed">无法读取这张照片</string>
+
+    <string name="meal_photo_retry">再试一次</string>
+
+    <string name="meal_photo_demo_banner">当前为本地示例，并非来自你的照片</string>
+
+    <string name="meal_photo_total">碳水 %1$s 克 · 已选 %2$d 道</string>
+
+    <string name="meal_photo_add_photo">再加一张照片</string>
+
+    <string name="meal_photo_apply">加入这顿饭</string>
+
+    <string name="meal_photo_disclaimer">仅为估算，保存前请逐项核对。</string>
+
+    <string name="meal_photo_dish_name">菜名</string>
+
+    <string name="meal_photo_grams">克数</string>
+
+    <string name="meal_photo_item_carbs">碳水 %1$s 克 · 置信 %2$d%%</string>
+
+    <string name="meal_photo_settings_title">拍照识餐</string>
+
+    <string name="meal_photo_settings_desc">用一张餐食照片估算多道菜的碳水</string>
+
+    <string name="meal_photo_endpoint_label">识别服务器（可选）</string>
+
+    <string name="meal_photo_endpoint_hint">https://…</string>
+
+    <string name="meal_photo_endpoint_help">留空则使用本地示例。填写 HTTPS 地址后，会上传 JPEG 并解析菜品 JSON。</string>
+
+    <string name="food_file_title">导入和导出</string>
+
+    <string name="food_import">导入</string>
+
+    <string name="food_file_hint">包含 name、carbs、protein、fat 和 per_grams 列的 CSV 或 JSON 表格。没有 per_grams 时数值按每 100 克计算。</string>
+
+    <string name="food_import_empty">此文件中没有找到食物。需要 name 和 carbs 列。</string>
+
+    <string name="food_fiber">膳食纤维</string>
+
+    <string name="food_energy">能量</string>
+
+    <string name="food_kcal_value">%1$s 千卡</string>
+
+    <string name="food_values_for">数值对应</string>
+
+    <string name="food_serving_weight">每份重量</string>
+
+    <string name="food_carbs_per_100">%1$s 克/100克</string>
+
+    <string name="food_carbs_per_100_label">每 100 克碳水</string>
+
+    <string name="food_gi">GI</string>
+
+    <string name="food_gi_value">GI %1$d</string>
+
+    <string name="food_gi_optional">选填</string>
+
+    <string name="food_gi_low">低GI</string>
+
+    <string name="food_gi_medium">中GI</string>
+
+    <string name="food_gi_high">高GI</string>
+
+    <string name="food_category">类型</string>
+
+    <string name="food_category_grain">主食</string>
+
+    <string name="food_category_starch">薯类</string>
+
+    <string name="food_category_fruit">水果</string>
+
+    <string name="food_category_vegetable">蔬菜</string>
+
+    <string name="food_category_dairy">乳制品</string>
+
+    <string name="food_category_protein">蛋白质</string>
+
+    <string name="food_category_snack">零食</string>
+
+    <string name="food_category_sweet">甜食</string>
+
+    <string name="food_category_beverage">饮品</string>
+
+    <string name="food_category_mixed">菜肴</string>
+
+    <string name="food_delete_title">删除食物（%1$d）？</string>
+
+    <string name="food_deleted">已删除食物：%1$d</string>
+
+    <string name="food_manage_failed">无法更新食物库</string>
+
+    <string name="food_reorder">调整食物顺序</string>
+
+    <string name="food_move_up">上移</string>
+
+    <string name="food_move_down">下移</string>
+
+    <string name="scan_sensor_qr">扫描传感器二维码</string>
+
+    <string name="spanish">西班牙语</string>
+
+    <string name="floating_layout_reading">读数</string>
+
+    <string name="floating_layout_secondary">次要数值</string>
+
+    <string name="floating_layout_delta">增量</string>
+
+    <string name="floating_layout_arrow">趋势箭头</string>
+
+    <string name="floating_layout_camera">摄像头开孔</string>
+
+    <string name="floating_layout_camera_desc">上方的项目位于摄像头之前，其余位于之后</string>
+
+    <string name="floating_layout_hidden">已隐藏</string>
+
+    <string name="floating_layout_order_desc">拖动手柄以移动项目</string>
+
+    <string name="food_count_of_unit">%1$s × %2$s</string>
+
+</resources>

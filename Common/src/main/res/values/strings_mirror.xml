@@ -1,0 +1,96 @@
+<resources>
+    <string name="mirror_portrange">Mirror ports should be between 1 and 65535</string>
+
+    <string name="clone_ice_services">ICE services</string>
+
+    <string name="mirror_connection_setup">Connection setup</string>
+
+    <string name="clone_local_discovery">Find paired mirrors on local network</string>
+
+    <string name="clone_local_discovery_summary">Connect to known mirror pairs on the same local network without a rendezvous server. Pairing secrets are never announced.</string>
+
+    <string name="clone_prefer_ipv4">Prefer IPv4</string>
+
+    <string name="clone_prefer_ipv4_summary">Prefer IPv4 for new connections, keeping IPv6 as a fallback. Enable on both phones. Existing connections are unchanged.</string>
+
+    <string name="clone_allow_fallback_servers">Allow fallback servers</string>
+
+    <string name="clone_allow_fallback_servers_desc">Also use the app\'s servers alongside yours</string>
+
+    <string name="clone_lan_discovery_status">LAN discovery</string>
+
+    <string name="clone_signaling">Discovery</string>
+
+    <string name="clone_signaling_lan">LAN</string>
+
+    <string name="clone_signaling_rendezvous">Rendezvous</string>
+
+    <string name="mirror_settings_title">Mirror Settings</string>
+
+    <string name="auto_qr">Auto QR</string>
+
+    <string name="home_net">Home Network</string>
+
+    <string name="home_net_sender">Home Net Sender</string>
+
+    <string name="internet_sender">Internet Sender</string>
+
+    <string name="home_net_receiver">Home Net Receiver</string>
+
+    <string name="internet_receiver">Internet Receiver</string>
+
+    <string name="close">Close</string>
+
+    <string name="connection_label">Connection</string>
+
+    <string name="label">Label</string>
+
+    <string name="deactivated">Deactivated</string>
+
+    <string name="enable">Enable</string>
+
+    <string name="disable">Disable</string>
+
+    <string name="ice">ICE</string>
+
+    <string name="ice_label">ICE label</string>
+
+    <string name="hostname_ip">Hostname / IP</string>
+
+    <string name="test_ip">Test IP</string>
+
+    <string name="test_label">Test Label</string>
+
+    <string name="master">Master</string>
+
+    <string name="passive_only">Passive Only</string>
+
+    <string name="active_only">Active Only</string>
+
+    <string name="data_present_until">Data present until:</string>
+
+    <string name="show_password">Show password</string>
+
+    <string name="hide_password">Hide password</string>
+
+    <string name="turn_server">TURN server</string>
+
+    <string name="add_connection">Add connection</string>
+
+    <string name="help">Help</string>
+
+    <string name="send_to">Send to</string>
+
+    <string name="receive_from">Receive from</string>
+
+    <string name="qr">QR</string>
+
+    <string name="amounts">Amounts</string>
+
+    <string name="scans">Scans</string>
+
+    <string name="stream">Stream</string>
+
+    <string name="exchanges">Exchange data</string>
+
+</resources>

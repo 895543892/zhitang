@@ -29,6 +29,9 @@ import java.util.UUID
 import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.zkcarl.zhitang.CrashGuard
+import com.zkcarl.zhitang.GuardedGattCallback
+import com.zkcarl.zhitang.GuardedScanCallback
 import com.zkcarl.zhitang.SensorBluetooth
 import com.zkcarl.zhitang.logi
 
@@ -294,7 +297,7 @@ internal class OttaiFirmwareSession private constructor(
                 }
             }
         }
-        scan = object : ScanCallback() {
+        val innerScan = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 if (!result.device.address.equals(address, ignoreCase = true) || (freshAdvertisementRequired && !result.isConnectable)) return
                 handler.post {
@@ -308,6 +311,13 @@ internal class OttaiFirmwareSession private constructor(
                     log("advertisement_scan_failed code=$errorCode")
                     finish(null, "ota_reboot_scan_failed=$errorCode")
                 }
+            }
+        }
+        scan = GuardedScanCallback(innerScan) { what, t ->
+            CrashGuard.recordFailure(sensorId, what, t)
+            handler.post {
+                log("advertisement_scan_guard what=$what")
+                finish(null, if (t is SecurityException) "ota_reboot_scan_permission" else "ota_reboot_scan_failed")
             }
         }
         val started = runCatching {
@@ -333,7 +343,9 @@ internal class OttaiFirmwareSession private constructor(
         log("connect_gatt type=${device.type}")
         runCatching {
             // This callback handler also serializes callbacks on pre-API-33 devices.
-            gatt = device.connectGatt(context, false, callbacks,
+            // Pass the guarded wrapper — never the raw callbacks object — so binder-thread
+            // SecurityException from revoked BLUETOOTH_CONNECT cannot kill the process.
+            gatt = device.connectGatt(context, false, guardedCallbacks,
                 BluetoothDevice.TRANSPORT_LE, BluetoothDevice.PHY_LE_1M_MASK, handler)
             require(gatt != null) { "connect_start" }
             if (rebootVerification != null) armTimeout("ota_reboot_link_timeout", 20_000L)
@@ -383,7 +395,8 @@ internal class OttaiFirmwareSession private constructor(
         if (started) armTimeout("discovery_timeout") else failConnection("discovery_start")
     }
 
-    private val callbacks = object : BluetoothGattCallback() {
+    private val guardedCallbacks = GuardedGattCallback(
+        object : BluetoothGattCallback() {
         override fun onConnectionStateChange(current: BluetoothGatt, status: Int, newState: Int) = dispatch(current) {
             log("connection status=$status state=$newState")
             if (status != BluetoothGatt.GATT_SUCCESS || newState == BluetoothProfile.STATE_DISCONNECTED) {
@@ -466,6 +479,10 @@ internal class OttaiFirmwareSession private constructor(
             if (status == BluetoothGatt.GATT_SUCCESS) done?.invoke(Result.success(Unit))
             else done?.invoke(Result.failure(IllegalStateException("write_status=$status")))
         }
+        },
+    ) { what, t ->
+        CrashGuard.recordFailure(sensorId, what, t)
+        handler.post { failConnection("gatt_callback_guard:$what") }
     }
 
     private fun dispatch(current: BluetoothGatt, action: () -> Unit) {

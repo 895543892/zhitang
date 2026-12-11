@@ -49,6 +49,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.zkcarl.zhitang.BuildConfig
 import com.zkcarl.zhitang.BleErrorHistory
+import com.zkcarl.zhitang.CrashGuard
 import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.components.AppScaffold
@@ -63,7 +64,7 @@ import java.util.Locale
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 enum class LogType {
-    TRACE, LOGCAT, BLE_ERRORS
+    TRACE, LOGCAT, BLE_ERRORS, CRASH_BREADCRUMBS
 }
 
 private const val LOG_TAIL_BYTES = 50L * 1024L
@@ -73,6 +74,7 @@ private fun LogType.fileName(): String? = when (this) {
     LogType.TRACE -> "logs/trace.log"
     LogType.LOGCAT -> "logs/logcat.txt"
     LogType.BLE_ERRORS -> null
+    LogType.CRASH_BREADCRUMBS -> CrashGuard.FILE_NAME
 }
 
 private fun LogType.exportName(): String {
@@ -81,6 +83,7 @@ private fun LogType.exportName(): String {
         LogType.TRACE -> "zhitang-trace-$stamp.log"
         LogType.LOGCAT -> "zhitang-logcat-$stamp.txt"
         LogType.BLE_ERRORS -> "zhitang-ble-errors-$stamp.txt"
+        LogType.CRASH_BREADCRUMBS -> "zhitang-crash-breadcrumbs-$stamp.log"
     }
 }
 
@@ -136,6 +139,9 @@ private fun bleErrorHistoryText(): String =
         ?.joinToString("\n", postfix = "\n")
         .orEmpty()
 
+private fun crashBreadcrumbsText(context: Context): String =
+    CrashGuard.readForExport(context).takeIf { it.isNotBlank() }.orEmpty()
+
 /** Short, non-identifying preamble so a shared log says which build it came from. */
 private fun reportHeader(): String = buildString {
     append("# 知糖 ").append(BuildConfig.VERSION_NAME).append('\n')
@@ -184,6 +190,7 @@ fun DebugSettingsScreen(navController: NavController) {
                 File(context.filesDir, requireNotNull(type.fileName()))
             )
             LogType.BLE_ERRORS -> DebugLogExportSource.TextContent(bleErrorHistoryText())
+            LogType.CRASH_BREADCRUMBS -> DebugLogExportSource.TextContent(crashBreadcrumbsText(context))
         }
         return source.takeUnless(DebugLogExportSource::isEmpty)
     }
@@ -202,7 +209,7 @@ fun DebugSettingsScreen(navController: NavController) {
         isRecording = when (logType) {
             LogType.TRACE -> Natives.islogging()
             LogType.LOGCAT -> Natives.islogcat()
-            LogType.BLE_ERRORS -> false
+            LogType.BLE_ERRORS, LogType.CRASH_BREADCRUMBS -> false
         }
         loading = true
         var lastStamp = -1L
@@ -210,12 +217,19 @@ fun DebugSettingsScreen(navController: NavController) {
         while (isActive) {
             val next = withContext(Dispatchers.IO) {
                 val file = currentFile()
-                if (logType == LogType.BLE_ERRORS) {
-                    readBleErrorHistory()
-                } else if (file != null && file.exists() && file.lastModified() == lastStamp && file.length() == lastBytes) {
-                    null
-                } else {
-                    file?.let { readLog(it, truncationNotice) } ?: LogSnapshot()
+                when {
+                    logType == LogType.BLE_ERRORS -> readBleErrorHistory()
+                    logType == LogType.CRASH_BREADCRUMBS -> {
+                        val text = crashBreadcrumbsText(context)
+                        val lines = if (text.isEmpty()) emptyList() else text.lines()
+                        LogSnapshot(
+                            lines = lines,
+                            bytes = text.length.toLong(),
+                            stamp = CrashGuard.breadcrumbFile(context).lastModified(),
+                        )
+                    }
+                    file != null && file.exists() && file.lastModified() == lastStamp && file.length() == lastBytes -> null
+                    else -> file?.let { readLog(it, truncationNotice) } ?: LogSnapshot()
                 }
             }
             if (next != null) {
@@ -347,6 +361,7 @@ fun DebugSettingsScreen(navController: NavController) {
                                 LogType.TRACE -> Natives.zeroLog()
                                 LogType.LOGCAT -> Natives.zeroLogcat()
                                 LogType.BLE_ERRORS -> BleErrorHistory.clear()
+                                LogType.CRASH_BREADCRUMBS -> CrashGuard.clear(context)
                             }
                             snapshot = LogSnapshot()
                         },
@@ -374,7 +389,7 @@ fun DebugSettingsScreen(navController: NavController) {
                 )
             }
 
-            AnimatedVisibility(visible = logType != LogType.BLE_ERRORS) {
+            AnimatedVisibility(visible = logType == LogType.TRACE || logType == LogType.LOGCAT) {
                 MasterSwitchCard(
                     title = stringResource(R.string.debug_record_title),
                     subtitle = stringResource(
@@ -400,6 +415,7 @@ fun DebugSettingsScreen(navController: NavController) {
                 LogType.TRACE to stringResource(R.string.trace_log),
                 LogType.LOGCAT to stringResource(R.string.logcat),
                 LogType.BLE_ERRORS to stringResource(R.string.ble_error_history),
+                LogType.CRASH_BREADCRUMBS to stringResource(R.string.crash_breadcrumbs),
             )
             val logTypes = remember(bleErrorsAvailable) {
                 LogType.entries.filter { it != LogType.BLE_ERRORS || bleErrorsAvailable }

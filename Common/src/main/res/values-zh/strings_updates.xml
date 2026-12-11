@@ -1,0 +1,382 @@
+<resources>
+    <string name="app_updates_title">应用更新</string>
+
+    <string name="app_updates_section_preferences">首选项</string>
+
+    <string name="app_updates_section_versions">版本</string>
+
+    <string name="app_updates_state_up_to_date">已是最新 · %1$s</string>
+
+    <string name="app_updates_state_available">有新版本 %1$s</string>
+
+    <string name="app_updates_state_off">自动检查已关闭</string>
+
+    <string name="app_updates_state_checking">正在检查…</string>
+
+    <string name="app_updates_state_unavailable">由应用外部管理</string>
+
+    <string name="app_updates_intro_title">自动检查更新</string>
+
+    <string name="app_updates_intro_body">有新版本时通知你。不会自行下载或安装任何内容。</string>
+
+    <string name="app_updates_intro_enable">开启</string>
+
+    <string name="app_updates_intro_decline">暂不</string>
+
+    <string name="app_updates_card_title">有可用更新</string>
+
+    <string name="app_updates_card_body">版本 %1$s 可供下载（%2$s）。</string>
+
+    <string name="app_updates_action_view">查看</string>
+
+    <string name="app_updates_action_download">下载</string>
+
+    <string name="app_updates_action_download_install">下载并安装</string>
+
+    <string name="app_updates_action_install">安装</string>
+
+    <string name="app_updates_action_cancel">取消下载</string>
+
+    <string name="app_updates_action_discard">丢弃</string>
+
+    <string name="app_updates_action_check">立即检查</string>
+
+    <string name="app_updates_auto_title">自动检查</string>
+
+    <string name="app_updates_auto_desc">有新版本时通知我</string>
+
+    <string name="app_updates_installed_title">已安装版本</string>
+
+    <string name="app_updates_installed_value">%1$s（构建 %2$d）</string>
+
+    <string name="app_updates_latest_title">最新发布</string>
+
+    <string name="app_updates_latest_value">%1$s · %2$s</string>
+
+    <string name="app_updates_latest_none">未找到更新的版本</string>
+
+    <string name="app_updates_notes_title">更新内容</string>
+
+    <string name="app_updates_checking_title">正在检查更新</string>
+
+    <string name="app_updates_checking_body">正在查找更新的版本…</string>
+
+    <string name="app_updates_downloading_title">正在下载更新</string>
+
+    <string name="app_updates_downloading_body">%1$s / %2$s</string>
+
+    <string name="app_updates_verifying_title">正在校验下载</string>
+
+    <string name="app_updates_verifying_body">安装前检查签名与版本。</string>
+
+    <string name="app_updates_ready_title">%1$s 已可安装</string>
+
+    <string name="app_updates_ready_body">Android 会请你确认。知糖将关闭并重新打开；传感器连接会自动恢复。</string>
+
+    <string name="app_updates_up_to_date_title">你使用的已是最新版本</string>
+
+    <string name="app_updates_last_checked">上次检查：%1$s</string>
+
+    <string name="app_updates_never_checked">从未</string>
+
+    <string name="app_updates_error_title">检查更新失败</string>
+
+    <string name="app_updates_permission_title">允许知糖安装应用</string>
+
+    <string name="app_updates_permission_body">在知糖能安装自身更新之前，Android 需要一次性授权。</string>
+
+    <string name="app_updates_permission_action">打开设置</string>
+
+    <string name="app_updates_unsupported_store_title">更新由应用商店提供</string>
+
+    <string name="app_updates_unsupported_store_body">此副本由 %1$s 安装，更新由其自行管理。</string>
+
+    <string name="app_updates_unsupported_debug_title">调试版本不支持</string>
+
+    <string name="app_updates_unsupported_debug_body">调试版本使用独立的包名和签名密钥，因此任何已发布版本都无法覆盖安装。</string>
+
+    <string name="app_updates_error_network">无法连接更新源。请检查网络后重试。</string>
+
+    <string name="app_updates_error_rate_limited">更新源正在限制请求频率，请稍后再试。</string>
+
+    <string name="app_updates_error_parse">更新源返回了意外的内容。</string>
+
+    <string name="app_updates_error_no_artifact">最新发布中没有适用于此构建的下载。</string>
+
+    <string name="app_updates_error_checksum">下载文件与校验和不符，已删除。</string>
+
+    <string name="app_updates_error_signature">下载的 APK 使用了不同的签名密钥，已删除。请仅从官方发布页面安装知糖。</string>
+
+    <string name="app_updates_error_package">下载的 APK 属于另一个应用。</string>
+
+    <string name="app_updates_error_downgrade">该版本不比已安装的版本新。</string>
+
+    <string name="app_updates_error_storage">可用空间不足，无法下载。</string>
+
+    <string name="app_updates_error_install_permission">知糖尚未获得安装应用的权限。</string>
+
+    <string name="app_updates_error_install_failed">安装未能完成。</string>
+
+    <string name="app_updates_error_cancelled">已取消安装。</string>
+
+    <string name="app_updates_source_title">更新源</string>
+
+    <string name="app_updates_source_help">任意 https 地址：GitHub 项目、它的分支或镜像，或你自己的更新清单。只有使用与当前版本相同的签名密钥，更新才能安装——保护你的是这一点，而不是来源。</string>
+
+    <string name="app_updates_source_invalid">请输入 https:// 开头的地址。</string>
+
+    <string name="app_updates_source_reset">使用默认值</string>
+
+    <string name="app_updates_action_save">保存</string>
+
+    <string name="insulin_pens_title">胰岛素笔</string>
+
+    <string name="insulin_pens_desc">通过 NFC 读取 NovoPen 剂量</string>
+
+    <string name="insulin_pens_enable_title">读取胰岛素笔</string>
+
+    <string name="insulin_pens_enable_desc">将 NFC 胰岛素笔贴近手机即可添加其剂量</string>
+
+    <string name="insulin_pens_how_title">如何读取胰岛素笔</string>
+
+    <string name="insulin_pens_how_desc">按下剂量按钮点亮笔上的显示屏，然后把显示屏贴在手机顶部，直到手机振动。</string>
+
+    <string name="insulin_pens_paired">你的胰岛素笔</string>
+
+    <string name="insulin_pens_none">暂无胰岛素笔</string>
+
+    <string name="insulin_pens_none_desc">把笔贴近手机，它就会出现在这里。</string>
+
+    <string name="insulin_pen_name">笔 %1$s</string>
+
+    <string name="insulin_pen_insulin_unset">未选择胰岛素</string>
+
+    <string name="insulin_pen_dose_count">已添加 %1$d 次剂量</string>
+
+    <string name="insulin_pen_last_read">读取于 %1$s</string>
+
+    <string name="insulin_pen_never_read">尚未读取</string>
+
+    <string name="insulin_pen_choose_insulin">这支笔里是哪种胰岛素？</string>
+
+    <string name="insulin_pen_forget">移除此笔</string>
+
+    <string name="insulin_pen_forget_confirm">移除笔 %1$s？</string>
+
+    <string name="insulin_pen_forget_desc">日志中已有的剂量会保留。</string>
+
+    <string name="insulin_pen_new_doses">%1$d 条新剂量</string>
+
+    <string name="insulin_pen_no_new_doses">已读取胰岛素笔，没有新剂量。</string>
+
+    <string name="insulin_pen_duplicates_removed">已删除先前扫描留下的 %1$d 条重复剂量</string>
+
+    <string name="insulin_pen_duplicates_found">先前扫描留下 %1$d 条重复剂量，可在胰岛素笔设置中删除。</string>
+
+    <string name="insulin_pen_merged_manual">%1$d 剂与您手动记录的内容匹配。</string>
+
+    <string name="insulin_pen_cleanup">删除重复剂量</string>
+
+    <string name="insulin_pen_cleanup_count">删除 %1$d 条重复剂量</string>
+
+    <string name="insulin_pen_cleanup_desc">旧版本每次扫描都会重新写入同一次注射。胰岛素笔自己的记录显示这些只注射过一次。</string>
+
+    <string name="insulin_pen_cleanup_none">没有需要删除的内容。若更新后还没读取过，请先读取一次胰岛素笔。</string>
+
+    <string name="insulin_pen_cleanup_confirm">删除 %1$d 条重复剂量？</string>
+
+    <string name="insulin_pen_doses_label">剂量</string>
+
+    <string name="insulin_pen_select_all">全选</string>
+
+    <string name="insulin_pen_select_none">清除</string>
+
+    <string name="insulin_pen_units">%1$s U</string>
+
+    <string name="insulin_pen_replaces">替换 %1$s</string>
+
+    <string name="insulin_pen_priming_skipped">已跳过 %1$d 次排气</string>
+
+    <string name="insulin_pen_add_doses">添加 %1$d 条剂量</string>
+
+    <string name="insulin_pen_doses_added">已向日志添加 %1$d 条剂量</string>
+
+    <string name="insulin_pens_journal_off">日志已关闭，导入的剂量将无处显示。</string>
+
+    <string name="insulin_pen_full_read">下次读取完整记录</string>
+
+    <string name="insulin_pen_full_read_armed">已就绪 — 把笔贴近手机</string>
+
+    <string name="insulin_pen_full_read_desc">胰岛素笔会保存数月的剂量，完整读取需要数秒的稳定贴合。用这个可以取回上次导入之前的记录。</string>
+
+    <string name="insulin_pen_full_read_off">请先开启“读取胰岛素笔”，再读取笔。</string>
+
+    <string name="insulin_pen_read_cut_short">笔移开得太早了。请贴住手机直到它振动。</string>
+
+    <string name="insulin_pen_background_title">在后台导入</string>
+
+    <string name="insulin_pen_background_desc">应用关闭时直接添加新剂量，不再询问</string>
+
+    <string name="insulin_pen_background_desc_more">排气剂量会被跳过，且手机须已解锁。任何贴近手机的非接触卡都会短暂唤醒读取器，其他卡片应用可能会询问使用哪个应用。</string>
+
+    <string name="insulin_pen_notification_duration">导入后通知</string>
+
+    <string name="insulin_pen_import_channel">胰岛素笔导入</string>
+
+    <plurals name="insulin_pen_imported_count">
+        <item quantity="one">已将 %d 个剂量添加到日志</item>
+        <item quantity="other">已将 %d 个剂量添加到日志</item>
+    </plurals>
+
+    <plurals name="insulin_pen_review_count">
+        <item quantity="one">已读取 %d 个剂量——打开应用选择胰岛素</item>
+        <item quantity="other">已读取 %d 个剂量——打开应用选择胰岛素</item>
+    </plurals>
+
+    <string name="status_watch_reading">手表正在读取此传感器</string>
+
+    <string name="return_sensor_to_phone">将传感器切回手机</string>
+
+    <string name="clone_take_over_sensor">接管传感器</string>
+
+    <string name="clone_return_sensor_to_sender">将传感器交还给发送端</string>
+
+    <string name="wear_prediction_title">预测</string>
+
+    <string name="wear_prediction_on">开启 — 在手机上设置</string>
+
+    <string name="wear_prediction_off">关闭 — 在手机上设置</string>
+
+    <string name="glucosechartcomplicationlabel">血糖图表</string>
+
+    <string name="wear_chart_complication">血糖图表</string>
+
+    <string name="wear_glucose_tile_label">血糖</string>
+
+    <string name="wear_exchange_title">数据交换</string>
+
+    <string name="exchange_toggle_libreview">LibreView</string>
+
+    <string name="exchange_toggle_xdrip_broadcast">xDrip 广播</string>
+
+    <string name="exchange_toggle_gadgetbridge">Gadgetbridge</string>
+
+    <string name="exchange_toggle_watchdrip">xDrip+ / watchdrip</string>
+
+    <string name="exchange_toggle_xdrip_webserver">xDrip 网页服务器</string>
+
+    <string name="wear_exchange_phone_only">Nightscout、出站 API 和基于接收方的广播需在手机上设置。</string>
+
+    <string name="exchange_toggle_patched_libre">修改版 Libre</string>
+
+    <string name="exchange_toggle_glucodata">GlucoDataHandler / AAPS</string>
+
+    <string name="exchange_toggle_separate">手表上单独显示</string>
+
+    <string name="glucosechartvaluecomplicationlabel">图表 + 数值</string>
+
+    <string name="glucosechartvaluearrowcomplicationlabel">图表 + 数值 + 箭头</string>
+
+    <string name="glucosechartfullcomplicationlabel">图表 + 数值 + 箭头 + 时间</string>
+
+    <string name="sensor_vendor_abbott">Abbott</string>
+
+    <string name="sensor_vendor_sibionics">Sibionics</string>
+
+    <string name="sensor_vendor_dexcom">Dexcom</string>
+
+    <string name="sensor_vendor_roche">Roche</string>
+
+    <string name="sensor_vendor_microtech">MicroTech</string>
+
+    <string name="sensor_vendor_sinocare">Sinocare</string>
+
+    <string name="sensor_vendor_glutec">Glutec</string>
+
+    <string name="sensor_vendor_yuwell">Yuwell</string>
+
+    <string name="sensor_vendor_ottai">Ottai</string>
+
+    <string name="sensor_vendor_medtrum">Medtrum</string>
+
+    <string name="sensor_type_libre_2">Libre 2</string>
+
+    <string name="sensor_type_libre_3">Libre 3</string>
+
+    <string name="sensor_type_sibionics_gs1">Sibionics GS1</string>
+
+    <string name="sensor_type_sibionics_2">Sibionics 2</string>
+
+    <string name="sensor_type_sibionics_gs3">Sibionics GS3</string>
+
+    <string name="sensor_type_dexcom_g7">Dexcom G7</string>
+
+    <string name="sensor_type_accuchek_smartguide">Accu-Chek SmartGuide</string>
+
+    <string name="sensor_type_aidex_linx">AiDex / LinX</string>
+
+    <string name="sensor_type_ican_i3">iCan i3</string>
+
+    <string name="sensor_type_mq">MQ</string>
+
+    <string name="sensor_type_anytime">Anytime</string>
+
+    <string name="sensor_type_ottai">Ottai CGM</string>
+
+    <string name="sensor_type_nightscout">Nightscout</string>
+
+    <string name="sensor_pause_streaming">暂停传感器</string>
+
+    <string name="sensor_resume_streaming">恢复传感器</string>
+
+    <string name="sensor_color_title">传感器颜色</string>
+
+    <string name="journal_curve_activity">相对活性</string>
+
+    <string name="journal_curve_activity_desc">相对于该曲线峰值（100%）的降糖活性。</string>
+
+    <string name="journal_preset_rapid_generic">速效（通用）</string>
+
+    <string name="journal_preset_long_generic">长效（通用）</string>
+
+    <string name="journal_preset_ultra_long_generic">超长效基础（通用）</string>
+
+    <string name="journal_preset_aspart">门冬（诺和锐）</string>
+
+    <string name="journal_preset_lantus">甘精 U100（来得时）</string>
+
+    <string name="journal_preset_toujeo">甘精 U300（托杰优）</string>
+
+    <string name="journal_preset_tresiba">德谷（诺和达）</string>
+
+    <string name="journal_scientific_name">科学名称</string>
+
+    <string name="journal_curve_unverified">未经验证的曲线</string>
+
+    <string name="journal_curve_unverified_desc">此活性形状为估算值或自定义曲线，无法追溯到完整的药效学来源。</string>
+
+    <string name="journal_curve_source_backed">有来源依据的单剂量曲线</string>
+
+    <string name="journal_curve_source_backed_desc">根据已发表的药效学葡萄糖输注速率曲线得出。这是群体平均值，并非个体化预测。</string>
+
+    <string name="journal_curve_steady_state">有来源依据的稳态曲线</string>
+
+    <string name="journal_curve_steady_state_desc">在重复给药后测量。仅供参考，不能作为单次剂量的作用曲线。</string>
+
+    <string name="journal_curve_reference_only">有来源依据的参考曲线</string>
+
+    <string name="journal_curve_reference_only_desc">已发表的观察数据未包含单次剂量的完整末端，因此已禁用计算。</string>
+
+    <string name="journal_curve_use_source">使用来源曲线</string>
+
+    <string name="journal_body_weight_title">胰岛素曲线所用体重</string>
+
+    <string name="journal_body_weight_desc">仅用于选择官方的每公斤剂量活性曲线。新剂量会在本地保存当时所用体重的快照。</string>
+
+    <string name="journal_body_weight_kg">体重（kg）</string>
+
+    <string name="journal_body_weight_value">%1$.1f kg</string>
+
+    <string name="journal_body_weight_not_set">未设置。按体重索引的曲线将使用参考剂量。</string>
+
+</resources>

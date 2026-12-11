@@ -64,10 +64,45 @@ public  class GlucoseMeterGatt  extends BluetoothGattCallback {
     public BluetoothDevice mActiveBluetoothDevice;
     public final int meterIndex;
     static private final boolean useConnect=(Build.VERSION.SDK_INT >26);
+    /** Framework-facing wrapper; never pass {@code this} raw to connectGatt. */
+    private volatile BluetoothGattCallback guardedCallback;
     public GlucoseMeterGatt(int index) {  
        meterIndex=index;
 
         }
+
+    final BluetoothGattCallback asGuardedCallback() {
+        BluetoothGattCallback existing = guardedCallback;
+        if (existing == null) {
+            synchronized (this) {
+                existing = guardedCallback;
+                if (existing == null) {
+                    existing = new GuardedGattCallback(this, this::onGattCallbackFailure);
+                    guardedCallback = existing;
+                }
+            }
+        }
+        return existing;
+    }
+
+    /** Controlled exit for a BLE binder-thread failure. Never rethrows. */
+    final void onGattCallbackFailure(String what, Throwable t) {
+        try {
+            CrashGuard.recordFailure(LOG_ID + "#" + meterIndex, what, t);
+            Log.stack(LOG_ID, meterIndex + " " + what, t);
+            close();
+            if (t instanceof SecurityException) {
+                String uit = (Build.VERSION.SDK_INT > 30)
+                        ? Applic.getContext().getString(R.string.turn_on_nearby_devices_permission)
+                        : (t.getMessage() != null ? t.getMessage() : "");
+                Applic.Toaster(uit);
+            } else if (!stop) {
+                connectActiveOrScan(0L);
+            }
+        } catch (Throwable recovery) {
+            Log.stack(LOG_ID, meterIndex + " onGattCallbackFailure recovery after " + what, recovery);
+        }
+    }
 void updateview() {
         if(view!=null) {
             ((MainActivity)view.getContext()).runOnUiThread(()-> view.setdata(view.meterIndex));
@@ -1326,11 +1361,12 @@ private void setCareSenseTime(BluetoothGatt bluetoothGatt) {
                         Log.d(LOG_ID, meterIndex + " Try connection to " + device.getAddress()+ " "+devname);;
                     }
             }
+        final BluetoothGattCallback guarded = asGuardedCallback();
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                mBluetoothGatt = device.connectGatt(app, autoConnect, this, BluetoothDevice.TRANSPORT_LE);
+                mBluetoothGatt = device.connectGatt(app, autoConnect, guarded, BluetoothDevice.TRANSPORT_LE);
             } else {
-                mBluetoothGatt = device.connectGatt(app, autoConnect, this);
+                mBluetoothGatt = device.connectGatt(app, autoConnect, guarded);
                 }
 
         if(doLog) {Log.i(LOG_ID,meterIndex+" after connectGatt ="+mBluetoothGatt);};

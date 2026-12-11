@@ -1,0 +1,2297 @@
+<resources>
+    <string name="statistics_title">Statistics</string>
+
+    <string name="statistics_subtitle">Your glucose analytics</string>
+
+    <string name="time_in_range">Time in range</string>
+
+    <string name="average_glucose">Average</string>
+
+    <string name="a1c_gmi_label">A1C (GMI)</string>
+
+    <string name="in_range">In range</string>
+
+    <string name="low_range">Low</string>
+
+    <string name="high_range">High</string>
+
+    <string name="very_low">Very low</string>
+
+    <string name="very_high">Very high</string>
+
+    <string name="variability_score">Variability Score</string>
+
+    <string name="cv_percentage">CV: %1$d%%</string>
+
+    <string name="standard_deviation">Standard Deviation: %1$s %2$s</string>
+
+    <string name="gmi_title">Glucose Management Indicator</string>
+
+    <string name="gmi_description">Glucose Management Indicator estimates laboratory A1c from mean glucose. Treat it as a reference, not a lab result.</string>
+
+    <string name="cv_description">Coefficient of variation: standard deviation divided by average glucose. Lower is steadier; consensus target is under 36%.</string>
+
+    <string name="std_dev_short">Std dev</string>
+
+    <string name="std_dev_description">Standard deviation: typical distance of readings from your average glucose.</string>
+
+    <string name="gmi_target">Target</string>
+
+    <string name="gmi_target_value">&lt;7.0%</string>
+
+    <string name="hourly_patterns">Hourly patterns</string>
+
+    <string name="daily_trends">Daily trends</string>
+
+    <string name="insights">Insights</string>
+
+    <string name="detailed_statistics">Detailed Statistics</string>
+
+    <string name="readings">Readings</string>
+
+    <string name="median">Median</string>
+
+    <string name="min_glucose">Min</string>
+
+    <string name="max_glucose">Max</string>
+
+    <string name="range">Range</string>
+
+    <string name="start_tracking">Start tracking your glucose to see statistics</string>
+
+    <string name="loading_data">Loading…</string>
+
+    <string name="variability_excellent">Excellent</string>
+
+    <string name="variability_very_good">Very Good</string>
+
+    <string name="variability_good">Good</string>
+
+    <string name="variability_moderate">Moderate</string>
+
+    <string name="variability_high">High</string>
+
+    <string name="insight_excellent_control">Excellent Control!</string>
+
+    <string name="insight_excellent_control_desc">You\'re spending %1$d%% in range - above the 70%% target!</string>
+
+    <string name="insight_good_progress">Good Progress</string>
+
+    <string name="insight_good_progress_desc">%1$d%% time in range. Aim for 70%%+ for optimal control.</string>
+
+    <string name="insight_room_improvement">Room for Improvement</string>
+
+    <string name="insight_room_improvement_desc">Currently at %1$d%% TIR. Consider discussing with your healthcare team.</string>
+
+    <string name="insight_stable_glucose">Stable Glucose</string>
+
+    <string name="insight_stable_glucose_desc">Your variability (CV: %1$d%%) is within target range (&lt;36%%). Great job!</string>
+
+    <string name="insight_high_variability">High Variability</string>
+
+    <string name="insight_high_variability_desc">CV of %1$d%% suggests significant glucose swings.</string>
+
+    <string name="insight_great_a1c">Great A1C Estimate</string>
+
+    <string name="insight_great_a1c_desc">Estimated A1C (GMI): %1$.1f%% - within target range!</string>
+
+    <string name="insight_a1c_estimate">A1C Estimate</string>
+
+    <string name="insight_a1c_estimate_desc">GMI: %1$.1f%%. Slightly above the 7%% target.</string>
+
+    <string name="gvi_title">Glucose Variability Index</string>
+
+    <string name="gvi_description">Measures glucose stability and variability patterns</string>
+
+    <string name="psg_title">Personal Glycemic State</string>
+
+    <string name="psg_description">Personal Glycemic State: your typical glucose baseline in this range, with confidence and trend context.</string>
+
+    <string name="iqr_description">Interquartile range: the spread of the middle 50% of glucose readings (P25-P75). Lower values mean a tighter, steadier glucose range.</string>
+
+    <string name="gvi_excellent">Excellent stability</string>
+
+    <string name="gvi_good">Good stability</string>
+
+    <string name="gvi_moderate">Moderate variability</string>
+
+    <string name="gvi_poor">High variability</string>
+
+    <string name="psg_stable">Stable baseline</string>
+
+    <string name="psg_elevated">Elevated baseline</string>
+
+    <string name="psg_low">Low baseline</string>
+
+    <string name="psg_unstable">Unstable pattern</string>
+
+    <string name="range_1d">1D</string>
+
+    <string name="range_3d">3D</string>
+
+    <string name="range_7d">7D</string>
+
+    <string name="range_14d">14D</string>
+
+    <string name="range_30d">30D</string>
+
+    <string name="range_90d">90D</string>
+
+    <string name="range_all">ALL</string>
+
+    <string name="time_12am">12 AM</string>
+
+    <string name="time_6am">6 AM</string>
+
+    <string name="time_12pm">12 PM</string>
+
+    <string name="time_6pm">6 PM</string>
+
+    <string name="view_details">View Details</string>
+
+    <string name="percentage_format">%1$d%%</string>
+
+    <string name="value_with_unit">%1$s %2$s</string>
+
+    <string name="low">Low</string>
+
+    <string name="high">High</string>
+
+    <string name="min">Min</string>
+
+    <string name="max">Max</string>
+
+    <string name="gvi">GVI</string>
+
+    <string name="psg">PSG</string>
+
+    <string name="stability">Stability</string>
+
+    <string name="confidence">Confidence</string>
+
+    <string name="variability">Variability</string>
+
+    <string name="gmi">GMI</string>
+
+    <string name="hourly_pattern">Hourly Pattern</string>
+
+    <string name="avg">Avg</string>
+
+    <string name="tir">TIR</string>
+
+    <string name="stats_time_below">Time below</string>
+
+    <string name="stats_time_above">Time above</string>
+
+    <string name="stats_time_very_low">Very low time</string>
+
+    <string name="stats_time_very_high">Very high time</string>
+
+    <string name="stats_goal_prefix">Goal</string>
+
+    <string name="stats_goal_tir">Goal ≥70%</string>
+
+    <string name="stats_goal_tbr">Goal &lt;4%</string>
+
+    <string name="stats_goal_tar">Goal &lt;25%</string>
+
+    <string name="stats_goal_very_low">Goal &lt;1%</string>
+
+    <string name="stats_goal_very_high">Goal &lt;5%</string>
+
+    <string name="stats_goal_cv">Goal ≤36%</string>
+
+    <string name="stats_goal_gmi">Goal &lt;7.0%</string>
+
+    <string name="stats_goal_coverage">Goal ≥70%</string>
+
+    <string name="stats_goal_tight">Goal ≥50%</string>
+
+    <string name="stats_goal_range">Goal %1$s</string>
+
+    <string name="stats_time_below_description">Share of readings below your low threshold (Level 1 hypo band). Consensus goal for most adults is under 4%.</string>
+
+    <string name="stats_time_above_description">Share of readings above your high threshold. Consensus goal for most adults is under 25%.</string>
+
+    <string name="stats_time_very_low_description">Share below the very-low threshold (Level 2 hypo). Consensus goal is under 1%.</string>
+
+    <string name="stats_time_very_high_description">Share above the very-high threshold. Consensus goal is under 5%.</string>
+
+    <string name="total_readings">Total Readings</string>
+
+    <string name="cv">CV</string>
+
+    <string name="lowest">Lowest</string>
+
+    <string name="highest">Highest</string>
+
+    <string name="typical">Typical</string>
+
+    <string name="daily_pattern">Daily Pattern</string>
+
+    <string name="detailed_stats">Detailed Statistics</string>
+
+    <string name="report_generated_page">Generated %1$s · Page %2$d</string>
+
+    <string name="report_patient_information">Patient information</string>
+
+    <string name="report_not_enough_agp">Not enough readings to render AGP profile.</string>
+
+    <string name="report_p10_p90">P10-P90</string>
+
+    <string name="report_iqr_short">IQR</string>
+
+    <string name="report_not_enough_daily_trend">Not enough daily data to render trend.</string>
+
+    <string name="report_no_readings_day">No readings for this day.</string>
+
+    <string name="report_page1_title">知糖 CGM Clinical Report</string>
+
+    <string name="report_page1_subtitle">Range %1$s · Readings %2$d · Window %3$s to %4$s</string>
+
+    <string name="report_estimated_a1c">Estimated A1C</string>
+
+    <string name="report_below_target">Below target</string>
+
+    <string name="report_above_target">Above target</string>
+
+    <string name="report_data_density">Data density</string>
+
+    <string name="report_capture_cadence">%1$s of 5-min cadence</string>
+
+    <string name="report_tir_distribution">Time in range distribution</string>
+
+    <string name="report_goal_met">Goal met</string>
+
+    <string name="report_below_goal">Below goal</string>
+
+    <string name="report_tir_target">TIR target (70%%):</string>
+
+    <string name="report_below_duration">Below: %1$s</string>
+
+    <string name="report_above_duration">Above: %1$s</string>
+
+    <string name="report_agp_section_title">Ambulatory glucose profile (24h percentile bands)</string>
+
+    <string name="report_reference_targets">Reference targets: GMI &lt; 7.0%%, CV &lt;= 36%%, Time in range &gt;= 70%%.</string>
+
+    <string name="report_page2_title">知糖 CGM Daily Trends and Interpretation</string>
+
+    <string name="report_page2_subtitle">Daily variability, metric breakdown, and interpretation notes</string>
+
+    <string name="report_daily_average_trend">Daily average trend</string>
+
+    <string name="report_detailed_metrics">Detailed metrics</string>
+
+    <string name="report_std_deviation">Std deviation</string>
+
+    <string name="report_psg_baseline">PSG baseline</string>
+
+    <string name="report_confidence_value">Confidence %1$s</string>
+
+    <string name="report_min_max_glucose">Min / Max glucose</string>
+
+    <string name="report_target_low_high">Target low / high</string>
+
+    <string name="report_very_low_high">Very low / very high</string>
+
+    <string name="report_clinical_insights">Clinical insights</string>
+
+    <string name="report_no_generated_insights_title">No generated insights</string>
+
+    <string name="report_no_generated_insights_message">No additional pattern warnings were generated for this time range.</string>
+
+    <string name="report_agp_consensus_title">AGP consensus reference</string>
+
+    <string name="report_agp_consensus_body">Targets referenced in this report follow AGP international consensus style: TIR 70-180 mg/dL (3.9-10.0 mmol/L), TBR &lt;70 and &lt;54 mg/dL, TAR &gt;180 and &gt;250 mg/dL, with CV goal &lt;=36%%.</string>
+
+    <string name="report_page3_title">知糖 Appendix I - AGP and Daily Tables</string>
+
+    <string name="report_page3_subtitle">Hourly percentiles and day-level outcomes</string>
+
+    <string name="report_hourly_agp_table">Hourly AGP profile table</string>
+
+    <string name="report_hour">Hour</string>
+
+    <string name="report_samples">Samples</string>
+
+    <string name="report_iqr">IQR (P25-P75)</string>
+
+    <string name="report_no_hourly_agp">No hourly AGP bins available in this range.</string>
+
+    <string name="report_daily_outcomes_table">Daily outcomes table</string>
+
+    <string name="report_showing_latest_days">Showing latest %1$d of %2$d days.</string>
+
+    <string name="report_page4_title">知糖 Appendix II - Events and Daily Profiles</string>
+
+    <string name="report_page4_subtitle">Hypo/hyper exposure metrics and day-level profile charts</string>
+
+    <string name="report_hypo_hyper_events">Hypo / hyper exposure events</string>
+
+    <string name="report_hours_per_day">Hours/day</string>
+
+    <string name="report_events_per_day">Events/day</string>
+
+    <string name="report_avg_duration_h">Avg duration (h)</string>
+
+    <string name="report_daily_glucose_profiles">Daily glucose profiles</string>
+
+    <string name="calibration_hide_initial_values">Hide source values</string>
+
+    <string name="calibration_hide_initial_values_subtitle">Show only the calibrated reading when calibration is enabled.</string>
+
+    <string name="calibration_initial_hidden_status">Calibrated only</string>
+
+    <string name="calibration_initial_shown_status">Source + calibrated</string>
+
+    <string name="calibration_hide_chart_source_values">Hide chart source values</string>
+
+    <string name="calibration_hide_chart_source_values_subtitle">Draw only the calibrated curve when calibration is enabled.</string>
+
+    <string name="calibration_chart_source_hidden_status">Chart shows calibrated only</string>
+
+    <string name="calibration_chart_source_shown_status">Chart shows source curve</string>
+
+    <string name="calibration_lock_past_history_title">Lock past history</string>
+
+    <string name="calibration_lock_past_history_subtitle">Use only calibration points at or before each reading time.</string>
+
+    <string name="calibration_apply_past_subtitle">When off, calibration starts near the first calibration point and extends forward.</string>
+
+    <string name="calibration_overwrite_values_title">Write calibrated values</string>
+
+    <string name="calibration_overwrite_values_subtitle">Write in DB for statistics, reports, and export.</string>
+
+    <string name="calibration_visual_continuity_subtitle">Visual mode: continue calibrating from the value you currently see.</string>
+
+    <string name="calibration_from_journal_title">Calibrate from BG entries</string>
+
+    <string name="calibration_from_journal_subtitle">Fingerstick readings — from a meter or typed in — are used as calibration points. While this is on the chart hides calibration marks; fingerstick icons still follow the home-tile toggle.</string>
+
+    <string name="calibration_from_journal_badge">From journal</string>
+
+    <string name="calibration_ignore_rapid_title">Ignore calibrations during rapid changes</string>
+
+    <string name="calibration_ignore_rapid_subtitle">Skip journal fingersticks taken while CGM is rising or falling faster than about 2 mg/dL per minute — those pairs are unreliable.</string>
+
+    <string name="scan_with_follower">Scan this QR Code on the Follower device</string>
+
+    <string name="sibionics_ble_probe_title">Nearby Sibionics BLE (FF30)</string>
+
+    <string name="sibionics_ble_probe_desc">If your sensor appears here, Bluetooth is alive. QR scan is still preferred for full setup.</string>
+
+    <string name="sibionics_ble_probe_empty">No FF30 Sibionics devices found yet.</string>
+
+    <string name="sibionics_ble_selected">Selected: %1$s</string>
+
+    <string name="sibionics_use_fake_qr_from_ble">Use fake QR info from this BLE name</string>
+
+    <string name="sibionics_use_ble_device">Use this Bluetooth device</string>
+
+    <string name="sibionics_managed_sensor_added">Managed Sibionics sensor added: %1$s</string>
+
+    <string name="wear_transport">Wear transport</string>
+
+    <string name="wear_transport_desc">Configure Wear OS data transport and sync state.</string>
+
+    <string name="wear_transport_runtime_available">Wear transport runtime is available.</string>
+
+    <string name="wear_transport_runtime_unavailable">Wear transport runtime is unavailable for this app session.</string>
+
+    <string name="wear_transport_gms_unavailable">Google Play Services unavailable; Wear transport is disabled.</string>
+
+    <string name="wear_transport_reinit_desc">Force a fresh watch discovery and network sync cycle.</string>
+
+    <string name="wear_watch_app_missing">Watch app missing</string>
+
+    <string name="wear_watch_app_missing_hint">Install 知糖 on this watch, then tap refresh.</string>
+
+    <string name="wear_auto_sensor_switch">Switch sensor automatically</string>
+
+    <string name="wear_auto_sensor_switch_on_desc">Phone and watch hand the sensor over on their own, so whichever one is in range of it reads it.</string>
+
+    <string name="wear_auto_sensor_switch_off_desc">Only the device you choose reads the sensor.</string>
+
+    <string name="wear_direct_sensor_on_watch">Direct sensor on watch</string>
+
+    <string name="wear_direct_sensor_watch_desc">The watch scans the sensor and takes over Bluetooth after its first accepted reading.</string>
+
+    <string name="wear_direct_sensor_phone_desc">Companion mode: phone scans and sends readings.</string>
+
+    <string name="wear_claim_state_phone_owns">Phone owns sensor</string>
+
+    <string name="wear_claim_state_requesting">Watch requesting sensor</string>
+
+    <string name="wear_claim_state_connected">Watch connected to sensor</string>
+
+    <string name="web_server_desc">Nightscout-compatible web server</string>
+
+    <string name="invalid_interval">Invalid interval value</string>
+
+    <string name="status_waiting_for_connection">Waiting for connection</string>
+
+    <string name="status_ready_in_minutes">Sensor ready in %1$d minutes.</string>
+
+    <string name="range_custom">Custom</string>
+
+    <string name="stats_patterns">Patterns</string>
+
+    <string name="stats_no_readings_in_range">No readings available in this time range.</string>
+
+    <string name="stats_agp_no_sample">No AGP sample</string>
+
+    <string name="stats_no_agp_data">Not enough readings to draw AGP</string>
+
+    <string name="stats_no_daily_data">Not enough daily data</string>
+
+    <string name="stats_coverage">Coverage %1$d/24</string>
+
+    <string name="stats_selected">Selected</string>
+
+    <string name="stats_temperature_title">Sensor temperature</string>
+
+    <string name="stats_current_reading">Current reading</string>
+
+    <string name="stats_selected_reading">Selected reading</string>
+
+    <string name="stats_temperature_vs_avg">%1$s · Δ %2$s °C vs avg</string>
+
+    <string name="stats_trend">Trend</string>
+
+    <string name="insight_variability_rising">Variability Rising</string>
+
+    <string name="insight_variability_rising_desc">CV %1$s%% indicates wider swings.</string>
+
+    <string name="insight_hypoglycemia_exposure">Hypoglycemia Exposure</string>
+
+    <string name="insight_hypoglycemia_exposure_desc">%1$s%% in the severe low range needs urgent reduction.</string>
+
+    <string name="insight_prolonged_hyperglycemia">Prolonged Hyperglycemia</string>
+
+    <string name="insight_prolonged_hyperglycemia_desc">%1$s%% in the severe high range suggests missed correction windows.</string>
+
+    <string name="insight_overnight_drift">Overnight Drift Detected</string>
+
+    <string name="insight_overnight_drift_desc">Median overnight glucose is elevated versus daytime. Check evening insulin or carbohydrate timing.</string>
+
+    <string name="insight_unstable_days">Frequent Unstable Days</string>
+
+    <string name="insight_unstable_days_desc">%1$d days in this window had less than 50%% time in range.</string>
+
+    <string name="gri_title">Glycemia Risk Index</string>
+
+    <string name="gri_short">GRI</string>
+
+    <string name="gri_description">One score for the whole period, built from your own target bands. Lows weigh about three times as much as highs, so it follows the risk you feel rather than the average.</string>
+
+    <string name="gri_zone_a">Zone A · lowest risk</string>
+
+    <string name="gri_zone_b">Zone B</string>
+
+    <string name="gri_zone_c">Zone C</string>
+
+    <string name="gri_zone_d">Zone D</string>
+
+    <string name="gri_zone_e">Zone E · highest risk</string>
+
+    <string name="gri_from_lows">Lows %1$s</string>
+
+    <string name="gri_from_highs">Highs %1$s</string>
+
+    <string name="gri_vs_previous">%1$s vs the period before</string>
+
+    <string name="lbgi">LBGI</string>
+
+    <string name="hbgi">HBGI</string>
+
+    <string name="lbgi_description">Low Blood Glucose Index. Weighs every reading by how far below range it fell, so depth counts for more than a plain count of lows.</string>
+
+    <string name="hbgi_description">High Blood Glucose Index. The same weighting applied to time above range.</string>
+
+    <string name="risk_minimal">Minimal</string>
+
+    <string name="risk_low">Low</string>
+
+    <string name="risk_moderate">Moderate</string>
+
+    <string name="risk_high">High</string>
+
+    <string name="stats_coverage_active">Active %1$d%%</string>
+
+    <string name="stats_tight_range_chip">Tight %1$d%%</string>
+
+    <string name="stats_tight_range">Tight range</string>
+
+    <string name="stats_tight_range_description">Time inside %1$s — one step tighter than your target band, for tracking how close the day stays to non-diabetic levels.</string>
+
+    <string name="stats_more_metrics">More metrics</string>
+
+    <string name="stats_fewer_metrics">Fewer metrics</string>
+
+    <string name="episodes_title">Episodes</string>
+
+    <string name="episodes_subtitle">Excursions lasting 15 minutes or longer</string>
+
+    <string name="episodes_lows">Lows</string>
+
+    <string name="episodes_highs">Highs</string>
+
+    <string name="episodes_none">None in this window</string>
+
+    <string name="episodes_typical">Typical</string>
+
+    <string name="episodes_longest">Longest</string>
+
+    <string name="episodes_total">Total</string>
+
+    <string name="episodes_severe_count">%1$d severe</string>
+
+    <string name="episodes_peak_window">Most begin %1$s–%2$s</string>
+
+    <string name="episodes_show_all">All %1$d episodes</string>
+
+    <string name="episodes_hide">Hide episodes</string>
+
+    <string name="stats_duration_minutes">%1$d min</string>
+
+    <string name="stats_duration_hours">%1$d h</string>
+
+    <string name="stats_duration_hours_minutes">%1$d h %2$d min</string>
+
+    <string name="stats_duration_days">%1$d d</string>
+
+    <string name="stats_duration_days_hours">%1$d d %2$d h</string>
+
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+
+    <string name="stats_tab_days">Days</string>
+
+    <string name="stats_tab_hours">Hours</string>
+
+    <string name="stats_tab_weekdays">Weekdays</string>
+
+    <string name="stats_time_of_day_subtitle">Six-hour blocks</string>
+
+    <string name="stats_weekday_subtitle">Same weekday, every week</string>
+
+    <string name="stats_best_stretch">Best: %1$s</string>
+
+    <string name="daypart_night">Night</string>
+
+    <string name="daypart_morning">Morning</string>
+
+    <string name="daypart_afternoon">Afternoon</string>
+
+    <string name="daypart_evening">Evening</string>
+
+    <string name="daypart_night_plural">Nights</string>
+
+    <string name="daypart_morning_plural">Mornings</string>
+
+    <string name="daypart_afternoon_plural">Afternoons</string>
+
+    <string name="daypart_evening_plural">Evenings</string>
+
+    <string name="stats_day_by_day">Day by day</string>
+
+    <string name="stats_day_by_day_hint">Independent of the range chips above. Tap any day in the recent history to open it.</string>
+
+    <string name="stats_day_by_day_empty">No day-level readings in this window yet.</string>
+
+    <string name="stats_heat_worse">Off target</string>
+
+    <string name="stats_heat_better">In range</string>
+
+    <string name="stats_day_lowest">Lowest</string>
+
+    <string name="stats_day_highest">Highest</string>
+
+    <string name="stats_day_steps">Steps</string>
+
+    <string name="stats_day_steps_value">%1$,d</string>
+
+    <string name="stats_day_steps_unavailable">No step data yet. Allow Health Connect step access, and sync steps from your phone or band.</string>
+
+    <string name="stats_day_steps_summary">Latest day · %1$,d steps</string>
+
+    <string name="stats_day_coverage">CGM active %1$d%% · %2$d readings</string>
+
+    <string name="stats_card_overview">Time in range</string>
+
+    <string name="stats_card_meal_review">Post-meal review</string>
+
+    <string name="stats_card_meal_review_empty">No carb entries in this window yet.</string>
+
+    <string name="stats_card_metrics">Metrics</string>
+
+    <string name="stats_card_coverage">Coverage</string>
+
+    <string name="stats_card_coverage_description">Share of the period the sensor actually reported. Every percentage on this screen describes only that time.</string>
+
+    <string name="stats_metric_none">None</string>
+
+    <string name="stats_metric_dawn">Dawn rise</string>
+
+    <string name="stats_metric_dawn_description">The dawn phenomenon, measured: the typical climb from the overnight low to the morning peak that follows it. Reported as the median across days, so one bad night does not define it.</string>
+
+    <string name="stats_metric_mage">MAGE</string>
+
+    <string name="stats_metric_mage_description">Mean amplitude of glycemic excursions — the average size of a swing bigger than one standard deviation. Two windows can share an average and a CV and still swing completely differently.</string>
+
+    <string name="stats_metric_modd">Day to day</string>
+
+    <string name="stats_metric_modd_description">Mean of daily differences: how far the same clock time differs from one day to the next. A low value means your days repeat, which is what makes a routine adjustable.</string>
+
+    <string name="stats_metric_streak">Best streak</string>
+
+    <string name="stats_metric_streak_description">Longest run of consecutive days at 70%% or more in range.</string>
+
+    <string name="stats_metric_streak_meta">days at 70%+</string>
+
+    <string name="stats_metric_readings">%1$d readings</string>
+
+    <string name="stats_metrics_all_hidden">Every metric is hidden. Add some back from Arrange.</string>
+
+    <string name="stats_hourly_exposure">24-hour exposure</string>
+
+    <string name="stats_arrange_title">Arrange</string>
+
+    <string name="stats_arrange_hint">Drag to reorder, tap the eye to hide.</string>
+
+    <string name="stats_arrange_action">Arrange screen</string>
+
+    <string name="stats_arrange_sections">Sections</string>
+
+    <string name="stats_arrange_metrics">Metrics · %1$d of %2$d pinned to Dashboard</string>
+
+    <string name="stats_arrange_reset">Reset to defaults</string>
+
+    <string name="stats_arrange_drag">Reorder</string>
+
+    <string name="stats_arrange_pin">Pin to Dashboard</string>
+
+    <string name="stats_arrange_width">Half or full width</string>
+
+    <string name="stats_arrange_ring">Show as ring</string>
+
+    <string name="stats_arrange_visibility">Show or hide</string>
+
+    <string name="stats_custom_range_title">Custom range</string>
+
+    <string name="stats_custom_range_hint">Tap a day, or a second day for a span.</string>
+
+    <string name="stats_apply_range">Apply</string>
+
+    <string name="stats_window_label">Window</string>
+
+    <string name="stats_pinned_add">Add</string>
+
+    <string name="stats_pinned_pick_title">Show on Dashboard</string>
+
+    <string name="stats_pinned_remove">Remove from Dashboard</string>
+
+    <string name="stats_pinned_remove_short">Remove</string>
+
+    <string name="stats_pinned_already">pinned</string>
+
+    <string name="stats_window_today">Today</string>
+
+    <string name="stats_window_3d">3D</string>
+
+    <string name="stats_finding_coverage">Sensor gaps</string>
+
+    <string name="stats_finding_coverage_desc">CGM active %1$d%% of this period. The numbers describe only the time with readings.</string>
+
+    <string name="stats_finding_lows_cluster">Lows cluster %1$s–%2$s</string>
+
+    <string name="stats_finding_lows_cluster_desc">%1$d of %2$d low episodes begin in that block.</string>
+
+    <string name="stats_finding_severe_lows">Severe lows</string>
+
+    <string name="stats_finding_severe_lows_desc">Dropped under the very-low line %1$d×, %2$s below range in total.</string>
+
+    <string name="stats_finding_long_highs">Long highs</string>
+
+    <string name="stats_finding_long_highs_desc">Longest high ran %1$s. High episodes: %2$d.</string>
+
+    <string name="stats_finding_daypart_high">%1$s run highest</string>
+
+    <string name="stats_finding_daypart_low">%1$s run lowest</string>
+
+    <string name="stats_finding_daypart_desc">Averaging %1$s there, %2$s off the overall average.</string>
+
+    <string name="stats_finding_trend_up">Trending up</string>
+
+    <string name="stats_finding_trend_up_desc">Time in range is %1$d points above the period before (%2$d%%).</string>
+
+    <string name="stats_finding_trend_down">Trending down</string>
+
+    <string name="stats_finding_trend_down_desc">Time in range is %1$d points below the period before (%2$d%%).</string>
+
+    <string name="stats_finding_steady">Steady stretch</string>
+
+    <string name="stats_finding_steady_desc">All %1$d days held 70%% or more in range.</string>
+
+    <string name="stats_finding_rough_days">Uneven days</string>
+
+    <string name="stats_finding_rough_days_desc">%1$d of %2$d days fell under 50%% in range.</string>
+
+    <string name="stats_finding_variability">Wide swings</string>
+
+    <string name="stats_finding_variability_desc">CV %1$d%%, past the 36%% mark where swings start driving lows.</string>
+
+    <string name="stats_finding_on_target">On target</string>
+
+    <string name="stats_finding_on_target_desc">%1$d%% in range at CV %2$d%%. Nothing else stands out.</string>
+
+    <string name="mq_fetch_calibration_on_add">Restore vendor session on add</string>
+
+    <string name="mq_fetch_calibration_on_add_desc">If a QR code or saved Glutec credentials are available, 知糖 tries to restore MQ session state during setup.</string>
+
+    <string name="mq_bootstrap_button">Restore vendor session</string>
+
+    <string name="mq_bootstrap_dialog_title">Restore vendor session</string>
+
+    <string name="mq_bootstrap_dialog_desc">Restore vendor session state from Glutec. Enter the sensor QR here if needed; account, sync, and API settings live in MQ / Glutec account.</string>
+
+    <string name="mq_fetch_calibration_action">Restore vendor session</string>
+
+    <string name="mq_api_url_label">API URL</string>
+
+    <string name="mq_api_url_desc">Defaults to the HTTPS Glutec API. Change this only for a custom server or plain HTTP.</string>
+
+    <string name="mq_account_title">MQ / Glutec account</string>
+
+    <string name="mq_account_desc">Shared across MQ sensors. Used for vendor restore and optional Glutec sync.</string>
+
+    <string name="mq_account_linked_desc">Manage the shared MQ / Glutec account, API URL, and optional sync used by MQ sensors.</string>
+
+    <string name="mq_account_sign_in_action">Sign in</string>
+
+    <string name="mq_account_clear_action">Clear account</string>
+
+    <string name="mq_account_status_signed_in">Signed in</string>
+
+    <string name="mq_account_status_saved">Credentials saved</string>
+
+    <string name="mq_account_status_missing">Not signed in</string>
+
+    <string name="mq_sync_title">Glutec cloud sync</string>
+
+    <string name="mq_sync_desc">Optional. Upload MQ session start, continue, end, manual calibrations, and live reports to Glutec using the shared account.</string>
+
+    <string name="mq_sync_enabled_summary">Sync on</string>
+
+    <string name="mq_sync_disabled_summary">Sync off</string>
+
+    <string name="mq_sms_section_title">SMS sign-in and recovery</string>
+
+    <string name="mq_sms_code_label">SMS code</string>
+
+    <string name="mq_sms_code_desc">Used for SMS sign-in, account creation, and password reset.</string>
+
+    <string name="mq_request_login_code_action">Send login code</string>
+
+    <string name="mq_request_signup_code_action">Send signup code</string>
+
+    <string name="mq_request_reset_code_action">Send reset code</string>
+
+    <string name="mq_account_sign_in_with_code_action">Sign in with code</string>
+
+    <string name="mq_account_register_action">Create account</string>
+
+    <string name="mq_account_reset_password_action">Reset password</string>
+
+    <string name="mq_account_check_session_action">Check session</string>
+
+    <string name="mq_account_sign_out_action">Sign out</string>
+
+    <string name="mq_account_session_valid">Session valid</string>
+
+    <string name="mq_account_session_invalid">Session invalid</string>
+
+    <string name="mq_manual_calibration_title">Manual calibration</string>
+
+    <string name="mq_manual_calibration_desc">Local to 知糖. Enter a finger-stick glucose value in %1$s. Requires a recent live MQ packet.</string>
+
+    <string name="mq_follower_title">Glutec follower</string>
+
+    <string name="mq_follower_desc">Follow another Glutec account through the vendor cloud. Turning this on creates a read-only follower sensor in 知糖.</string>
+
+    <string name="mq_follower_account_label">Follower account</string>
+
+    <string name="mq_follower_account_desc">Enter the Glutec phone number or account to follow.</string>
+
+    <string name="mq_follower_enabled_summary">Follower on</string>
+
+    <string name="mq_follower_disabled_summary">Follower off</string>
+
+    <string name="mq_follower_requires_login">Sign in to MQ / Glutec first.</string>
+
+    <string name="mq_follower_requires_target">Enter a follower account first.</string>
+
+    <string name="mq_follower_account_not_found">Follower account not found.</string>
+
+    <string name="mq_follower_request_failed">Follower request failed.</string>
+
+    <string name="mq_follower_request_sent">Follow request sent. The follower sensor will wait for approval.</string>
+
+    <string name="mq_follower_enabled_message">Follower sensor enabled.</string>
+
+    <string name="mq_follower_disabled_message">Follower sensor disabled.</string>
+
+    <string name="mq_follower_status_idle">Follower idle</string>
+
+    <string name="mq_follower_status_syncing">Refreshing follower</string>
+
+    <string name="mq_follower_status_paused">Follower paused</string>
+
+    <string name="mq_follower_status_following">Following</string>
+
+    <string name="mq_follower_status_enter_account">Enter follower account</string>
+
+    <string name="mq_follower_status_sign_in">Sign in to MQ / Glutec first</string>
+
+    <string name="mq_follower_status_need_login">Need MQ login for follower</string>
+
+    <string name="mq_follower_status_waiting_approval">Waiting for share approval</string>
+
+    <string name="mq_follower_status_no_active_session">No active Glutec session</string>
+
+    <string name="mq_follower_status_waiting_session">Waiting for Glutec session</string>
+
+    <string name="mq_follower_status_sync_failed">Follower sync failed</string>
+
+    <string name="mq_follower_status_no_readings">No Glutec readings yet</string>
+
+    <string name="mq_login_expired_status">MQ login expired</string>
+
+    <string name="mq_friend_requests_title">Incoming share requests</string>
+
+    <string name="mq_friend_requests_desc">Approve or reject follower requests for the currently signed-in Glutec account.</string>
+
+    <string name="mq_friend_requests_empty">No pending share requests.</string>
+
+    <string name="mq_friend_request_approve_action">Approve</string>
+
+    <string name="mq_friend_request_reject_action">Reject</string>
+
+    <string name="mq_friend_request_approved_message">Share request approved.</string>
+
+    <string name="mq_friend_request_rejected_message">Share request rejected.</string>
+
+    <string name="mq_friend_request_remark_format">Message: %1$s</string>
+
+    <string name="mq_account_section_credentials">Account</string>
+
+    <string name="mq_account_section_session">Session</string>
+
+    <string name="mq_account_section_sync">Cloud sync</string>
+
+    <string name="mq_account_section_followers">Followers</string>
+
+    <string name="mq_account_section_advanced">Advanced</string>
+
+    <string name="mq_follower_settings_title">Glutec follower</string>
+
+    <string name="mq_follower_settings_subtitle">Follow another account · approve share requests</string>
+
+    <string name="mq_followers_summary_off">Off</string>
+
+    <string name="mq_followers_summary_following">Following %1$s</string>
+
+    <string name="mq_sms_recovery_subtitle">Sign in by SMS code, create account, or reset password</string>
+
+    <string name="mq_sms_show_action">Show options</string>
+
+    <string name="mq_sms_hide_action">Hide options</string>
+
+    <string name="journal_title">Journal</string>
+
+    <string name="journal_gate_desc">Show journal actions in chart and reading rows</string>
+
+    <string name="predictive_simulation_title">Predictive simulation</string>
+
+    <string name="predictive_simulation_summary">Project glucose with trend, journal carbs, insulin curves, and activity</string>
+
+    <string name="predictive_notification_chart">Notification/AOD chart</string>
+
+    <string name="predictive_notification_chart_summary">Show the forecast line in notification and lock-screen charts</string>
+
+    <string name="predictive_trend_momentum">Trend momentum</string>
+
+    <string name="predictive_model_tuning">Model profile</string>
+
+    <string name="predictive_model_profile_summary_single">One profile for the full day</string>
+
+    <string name="predictive_model_profile_summary_count">%1$d time periods</string>
+
+    <string name="predictive_model_profile_explanation">Carb ratio, insulin sensitivity, and default carb absorption follow the time of each journal entry. An explicit meal curve overrides the default. Periods cover the full day without gaps.</string>
+
+    <string name="predictive_add_time_period">Add time period</string>
+
+    <string name="predictive_add_time_period_title">New period starts at</string>
+
+    <string name="predictive_edit_time_period_title">Change period start</string>
+
+    <string name="predictive_edit_period_start">Edit start time</string>
+
+    <string name="predictive_delete_time_period_title">Delete this time period?</string>
+
+    <string name="predictive_delete_time_period_message">The previous period will cover this time.</string>
+
+    <string name="predictive_carb_ratio">Carb ratio</string>
+
+    <string name="predictive_carb_ratio_value">%1$s g/U</string>
+
+    <string name="predictive_insulin_sensitivity">Insulin sensitivity</string>
+
+    <string name="predictive_sensitivity_value_mgdl">%1$.0f mg/dL/U</string>
+
+    <string name="predictive_sensitivity_value_mmol">%1$.1f mmol/L/U</string>
+
+    <string name="predictive_carb_absorption">Carb absorption</string>
+
+    <string name="predictive_absorption_value">%1$.0f g/h</string>
+
+    <string name="predictive_dose_target">Dose target</string>
+
+    <string name="predictive_dose_target_explanation">Insulin and carb suggestions correct toward this value. It is separate from the in-range band shown on the chart.</string>
+
+    <string name="predictive_estimate_from_journal">Estimate from journal</string>
+
+    <string name="predictive_estimate_from_journal_title">Apply estimated profile?</string>
+
+    <string name="predictive_estimate_not_enough">Log insulin on at least 3 days in the last 2 weeks, then try again. Basal and bolus both count. If you also have CGM plus insulin and carbs, the app can estimate from how glucose actually moved.</string>
+
+    <string name="predictive_estimate_summary">Median daily insulin over %1$d days: %2$s U.</string>
+
+    <string name="predictive_estimate_summary_glucose">Estimated from how glucose moved after your insulin and carbs.</string>
+
+    <string name="predictive_estimate_carb_ratio_rule">Carb ratio %1$s g/U (500 rule)</string>
+
+    <string name="predictive_estimate_carb_ratio_meals">Carb ratio %1$s g/U (%2$d meal pairs)</string>
+
+    <string name="predictive_estimate_carb_ratio_glucose">Carb ratio %1$s g/U (from glucose response)</string>
+
+    <string name="predictive_estimate_sensitivity_mgdl">Sensitivity %1$.0f mg/dL/U (1800 rule)</string>
+
+    <string name="predictive_estimate_sensitivity_mmol">Sensitivity %1$.1f mmol/L/U (1800 rule)</string>
+
+    <string name="predictive_estimate_sensitivity_mgdl_glucose">Sensitivity %1$.0f mg/dL/U (from glucose response)</string>
+
+    <string name="predictive_estimate_sensitivity_mmol_glucose">Sensitivity %1$.1f mmol/L/U (from glucose response)</string>
+
+    <string name="predictive_estimate_absorption">Absorption %1$.0f g/h from meal duration</string>
+
+    <string name="predictive_estimate_absorption_kept">Absorption left as it is</string>
+
+    <string name="predictive_estimate_dose_target_unchanged">Dose target is a goal you set, so it is not changed.</string>
+
+    <string name="predictive_estimate_disclaimer">Starting estimates from your journal, not a prescription. Check them against your clinician\'s advice before using them for doses.</string>
+
+    <string name="predictive_estimate_apply">Apply</string>
+
+    <string name="state_dose_hint_title">Dose hints</string>
+
+    <string name="state_dose_hint_desc">Suggest carbs for lows and corrections for highs</string>
+
+    <string name="state_dose_hint_in_range_title">Allow in-range corrections</string>
+
+    <string name="state_dose_hint_in_range_desc">Allow corrections above the dose target while still in range</string>
+
+    <string name="journal_calculations_suggestions_section">Suggestions</string>
+
+    <string name="journal_calculations_desc">Profile, absorption, active insulin and dose hints</string>
+
+    <string name="journal_calculations_title">Calculations</string>
+
+    <string name="state_dose_hint_horizon">Dose hint horizon</string>
+
+    <string name="state_dose_hint_horizon_explanation">How far ahead the carb suggestion looks while the value is falling. Shorter reacts later and says less; longer reacts earlier and says more.</string>
+
+    <string name="state_dose_hint_profile_notice_title">Check your model profile</string>
+
+    <string name="state_dose_hint_profile_notice_body">The dose hint is computing with the built-in sensitivity and carb ratio, because no model profile has been saved yet. The suggestion is shown either way; set your own values so the amounts fit you.</string>
+
+    <string name="state_dose_hint_profile_notice_open">Open model profile</string>
+
+    <string name="predictive_dose_target_value_mmol">%1$.1f mmol/L</string>
+
+    <string name="predictive_dose_target_value_mgdl">%1$.0f mg/dL</string>
+
+    <string name="predictive_forecast_horizon">Forecast horizon</string>
+
+    <string name="predictive_horizon_value">%1$d min</string>
+
+    <string name="journal_dose_math_title">Dose calculator</string>
+
+    <string name="journal_food_macros_title">Advanced food absorption</string>
+
+    <string name="journal_food_macros_desc">Use protein and fat for delayed food absorption</string>
+
+    <string name="journal_aaps_import_title">AAPS treatments</string>
+
+    <string name="journal_aaps_import_desc">Add AAPS insulin and carbs to the journal</string>
+
+    <string name="journal_aaps_carbs_title">AAPS carbs</string>
+
+    <string name="journal_aaps_insulin_title">AAPS insulin</string>
+
+    <string name="journal_food_library">Food library</string>
+
+    <string name="journal_food_library_count">%1$d active · %2$d total</string>
+
+    <string name="journal_insulin_library_count">%1$d active · %2$d total</string>
+
+    <string name="journal_food_disabled_library">Disabled foods</string>
+
+    <string name="journal_add_food">Add food</string>
+
+    <string name="journal_edit_food">Edit food</string>
+
+    <string name="journal_food_choose">Choose food</string>
+
+    <string name="journal_food_choose_desc">Search library foods or keep manual amounts</string>
+
+    <string name="journal_food_manual">Manual food</string>
+
+    <string name="journal_food_search">Search food</string>
+
+    <string name="journal_food_presets">Food presets</string>
+
+    <string name="journal_food_fast_carbs">Fast carbs</string>
+
+    <string name="journal_food_glucose_tabs">Glucose tabs</string>
+
+    <string name="journal_food_balanced_meal">Balanced meal</string>
+
+    <string name="journal_food_fruit_yogurt">Fruit + yogurt</string>
+
+    <string name="journal_food_oats_cereal">Oats / cereal</string>
+
+    <string name="journal_food_rice_pasta">Rice / pasta bowl</string>
+
+    <string name="journal_food_slow_meal">Slow meal</string>
+
+    <string name="journal_food_pizza">Pizza / high-fat meal</string>
+
+    <string name="journal_food_burger_fries">Burger + fries</string>
+
+    <string name="journal_food_low_carb_plate">Low-carb protein plate</string>
+
+    <string name="journal_food_dessert">Dessert / pastry</string>
+
+    <string name="journal_food_protein_snack">Protein snack</string>
+
+    <string name="journal_food_macro_summary">%1$s g carbs · %2$s g protein · %3$s g fat · %4$d min</string>
+
+    <string name="journal_food_carb_summary">%1$s g carbs · %2$d min</string>
+
+    <string name="journal_food_absorption">Absorption</string>
+
+    <string name="journal_food_protein">Protein</string>
+
+    <string name="journal_food_fat">Fat</string>
+
+    <string name="journal_food_save_to_library">Save to library</string>
+
+    <string name="journal_food_protein_short">%1$s g protein</string>
+
+    <string name="journal_food_fat_short">%1$s g fat</string>
+
+    <string name="journal_dose_calculator_desc">Suggest insulin or carbs using your model</string>
+
+    <string name="journal_meal_shape">Meal curve</string>
+
+    <string name="journal_meal_shape_fast">Fast</string>
+
+    <string name="journal_meal_shape_mixed">Mixed</string>
+
+    <string name="journal_meal_shape_slow">Slow</string>
+
+    <string name="journal_meal_shape_high_fat">High-fat</string>
+
+    <string name="journal_meal_shape_extended">Extended</string>
+
+    <string name="journal_high_fat_meal">High-fat meal</string>
+
+    <string name="journal_daily_carb_target_title">Daily carb target</string>
+
+    <string name="journal_daily_carb_target_desc">Tap the food tile to see today\'s progress. Change the goal here</string>
+
+    <string name="journal_daily_carb_target_grams">grams</string>
+
+    <string name="journal_daily_carb_target_today">Target %1$s g</string>
+
+    <string name="journal_carb_progress_today">Today %1$s / %2$s g</string>
+
+    <string name="journal_carb_today_amount">Today %1$s g</string>
+
+    <string name="journal_insulin_today_amount">Today %1$s U</string>
+
+    <string name="journal_fingerstick_today_none">No fingerstick readings today</string>
+
+    <string name="journal_insulin_today_none">No insulin logged today</string>
+
+    <string name="journal_glucose_with_unit">%1$s %2$s</string>
+
+    <string name="journal_carb_remaining">%1$s g left</string>
+
+    <string name="journal_carb_over">%1$s g over</string>
+
+    <string name="journal_metric_eiob_trailing">eIOB %1$s</string>
+
+    <string name="journal_food_log">Log food</string>
+
+    <string name="food_frequent">Often eaten</string>
+
+    <string name="food_frequent_times">%1$d times in 14 days</string>
+
+    <string name="meal_review_start">At meal %1$s</string>
+
+    <string name="report_not_medical">Zhitang is for reference only and is not a basis for dosing</string>
+
+    <string name="stats_compare_previous">vs previous  TIR %1$s%%  ·  avg %2$s  ·  CV %3$s%%</string>
+
+    <string name="journal_daily_carb_target_value">%1$.0f g</string>
+
+    <string name="sensor_last_calibration">Last calibration %1$s · %2$s → %3$s</string>
+
+    <string name="sensor_last_calibration_none">No calibrations yet</string>
+
+    <string name="journal_dose_pair_insulin">Pair insulin</string>
+
+    <string name="journal_dose_pair_carbs">Pair carbs</string>
+
+    <string name="journal_dose_suggested_insulin">%1$s U suggested</string>
+
+    <string name="journal_amount_suggested">Suggested</string>
+
+    <string name="unit_insulin_value">%1$s U</string>
+
+    <string name="unit_insulin_short">U</string>
+
+    <string name="unit_carbs_value">%1$s g</string>
+
+    <string name="unit_carbs_short">g</string>
+
+    <string name="dashboard_iob_short">IoB %1$s</string>
+
+    <string name="dashboard_eiob_short">eIoB %1$s</string>
+
+    <string name="dashboard_iob_full">Insulin on board %1$s</string>
+
+    <string name="dashboard_eiob_full">Effective now %1$s</string>
+
+    <string name="dashboard_dose_hint_short">≏ %1$s</string>
+
+    <string name="dashboard_dose_hint_short_in">≏ %1$s in ~%2$d min</string>
+
+    <string name="dashboard_dose_hint_carbs">≏ Carbs: %1$s g</string>
+
+    <string name="dashboard_dose_hint_carbs_in">≏ Carbs: %1$s g — under %2$s in ~%3$d min</string>
+
+    <string name="dashboard_dose_hint_carbs_below">≏ Carbs: %1$s g — already under %2$s</string>
+
+    <string name="dashboard_dose_hint_insulin">≏ Insulin: %1$s U</string>
+
+    <string name="journal_dose_covers_carbs">%1$s g covered</string>
+
+    <string name="journal_dose_food_component">Food %1$s</string>
+
+    <string name="journal_dose_correction_component">Correction %1$s</string>
+
+    <string name="journal_manage_title">Journal setup</string>
+
+    <string name="journal_manage_desc">Build insulin types, colors, and activity curves</string>
+
+    <string name="journal_import_health_activity">Health Connect activity</string>
+
+    <string name="journal_settings_summary">%1$s · %2$d insulin types</string>
+
+    <string name="journal_quick_actions">Quick log</string>
+
+    <string name="journal_show_tab_title">Show Journal tab</string>
+
+    <string name="journal_show_tab_desc">Add Journal to the bottom navigation</string>
+
+    <string name="journal_home_list_desc">Insulin, carbs and other entries</string>
+
+    <string name="journal_dashboard_types_title">Show on the main screen</string>
+
+    <string name="journal_dashboard_types_desc">Hidden entries leave the main chart and the reading list only. They still count toward IOB, COB, the prediction and the dose hints.</string>
+
+    <string name="journal_entry_types_order_desc">The + menu and the chart\'s add menu list these in this order. Drag a handle to move one.</string>
+
+    <string name="journal_import_health_activity_desc">Add workouts and steps to the journal</string>
+
+    <string name="journal_section_main_screen">Main screen</string>
+
+    <string name="journal_section_dosing">Dosing</string>
+
+    <string name="journal_section_import">Import</string>
+
+    <string name="journal_entry_types_title">Entry types</string>
+
+    <string name="journal_entry_types_all_shown">All shown</string>
+
+    <string name="journal_entry_types_all_hidden">All hidden</string>
+
+    <string name="journal_entry_types_hidden">%1$s hidden</string>
+
+    <string name="journal_dashboard_temp_basal_desc">Bars from the top of the chart for AAPS temp basals</string>
+
+    <string name="journal_rate_units_per_hour">%1$s U/h</string>
+
+    <string name="journal_events_today">%1$d events today</string>
+
+    <string name="journal_metric_carbs_today">Carbs today</string>
+
+    <string name="journal_metric_insulin_today">Insulin today</string>
+
+    <string name="journal_metric_activity_today">Activity today</string>
+
+    <string name="journal_no_active_insulin">No active insulin</string>
+
+    <string name="journal_active_now_percent">%1$d%% active</string>
+
+    <string name="journal_cob_value">COB %1$s</string>
+
+    <string name="dashboard_cob_full">Carbs on board %1$s</string>
+
+    <string name="journal_metric_iob">IOB</string>
+
+    <string name="journal_metric_iob_eiob">IOB · eIOB</string>
+
+    <string name="journal_metric_eiob_short">eIOB</string>
+
+    <string name="journal_iob_with_eiob">%1$s · %2$s</string>
+
+    <string name="journal_metric_eiob">eIOB %1$s U</string>
+
+    <string name="journal_eiob_display_title">Effective IOB (eIOB)</string>
+
+    <string name="journal_eiob_display_desc">Show activity-adjusted insulin next to IOB</string>
+
+    <string name="journal_dashboard_quickadd_title">Dashboard quick add</string>
+
+    <string name="journal_dashboard_quickadd_desc">Show the + button on Home</string>
+
+    <string name="journal_quickadd_always_now_title">Use the current time</string>
+
+    <string name="journal_quickadd_always_now_desc">Start new entries now, even when a chart point is selected</string>
+
+    <string name="notification_show_iob_title">Insulin on board</string>
+
+    <string name="notification_show_iob_desc">Show Journal IOB/eIOB in the status line</string>
+
+    <string name="notification_show_cob_title">Carbs on board</string>
+
+    <string name="notification_show_cob_desc">Show Journal COB in the status line</string>
+
+    <string name="notification_show_delta_title">Delta beside arrow</string>
+
+    <string name="display_show_delta_title">Show delta (Δ)</string>
+
+    <string name="widget_show_delta_title">Widget delta (Δ)</string>
+
+    <string name="notification_show_delta_desc">Show measured change beside the trend arrow</string>
+
+    <string name="notification_show_delta_minutes_desc">Show %1$d-minute change beside the trend arrow</string>
+
+    <string name="dashboard_show_delta_title">Dashboard delta</string>
+
+    <string name="dashboard_show_delta_desc">Show measured change below the trend arrow</string>
+
+    <string name="dashboard_rows_show_delta_title">Reading-list delta</string>
+
+    <string name="dashboard_rows_show_delta_desc">Show measured change beside each reading, on the dashboard and in the history</string>
+
+    <string name="dashboard_show_reading_age_title">Reading age</string>
+
+    <string name="dashboard_show_reading_age_desc">Show time since the last reading on the sensor panel</string>
+
+    <string name="delta_interval_title">Delta (Δ) interval</string>
+
+    <string name="delta_interval_desc">Time window for the Δ readout; the falling/rising alarms follow it unless given their own window</string>
+
+    <string name="delta_interval_1min">1 min</string>
+
+    <string name="delta_interval_5min">5 min</string>
+
+    <string name="glucose_range_colors_title">Color values by range</string>
+
+    <string name="glucose_range_colors_desc">Home, notification, widget and floating window use traffic colors. Turn off for neutral text.</string>
+
+    <string name="very_range_title">Very low / very high</string>
+
+    <string name="very_range_short_title">Severe</string>
+
+    <string name="very_low_label">Very low</string>
+
+    <string name="very_high_label">Very high</string>
+
+    <string name="glucose_arrow_forecast_title">Forecast-colored arrow</string>
+
+    <string name="glucose_arrow_forecast_desc">Warn with color before glucose leaves range</string>
+
+    <string name="glucose_chart_range_colors_title">Range colors in notification charts</string>
+
+    <string name="glucose_chart_range_colors_desc">Color notification and AOD chart lines by range</string>
+
+    <string name="glucose_app_chart_range_colors_title">Range colors in app charts</string>
+
+    <string name="glucose_app_chart_range_colors_desc">Color dashboard, history, Journal, and Statistics lines</string>
+
+    <string name="glucose_palette_title">Glucose colors</string>
+
+    <string name="glucose_palette_edit_title">Glucose colors</string>
+
+    <string name="glucose_palette_sheet_desc">Choose a preset or tune each glucose range</string>
+
+    <string name="glucose_palette_preset_label">Preset</string>
+
+    <string name="glucose_palette_bands_label">Range colors</string>
+
+    <string name="glucose_palette_preset_muted">Muted</string>
+
+    <string name="glucose_palette_preset_vibrant">Vibrant</string>
+
+    <string name="glucose_palette_preset_gdh">GDH</string>
+
+    <string name="glucose_palette_preset_aurora">Aurora</string>
+
+    <string name="glucose_palette_preset_custom">Custom</string>
+
+    <string name="glucose_palette_custom_suffix">· custom</string>
+
+    <string name="glucose_palette_band_very_low">Very low</string>
+
+    <string name="glucose_palette_band_low">Low</string>
+
+    <string name="glucose_palette_band_in_range">In range</string>
+
+    <string name="glucose_target_background_title">Target range background</string>
+
+    <string name="glucose_palette_band_high">High</string>
+
+    <string name="glucose_palette_band_very_high">Very high</string>
+
+    <string name="glucose_palette_edit">Edit</string>
+
+    <string name="glucose_palette_reset">Reset</string>
+
+    <string name="glucose_palette_reset_all">Reset all colors</string>
+
+    <string name="glucose_palette_saturation">Saturation</string>
+
+    <string name="glucose_palette_brightness">Brightness</string>
+
+    <string name="notification_iob_cob_risk_title">Highlight uncovered insulin</string>
+
+    <string name="notification_iob_cob_risk_desc">Warn when near-term insulin may push glucose below target</string>
+
+    <string name="notification_iob_risk_without_cob_title">Include missing COB</string>
+
+    <string name="notification_iob_risk_without_cob_desc">Treat insulin as uncovered when no carbs are logged</string>
+
+    <string name="journal_iob_expanded">IoB %1$s U remaining</string>
+
+    <string name="journal_eiob_expanded">eIoB %1$s U acting</string>
+
+    <string name="journal_iob_source_remote">Values from the uploading device (Nightscout)</string>
+
+    <string name="journal_visible_events">Visible events</string>
+
+    <string name="journal_empty">No journal events in this window yet</string>
+
+    <string name="journal_type_insulin">Insulin</string>
+
+    <string name="journal_type_food">Food</string>
+
+    <string name="journal_type_bg_short">BG</string>
+
+    <string name="journal_type_glucose">Glucose</string>
+
+    <string name="journal_type_fingerstick">Fingerstick</string>
+
+    <string name="journal_type_activity">Activity</string>
+
+    <string name="journal_type_note">Note</string>
+
+    <string name="journal_type_temp_basal">Temp Basal</string>
+
+    <string name="journal_source_pen">Read from pen</string>
+
+    <string name="journal_source_nightscout">Received from Nightscout</string>
+
+    <string name="journal_source_aaps">Received from AAPS</string>
+
+    <string name="journal_source_api">Received via API</string>
+
+    <string name="journal_source_health_connect">From Health Connect</string>
+
+    <string name="journal_source_meter">From meter</string>
+
+    <string name="journal_note_label">Note</string>
+
+    <string name="journal_onset_label">Onset</string>
+
+    <string name="journal_add_preset">Add insulin type</string>
+
+    <string name="journal_edit_preset">Edit insulin type</string>
+
+    <string name="journal_active_window">Active window: %1$s to %2$s</string>
+
+    <string name="journal_selected_time">Selected time</string>
+
+    <string name="journal_intensity_light">Light</string>
+
+    <string name="journal_intensity_moderate">Moderate</string>
+
+    <string name="journal_intensity_intense">Intense</string>
+
+    <string name="journal_insulin_library">Insulin library</string>
+
+    <string name="journal_insulin_chart_title">Insulin on the chart</string>
+
+    <string name="journal_insulin_chart_stacked">Stacked</string>
+
+    <string name="journal_insulin_chart_stacked_with_doses">Stacked, with each dose</string>
+
+    <string name="journal_insulin_chart_separate">Each dose separately</string>
+
+    <string name="journal_archived_presets">Disabled insulin types</string>
+
+    <string name="journal_curve_title">Editable activity curve</string>
+
+    <string name="journal_curve_preview">Curve preview</string>
+
+    <string name="journal_curve_add_point">Add curve point</string>
+
+    <string name="journal_curve_point">Point %1$d</string>
+
+    <string name="journal_curve_minutes">Minute</string>
+
+    <string name="journal_curve_activity">Relative activity</string>
+
+    <string name="journal_curve_activity_desc">Glucose-lowering activity relative to the peak of this curve (100%).</string>
+
+    <string name="journal_scientific_name">Scientific name</string>
+
+    <string name="journal_curve_reset">Reset curve</string>
+
+    <string name="journal_enable_preset">Restore</string>
+
+    <string name="journal_disable_preset">Disable</string>
+
+    <string name="journal_active_insulin">Active insulin</string>
+
+    <string name="journal_active_insulin_subtitle">Counts toward IOB and predictions</string>
+
+    <string name="journal_use_for_calculation">Use for calculation</string>
+
+    <string name="journal_use_for_calculation_subtitle">Allows dose and carbohydrate suggestions</string>
+
+    <string name="journal_active_insulin_summary">%1$d doses · %2$s U · %3$d%% now</string>
+
+    <string name="journal_active_insulin_until">Running until %1$s</string>
+
+    <string name="journal_preset_nph">Intermediate / NPH</string>
+
+    <string name="journal_preset_ultra_long_basal">Ultra long basal</string>
+
+    <string name="notification_settings_title">Notification settings</string>
+
+    <string name="notification_settings_subtitle">Customize notification shade</string>
+
+    <string name="notification_charts_section">Charts</string>
+
+    <string name="notification_chart_pause_screen_off">Pause chart while screen is off</string>
+
+    <string name="notification_chart_pause_screen_off_summary">Redraws when the screen turns on. The chart may briefly be hidden.</string>
+
+    <string name="notification_status_line_section">Status line</string>
+
+    <string name="display_readouts_section">Dashboard readouts</string>
+
+    <string name="aod_show_on_lockscreen">Show on the lock screen</string>
+
+    <string name="aod_show_on_lockscreen_desc">Also show while the screen is on and locked</string>
+
+    <string name="customize_always_on_display">Customize always-on display</string>
+
+    <string name="enable_overlay_service">Enable overlay service</string>
+
+    <string name="accessibility_service_enabled">Accessibility service enabled</string>
+
+    <string name="open_accessibility_settings">Open Accessibility settings</string>
+
+    <string name="show_chart">Show chart</string>
+
+    <string name="show_chart_expanded">Show chart (expanded)</string>
+
+    <string name="show_chart_expanded_desc">Chart when notification is expanded</string>
+
+    <string name="show_chart_collapsed">Show chart (collapsed)</string>
+
+    <string name="show_chart_collapsed_desc">Compact chart in collapsed view</string>
+
+    <string name="show_target_range">Show target range</string>
+
+    <string name="show_target_range_desc">Highlight target glucose range on chart</string>
+
+    <string name="font_size_label">Font size</string>
+
+    <string name="status_bar_icon_size_label">Status bar icon size</string>
+
+    <string name="arrow_size_label">Arrow size</string>
+
+    <string name="opacity_label">Opacity</string>
+
+    <string name="text_size_label">Text size</string>
+
+    <string name="chart_size_label">Chart size</string>
+
+    <string name="use_subtle_outline">Use subtle outline</string>
+
+    <string name="use_subtle_outline_desc">Thin edge highlight around overlay</string>
+
+    <string name="position_top">Top</string>
+
+    <string name="position_center">Center</string>
+
+    <string name="position_bottom">Bottom</string>
+
+    <string name="alignment_left">Left</string>
+
+    <string name="alignment_center">Center</string>
+
+    <string name="alignment_right">Right</string>
+
+    <string name="cgm_readiness_title">System check</string>
+
+    <string name="cgm_readiness_dashboard_title">CGM setup needs attention</string>
+
+    <string name="cgm_readiness_settings_desc">Check Bluetooth, alarms, battery, notifications, and background behavior</string>
+
+    <string name="cgm_readiness_ready_title">System ready</string>
+
+    <string name="cgm_readiness_attention_title">Needs attention</string>
+
+    <string name="cgm_readiness_ready_body">Bluetooth, alarms, notifications, and background settings look ready.</string>
+
+    <string name="cgm_readiness_attention_body">%1$d settings need attention before CGM delivery is fully reliable.</string>
+
+    <string name="cgm_readiness_summary_body">%1$d items may affect sensor delivery, alarms, or background updates.</string>
+
+    <string name="cgm_readiness_setup_title">Before sensor setup</string>
+
+    <string name="cgm_readiness_setup_body">%1$d items may block pairing, delivery, alarms, or background updates. Review readiness before continuing.</string>
+
+    <string name="cgm_readiness_critical_count">%1$d critical</string>
+
+    <string name="cgm_readiness_warning_count">%1$d warning</string>
+
+    <string name="cgm_readiness_attention_count">%1$d review</string>
+
+    <string name="cgm_readiness_status_ready">Ready</string>
+
+    <string name="cgm_readiness_status_critical">Critical</string>
+
+    <string name="cgm_readiness_status_warning">Warning</string>
+
+    <string name="cgm_readiness_status_recommended">Recommended</string>
+
+    <string name="cgm_readiness_status_manual">Manual</string>
+
+    <string name="cgm_readiness_dismiss_action">Dismiss</string>
+
+    <string name="cgm_readiness_review_action">Review</string>
+
+    <string name="cgm_readiness_fix_action">Fix</string>
+
+    <string name="cgm_readiness_allow_action">Allow</string>
+
+    <string name="cgm_readiness_enable_bluetooth_action">Turn on Bluetooth</string>
+
+    <string name="cgm_readiness_open_location_action">Open location</string>
+
+    <string name="cgm_readiness_open_notifications_action">Open notifications</string>
+
+    <string name="cgm_readiness_open_alarm_action">Open Alarm access</string>
+
+    <string name="cgm_readiness_open_full_screen_action">Allow full-screen alarms</string>
+
+    <string name="cgm_readiness_open_battery_action">Open Battery settings</string>
+
+    <string name="cgm_readiness_open_dnd_action">Open DND access</string>
+
+    <string name="cgm_readiness_open_overlay_action">Open Overlay access</string>
+
+    <string name="cgm_readiness_open_data_saver_action">Open Data Saver</string>
+
+    <string name="cgm_readiness_open_nfc_action">Open NFC settings</string>
+
+    <string name="cgm_readiness_settings_unavailable">Android settings screen is not available on this device.</string>
+
+    <string name="cgm_readiness_bluetooth_title">Bluetooth radio</string>
+
+    <string name="cgm_readiness_bluetooth_ready_detail">Bluetooth is on for CGM streaming.</string>
+
+    <string name="cgm_readiness_bluetooth_detail">Turn on Bluetooth so Libre, Dexcom, Sibionics, AiDex, iCan, MQ, and other BLE sensors can connect.</string>
+
+    <string name="cgm_readiness_nearby_title">Nearby devices permission</string>
+
+    <string name="cgm_readiness_nearby_ready_detail">Nearby devices access is allowed for BLE scanning and connections.</string>
+
+    <string name="cgm_readiness_nearby_detail">Allow Nearby devices so Android can scan for and connect to Bluetooth CGM transmitters.</string>
+
+    <string name="cgm_readiness_location_permission_title">Location permission for BLE</string>
+
+    <string name="cgm_readiness_location_permission_ready_detail">Location permission is allowed for legacy BLE scanning.</string>
+
+    <string name="cgm_readiness_location_permission_detail">Android 6-11 requires Location permission before apps can scan for BLE sensors.</string>
+
+    <string name="cgm_readiness_location_services_title">Location services</string>
+
+    <string name="cgm_readiness_location_services_ready_detail">Location services are on for legacy BLE scanning.</string>
+
+    <string name="cgm_readiness_location_services_detail">On Android 6-11, BLE scanning can fail when system Location is off.</string>
+
+    <string name="cgm_readiness_notification_permission_title">Notification permission</string>
+
+    <string name="cgm_readiness_notification_permission_ready_detail">Notification permission is allowed.</string>
+
+    <string name="cgm_readiness_notification_permission_detail">Allow notifications so glucose values, signal loss, and alarm alerts can reach you.</string>
+
+    <string name="cgm_readiness_notifications_title">App notifications</string>
+
+    <string name="cgm_readiness_notifications_ready_detail">App notifications are enabled.</string>
+
+    <string name="cgm_readiness_notifications_detail">Enable app notifications so ongoing glucose status and alarms are visible.</string>
+
+    <string name="cgm_readiness_exact_alarm_title">Exact alarms</string>
+
+    <string name="cgm_readiness_exact_alarm_ready_detail">Exact alarm scheduling is allowed.</string>
+
+    <string name="cgm_readiness_exact_alarm_detail">Allow exact alarms for reliable reminders, reconnect checks, and time-critical alerts.</string>
+
+    <string name="cgm_readiness_full_screen_title">Full-screen alarms</string>
+
+    <string name="cgm_readiness_full_screen_ready_detail">Alarms are allowed to wake the locked screen.</string>
+
+    <string name="cgm_readiness_full_screen_detail">Without this permission alarms no longer wake a locked screen and only show as a notification. Android can take it away again with every app update, so check it after updating.</string>
+
+    <string name="cgm_readiness_battery_title">Battery unrestricted</string>
+
+    <string name="cgm_readiness_battery_ready_detail">Android battery optimization is disabled for this app.</string>
+
+    <string name="cgm_readiness_battery_detail">Disable battery optimization so background BLE, alarms, and network sync are not stopped.</string>
+
+    <string name="cgm_readiness_dnd_title">Do Not Disturb access</string>
+
+    <string name="cgm_readiness_dnd_ready_detail">DND access is allowed for alarm behavior.</string>
+
+    <string name="cgm_readiness_dnd_detail">Allow DND access if you expect urgent glucose alarms to break through quiet modes.</string>
+
+    <string name="cgm_readiness_overlay_title">Floating glucose overlay</string>
+
+    <string name="cgm_readiness_overlay_not_needed_detail">Floating glucose is off, so overlay permission is not needed.</string>
+
+    <string name="cgm_readiness_overlay_ready_detail">Overlay permission is available for Floating glucose.</string>
+
+    <string name="cgm_readiness_overlay_detail">Allow drawing over other apps before using Floating glucose.</string>
+
+    <string name="cgm_readiness_data_saver_title">Background data</string>
+
+    <string name="cgm_readiness_data_saver_ready_detail">Data Saver is not blocking background network use.</string>
+
+    <string name="cgm_readiness_data_saver_detail">Allow background data if you use Nightscout, mirror, watches, follower sync, or cloud services.</string>
+
+    <string name="cgm_readiness_nfc_title">NFC for Libre scans</string>
+
+    <string name="cgm_readiness_nfc_ready_detail">NFC is on for Libre scanning.</string>
+
+    <string name="cgm_readiness_nfc_detail">Turn on NFC if you scan or start Libre sensors with the phone.</string>
+
+    <string name="cgm_readiness_manufacturer_title">Manufacturer background controls</string>
+
+    <string name="cgm_readiness_manufacturer_detail">Review vendor battery, auto-start, sleep, and background activity controls. Android cannot report every vendor-specific block.</string>
+
+    <string name="overnight_alarm_morning_title">Last night’s alarms may not have reached you</string>
+
+    <string name="overnight_alarm_morning_body">An overnight alarm fired, but the notification or full-screen window never showed. Review the delivery record before tonight.</string>
+
+    <string name="overnight_alarm_morning_repeat">Alarms failed to deliver for %1$d nights in a row. Review the overnight record this morning.</string>
+
+    <string name="mirror_invalid_qr_data">Invalid QR data</string>
+
+    <string name="mirror_host_error_hostname_too_long">Hostname too long</string>
+
+    <string name="mirror_host_error_database_busy">Database busy, try again</string>
+
+    <string name="mirror_host_error_ice_label_short">ICE label should be at least 16 characters</string>
+
+    <string name="mirror_invalid_qr_code">Invalid QR code</string>
+
+    <string name="mirror_scan_prompt">Scan 知糖 Mirror QR</string>
+
+    <string name="mirror_connect_device_title">Connect to this device?</string>
+
+    <string name="mirror_connect_qr_message">A 知糖 Mirror QR code was scanned. This will sync glucose data with the remote device.</string>
+
+    <string name="mirror_connect_qr_turn_message">This mirror QR also replaces this device\'s network settings.</string>
+
+    <string name="mirror_connect_action">Connect</string>
+
+    <string name="mirror_connect_nearby_title">Connect to %1$s?</string>
+
+    <string name="mirror_connection_data_missing">Connection data missing</string>
+
+    <string name="mirror_reconnect_all">Reconnect all</string>
+
+    <string name="mirror_broadcast_network">Broadcast on Network</string>
+
+    <string name="mirror_broadcast_network_desc">Let nearby devices discover this device</string>
+
+    <string name="mirror_relay">Relay</string>
+
+    <string name="mirror_turn_server_desc">TURN relay for remote connections</string>
+
+    <string name="mirror_connections">Connections</string>
+
+    <string name="mirror_default_local_label">Local clone</string>
+
+    <string name="mirror_default_hybrid_label">Mirror</string>
+
+    <string name="clone_history_recovery">History recovery</string>
+
+    <string name="clone_history_direction_send">Send</string>
+
+    <string name="clone_history_direction_pull">Recover</string>
+
+    <string name="clone_history_pull_intro">Copy stored history from this mirror receiver to this phone.</string>
+
+    <string name="clone_history_pull_missing_desc">Add missing records to this phone. Existing history is kept</string>
+
+    <string name="clone_history_pull_full_desc">Replace the selected history on this phone with a copy from the receiver</string>
+
+    <string name="clone_history_pull_confirm_title">Replace this phone’s history?</string>
+
+    <string name="clone_history_pull_confirm_message">This replaces the selected history on this phone with a copy from the receiver. Save a backup first.</string>
+
+    <string name="clone_history_pull_receiving">Receiving history…</string>
+
+    <string name="clone_history_pull_importing">Verifying and importing history on this phone…</string>
+
+    <string name="clone_history_send">Send history</string>
+
+    <string name="clone_history_intro">Send stored history to this mirror receiver. Live readings continue while the transfer runs.</string>
+
+    <string name="clone_history_mode">History mode</string>
+
+    <string name="clone_history_only_missing">Only missing</string>
+
+    <string name="clone_history_only_missing_desc">Add records the receiver does not already have. Existing history is kept</string>
+
+    <string name="clone_history_full">Full history</string>
+
+    <string name="clone_history_full_desc">Clear the selected history on the receiver, then send a complete copy</string>
+
+    <string name="clone_history_data">Data</string>
+
+    <string name="clone_history_glucose">Glucose history</string>
+
+    <string name="clone_history_glucose_required">Always included</string>
+
+    <string name="clone_history_journal">Journal entries</string>
+
+    <string name="clone_history_journal_optional">Optional. Includes entries, edits, and deletions</string>
+
+    <string name="clone_history_journal_unsupported">Not supported by this receiver build</string>
+
+    <string name="clone_history_checking_receiver">Checking receiver…</string>
+
+    <string name="clone_history_unavailable">History transfer is unavailable for this connection.</string>
+
+    <string name="clone_history_full_confirm_title">Replace receiver history?</string>
+
+    <string name="clone_history_full_confirm_message">This clears the receiver’s glucose history and any selected optional history before sending a complete copy. This cannot be undone.</string>
+
+    <string name="clone_history_replace_and_send">Replace and send</string>
+
+    <string name="clone_history_replace_and_recover">Replace and recover</string>
+
+    <string name="clone_history_send_action">Start transfer</string>
+
+    <string name="clone_history_ready">Receiver ready</string>
+
+    <string name="clone_history_preparing">Preparing history…</string>
+
+    <string name="clone_history_sending">Sending history…</string>
+
+    <string name="clone_history_finishing">Receiver is verifying and importing history…</string>
+
+    <string name="clone_history_cancelling">Cancelling transfer…</string>
+
+    <string name="clone_history_completed">History transfer completed</string>
+
+    <string name="clone_history_cancelled">History transfer cancelled</string>
+
+    <string name="clone_history_failed">History transfer failed</string>
+
+    <string name="clone_history_package_summary">%1$s of %2$s · %3$d records</string>
+
+    <string name="clone_history_start_another">Start another</string>
+
+    <string name="clone_history_done">Done</string>
+
+    <string name="clone_history_try_again">Try again</string>
+
+    <string name="clone_history_cancel_transfer">Cancel transfer</string>
+
+    <string name="mirror_background_liveness">Keep mirror live in background</string>
+
+    <string name="mirror_background_liveness_desc">Helps the receiver stay responsive and reconnect promptly for cloned readings and alerts in the background. Uses more battery.</string>
+
+    <string name="mirror_no_connections">No connections. Use Quick Pair or tap + to add.</string>
+
+    <string name="mirror_delete_connection_title">Delete connection?</string>
+
+    <string name="mirror_delete_connection_message">%1$s will be removed permanently.</string>
+
+    <string name="mirror_connection_type">Connection type</string>
+
+    <string name="mirror_type_local">Local</string>
+
+    <string name="mirror_type_direct_ip">Direct</string>
+
+    <string name="mirror_type_local_hint">Same Wi-Fi. IP auto-detected.</string>
+
+    <string name="mirror_type_ice_hint">Across networks via STUN/TURN.</string>
+
+    <string name="mirror_type_direct_hint">Specific IP/hostname.</string>
+
+    <string name="mirror_details">Details</string>
+
+    <string name="mirror_auto_detect_ip">Auto-detect IP</string>
+
+    <string name="mirror_auto_detect_ip_desc">Use local network discovery for this connection</string>
+
+    <string name="mirror_ip_address">IP address</string>
+
+    <string name="mirror_ip_address_desc">Manual local IP for this device</string>
+
+    <string name="mirror_ice_label_desc">Email or identifier - must match on both devices</string>
+
+    <string name="mirror_hostname_ip_address">Hostname / IP Address</string>
+
+    <string name="mirror_hostname_ip_desc">e.g. 192.168.1.100 or myserver.com</string>
+
+    <string name="mirror_port_default">Default: 8795</string>
+
+    <string name="mirror_connection_label">Connection Label (optional)</string>
+
+    <string name="mirror_connection_label_desc">Human-readable name for this connection</string>
+
+    <string name="mirror_direction">Direction</string>
+
+    <string name="mirror_direction_passive">Passive</string>
+
+    <string name="mirror_direction_active">Active</string>
+
+    <string name="mirror_direction_both">Both</string>
+
+    <string name="mirror_direction_passive_hint">Only listen for incoming connections.</string>
+
+    <string name="mirror_direction_active_hint">Only connect outbound to the other device.</string>
+
+    <string name="mirror_direction_both_hint">Both listen and connect outbound.</string>
+
+    <string name="mirror_role">Role</string>
+
+    <string name="mirror_receive_data">Receive data</string>
+
+    <string name="mirror_receive_data_desc">This device receives glucose data</string>
+
+    <string name="mirror_send_data">Send data</string>
+
+    <string name="mirror_send_data_desc">This device sends glucose data</string>
+
+    <string name="mirror_security">Security</string>
+
+    <string name="mirror_password_desc">Must match on both devices</string>
+
+    <string name="alert_delivery_notification">Notification</string>
+
+    <string name="alert_delivery_alarm">Alarm</string>
+
+    <string name="alert_delivery_both">Both</string>
+
+    <string name="volume_profile_high">High</string>
+
+    <string name="volume_profile_medium">Medium</string>
+
+    <string name="volume_profile_ascending">Ascending</string>
+
+    <string name="volume_profile_vibrate_only">Vibrate only</string>
+
+    <string name="volume_profile_silent">Silent</string>
+
+    <string name="restart_app">Restart app</string>
+
+    <string name="restart_app_desc">Force restart the application</string>
+
+    <string name="haptics">Haptics</string>
+
+    <string name="sound_duration">Sound duration</string>
+
+    <string name="haptic_profile_soft">Soft</string>
+
+    <string name="haptic_profile_steady">Steady</string>
+
+    <string name="haptic_profile_strong">Strong</string>
+
+    <string name="haptic_profile_escalating">Escalating</string>
+
+    <string name="outbound_api_title">API destinations</string>
+
+    <string name="outbound_api_desc">Preset-based chatbot, webhook and emergency SMS delivery</string>
+
+    <string name="outbound_api_settings_title">API destinations</string>
+
+    <string name="outbound_api_master_desc">Send live readings to enabled destinations</string>
+
+    <string name="outbound_api_destinations">Destinations</string>
+
+    <string name="outbound_api_add_destination">Add destination</string>
+
+    <string name="outbound_api_no_destinations">No destinations added</string>
+
+    <string name="outbound_api_delete_destination_message">%1$s will be removed.</string>
+
+    <string name="outbound_api_destination_name">Destination name</string>
+
+    <string name="outbound_api_preset_custom_json">Custom webhook</string>
+
+    <string name="outbound_api_preset_telegram">Telegram bot</string>
+
+    <string name="outbound_api_preset_gluco_watch_vk">VK direct message</string>
+
+    <string name="outbound_api_preset_vk">VK text message</string>
+
+    <string name="outbound_api_provider">Destination type</string>
+
+    <string name="outbound_api_provider_webhook">Webhook JSON</string>
+
+    <string name="outbound_api_provider_vk">VK bot</string>
+
+    <string name="outbound_api_connection">Connection</string>
+
+    <string name="outbound_api_delivery">Delivery</string>
+
+    <string name="outbound_api_url_label">POST URL</string>
+
+    <string name="outbound_api_vk_token">VK token</string>
+
+    <string name="outbound_api_telegram_token">Telegram bot token</string>
+
+    <string name="outbound_api_chat_id">Chat or peer ID</string>
+
+    <string name="outbound_api_recipient_ids">Recipient IDs</string>
+
+    <string name="outbound_api_vk_version">VK API version</string>
+
+    <string name="outbound_api_headers">Headers</string>
+
+    <string name="outbound_api_headers_placeholder">Authorization: Bearer token</string>
+
+    <string name="outbound_api_message_template">Message template</string>
+
+    <string name="outbound_api_template_desc">Tap a token below to insert it.</string>
+
+    <string name="outbound_api_insulin_tokens">Insulin types</string>
+
+    <string name="outbound_api_insulin_tokens_desc">Every active insulin type has tokens for its last dose, that dose time, minutes since, remaining units and the total so far today.</string>
+
+    <string name="outbound_api_min_interval">Minimum interval (minutes)</string>
+
+    <string name="outbound_api_min_interval_desc">0 sends every accepted live reading.</string>
+
+    <string name="outbound_api_trigger">Trigger</string>
+
+    <string name="outbound_api_change_trigger">Change</string>
+
+    <string name="outbound_api_trigger_always">Every accepted reading</string>
+
+    <string name="outbound_api_trigger_always_desc">Use only duplicate and interval limits.</string>
+
+    <string name="outbound_api_trigger_at_or_below">At or below low threshold</string>
+
+    <string name="outbound_api_trigger_at_or_below_desc">Send when glucose is at or below the low value.</string>
+
+    <string name="outbound_api_trigger_at_or_above">At or above high threshold</string>
+
+    <string name="outbound_api_trigger_at_or_above_desc">Send when glucose is at or above the high value.</string>
+
+    <string name="outbound_api_trigger_outside_range">Outside low/high range</string>
+
+    <string name="outbound_api_trigger_outside_range_desc">Send when glucose crosses either threshold.</string>
+
+    <string name="outbound_api_trigger_low_threshold">Low threshold (%1$s)</string>
+
+    <string name="outbound_api_trigger_high_threshold">High threshold (%1$s)</string>
+
+    <string name="outbound_api_trigger_summary_always">Every accepted reading</string>
+
+    <string name="outbound_api_trigger_summary_low">At or below %1$s %2$s</string>
+
+    <string name="outbound_api_trigger_summary_high">At or above %1$s %2$s</string>
+
+    <string name="outbound_api_trigger_summary_range">At or below %1$s or at or above %2$s %3$s</string>
+
+    <string name="outbound_api_bubble_title">Telegram bubble</string>
+
+    <string name="outbound_api_bubble_refresh_title">Refresh in place</string>
+
+    <string name="outbound_api_bubble_refresh_desc">Within the refresh window, edit the same bubble instead of posting a new one.</string>
+
+    <string name="outbound_api_bubble_refresh_window">Refresh window (minutes)</string>
+
+    <string name="outbound_api_bubble_suppress_title">Skip if value unchanged</string>
+
+    <string name="outbound_api_bubble_suppress_desc">Avoid editing the bubble when the latest reading matches the last sent value.</string>
+
+    <string name="outbound_api_bubble_stale_title">Show missed-reading message when silent</string>
+
+    <string name="outbound_api_bubble_stale_desc">Post a stale or missed message if no new reading arrives in time.</string>
+
+    <string name="outbound_api_bubble_stale_threshold">Stale threshold (minutes)</string>
+
+    <string name="outbound_api_bubble_missed_threshold">Missed threshold (minutes)</string>
+
+    <string name="outbound_api_decrease_value">Decrease value</string>
+
+    <string name="outbound_api_increase_value">Increase value</string>
+
+    <string name="outbound_api_send_test">Send test message</string>
+
+    <string name="outbound_api_test_queued">Test message queued</string>
+
+    <string name="outbound_api_no_current_reading">No current reading available</string>
+
+    <string name="outbound_api_not_configured">Complete destination settings first</string>
+
+    <string name="outbound_api_status_never">Never</string>
+
+    <string name="outbound_api_last_success_format">Last success: %1$s</string>
+
+    <string name="outbound_api_last_attempt_format">Last attempt: %1$s</string>
+
+    <string name="outbound_api_last_code_format">Response: %1$d</string>
+
+    <string name="outbound_api_last_error_format">Error: %1$s</string>
+
+    <string name="dexcom_share_title">Dexcom Share</string>
+
+    <string name="dexcom_share_desc">Upload readings to Dexcom Follow</string>
+
+    <string name="dexcom_share_settings_title">Dexcom Share</string>
+
+    <string name="dexcom_share_active">Share to Dexcom</string>
+
+    <string name="dexcom_share_active_desc">Send live readings from this phone to Dexcom Follow</string>
+
+    <string name="dexcom_share_account">Dexcom account</string>
+
+    <string name="dexcom_share_password">Password</string>
+
+    <string name="dexcom_share_region">Region</string>
+
+    <string name="dexcom_share_region_ous">Outside US</string>
+
+    <string name="dexcom_share_region_us">US</string>
+
+    <string name="dexcom_share_serial">Receiver serial</string>
+
+    <string name="dexcom_share_serial_hint">SM00000000</string>
+
+    <string name="dexcom_share_serial_helper">Leave the default if you don\'t have a Dexcom receiver</string>
+
+    <string name="dexcom_share_test">Test connection</string>
+
+    <string name="dexcom_share_test_ok">Connection succeeded</string>
+
+    <string name="dexcom_share_pending">Pending readings: %1$d</string>
+
+    <string name="dexcom_share_status_last_success">Last success: %1$s</string>
+
+    <string name="dexcom_share_status_last_attempt">Last attempt: %1$s</string>
+
+    <string name="dexcom_share_status_error">Error: %1$s</string>
+
+    <string name="dexcom_share_status_never">Never</string>
+
+    <string name="dexcom_share_auth_blocked">Login blocked — check the account and password</string>
+
+    <string name="dexcom_share_credentials_required">Enter the account and password first</string>
+
+    <string name="dexcom_share_warning">Unofficial interface: Dexcom may change or block it at any time. This is not a medical device feature.</string>
+
+    <string name="api_source_title">API source</string>
+
+    <string name="api_source_desc">Receive glucose from a preset or custom API</string>
+
+    <string name="api_source_settings_title">API source</string>
+
+    <string name="api_source_master_desc">Import glucose from a polling API as a read-only sensor</string>
+
+    <string name="api_source_url_required">Complete source settings first</string>
+
+    <string name="api_source_credentials_required">Enter token and chat ID for this source</string>
+
+    <string name="api_source_url_label">Source URL</string>
+
+    <string name="api_source_format">Format</string>
+
+    <string name="api_source_format_json">Glucose JSON</string>
+
+    <string name="api_source_format_gluco_watch">VK compact text</string>
+
+    <string name="api_source_poll_seconds">Poll interval (seconds)</string>
+
+    <string name="api_source_poll_seconds_desc">Minimum 30 seconds.</string>
+
+    <string name="api_source_status_idle">API source idle</string>
+
+    <string name="api_source_status_following">Following API source</string>
+
+    <string name="api_source_status_syncing">Refreshing API source</string>
+
+    <string name="api_source_status_paused">API source paused</string>
+
+    <string name="api_source_status_config_needed">Enter source URL</string>
+
+    <string name="api_source_status_no_readings">No API readings yet</string>
+
+    <string name="api_source_status_sync_failed">API source sync failed</string>
+
+    <string name="outbound_api_preset_sheet_title">Choose destination preset</string>
+
+    <string name="outbound_api_preset_custom_json_desc">POST normalized glucose JSON to any endpoint</string>
+
+    <string name="outbound_api_preset_telegram_desc">Send text with the Telegram Bot API. The URL can point to a relay</string>
+
+    <string name="outbound_api_preset_gluco_watch_vk_desc">Send compact GV text through VK community messages</string>
+
+    <string name="outbound_api_preset_vk_desc">Send readable glucose text through VK community messages</string>
+
+    <string name="outbound_api_change_preset">Change</string>
+
+    <string name="outbound_api_telegram_recipient_help">Use a numeric chat ID or @channel username. A person must start the bot first.</string>
+
+    <string name="outbound_api_vk_recipient_help">Use numeric VK user or peer IDs. Each recipient must message the community first.</string>
+
+    <string name="outbound_api_url_template_help">Supports {token}; use a relay URL if api.telegram.org is unreachable.</string>
+
+    <string name="api_source_preset">Source preset</string>
+
+    <string name="api_source_preset_sheet_title">Choose source preset</string>
+
+    <string name="api_source_preset_custom_json">Custom JSON endpoint</string>
+
+    <string name="api_source_preset_custom_json_desc">Poll a URL that returns the normalized glucose JSON schema.</string>
+
+    <string name="api_source_preset_telegram">Telegram bot updates</string>
+
+    <string name="api_source_preset_telegram_desc">Poll Telegram bot updates and import JSON or compact GV readings.</string>
+
+    <string name="api_source_preset_vk_direct">VK direct message history</string>
+
+    <string name="api_source_preset_vk_direct_desc">Poll VK messages and import compact GV readings.</string>
+
+    <string name="api_source_vk_token">VK token</string>
+
+    <string name="api_source_vk_sender_id">Sender or peer ID</string>
+
+    <string name="api_source_vk_note">Uses compact VK messages. Messages older than 24 hours can disappear.</string>
+
+    <string name="api_source_telegram_token">Telegram bot token</string>
+
+    <string name="api_source_telegram_chat_ids">Allowed chat IDs</string>
+
+    <string name="api_source_telegram_note">Telegram keeps bot updates for up to 24 hours. Enter one or more chat IDs/usernames whose bot messages may be imported.</string>
+
+    <string name="voice_schedule_title">Speak schedule</string>
+
+    <string name="voice_schedule_desc">Only speak readings during this time window</string>
+
+    <string name="voice_schedule_from">From</string>
+
+    <string name="voice_schedule_until">Until</string>
+
+    <string name="sensor_display_select">Select display sensor</string>
+
+    <string name="sensor_display_selected">Display sensor selected</string>
+
+    <string name="wrongcode">Wrong QR code</string>
+
+    <string name="sibionics_glucose_model">Glucose model</string>
+
+    <string name="sibionics_stock_model_detail">Exact Sibionics sensor algorithm</string>
+
+    <string name="sibionics_responsive_algorithm">Fast response</string>
+
+    <string name="sibionics_responsive_algorithm_desc">Original trend-aware glucose and velocity estimator</string>
+
+    <string name="sibionics_balanced_algorithm">Light smoothing</string>
+
+    <string name="sibionics_balanced_algorithm_desc">Bounded noise reduction that follows the stock model closely</string>
+
+    <string name="sibionics_state_algorithm">Adaptive correction</string>
+
+    <string name="sibionics_state_algorithm_desc">Sensor drift, physiological lag and artifact compensation</string>
+
+    <string name="sibionics_auto_reset_22_desc">Reset near 22 days, preferring a steadier glucose window. A final safety reset runs before expiry even when this is off.</string>
+
+    <string name="sibionics_reset_reminder_title">Sibionics 2 reset coming up</string>
+
+    <string name="sibionics_reset_reminder_text">The sensor reaches its reset point in about %1$d hours. Reset it in time to keep it running.</string>
+
+    <string name="sibionics_reset_postpone">Postpone 2 hours</string>
+
+    <string name="sibionics_reset_reminder_channel">Sibionics reset reminders</string>
+
+    <string name="sibionics_reset_reminder_channel_desc">Reminders and actions for resetting Sibionics 2 before it expires</string>
+
+    <string name="stats_span_days">%1$d days</string>
+
+    <string name="stats_window_24h">24H</string>
+
+    <string name="sensor_handover_title">Automatic sensor handover</string>
+
+    <string name="sensor_handover_desc">Activate the next sensor early; the app switches when the current one expires</string>
+
+    <string name="sensor_handover_old_action_title">Expired sensor after handover</string>
+
+    <string name="sensor_handover_old_action_desc">Deactivate: the expired sensor stays in the list until you remove it. Remove: like the remove dialog, pairing keys are deleted. Measurement history is kept either way.</string>
+
+    <string name="sensor_handover_action_deactivate">Deactivate</string>
+
+    <string name="sensor_handover_action_remove">Remove</string>
+
+    <string name="sensor_handover_switched_text">Switched from %1$s to %2$s</string>
+
+    <string name="sensor_handover_warming_text">%1$s is now the data source but is still warming up (about %2$d min). Readings resume once warmup finishes.</string>
+
+    <string name="sensor_handover_multiple_text">The sensor has expired, but several successor sensors are active. Automatic handover skipped; please switch manually.</string>
+
+    <string name="sensor_handover_successor_ready">Successor sensor is ready; automatic handover takes over at expiry</string>
+
+</resources>

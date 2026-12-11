@@ -1,0 +1,354 @@
+<resources>
+    <string name="ottai_cloud_unbind_title">永久解除此传感器的绑定？</string>
+
+    <string name="ottai_cloud_unbind_message">%1$s 将从此 Ottai 账户中永久移除。此账户将无法再获取其凭据，该传感器也将无法再用于官方 Ottai 应用。知糖中已保存的凭据和传感器状态不会改变。此操作无法撤销。</string>
+
+    <string name="ottai_cloud_unbind_confirm">永久解除绑定</string>
+
+    <string name="ottai_cloud_unbind_success">已从 Ottai 永久解除传感器绑定。知糖中的传感器和已保存凭据未被更改。</string>
+
+    <string name="ottai_cloud_unbind_failed">无法从 Ottai 解除传感器绑定。</string>
+
+    <string name="ottai_disconnect_forget_unbind">删除凭据并解除绑定</string>
+
+    <string name="ottai_disconnect_forget_unbind_desc">删除已保存的密钥，并将传感器从 Ottai 账户解除绑定。之后将无法再连接。</string>
+
+    <string name="ottai_disconnect_unbind_failed">凭据已删除，但传感器仍绑定在 Ottai 账户上。请在 Ottai 设置中解除绑定。</string>
+
+    <string name="ottai_unused_binding_title">传感器仍绑定在此账户上</string>
+
+    <string name="ottai_unused_binding_desc">%1$s 已绑定到你的账户，但未在此使用。如果已到期，请解除绑定，以便激活新传感器。</string>
+
+    <string name="ottai_cloud_binding_checking">正在检查账户…</string>
+
+    <string name="ottai_cloud_binding_bound">已绑定到你的账户</string>
+
+    <string name="ottai_cloud_binding_error">无法检查账户</string>
+
+    <string name="ottai_account_title">Ottai 账号</string>
+
+    <string name="ottai_saved_sensors_title">已保存的传感器</string>
+
+    <string name="ottai_saved_sensors_none">暂无</string>
+
+    <string name="ottai_nfc_unconfirmed">那不是传感器。请将其稳定贴在手机上。</string>
+
+    <string name="ottai_nfc_woke_title">传感器已唤醒</string>
+
+    <string name="ottai_nfc_off_title">NFC 已关闭</string>
+
+    <string name="ottai_nfc_open_settings">打开 NFC 设置</string>
+
+    <string name="ottai_sensor_id_supporting">12 位字母和数字</string>
+
+    <string name="ottai_searching_sensors">正在搜索传感器…</string>
+
+    <string name="ottai_nfc_hint">将传感器贴近手机以唤醒</string>
+
+    <string name="ottai_qr_title">扫描助针器上的二维码</string>
+
+    <string name="ottai_state_fetching">正在获取凭据…</string>
+
+    <string name="ottai_state_missing_title">尚无凭据</string>
+
+    <string name="ottai_state_missing_signed_in">“连接”会从你的账户获取凭据。</string>
+
+    <string name="ottai_state_missing_signed_out">登录以获取凭据，或导入文件。</string>
+
+    <string name="ottai_state_partial_title">凭据不完整</string>
+
+    <string name="ottai_state_partial_body">缺少血糖公式。请重新获取或导入。</string>
+
+    <string name="ottai_fetch_failed">无法获取此传感器的凭据。</string>
+
+    <string name="ottai_server_unreachable">无法连接 Ottai 服务器，请重试。</string>
+
+    <string name="ottai_connect_failed">无法开始连接，请重试。</string>
+
+    <string name="ottai_already_binding_hint">您的账号仍绑定着另一个传感器。请在“已保存的传感器”中解绑后重试。</string>
+
+    <string name="ottai_ota_upgrade_required">Ottai 请求更新固件。</string>
+
+    <string name="ottai_retry">重试</string>
+
+    <string name="ottai_setup_failed">设置已停止。请重试，或关闭此窗口并导入已保存的凭据。</string>
+
+    <string name="ottai_region_cn_full">Ottai 国内版</string>
+
+    <string name="ottai_region_global_full">Ottai 国际版</string>
+
+    <string name="ottai_sms_country_title">国家/地区代码</string>
+
+    <string name="ottai_sms_country_cn">中国大陆</string>
+
+    <string name="ottai_sms_country_hk">中国香港</string>
+
+    <string name="ottai_register_intro">创建 %1$s 账号。验证码将通过电子邮件发送。</string>
+
+    <string name="ottai_saved_section_phone">此手机上</string>
+
+    <string name="ottai_saved_section_account">您的账号中</string>
+
+    <string name="ottai_saved_empty">尚未保存任何传感器。</string>
+
+    <string name="ottai_saved_account_signed_out">登录以查看您账号中的传感器</string>
+
+    <string name="ottai_account_no_sensors">此账号下没有传感器。</string>
+
+    <string name="ottai_account_all_saved">此账号的所有传感器都已保存在这里。</string>
+
+    <string name="ottai_save_failed">无法写入文件。</string>
+
+    <string name="ottai_delete_saved">从此手机删除</string>
+
+    <string name="ottai_delete_title">删除已保存的凭据？</string>
+
+    <string name="ottai_delete_message">%1$s 的密钥将从此手机中删除。如果该传感器已不再绑定到您的账号，将无法再次获取，因此如可能还需要，请先导出文件。</string>
+
+    <string name="ottai_delete_done">已删除 %1$s 的已保存凭据。</string>
+
+    <string name="ottai_select">选择</string>
+
+    <string name="ottai_export">导出</string>
+
+    <string name="ottai_import_file">导入文件</string>
+
+    <plurals name="ottai_saved_sensors_count">
+        <item quantity="other">此手机上已保存 %d 个传感器</item>
+    </plurals>
+
+    <string name="ottai_ota_title">实验性固件测试</string>
+
+    <string name="ottai_ota_warning">更新失败可能导致传感器无法使用。请保持此屏幕打开，并将手机放在传感器附近。</string>
+
+    <string name="ottai_ota_connecting">正在连接，不激活传感器…</string>
+
+    <string name="ottai_ota_authenticating">正在验证传感器身份…</string>
+
+    <string name="ottai_ota_checking">正在检查并下载固件…</string>
+
+    <string name="ottai_ota_recovery">恢复包已就绪。安装将从头重新发送已保存的软件包。</string>
+
+    <string name="ottai_ota_ready">固件包已就绪。传感器尚未激活。</string>
+
+    <string name="ottai_ota_no_update">未提供固件更新</string>
+
+    <string name="ottai_ota_installing">正在安装固件…</string>
+
+    <string name="ottai_ota_reconnecting">正在重新连接并检查已安装的版本…</string>
+
+    <string name="ottai_ota_preparing">正在刷新凭据并写入出厂参数…</string>
+
+    <string name="ottai_ota_complete">出厂参数准备完成</string>
+
+    <string name="ottai_ota_failed">设置已停止。请重试或检查跟踪日志。未完成的设置会阻止激活。</string>
+
+    <string name="ottai_ota_version">传感器：%1$s · 更新：%2$s</string>
+
+    <string name="ottai_ota_package">%1$d 字节 · SHA-256：%2$s</string>
+
+    <string name="ottai_ota_error_code">诊断代码：%1$s</string>
+
+    <string name="ottai_ota_install">安装固件</string>
+
+    <string name="ottai_ota_parameters">仅写入出厂参数</string>
+
+    <string name="ottai_ota_confirm">安装此实验性更新？这可能永久损坏传感器。验证已安装的版本和出厂参数后，将另行激活。</string>
+
+    <string name="ottai_ota_parameters_confirm">写入此固件支持的出厂系数和校准参数？此操作会更改传感器配置，但不会更新固件或开始计时。</string>
+
+    <string name="ottai_ota_check">检查固件（实验性）</string>
+
+    <string name="ottai_ota_cloud_recheck">使用 V3 云端认证重新检查</string>
+
+    <string name="ottai_ota_cloud_authenticating">正在通过您的 Ottai 账号认证…</string>
+
+    <string name="ottai_ota_cloud_recheck_hint">通过服务器进行传感器认证后重新检查固件更新。此操作不会激活传感器或将其绑定到账号。</string>
+
+    <string name="ottai_ota_mode_hint">请先断开此传感器的监测连接。更新已启动的传感器可能会删除读数、重置使用期限或结束传感器运行。</string>
+
+    <string name="ottai_ota_fresh_mode">新传感器</string>
+
+    <string name="ottai_ota_started_mode">已启动的传感器</string>
+
+    <string name="ottai_ota_started_ready">已启动传感器的更新已就绪。安装前请检查初始数据。</string>
+
+    <string name="ottai_ota_result_active">固件已更新。传感器报告为已激活；重新连接监测前请检查跟踪日志。</string>
+
+    <string name="ottai_ota_result_ended">固件已更新。传感器报告为已结束；请检查跟踪日志。</string>
+
+    <string name="ottai_ota_result_reset">固件已更新。传感器报告为未激活；未尝试重新激活。</string>
+
+    <string name="ottai_ota_started_confirm">在此已启动的传感器上安装更新？读数和运行状态可能会被删除或重置。测试会记录结果，不会重新激活或写入出厂参数。</string>
+
+    <string name="ottai_ota_observation">%1$s · 状态 %2$d · 使用期限 %3$s 秒 · 最新记录 %4$s · RTC %5$s 秒</string>
+
+    <string name="ottai_ota_before">更新前</string>
+
+    <string name="ottai_ota_after">更新后</string>
+
+    <string name="ottai_ota_discard">放弃未完成的设置</string>
+
+    <string name="ottai_ota_discard_confirm">删除已保存的更新和准备状态以解除连接限制？这不会恢复固件或设置。中断的固件更新可能仍需要恢复。</string>
+
+    <string name="ottai_ota_pending">传感器设置未完成</string>
+
+    <string name="ottai_ota_finish_preparation">固件已验证。请确认写入出厂参数以完成设置。</string>
+
+    <string name="ottai_ota_discard_failed">无法放弃固件测试。请重试。</string>
+
+    <string name="prediction_analysis_section">预测分析</string>
+
+    <string name="prediction_analysis_record">记录预测</string>
+
+    <string name="prediction_analysis_record_summary">在此手机上保存每次预测，以便与实际情况对比</string>
+
+    <string name="prediction_analysis_accuracy">预测准确度</string>
+
+    <string name="prediction_analysis_accuracy_summary">30 分钟时平均偏差 %1$s</string>
+
+    <string name="prediction_analysis_accuracy_waiting">暂无结果</string>
+
+    <string name="prediction_adaptive_title">自适应预测</string>
+
+    <string name="prediction_adaptive_summary">实验性 · 从您自己的读数中学习</string>
+
+    <string name="prediction_adaptive_learning">实验性 · 学习中，需要 2 天的读数</string>
+
+    <string name="prediction_adaptive_not_better">实验性 · 目前不比“不变”更好，显示标准预测</string>
+
+    <string name="prediction_adaptive_caption">显示根据您自己的读数、胰岛素和碳水学习得到的预测，而不是标准预测。可在「根据日志估算」里用血糖实际变化计算敏感度和碳水比。预测警报在模型可用时也使用同一套自适应预测。</string>
+
+    <string name="journal_chart_toggle_hint">长按格子可开关曲线上的图标</string>
+
+    <string name="meal_review_title">这顿之后</string>
+
+    <string name="meal_review_pending">餐后 2 小时还未到</string>
+
+    <string name="meal_review_waiting">餐后读数还不够</string>
+
+    <string name="meal_review_delta">餐后 2 小时 %1$s</string>
+
+    <string name="meal_review_peak">峰值 %1$s</string>
+
+    <string name="journal_shot_review_title">这一针</string>
+
+    <string name="journal_shot_review_dose">%1$s · %2$s U</string>
+
+    <string name="journal_shot_review_just_now">刚刚</string>
+
+    <string name="journal_shot_review_minutes_ago">%1$d 分钟前</string>
+
+    <string name="journal_shot_review_hours_ago">%1$d 小时前</string>
+
+    <string name="journal_shot_review_days_ago">%1$d 天前</string>
+
+    <string name="journal_shot_review_future">还未到打针时间</string>
+
+    <string name="journal_shot_review_iob">当前仍贡献 %1$s U IOB</string>
+
+    <string name="journal_shot_review_iob_eiob">当前仍贡献 %1$s U IOB · eIOB %2$s U</string>
+
+    <string name="journal_shot_review_spent">已作用完</string>
+
+    <string name="journal_shot_review_not_counted">不计入 IOB</string>
+
+    <string name="prediction_analysis_typical_error">典型误差</string>
+
+    <string name="prediction_analysis_typical_error_caption">预测与随后读数之间的平均差距</string>
+
+    <string name="prediction_analysis_minutes">%1$d 分钟</string>
+
+    <string name="prediction_analysis_not_enough">数据尚不足</string>
+
+    <string name="prediction_analysis_early">初步估计</string>
+
+    <string name="prediction_analysis_compare_title">与“不变”相比</string>
+
+    <string name="prediction_analysis_compare_caption">“不变”假设血糖保持原位。有用的预测应当胜过它。</string>
+
+    <string name="prediction_analysis_model_standard">标准预测</string>
+
+    <string name="prediction_analysis_model_adaptive">自适应预测</string>
+
+    <string name="prediction_analysis_model_no_change">不变</string>
+
+    <string name="prediction_analysis_bias_high">平均偏高 %1$s</string>
+
+    <string name="prediction_analysis_bias_low">平均偏低 %1$s</string>
+
+    <string name="prediction_analysis_daily_title">按天的典型误差</string>
+
+    <string name="prediction_analysis_past_title">过去的预测</string>
+
+    <string name="prediction_analysis_past_summary">每次预测说了什么，之后发生了什么</string>
+
+    <string name="prediction_analysis_storage">%1$s · %2$s · 保留 90 天</string>
+
+    <string name="prediction_analysis_clear">删除已记录的预测</string>
+
+    <string name="prediction_analysis_clear_summary">准确度将从零开始</string>
+
+    <string name="prediction_analysis_clear_title">删除已记录的预测？</string>
+
+    <string name="prediction_analysis_clear_body">所有已记录的预测都将被删除。读数和日志条目会保留。</string>
+
+    <string name="prediction_analysis_empty_title">尚未记录预测</string>
+
+    <string name="prediction_analysis_empty_off">开启记录后，此后的每次预测都会保存，以便与实际情况对比。</string>
+
+    <string name="prediction_analysis_empty_on">记录已开启。预测有时间应验后会显示结果。</string>
+
+    <string name="prediction_analysis_turn_on">开启</string>
+
+    <string name="prediction_inspector_actual">实际</string>
+
+    <string name="prediction_inspector_forecast_at">%1$s 的预测</string>
+
+    <string name="prediction_inspector_previous">更早的预测</string>
+
+    <string name="prediction_inspector_next">更晚的预测</string>
+
+    <string name="prediction_inspector_in">之后</string>
+
+    <string name="prediction_inspector_pending">尚未</string>
+
+    <string name="prediction_inspector_missing">无读数</string>
+
+    <string name="prediction_inspector_fallback">此时自适应预测尚未就绪，使用了其后备预测</string>
+
+    <string name="prediction_inspector_trend">当时趋势：每分钟 %1$s</string>
+
+    <string name="prediction_inspector_empty">尚无已记录的预测</string>
+
+    <string name="prediction_inspector_shown">显示在图表上</string>
+
+    <plurals name="prediction_adaptive_ready">
+        <item quantity="other">实验性 · 已根据 %d 天的读数学习</item>
+    </plurals>
+
+    <plurals name="prediction_analysis_period_days">
+        <item quantity="other">%d 天</item>
+    </plurals>
+
+    <plurals name="prediction_analysis_forecasts">
+        <item quantity="other">%d 次预测</item>
+    </plurals>
+
+    <plurals name="prediction_inspector_planned">
+        <item quantity="other">包含 %d 条计划的日志条目</item>
+    </plurals>
+
+    <string name="nightscout_upload_sensor_start">发送传感器启动事件</string>
+
+    <string name="nightscout_upload_sensor_start_desc">为每个传感器发送 Sensor Start 事件（使用时长、类型和序列号）</string>
+
+    <string name="ican_calibration_marker">校准 (F6)</string>
+
+    <string name="ottai_sensor">欧态 Ottai / Syai</string>
+
+    <string name="ottai_sensor_desc">M8、X1</string>
+
+    <string name="ottai_rssi_dbm">%1$d dBm</string>
+
+</resources>

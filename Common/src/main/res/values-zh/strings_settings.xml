@@ -1,0 +1,152 @@
+<resources>
+    <string name="settings_section_general">通用</string>
+
+    <string name="settings_section_core">核心功能</string>
+
+    <string name="settings_section_display">显示</string>
+
+    <string name="settings_section_sharing">共享与集成</string>
+
+    <string name="settings_section_backup">备份与恢复</string>
+
+    <string name="settings_section_devices">设备</string>
+
+    <string name="settings_section_security">安全</string>
+
+    <string name="settings_section_developer">开发者</string>
+
+    <string name="settings_data_management_title">数据与系统</string>
+
+    <string name="settings_data_management_desc">安全、备份、开发者工具与重置</string>
+
+    <string name="xiaomi_island_title">小米超级岛</string>
+
+    <string name="xiaomi_island_desc">给血糖常驻通知附带超级岛参数。原生机只给「开通超级岛服务 + 场景审核通过」的应用上岛；小米开平目前不接受个人开发者账号，个人无法申请白名单。</string>
+
+    <string name="xiaomi_island_status_default">持续监测</string>
+
+    <string name="xiaomi_island_diag_title">超级岛诊断</string>
+
+    <string name="xiaomi_island_diag_ok">系统返回已有焦点通知权限，HyperOS 3 上可能显示超级岛。</string>
+
+    <string name="xiaomi_island_diag_blocked">当前包没有小米焦点/超级岛权限（canShowFocus=false）。参数仍会发出，但原生机只会当普通通知。网上能「个人适配上岛」的，多半是手机里装了 LSPosed 模块（如 HyperIsland）强制改通知，不是 App 官方接口。</string>
+
+    <string name="xiaomi_island_diag_no_device">未识别为小米 / 澎湃设备（或系统属性不可读）。</string>
+
+    <string name="xiaomi_island_diag_protocol">焦点协议版本：%1$d（3 = HyperOS 3 超级岛模板）</string>
+
+    <string name="settings_unit_title">血糖单位</string>
+
+    <string name="settings_alerts_desc">低血糖、高血糖、快速变化和信号丢失</string>
+
+    <string name="settings_alerts_off_desc">所有提醒已关闭</string>
+
+    <string name="settings_calibration_title">校准</string>
+
+    <string name="settings_calibration_desc">指尖血校正 · %1$s 模式</string>
+
+    <string name="settings_smoothing_off_desc">显示原始测量值</string>
+
+    <string name="settings_prediction_desc">根据趋势、碳水和胰岛素预测血糖</string>
+
+    <string name="settings_dashboard_charts_title">仪表盘与图表</string>
+
+    <string name="settings_dashboard_charts_desc">目标范围、颜色和读数显示</string>
+
+    <string name="settings_floating_desc">在其他应用上方显示当前读数</string>
+
+    <string name="settings_floating_permission_desc">需要“显示在其他应用上层”权限</string>
+
+    <string name="settings_lock_screen_title">锁屏（AOD）</string>
+
+    <string name="settings_lock_screen_desc">在锁屏和息屏显示上显示当前读数</string>
+
+    <string name="settings_lock_screen_off_desc">在无障碍设置中开启</string>
+
+    <string name="settings_journal_desc">餐食、胰岛素、活动和备注</string>
+
+    <string name="settings_phone_apps_title">本机应用</string>
+
+    <string name="settings_phone_apps_desc">本机广播与 Health Connect</string>
+
+    <string name="settings_phone_apps_none">未发送给任何应用</string>
+
+    <string name="settings_app_name_patched_libre">修改版 Libre</string>
+
+    <string name="settings_mirror_desc">在你的设备之间发送或接收读数</string>
+
+    <string name="settings_webserver_desc">供知糖客户端（手表、配套应用）使用的本机血糖 API。对局域网或非本机访问请先设置 API 密钥。</string>
+
+    <string name="share_and_follow_title">共享与跟随</string>
+
+    <string name="share_and_follow_desc">本机应用、云端上传与跟随源</string>
+
+    <string name="share_and_follow_outbound_tab">外发</string>
+
+    <string name="share_and_follow_follow_tab">跟随</string>
+
+    <string name="nightscout_upload_hub_desc">把血糖与治疗记录上传到 Nightscout</string>
+
+    <string name="libreview_hub_desc">与 Abbott LibreView 同步上传</string>
+
+    <string name="settings_sensor_policy_section">传感器</string>
+
+    <string name="webserver_expose_insecure_warning">已在网络上暴露且未启用 HTTPS。请开启 SSL 或保持「仅本地」。</string>
+
+    <string name="webserver_localonly_forced_no_secret">未设置 API 密钥前将保持「仅本地」。</string>
+
+    <string name="webserver_localonly_blocked_no_secret">允许局域网访问前请先设置 API 密钥。</string>
+
+    <string name="settings_sensor_connection_title">连接与切换</string>
+
+    <string name="settings_sensor_connection_desc">传感器策略与蓝牙连接（切换、优先级、自动连接）</string>
+
+    <string name="settings_mq_account_desc">MQ 传感器的账号、服务器和同步</string>
+
+    <string name="settings_ottai_desc">账号访问与传感器设置</string>
+
+    <string name="settings_export_title">导出</string>
+
+    <string name="settings_import_title">导入</string>
+
+    <string name="settings_xdrip_broadcast_title">xDrip+ 广播</string>
+
+    <string name="settings_xdrip_broadcast_desc">用于 xDrip+ 和 AAPS</string>
+
+    <string name="settings_patched_libre_title">xDrip+（修改版 Libre）</string>
+
+    <string name="settings_patched_libre_desc">在 xDrip+ 中选择“Libre2 (patched App)”作为数据源</string>
+
+    <string name="settings_patched_libre_lab_hint">在「开发者 → 实验开关」中启用「本机广播（高级）」</string>
+
+    <string name="settings_glucodata_title">知糖广播</string>
+
+    <string name="settings_glucodata_desc">把实时血糖发给本机其他应用</string>
+
+    <string name="settings_health_connect_desc">与健康应用共享读数</string>
+
+    <string name="settings_broadcast_options">广播选项</string>
+
+    <string name="settings_app_trend_title">发送应用的趋势</string>
+
+    <string name="settings_app_trend_desc">使用应用的趋势箭头而非传感器的</string>
+
+    <string name="settings_bluetooth_section">蓝牙</string>
+
+    <string name="settings_turbo_title">高连接优先级</string>
+
+    <string name="settings_turbo_desc">蓝牙数据交换更快，耗电略多</string>
+
+    <string name="settings_autoconnect_title">自动连接</string>
+
+    <string name="settings_autoconnect_desc">由 Android 在后台重新连接传感器</string>
+
+    <string name="settings_search_hint">搜索设置</string>
+
+    <string name="settings_search_no_results">没有与“%1$s”匹配的设置</string>
+
+    <string name="settings_search_related">相关设置</string>
+
+    <string name="settings_search_clear">清除搜索</string>
+
+</resources>

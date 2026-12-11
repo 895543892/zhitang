@@ -1,0 +1,218 @@
+<resources>
+    <string name="sensor_lifecycle_title">传感健康</string>
+
+    <string name="sensor_lifecycle_serial">序列号 %1$s</string>
+
+    <string name="sensor_lifecycle_remaining_unknown">剩余时长未知</string>
+
+    <string name="sensor_lifecycle_expired">已到期</string>
+
+    <string name="sensor_lifecycle_hours_left">剩余约 %1$d 小时</string>
+
+    <string name="sensor_lifecycle_days_left">剩余约 %1$d 天</string>
+
+    <string name="sensor_lifecycle_past_rated">已过额定佩戴期 — 仍在延长寿命倒计时</string>
+
+    <string name="sensor_lifecycle_signal_label">信号</string>
+
+    <string name="sensor_lifecycle_cal_label">校准</string>
+
+    <string name="sensor_lifecycle_signal_quality">信号质量 %1$d%%</string>
+
+    <string name="sensor_lifecycle_cal_mae">近次校准平均误差 ≈ %1$d mg/dL</string>
+
+    <string name="sensor_lifecycle_cal_mae_short">±%1$d mg/dL</string>
+
+    <string name="sensor_lifecycle_cal_stable">校正健康：近次偏差稳定</string>
+
+    <string name="sensor_lifecycle_cal_drift">校正健康：偶有漂移，建议增加指尖比对</string>
+
+    <string name="sensor_lifecycle_cal_large_error">校正健康：偏差偏大，建议复核校准</string>
+
+    <string name="sensor_lifecycle_noise_fair">噪声提示：信号一般，曲线可能抖动</string>
+
+    <string name="sensor_lifecycle_noise_weak">噪声提示：信号偏弱，读数可信度下降</string>
+
+    <string name="sensor_lifecycle_recent_calibrations">最近校准</string>
+
+    <string name="sensor_lifecycle_cal_error">偏差 %1$d</string>
+
+    <string name="sensor_lifecycle_cal_row">指血 %1$d · %2$s</string>
+
+    <string name="sensor_expiry_behaviour_stops">到期后该品牌停止新读数。</string>
+
+    <string name="sensor_expiry_behaviour_warns">到期后该品牌仍会出数，仅作提醒。</string>
+
+    <string name="sensor_expiry_behaviour_firmware">固件结束后该品牌可能仍可连接，仅用于最终历史回填。</string>
+
+    <string name="history_gap_backfilling">正在补历史…</string>
+
+    <string name="history_gap_rehydrating">算法/数据恢复中，请保持连接</string>
+
+    <string name="history_gap_unsupported_live_only">此传感器仅支持实时；断线时段会留空</string>
+
+    <string name="history_gap_limited">当前会话无法自动拉取历史</string>
+
+    <string name="nightscout_follow_alert_delay_hint">跟随模式下告警大约会延迟一个检查间隔。若依赖告警，建议使用 1–2 分钟。</string>
+
+    <string name="mq_follower_login_expired_action">请重新登录以恢复跟随更新</string>
+
+    <string name="wear_journal_data_incomplete">日记同步不完整 — IOB/COB 可能偏低</string>
+
+    <string name="wear_alert_threshold_adjust_hint">粗调（完整设置仍在手机）</string>
+
+    <string name="wear_alert_threshold_decrease">降低阈值</string>
+
+    <string name="wear_alert_threshold_increase">提高阈值</string>
+
+    <string name="sensorstreamed"></string>
+
+    <string name="sibionics2">Sibionics 2</string>
+
+    <string name="gs3">Sibionics GS3</string>
+
+    <string name="gs3_account_label">账户编号</string>
+
+    <string name="gs3_account_hint">GS3 新版鉴权使用的账户编号，可以稍后再填</string>
+
+    <string name="gs3_sensor_added">已添加 %1$s</string>
+
+    <string name="gs3_not_recognized">无法识别这枚 GS3</string>
+
+    <string name="gs3_account_bad">账户编号格式不正确</string>
+
+    <string name="gs3_scan_instruction">扫描 GS3 标签，或在下面选择发射器</string>
+
+    <string name="specifyblood">"请先选择指尖血糖对应的标签"</string>
+
+    <string name="stability">稳定性</string>
+
+    <string name="start_tracking">开始追踪您的血糖以查看统计数据</string>
+
+    <string name="statistics_subtitle">您的血糖分析</string>
+
+    <string name="statistics_title">报表</string>
+
+    <string name="theme_dark">深色</string>
+
+    <string name="theme_light">浅色</string>
+
+    <string name="theme_system">跟随系统</string>
+
+    <string name="theme_title">主题</string>
+
+    <string name="threshold">阈值</string>
+
+    <string name="trend_falling">血糖趋势下降了 %1$s%%。</string>
+
+    <string name="trend_rising">血糖趋势上升了 %1$s%%。</string>
+
+    <string name="trend_unchanged">血糖趋势保持平稳。</string>
+
+    <string name="turnserver">TURN 服务器</string>
+
+    <string name="hybrid_configuration">镜像网络</string>
+
+    <string name="hybrid_configuration_summary">本地发现、交会服务器与中继</string>
+
+    <string name="clone_ice_services">ICE 服务</string>
+
+    <string name="clone_local_discovery">在局域网中查找已配对的镜像</string>
+
+    <string name="clone_local_discovery_summary">无需交会服务器，直接连接同一局域网中已知的镜像配对设备。配对密钥绝不会被公开。</string>
+
+    <string name="clone_prefer_ipv4">优先使用 IPv4</string>
+
+    <string name="clone_prefer_ipv4_summary">新连接优先使用 IPv4，保留 IPv6 作为备用。请在两部手机上启用。现有连接不受影响。</string>
+
+    <string name="clone_allow_fallback_servers">允许备用服务器</string>
+
+    <string name="clone_allow_fallback_servers_desc">在您的服务器之外，也使用应用自带的服务器</string>
+
+    <string name="clone_lan_discovery_status">局域网发现</string>
+
+    <string name="clone_signaling">发现</string>
+
+    <string name="clone_signaling_lan">LAN</string>
+
+    <string name="clone_signaling_rendezvous">交会服务器</string>
+
+    <string name="use_turn_for_stun">将 TURN 服务器用于 STUN</string>
+
+    <string name="use_turn_for_stun_summary">同时将已配置的 TURN 服务器用于 STUN</string>
+
+    <string name="rendezvous_server">交会服务器</string>
+
+    <string name="rendezvous_host_hint">例如 connect.example.com</string>
+
+    <string name="rendezvous_port">交会服务器端口</string>
+
+    <string name="use_custom_rendezvous_server">使用自定义交会服务器</string>
+
+    <string name="use_custom_turn_server">使用自定义 TURN 服务器</string>
+
+    <string name="use_custom_rendezvous_server_summary">否则使用应用的默认服务器</string>
+
+    <string name="verify_rendezvous_certificate">校验交会服务器证书</string>
+
+    <string name="verify_rendezvous_certificate_summary">检查证书链和主机名。仅在使用受信任的自签名服务器时才关闭。</string>
+
+    <string name="rendezvous_host_required">请输入自定义交会服务器的主机名</string>
+
+    <string name="turn_udp_port_default">默认：3478（UDP）</string>
+
+    <string name="turn_required_for_stun">须先配置 TURN，才能将其用于 STUN</string>
+
+    <string name="turnservers">TURN 服务器</string>
+
+    <string name="unified_reset_desc">这将重启传感器并重置自动校准算法。</string>
+
+    <string name="unit_mg">mg/dL</string>
+
+    <string name="unit_mmol">mmol/L</string>
+
+    <string name="untouchablequestion">设为悬浮窗不可触摸？</string>
+
+    <string name="upload">上传</string>
+
+    <string name="urli">URLi/Lyumjev/insulin lispro-aabc</string>
+
+    <string name="useclose">显示关闭按钮</string>
+
+    <string name="usedweight">警告：权重（%.1f）不为 0</string>
+
+    <string name="username">用户名</string>
+
+    <string name="valuenotification">读数通知</string>
+
+    <string name="very_high">极高</string>
+
+    <string name="very_low">极低</string>
+
+    <string name="veryhighglucose">" 血糖极高！"</string>
+
+    <string name="veryhighglucosealarm">极高血糖警报</string>
+
+    <string name="verylowglucose">" 血糖极低！"</string>
+
+    <string name="verylowglucosealarm">极低血糖警报</string>
+
+    <string name="wipe_data">清除传感器数据</string>
+
+    <string name="writedown">请记录下来！</string>
+
+    <string name="xdrip_report_as_libre2_title">识别为 Libre 2</string>
+
+    <string name="xdrip_report_as_libre2_desc">允许 AAPS 对此传感器启用“始终 SMB”。仅在您信任其读数时开启</string>
+
+    <string name="xdrip_compatible_desc">兼容 AAPS</string>
+
+    <string name="xdrip_follower_title">xDrip+ Sync Follower</string>
+
+    <string name="xdrip_follower_desc">将血糖读数发送到此手机上的 xDrip+</string>
+
+    <string name="health_connect_title">Health Connect</string>
+
+    <string name="zero">0</string>
+
+</resources>

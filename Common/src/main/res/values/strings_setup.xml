@@ -1,0 +1,455 @@
+<resources>
+    <string name="no_sensor_title">No sensor connected</string>
+
+    <string name="no_sensor_description">Connect a continuous glucose monitor to start tracking your glucose levels.</string>
+
+    <string name="sibionics_setup_title">Sibionics setup</string>
+
+    <string name="scan_sensor_qr">Scan sensor QR code</string>
+
+    <string name="scan_sensor_qr_desc">Scan the data matrix on the sensor packaging</string>
+
+    <string name="select_sibionics_type">Choose sensor variant</string>
+
+    <string name="scan_transmitter">Scan Transmitter</string>
+
+    <string name="connecting">Connecting…</string>
+
+    <string name="setup_complete">Setup Complete</string>
+
+    <string name="libre_setup_title">Libre setup</string>
+
+    <string name="libre_nfc_instruction">Hold your phone near the sensor to scan</string>
+
+    <string name="scan_libre_sensor">Scan Libre sensor</string>
+
+    <string name="libre_setup_step_libreview">LibreView account</string>
+
+    <string name="libre_setup_step_libreview_desc">LibreView upload is optional, but Libre 3 sensors require the Account ID to work</string>
+
+    <string name="libre_setup_step_scan">Scan sensor</string>
+
+    <string name="libre_setup_skip">Skip</string>
+
+    <string name="libre_setup_next">Next</string>
+
+    <string name="libre_setup_done">Done</string>
+
+    <string name="libre_setup_libreview_note_title">Libre 3 + LibreView</string>
+
+    <string name="libre_setup_advanced_options_desc">Adjust experimental Libre 3 scan behavior before pairing.</string>
+
+    <string name="libre3_nfc_command_title">Libre 3 NFC command</string>
+
+    <string name="libre3_nfc_command_desc">Choose which command 知糖 sends during the Libre 3 NFC scan</string>
+
+    <string name="libre3_nfc_command_auto">Auto</string>
+
+    <string name="libre3_nfc_command_auto_desc">Use the default Libre 3 scan behavior from 知糖</string>
+
+    <string name="libre3_nfc_command_activate">A0 Activate</string>
+
+    <string name="libre3_nfc_command_activate_desc">Force the A0 Activate command during the scan</string>
+
+    <string name="libre3_nfc_command_switch_receiver">A8 Switch Receiver</string>
+
+    <string name="libre3_nfc_command_switch_receiver_desc">Force the A8 Switch Receiver command during the scan</string>
+
+    <string name="libre3_activation_legacy_fallback">The open-source Libre 3 activation could not be verified; using the established method.</string>
+
+    <string name="libreview_account_ready">Account ID ready</string>
+
+    <string name="libreview_account_missing">Account ID missing</string>
+
+    <string name="libreview_account_missing_desc">Enter credentials and request the Account ID for Libre 3 sensors</string>
+
+    <string name="libre_setup_account_id_obtained">Account ID obtained</string>
+
+    <string name="libre_setup_account_id_timeout">Timed out. Check credentials and try again.</string>
+
+    <string name="dexcom_setup_title">Dexcom setup</string>
+
+    <string name="dexcom_scan_instruction">Scan the data matrix on your Dexcom sensor</string>
+
+    <string name="dexcom_bluetooth_slot">Bluetooth slot</string>
+
+    <string name="dexcom_slot_receiver_short">Pump</string>
+
+    <string name="dexcom_slot_app_short">Phone</string>
+
+    <string name="dexcom_slot_watch_short">Watch</string>
+
+    <string name="dexcom_slot_receiver">Slot 1: receiver or pump</string>
+
+    <string name="dexcom_slot_app">Slot 2: phone app (default)</string>
+
+    <string name="dexcom_slot_watch">Slot 3: smart watch</string>
+
+    <string name="dexcom_slot_desc">The sensor keeps a separate pairing for each slot. Pick one no other device uses: the Dexcom app takes the phone slot.</string>
+
+    <string name="dexcom_slot_button">Bluetooth slot: %1$s</string>
+
+    <string name="dexcom_slot_change_desc">The sensor pairs again on the new slot with its stored code. Another device can then use the old slot.</string>
+
+    <string name="dexcom_slot_change_action">Change slot</string>
+
+    <string name="scan_dexcom">Scan Dexcom</string>
+
+    <string name="dexcom_pairing_code_label">4-digit pairing code</string>
+
+    <string name="dexcom_pairing_code">Pairing code</string>
+
+    <string name="dexcom_pairing_code_instruction">Enter the 4-digit pairing code printed on the sensor applicator.</string>
+
+    <string name="accuchek_setup_title">Accu-Chek Setup</string>
+
+    <string name="accuchek_scan_instruction">Scan the data matrix on your Accu-Chek SmartGuide sensor</string>
+
+    <string name="scan_accuchek">Scan Accu-Chek</string>
+
+    <string name="caresens_air_setup_title">CareSens Air setup</string>
+
+    <string name="caresens_air_scan_instruction">Scan the sensor code on your CareSens Air package</string>
+
+    <string name="scan_caresens_air">Scan CareSens Air</string>
+
+    <string name="ottai_setup_title">Ottai setup</string>
+
+    <string name="ottai_phone_hint">Phone number</string>
+
+    <string name="ottai_send_code">Send code</string>
+
+    <string name="ottai_code_hint">SMS code</string>
+
+    <string name="ottai_code_sent">Code sent - enter it below (ref …%1$s)</string>
+
+    <string name="ottai_login_button">Sign in</string>
+
+    <string name="ottai_login_request_suffix">\nreq=…%1$s</string>
+
+    <string name="ottai_already_signed_in">Signed in</string>
+
+    <string name="ottai_session_invalid">Your cloud session is no longer valid — sign in again</string>
+
+    <string name="ottai_global_sign_in_again">Sign in to Ottai Global again to set up a sensor or check its firmware. Your saved sensors and history are kept.</string>
+
+    <string name="ottai_ota_check_failed">Firmware check failed.</string>
+
+    <string name="ottai_ota_disconnect_first">Disconnect the sensor to check firmware.</string>
+
+    <string name="ottai_sensor_mac_hint">Device ID, serial number or QR</string>
+
+    <string name="ottai_connect_saved">Connect</string>
+
+    <string name="ottai_login_fail">Sign-in failed — check phone/code</string>
+
+    <string name="ottai_cloud_unbind_title">Permanently unbind this sensor?</string>
+
+    <string name="ottai_cloud_unbind_message">%1$s will be permanently removed from this Ottai account. The account will no longer be able to fetch its credentials, and the sensor will no longer work in the official Ottai app. Credentials and sensor state already saved in 知糖 will not be changed. This cannot be undone.</string>
+
+    <string name="ottai_cloud_unbind_confirm">Unbind permanently</string>
+
+    <string name="ottai_cloud_unbind_success">Sensor permanently unbound from Ottai. The sensor and saved credentials in 知糖 were not changed.</string>
+
+    <string name="ottai_cloud_unbind_failed">Could not unbind the sensor from Ottai.</string>
+
+    <string name="ottai_disconnect_forget_unbind">Remove credentials and unbind</string>
+
+    <string name="ottai_disconnect_forget_unbind_desc">Deletes the saved keys and releases the sensor from the Ottai account. It cannot be connected again.</string>
+
+    <string name="ottai_disconnect_unbind_failed">Credentials removed, but the sensor is still bound to the Ottai account. Unbind it in Ottai setup.</string>
+
+    <string name="ottai_unused_binding_title">Sensor still bound to this account</string>
+
+    <string name="ottai_unused_binding_desc">%1$s is bound to your account but not used here. If it has ended, unbind it so a new sensor can be activated.</string>
+
+    <string name="ottai_cloud_binding_checking">Checking your account…</string>
+
+    <string name="ottai_cloud_binding_bound">Bound to your account</string>
+
+    <string name="ottai_cloud_binding_error">Couldn\'t check your account</string>
+
+    <string name="ottai_status_needs_ble_address">Needs BLE address</string>
+
+    <string name="ottai_status_warmup_provisional">Provisional warmup • %1$dm left</string>
+
+    <string name="anytime_status_warming_up">Warming up</string>
+
+    <string name="anytime_status_warming_up_remaining">Warming up • %1$d min left</string>
+
+    <string name="ottai_status_loading_history">Loading history • %1$d%%</string>
+
+    <string name="ottai_ble_scan_registered">Already added</string>
+
+    <string name="ottai_ble_scan_connected">Connected now</string>
+
+    <string name="ottai_ble_scan_weak">Weak signal</string>
+
+    <string name="ottai_entry_import_title">Import credentials file</string>
+
+    <string name="ottai_login_sms">SMS code</string>
+
+    <string name="ottai_login_password">Password</string>
+
+    <string name="ottai_account_hint">Email or username</string>
+
+    <string name="ottai_password_hint">Password</string>
+
+    <string name="ottai_region_syai">Syai</string>
+
+    <string name="ottai_register_cta">Create account</string>
+
+    <string name="ottai_register_title">Create account</string>
+
+    <string name="ottai_email_hint">Email</string>
+
+    <string name="ottai_profile_hint">Display name</string>
+
+    <string name="ottai_password_rule">8–20 characters, with a letter, a number, and a special character.</string>
+
+    <string name="ottai_register_button">Sign up</string>
+
+    <string name="ottai_register_fail">Sign-up failed</string>
+
+    <string name="ottai_code_sent_email">Code sent to %1$s</string>
+
+    <string name="ottai_verify_code_hint">Verification code</string>
+
+    <string name="ottai_sign_out">Sign out</string>
+
+    <string name="ottai_sensor_active">Active</string>
+
+    <string name="ottai_sensor_past">Previously used</string>
+
+    <string name="ottai_sensors_loading">Loading your sensors…</string>
+
+    <string name="ottai_import_failed">Import failed — not a valid Ottai credentials file.</string>
+
+    <string name="ottai_device_version_label">Device version: %1$s</string>
+
+    <string name="ottai_nfc_dump">Wake sensor with NFC</string>
+
+    <string name="ottai_nfc_dump_armed">Chinese Ottai sensors require an NFC wake before first connection. Hold the sensor flat against the back of the phone until detected.</string>
+
+    <string name="ottai_save_ok">Credentials saved to file.</string>
+
+    <string name="ottai_save_nothing">Nothing to save — load credentials first.</string>
+
+    <string name="ottai_saved_credentials_title">Saved credentials</string>
+
+    <string name="ottai_state_not_activated">Ready to activate</string>
+
+    <string name="ottai_status_activating_days">Activating: %1$d days (%2$d/%3$d)</string>
+
+    <string name="ottai_status_waiting_for_sensor">Waiting for sensor • next: %1$d days (%2$d/%3$d)</string>
+
+    <string name="ottai_status_activation_failed">Activation failed</string>
+
+    <string name="ottai_state_warmup">Warmup in progress</string>
+
+    <string name="ottai_state_active">Active sensor</string>
+
+    <string name="ottai_state_expired">Expired or ended</string>
+
+    <string name="ottai_state_expired_desc">Its lifetime is over. It may only give stored history.</string>
+
+    <string name="ottai_connect_activate">Connect and start warmup</string>
+
+    <string name="ottai_connect_expired">Connect ended sensor</string>
+
+    <string name="ottai_credentials_import">Import</string>
+
+    <string name="ottai_credentials_replace">Replace</string>
+
+    <string name="ottai_account_title">Ottai account</string>
+
+    <string name="ottai_saved_sensors_title">Saved sensors</string>
+
+    <string name="ottai_saved_sensors_none">None yet</string>
+
+    <string name="ottai_nfc_unconfirmed">That wasn\'t a sensor. Hold it still against the phone.</string>
+
+    <string name="ottai_nfc_woke_title">Sensor woke up</string>
+
+    <string name="ottai_nfc_off_title">NFC is off</string>
+
+    <string name="ottai_nfc_open_settings">Open NFC settings</string>
+
+    <string name="ottai_sensor_id_supporting">12 letters and digits</string>
+
+    <string name="ottai_searching_sensors">Searching for sensors…</string>
+
+    <string name="ottai_nfc_hint">Hold the sensor to the phone to wake it</string>
+
+    <string name="ottai_qr_title">Scan the QR code on the applicator</string>
+
+    <string name="ottai_state_fetching">Fetching credentials…</string>
+
+    <string name="ottai_state_missing_title">No credentials yet</string>
+
+    <string name="ottai_state_missing_signed_in">Connect fetches them from your account.</string>
+
+    <string name="ottai_state_missing_signed_out">Sign in to fetch them, or import a file.</string>
+
+    <string name="ottai_state_partial_title">Credentials incomplete</string>
+
+    <string name="ottai_state_partial_body">The glucose formula is missing. Fetch or import them again.</string>
+
+    <string name="ottai_fetch_failed">Couldn\'t get this sensor\'s credentials.</string>
+
+    <string name="ottai_server_unreachable">Couldn\'t reach the Ottai server. Try again.</string>
+
+    <string name="ottai_connect_failed">Couldn\'t start the connection. Try again.</string>
+
+    <string name="ottai_already_binding_hint">Your account still has another sensor bound. Unbind it under Saved sensors, then try again.</string>
+
+    <string name="ottai_ota_upgrade_required">Ottai requested a firmware update.</string>
+
+    <string name="ottai_retry">Try again</string>
+
+    <string name="ottai_setup_failed">Setup stopped. Try again, or close and import saved credentials.</string>
+
+    <string name="ottai_region_cn_full">Ottai China</string>
+
+    <string name="ottai_region_global_full">Ottai Global</string>
+
+    <string name="ottai_sms_country_title">Country code</string>
+
+    <string name="ottai_sms_country_cn">Mainland China</string>
+
+    <string name="ottai_sms_country_hk">Hong Kong</string>
+
+    <string name="ottai_register_intro">Create a %1$s account. You\'ll get a verification code by email.</string>
+
+    <string name="ottai_saved_section_phone">On this phone</string>
+
+    <string name="ottai_saved_section_account">On your account</string>
+
+    <string name="ottai_saved_empty">No sensors saved yet.</string>
+
+    <string name="ottai_saved_account_signed_out">Sign in to see the sensors on your account</string>
+
+    <string name="ottai_account_no_sensors">No sensors on this account.</string>
+
+    <string name="ottai_account_all_saved">Every sensor on this account is already saved here.</string>
+
+    <string name="ottai_save_failed">Couldn\'t write the file.</string>
+
+    <string name="ottai_delete_saved">Delete from this phone</string>
+
+    <string name="ottai_delete_title">Delete saved credentials?</string>
+
+    <string name="ottai_delete_message">The keys for %1$s will be removed from this phone. If the sensor is no longer bound to your account they can\'t be fetched again, so export a file first if you might need them.</string>
+
+    <string name="ottai_delete_done">Deleted the saved credentials for %1$s.</string>
+
+    <string name="ottai_rssi_dbm" translatable="false">%1$d dBm</string>
+
+    <string name="ottai_select">Select</string>
+
+    <string name="ottai_export">Export</string>
+
+    <string name="ottai_import_file">Import file</string>
+
+    <plurals name="ottai_saved_sensors_count">
+        <item quantity="one">%d sensor saved on this phone</item>
+        <item quantity="other">%d sensors saved on this phone</item>
+    </plurals>
+
+    <string name="anytime_setup_title">Anytime / Yuwell Setup</string>
+
+    <string name="anytime_searching_sensors">Searching for Anytime / Yuwell transmitters…</string>
+
+    <string name="anytime_no_sensors_hint">Keep the transmitter close and make sure it is powered on.</string>
+
+    <string name="anytime_detected_label">%1$s · Anytime / Yuwell transmitter</string>
+
+    <string name="anytime_selectable_unrecognized">%1$s · shown because \"See all devices\" is on</string>
+
+    <string name="anytime_connecting_to">Pairing %1$s…</string>
+
+    <string name="mq_setup_title">MQ / Glutec Setup</string>
+
+    <string name="mq_searching_sensors">Searching for MQ / Glutec transmitters…</string>
+
+    <string name="mq_no_sensors_hint">Keep the transmitter close and make sure it is powered on.</string>
+
+    <string name="mq_detected_label">%1$s · Nordic UART detected</string>
+
+    <string name="mq_selectable_unrecognized">%1$s · shown because \"See all devices\" is on</string>
+
+    <string name="mq_connecting_to">Pairing %1$s…</string>
+
+    <string name="scan_transmitter_title">Scan transmitter</string>
+
+    <string name="scan_transmitter_desc">Select a nearby device or scan the QR code.</string>
+
+    <string name="clear_previous_state">Clear previous state</string>
+
+    <string name="scanning_devices">Scanning for devices…</string>
+
+    <string name="search_bluetooth">Search Bluetooth</string>
+
+    <string name="found_devices_title">Found Devices:</string>
+
+    <string name="looking_for_transmitters">Looking for nearby transmitters…</string>
+
+    <string name="or_scan_qr">Or scan QR code</string>
+
+    <string name="scan_transmitter_button">Scan transmitter</string>
+
+    <string name="connecting_to_sensor">Connecting to sensor…</string>
+
+    <string name="connecting_to_sensor_wait">Please wait while we establish a connection.</string>
+
+    <string name="aidex_setup_title">AiDex / LinX Setup</string>
+
+    <string name="aidex_searching_sensors">Searching for sensors…</string>
+
+    <string name="aidex_parse_error">AiDex: couldn\'t parse sensor serial from "%1$s"</string>
+
+    <string name="aidex_key_management_title">Keys &amp; account</string>
+
+    <string name="aidex_key_management_desc">Local pairing is tried first. Add a sensor-specific key only after the sensor reports that one is missing.</string>
+
+    <string name="aidex_key_management_entry_desc">Manage sensor keys and the AiDex CN account</string>
+
+    <string name="aidex_key_missing">Pairing key missing</string>
+
+    <string name="aidex_key_rejected">Saved pairing key rejected; replace it</string>
+
+    <string name="aidex_status_saved_key_rejected_repairing">Stored pairing key rejected — pairing again</string>
+
+    <string name="aidex_status_saved_key_rejected_press_pair">Stored pairing key rejected — press Pair</string>
+
+    <string name="aidex_status_pairing_failed_broadcast_only">Pairing failed — Broadcast Only</string>
+
+    <string name="aidex_key_saved">Sensor-specific pairing key saved</string>
+
+    <string name="aidex_keys_before_connect">Import or request this sensor’s keys before connecting.</string>
+
+    <string name="aidex_delete_keys_message">Remove saved pairing keys for %1$s from this phone? Export them first if you may need them again.</string>
+
+    <string name="aidex_key_fetch_action">Get key from account</string>
+
+    <string name="aidex_key_fetch_requires_sign_in">Sign in to download this sensor\'s key.</string>
+
+    <string name="aidex_key_import_failed">Import failed — not a valid AiDex key file.</string>
+
+    <string name="aidex_connecting_to">Connecting to %1$s…</string>
+
+    <string name="aidex_connected">Connected!</string>
+
+    <string name="finish_setup">Finish</string>
+
+    <string name="show_sensors_only">Show sensors only</string>
+
+    <string name="see_all_devices">See all devices</string>
+
+    <string name="aidex_not_recognized">%1$s • not recognized as AiDex</string>
+
+    <string name="aidex_selectable_unrecognized">%1$s • selectable AiDex-family device</string>
+
+    <string name="aidex_detected_via_ff30">%1$s • selectable via FF30 detection</string>
+
+</resources>

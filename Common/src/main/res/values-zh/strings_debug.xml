@@ -1,0 +1,62 @@
+<resources>
+    <string name="debug_logs_title">调试日志</string>
+
+    <string name="clear">清除</string>
+
+    <string name="trace_log">Trace.log</string>
+
+    <string name="logcat">Logcat</string>
+
+    <string name="ble_error_history">BLE 错误历史</string>
+
+    <string name="crash_breadcrumbs">崩溃记录</string>
+
+    <string name="log_enabled_waiting">日志已启用。等待条目…</string>
+
+    <string name="log_unchecked">日志未选中。启用以开始。</string>
+
+    <string name="error_reading_file">"读取文件错误： "</string>
+
+    <string name="error_saving_file">"保存文件错误： "</string>
+
+    <string name="debug_logs_desc">查看 trace.log 和 logcat</string>
+
+    <string name="debug_logs">调试日志</string>
+
+    <string name="debug_howto_title">如何反馈问题</string>
+
+    <string name="debug_howto_step1">在下方开启记录。</string>
+
+    <string name="debug_howto_step2">复现问题，然后返回此界面。</string>
+
+    <string name="debug_howto_step3">点按分享，并将文件附到问题反馈中。</string>
+
+    <string name="debug_howto_hint">使用应用期间记录会持续进行。文件保存在手机上，直到你分享它。</string>
+
+    <string name="debug_record_title">记录诊断日志</string>
+
+    <string name="debug_record_on">正在记录 — 现在请复现问题</string>
+
+    <string name="debug_record_off">已关闭 — 未收集任何数据</string>
+
+    <string name="debug_log_stats">%1$s · %2$d 行</string>
+
+    <string name="debug_log_stats_tail">%1$s · 显示最后 %2$d 行</string>
+
+    <string name="debug_log_empty">暂无记录</string>
+
+    <string name="debug_loading">加载中…</string>
+
+    <string name="debug_truncated">[…已省略较早的记录…]</string>
+
+    <string name="debug_share_log">分享</string>
+
+    <string name="debug_share_chooser">分享调试日志</string>
+
+    <string name="debug_nothing_to_share">尚未记录任何内容</string>
+
+    <string name="debug_jump_to_latest">跳到最新</string>
+
+    <string name="debug_dismiss_howto">隐藏这些说明</string>
+
+</resources>

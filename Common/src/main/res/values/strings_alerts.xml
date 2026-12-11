@@ -1,0 +1,1298 @@
+<resources>
+    <string name="alarm_description">Too low or too high glucose</string>
+
+    <string name="alert_low">Low</string>
+
+    <string name="alert_high">High</string>
+
+    <string name="alert_very_low">Very Low</string>
+
+    <string name="alert_very_high">Very High</string>
+
+    <string name="alert_forecast_low">Possible low</string>
+
+    <string name="alert_forecast_high">Possible high</string>
+
+    <string name="alert_loss">Signal Loss</string>
+
+    <string name="alert_signal_restored">Signal restored</string>
+
+    <string name="signal_restored_channel_description">Alerts when fresh sensor readings resume after signal loss</string>
+
+    <string name="signal_restored_explanation">Notify once when fresh readings resume after the Signal loss timeout. Works even when the Signal loss alert is off.</string>
+
+    <string name="alert_missed_reading">Missed Reading</string>
+
+    <string name="alert_persistent_high">Persistent High</string>
+
+    <string name="alert_sensor_expiry">Sensor Expiry</string>
+
+    <string name="missed_reading_channel_description">Alerts when no glucose reading arrives for the configured duration</string>
+
+    <string name="sensor_expiry_channel_description">Alerts when the current sensor is nearing expiry</string>
+
+    <string name="alert_falling_fast">Falling Fast</string>
+
+    <string name="alert_rising_fast">Rising Fast</string>
+
+    <string name="delta_change_label">Change per %1$d min</string>
+
+    <string name="delta_count_label">Readings in a row</string>
+
+    <string name="delta_border_below_label">Alarm only below</string>
+
+    <string name="delta_border_above_label">Alarm only above</string>
+
+    <string name="falling_fast_explanation">Warns after %1$d consecutive %2$d-minute intervals each falling by at least %3$s (≈ %4$d min of sustained fall) while the value is at or below %5$s. No prediction, just the raw trend.</string>
+
+    <string name="rising_fast_explanation">Warns after %1$d consecutive %2$d-minute intervals each rising by at least %3$s (≈ %4$d min of sustained rise) while the value is at or above %5$s. No prediction, just the raw trend.</string>
+
+    <string name="delta_alarm_interval_label">Count changes over</string>
+
+    <string name="delta_alarm_interval_follow">Same as Δ (%1$d min)</string>
+
+    <string name="delta_early_trigger_label">Early trigger</string>
+
+    <string name="delta_early_trigger_desc">Fire as soon as the total change reaches %1$s %2$s, however few readings it took</string>
+
+    <string name="sensor_expiry_warnings_title">Warn before expiry</string>
+
+    <string name="sensor_expiry_warnings_desc">Each selected time warns once per sensor</string>
+
+    <plurals name="sensor_expires_in_days">
+        <item quantity="one">Sensor expires in %d day</item>
+        <item quantity="other">Sensor expires in %d days</item>
+    </plurals>
+
+    <plurals name="sensor_expires_in_hours">
+        <item quantity="one">Sensor expires in %d hour</item>
+        <item quantity="other">Sensor expires in %d hours</item>
+    </plurals>
+
+    <string name="alert_value_available">Value Available</string>
+
+    <string name="alert_amount">Amount Alert</string>
+
+    <string name="active_time_range_title">Active time range</string>
+
+    <string name="add_high_alert">Add high alert</string>
+
+    <string name="add_low_alert">Add low alert</string>
+
+    <string name="alert_active_from_to">Alerts active from %1$s to %2$s</string>
+
+    <string name="alert_active_from_to_next_day">Alerts active from %1$s to %2$s (next day)</string>
+
+    <string name="alert_after">Alert after</string>
+
+    <string name="alert_name">Alert name</string>
+
+    <string name="app_default_sound">App default sound</string>
+
+    <string name="custom_high">Custom high</string>
+
+    <string name="custom_low">Custom low</string>
+
+    <string name="custom_sound_selected">Custom sound selected</string>
+
+    <string name="default_snooze">Default snooze</string>
+
+    <string name="alert_reset_defaults">Reset to defaults</string>
+
+    <string name="delete_custom_alert">Delete custom alert</string>
+
+    <string name="duration_label">Duration</string>
+
+    <string name="sound_delay_title">Delay alarm sound</string>
+
+    <string name="sound_delay_desc">Vibrate first; add the audible alarm only after a delay</string>
+
+    <string name="sound_delay_label">Sound delay</string>
+
+    <string name="sound_delay_hypo_warning">Caution: this delays the audible alarm for a low-glucose alert.</string>
+
+    <string name="end">End</string>
+
+    <string name="high_alert">High alert</string>
+
+    <string name="high_alerts">High alerts</string>
+
+    <string name="high_alerts_title">High alerts</string>
+
+    <string name="look_ahead">Look ahead</string>
+
+    <string name="low_alert">Low alert</string>
+
+    <string name="low_alerts">Low alerts</string>
+
+    <string name="low_alerts_title">Low alerts</string>
+
+    <string name="max_retries">Max retries</string>
+
+    <string name="minutes_short_format">%1$d min</string>
+
+    <string name="only_alert_during_hours">Only alert during selected hours</string>
+
+    <string name="other_alerts">Sensor and connection</string>
+
+    <string name="predictive_alerts">Trends and forecasts</string>
+
+    <string name="preemptive_snooze">Preemptive snooze</string>
+
+    <string name="preemptive_snooze_desc">Snooze alerts before they trigger</string>
+
+    <string name="notification_dismiss_action_dismiss">Dismiss</string>
+
+    <string name="notification_dismiss_action_snooze">Snooze</string>
+
+    <string name="realert_if_not_dismissed">Re-alert if not dismissed</string>
+
+    <string name="retry_constantly">Constantly</string>
+
+    <string name="retry_every">Retry every</string>
+
+    <string name="retry_forever">Retry forever</string>
+
+    <string name="retry_if_no_reaction">Retry if no reaction</string>
+
+    <string name="retry_summary">Every %1$d min • %2$d retries</string>
+
+    <string name="retry_summary_constant">Constantly • %1$d retries</string>
+
+    <string name="retry_summary_constant_forever">Constantly • forever</string>
+
+    <string name="retry_summary_forever">Every %1$d min • forever</string>
+
+    <string name="select_time_for_label">Select time for %1$s</string>
+
+    <string name="snooze">Snooze</string>
+
+    <string name="system_default_sound">System default sound</string>
+
+    <string name="tap_to_change">Tap to change</string>
+
+    <string name="threshold_label">Threshold</string>
+
+    <string name="persistent_high_fall_suppress_label">Mute while falling</string>
+
+    <string name="time_range_summary">%1$s - %2$s</string>
+
+    <string name="volume_vibration_profile">Volume/Vibration Profile</string>
+
+    <string name="font_source">Font source</string>
+
+    <string name="font_app_plex">App (IBM Plex)</string>
+
+    <string name="font_system_sans">System Sans</string>
+
+    <string name="font_system_google_sans">System</string>
+
+    <string name="size_label">Size</string>
+
+    <string name="sp_value">%1$d sp</string>
+
+    <string name="font_weight_label">Font weight</string>
+
+    <string name="regular">Regular</string>
+
+    <string name="medium">Medium</string>
+
+    <string name="DeviceList">Device List</string>
+
+    <string name="GlucoseMeter">Glucose Meter</string>
+
+    <string name="GlucoseMeterList">Glucose Meter List</string>
+
+    <string name="IOB">IOB</string>
+
+    <string name="IOBhelp">IOB Help</string>
+
+    <string name="NightPost">Night Post</string>
+
+    <string name="Nightscouthelp">Nightscout Help</string>
+
+    <string name="about">About</string>
+
+    <string name="active_positions_randomized">Active positions (randomized)</string>
+
+    <string name="active_time_range">Active time range</string>
+
+    <string name="add_custom_sound">Add custom sound</string>
+
+    <string name="addconnection">Addconnection</string>
+
+    <string name="adjust_sensor_readings">Adjust sensor readings</string>
+
+    <string name="advancedAlarmshelp">Advanced Alarms Help</string>
+
+    <string name="aidex_probe_scanning">Scanning for AiDex devices…</string>
+
+    <string name="alarmhelp">Alarm Help</string>
+
+    <string name="alert_name_example">e.g. Dawn Phenomenon</string>
+
+    <string name="all_calibrations_cleared">All calibrations cleared</string>
+
+    <string name="anchor">Anchor</string>
+
+    <string name="api_secret_label">API secret</string>
+
+    <string name="appearance">Appearance</string>
+
+    <string name="apply_to_all_alerts">Apply to all alerts</string>
+
+    <string name="background_opacity_label">Background opacity</string>
+
+    <string name="battery">Battery</string>
+
+    <string name="bias_correction">Bias correction</string>
+
+    <string name="bias_correction_desc">Compensates for low readings during the first 48h after reset</string>
+
+    <string name="broadcast_only_mode_desc">No pairing or GATT connection required</string>
+
+    <string name="broadcast_only_mode_title">Broadcast-only mode</string>
+
+    <string name="calibrate_action">Calibrate</string>
+
+    <string name="calibrate_after_24h">Calibrate after 24h</string>
+
+    <string name="calibrate_connect_first">Connect sensor first to calibrate.</string>
+
+    <string name="anytime_calibration_sent_status">Calibration sent; waiting for sensor</string>
+
+    <string name="anytime_calibration_accepted_status">Calibration accepted; applies from reading #%1$d</string>
+
+    <string name="anytime_calibration_used_status">Calibration used at reading #%1$d: %2$.0f mg/dL</string>
+
+    <string name="anytime_calibration_send_failed_status">Calibration send failed</string>
+
+    <string name="anytime_calibration_waiting_for_reading_status">Calibration unavailable; waiting for first reading</string>
+
+    <string name="anytime_ct5_default_calibration_status">Default calibration in use; scan the sensor code</string>
+
+    <string name="anytime_calibration_not_allowed_status">Calibration not allowed by sensor right now</string>
+
+    <string name="anytime_calibration_not_streaming_status">Calibration unavailable while sensor is not streaming</string>
+
+    <string name="anytime_calibration_after_24h_status">Calibration unavailable before 24h</string>
+
+    <string name="anytime_calibration_unstable_trend_status">Calibration unavailable; wait for a stable trend (→)</string>
+
+    <string name="anytime_calibration_noisy_status">Calibration unavailable; signal noise is too high</string>
+
+    <string name="calibrate_sensor_desc">Enter a blood glucose value in %1$s to calibrate the sensor</string>
+
+    <string name="calibrate_sensor_timing_note">Avoid calibrating within 2 hours after meals or insulin.</string>
+
+    <string name="calibrate_sensor_title">Calibrate sensor</string>
+
+    <string name="calibration_deleted">Calibration deleted</string>
+
+    <string name="reading_deleted">Reading deleted</string>
+
+    <string name="calibration_profile_exported">Calibration profile exported</string>
+
+    <string name="calibration_with_mode">Calibration (%1$s)</string>
+
+    <string name="calibration_model_table_action">Open calibration data</string>
+
+    <string name="calibration_model_table_title">Calibration data</string>
+
+    <string name="calibration_model_table_subtitle">%1$s mode - %2$s</string>
+
+    <string name="calibration_model_table_section">Data table</string>
+
+    <string name="calibration_model_table_desc">Tap a row to edit that calibration point.</string>
+
+    <string name="calibration_model_chart_title">Model fit</string>
+
+    <string name="calibration_model_chart_subtitle">%1$s source to finger-stick</string>
+
+    <string name="calibration_model_fit">Fit</string>
+
+    <string name="calibration_model_fit_range">Fit is drawn only across active calibration source values.</string>
+
+    <string name="calibration_model_disabled_desc">Stored points are shown, but no calibration model is applied.</string>
+
+    <string name="calibration_model_no_points">No calibration points</string>
+
+    <string name="calibration_model_no_points_desc">Add enabled calibrations to inspect the model.</string>
+
+    <string name="calibration_model_not_enough_points">Need at least two active points for a fit line.</string>
+
+    <string name="calibration_model_single_point">Single-point offset; no slope line drawn.</string>
+
+    <string name="calibration_model_active_points">Active</string>
+
+    <string name="calibration_model_disabled_points">Disabled</string>
+
+    <string name="calibration_model_mean_error">Mean error</string>
+
+    <string name="calibration_model_max_error">Max error</string>
+
+    <string name="calibration_model_source_span">Source span</string>
+
+    <string name="calibration_model_table_time">Time</string>
+
+    <string name="calibration_model_table_source">Source</string>
+
+    <string name="calibration_model_table_reference">Finger-stick</string>
+
+    <string name="calibration_model_table_model">Model</string>
+
+    <string name="calibration_model_table_delta">Delta</string>
+
+    <string name="calibration_model_table_status">Status</string>
+
+    <string name="calibration_model_row_active">Active</string>
+
+    <string name="calibration_model_row_disabled">Disabled</string>
+
+    <string name="calibration_model_row_incomplete">Incomplete</string>
+
+    <string name="calibration_import_export_action">Import/export</string>
+
+    <string name="calibration_import_export_title">Import / export</string>
+
+    <string name="calibration_import_export_desc">Move calibration profiles for the current sensor. Replace removes existing points for that sensor first.</string>
+
+    <string name="calibration_model_summary_title">Model health</string>
+
+    <string name="calibration_model_selected_point">Selected point</string>
+
+    <string name="calibration_model_mid_offset">Mid offset</string>
+
+    <string name="calibration_model_legend_active_desc">Used in fit</string>
+
+    <string name="calibration_model_legend_disabled_desc">Excluded</string>
+
+    <string name="calibration_model_legend_fit_desc">Estimated line</string>
+
+    <string name="calibration_model_legend_age">Age</string>
+
+    <string name="calibration_model_legend_age_desc">Smaller is older</string>
+
+    <string name="calibration_weight_title">Calibration weighting</string>
+
+    <string name="calibration_weight_fresh">Fresh</string>
+
+    <string name="calibration_weight_fresh_desc">Recent points take over faster.</string>
+
+    <string name="calibration_weight_balanced">Balanced</string>
+
+    <string name="calibration_weight_balanced_desc">Current algorithm timing.</string>
+
+    <string name="calibration_weight_stable">Stable</string>
+
+    <string name="calibration_weight_stable_desc">Older points fade more slowly.</string>
+
+    <string name="calibration_keep_disabled_history_title">Keep disabled in history</string>
+
+    <string name="calibration_keep_disabled_history_subtitle">Disabled points stop affecting later readings, but remain for older locked history.</string>
+
+    <string name="calibration_export_profile_desc">Save calibration points and behavior as JSON.</string>
+
+    <string name="calibration_import_merge_desc">Add profile points without deleting existing matches.</string>
+
+    <string name="calibration_import_replace_desc">Replace this sensor calibration profile.</string>
+
+    <string name="calibrationhelp">Calibration Help</string>
+
+    <string name="calibrations_count">Calibrations: %1$d</string>
+
+    <string name="calibrations_deleted_count">Deleted %1$d calibrations</string>
+
+    <string name="calibrations_will_be_removed_count">%1$d calibrations will be removed</string>
+
+    <string name="calibrationslist">Calibrationslist</string>
+
+    <string name="camerapermission">Camera Permission</string>
+
+    <string name="changestart">Changestart</string>
+
+    <string name="choose_what_to_clear">Choose what to clear</string>
+
+    <string name="clear_calibrations_title">Clear calibrations</string>
+
+    <string name="clear_disabled_only">Clear disabled only</string>
+
+    <string name="colorhelp">Color Help</string>
+
+    <string name="conditions_optimal">Conditions optimal</string>
+
+    <string name="connection_number">Connection %1$d</string>
+
+    <string name="connectionoverview">Connectionoverview</string>
+
+    <string name="corner_radius_label">Corner radius</string>
+
+    <string name="correcting">Correcting</string>
+
+    <string name="custom_sound_prefix">Custom sound: %1$s</string>
+
+    <string name="dash">-</string>
+
+    <string name="data_mode">Data mode</string>
+
+    <string name="days_hours_remaining">%1$d days %2$d hours</string>
+
+    <string name="sensor_age_days_hours">%1$d days %2$d hours</string>
+
+    <string name="sensor_age_hours">%1$d hours</string>
+
+    <string name="delete_calibrations_count">Delete %1$d calibrations</string>
+
+    <string name="deselect_all">Deselect all</string>
+
+    <string name="disabled_calibrations_cleared">Cleared %1$d disabled calibrations</string>
+
+    <string name="disabled_calibrations_count">Disabled calibrations: %1$d</string>
+
+    <string name="disabled_count">Disabled: %1$d</string>
+
+    <string name="display_secondary_values">Display secondary values</string>
+
+    <string name="display_secondary_values_desc">Show secondary values alongside main reading</string>
+
+    <string name="displayhelp">Display Help</string>
+
+    <string name="disturbhelp">Disturb Help</string>
+
+    <string name="dp_value">%1$d dp</string>
+
+    <string name="dynamic_island_desc">Dock to camera cutout</string>
+
+    <string name="dynamic_island_mode">Dynamic Island mode</string>
+
+    <string name="edit_alert">Edit alert</string>
+
+    <string name="edit_calibration_title">Edit calibration</string>
+
+    <string name="edit_connection">Edit connection</string>
+
+    <string name="enable_bluetooth_first">Enable Bluetooth first</string>
+
+    <string name="enable_calibration">Enable calibration</string>
+
+    <string name="enable_overlay">Enable overlay</string>
+
+    <string name="enable_overlay_desc">Show floating glucose overlay on top of other apps</string>
+
+    <string name="end_time_with_value">End: %1$s</string>
+
+    <string name="exchangehelp">Exchange Help</string>
+
+    <string name="experimental">Experimental</string>
+
+    <string name="export_complete_csv">Export complete CSV</string>
+
+    <string name="export_failed">Export failed</string>
+
+    <string name="export_failed_with_error">Export failed: %1$s</string>
+
+    <string name="export_profile">Export profile</string>
+
+    <string name="export_readable_report">Export readable report</string>
+
+    <string name="report_style_title">Report visual style</string>
+
+    <string name="report_style_current">Current</string>
+
+    <string name="report_style_minimal_swiss">Minimal Swiss</string>
+
+    <string name="report_style_medical_journal">Medical Journal</string>
+
+    <string name="report_style_dark_ink">Premium Dark Ink</string>
+
+    <string name="report_style_elegant_typography">Elegant Typography</string>
+
+    <string name="export_successful">Export successful</string>
+
+    <string name="filled">Filled</string>
+
+    <string name="firmware">Firmware</string>
+
+    <string name="flashpermission">Flash Permission</string>
+
+    <string name="floating_permission_required">Floating window permission required</string>
+
+    <string name="floatingconfig">Floating Config</string>
+
+    <string name="gap_width_label">Gap width</string>
+
+    <string name="garminconfig">Garmin Config</string>
+
+    <string name="getaccountidhelp">Getaccountid Help</string>
+
+    <string name="getlib">Getlib</string>
+
+    <string name="global_active">Active</string>
+
+    <string name="global_all_alerts_disabled">All alerts disabled</string>
+
+    <string name="glucose_with_unit">Glucose (%1$s)</string>
+
+    <string name="hardware_reset">Hardware reset</string>
+
+    <string name="hardware_reset_desc">Clears internal storage, restarts session counter, and enables bias correction</string>
+
+    <string name="healthpermission">Health Permission</string>
+
+    <string name="helpexport">Helpexport</string>
+
+    <string name="hours_remaining">%1$d hours remaining</string>
+
+    <string name="import_failed_with_error">Import failed: %1$s</string>
+
+    <string name="import_no_glucose">No glucose data in this file</string>
+
+    <string name="import_unsupported_file">Unsupported file. Choose a 知糖 export or glucose history CSV.</string>
+
+    <string name="import_profile_merge">Import profile (merge)</string>
+
+    <string name="import_profile_replace">Import profile (replace)</string>
+
+    <string name="import_summary">Imported: %1$d, skipped: %2$d, replaced: %3$d</string>
+
+    <string name="imported_readings_count">Imported %1$d readings</string>
+
+    <string name="intercept">Intercept</string>
+
+    <string name="introhelp">Intro Help</string>
+
+    <string name="invalid_profile">Invalid profile</string>
+
+    <string name="kerfstok">Kerfstok</string>
+
+    <string name="labelhelp">Label Help</string>
+
+    <string name="librenumhelp">Librenum Help</string>
+
+    <string name="libreview">LibreView</string>
+
+    <string name="locationpermission">Location Permission</string>
+
+    <string name="loghelp">Log Help</string>
+
+    <string name="master_alert_control">All alerts</string>
+
+    <string name="navigate_back">Navigate back</string>
+
+    <string name="mealhelp">Meal Help</string>
+
+    <string name="metrics">Metrics</string>
+
+    <string name="mirror_connection_settings_help_text">Connection settings for this mirror endpoint.</string>
+
+    <string name="mirror_error_with_code">Mirror error (%1$d)</string>
+
+    <string name="mirror_settings_help_text">Configure send/receive and mirror server settings.</string>
+
+    <string name="model">Model</string>
+
+    <string name="anytime_sensor_telemetry">Iw / Ib / T</string>
+
+    <string name="nearbypermission">Nearby Permission</string>
+
+    <string name="new_calibration_with_mode">New calibration (%1$s)</string>
+
+    <string name="new_custom_alert">New custom alert</string>
+
+    <string name="newamount">Newamount</string>
+
+    <string name="newlabelhelp">Newlabel Help</string>
+
+    <string name="nightnumhelp">Nightnum Help</string>
+
+    <string name="nightscout_enable_upload">Enable Nightscout upload</string>
+
+    <string name="nightscout_upload_title">Nightscout upload</string>
+
+    <string name="nightscout_upload_active">Uploading in background</string>
+
+    <string name="nightscout_upload_paused">Uploads paused</string>
+
+    <string name="nightscout_upload_options_title">Upload options</string>
+
+    <string name="nightscout_status_never">Never</string>
+
+    <string name="nightscout_status_paused">Uploader paused</string>
+
+    <string name="nightscout_status_waiting">Waiting for next upload</string>
+
+    <string name="nightscout_status_running">Uploader running</string>
+
+    <string name="nightscout_status_retry_in">Retry scheduled in %1$d min</string>
+
+    <string name="nightscout_status_response_ok">Last response: HTTP %1$d</string>
+
+    <string name="nightscout_status_response_error">Last response: HTTP %1$d</string>
+
+    <string name="nightscout_status_response_error_detail">Last response: HTTP %1$d, %2$s</string>
+
+    <string name="nightscout_status_response_invalid_url">Invalid server address.</string>
+
+    <string name="nightscout_follow_title">Nightscout follower</string>
+
+    <string name="nightscout_follow_status_idle">Nightscout follower idle</string>
+
+    <string name="nightscout_follow_status_following">Following Nightscout</string>
+
+    <string name="nightscout_follow_use_v3_api">Use v3 API</string>
+
+    <string name="nightscout_follow_use_v3_api_desc">Turn off for servers without v3 support</string>
+
+    <string name="nightscout_follow_status_syncing">Refreshing Nightscout</string>
+
+    <string name="nightscout_follow_status_paused">Nightscout follower paused</string>
+
+    <string name="nightscout_follow_status_config_needed">Enter Nightscout URL</string>
+
+    <string name="nightscout_follow_status_no_readings">No Nightscout readings yet</string>
+
+    <string name="nightscout_follow_status_sync_failed">Nightscout sync failed</string>
+
+    <string name="nightscout_status_response_404">Last response: HTTP 404, endpoint mismatch detected</string>
+
+    <string name="nightscout_status_response_413">Last response: HTTP 413, payload too large</string>
+
+    <string name="nightscout_status_last_attempt">Last attempt: %1$s</string>
+
+    <string name="nightscout_status_last_success">Last success: %1$s</string>
+
+    <string name="nightscout_send_amounts_desc">Sync journal entries, edits and deletions</string>
+
+    <string name="nightscout_status_treatments_never">Treatments: nothing sent yet</string>
+
+    <string name="nightscout_status_treatments_ok">Treatments: last sent %1$s</string>
+
+    <string name="nightscout_status_treatments_upload_failing">Treatments: sending has failed since %1$s, last tried %3$s (%2$s)</string>
+
+    <string name="nightscout_status_treatments_delete_failing">Treatments: deletions refused since %1$s, last tried %3$s (%2$s)</string>
+
+    <string name="nightscout_status_treatments_no_response">no response</string>
+
+    <string name="nightscout_status_iob_no_token">IOB upload: skipped - no Nightscout token yet</string>
+
+    <string name="nightscout_status_iob_rejected">IOB upload: rejected (%1$s)</string>
+
+    <string name="nightscout_send_long_insulin">Include long-acting insulin</string>
+
+    <string name="nightscout_send_long_insulin_desc">Basal and ultra-long-acting doses</string>
+
+    <string name="nightscout_receive_amounts">Receive insulin and carbs</string>
+
+    <string name="nightscout_receive_amounts_desc">Import Nightscout entries into your journal</string>
+
+    <string name="nightscout_upload_iob">Send insulin on board</string>
+
+    <string name="nightscout_upload_iob_desc">Replace Nightscout’s IOB with 知糖’s</string>
+
+    <string name="nightscout_upload_sensor_start">Send sensor start</string>
+
+    <string name="nightscout_upload_sensor_start_desc">Post a Sensor Start treatment per sensor (sensor age, type and serial)</string>
+
+    <string name="nightscout_settings_title">Nightscout</string>
+
+    <string name="nightscout_send_log_title">Send history</string>
+
+    <string name="nightscout_send_log_desc">Recent Nightscout uploads and deletions</string>
+
+    <string name="nightscout_send_log_ok">HTTP %1$d</string>
+
+    <string name="nightscout_send_log_http">HTTP %1$d</string>
+
+    <string name="nightscout_send_log_no_token">No token</string>
+
+    <string name="nightscout_send_channel_entries">Glucose / treatments</string>
+
+    <string name="nightscout_send_channel_device_status">Device status</string>
+
+    <string name="nightscout_send_channel_sensor_start">Sensor start</string>
+
+    <string name="nightscout_send_channel_delete">Delete</string>
+
+    <string name="alert_event_log_title">Alert history</string>
+
+    <string name="alert_event_log_desc">Recent firings, clears, snoozes and dismissals</string>
+
+    <string name="alert_event_log_unknown_type">Alert %1$d</string>
+
+    <string name="alert_event_action_fired">Fired</string>
+
+    <string name="alert_event_action_cleared">Cleared</string>
+
+    <string name="alert_event_action_snoozed">Snoozed</string>
+
+    <string name="alert_event_action_dismissed">Dismissed</string>
+
+    <string name="alert_event_reason_new_reading">New reading arrived</string>
+
+    <string name="alert_event_reason_persistent_high_cleared">Glucose no longer persistently high</string>
+
+    <string name="alert_event_reason_persistent_high_falling">Glucose falling</string>
+
+    <string name="alert_event_reason_sensor_expiry_not_due">Sensor not due to expire</string>
+
+    <string name="alert_event_reason_time_inactive">Outside alert schedule</string>
+
+    <string name="alert_event_reason_disabled">Alert disabled</string>
+
+    <string name="event_log_empty">Nothing recorded yet</string>
+
+    <string name="event_log_clear">Clear</string>
+
+    <string name="license_title">License</string>
+
+    <string name="license_gate_title">License required</string>
+
+    <string name="license_gate_desc">Activate a license for Nightscout upload, floating glucose, and advanced sharing. Glucose readings and alarms stay available without a license. Copy the device ID, get a key, then activate below.</string>
+
+    <string name="license_settings_desc">View device ID and activate</string>
+
+    <string name="license_status_title">Status</string>
+
+    <string name="license_status_open">Open (enforcement off)</string>
+
+    <string name="license_status_licensed">Licensed</string>
+
+    <string name="license_status_trial">Trial · %1$d days left</string>
+
+    <string name="license_status_expired">License expired</string>
+
+    <string name="license_status_locked">Not licensed</string>
+
+    <string name="license_expiry_label">Expires: %1$s</string>
+
+    <string name="license_expiry_never">Never</string>
+
+    <string name="license_device_id_title">Device ID</string>
+
+    <string name="license_device_id_copied">Device ID copied</string>
+
+    <string name="license_enforcement_title">Require license</string>
+
+    <string name="license_enforcement_desc">Paid features require a valid license key</string>
+
+    <string name="license_activate_title">Activate</string>
+
+    <string name="license_activate_desc">Paste a ZT1… key issued for this device (or a universal key). No trial — the app stays locked until activated.</string>
+
+    <string name="license_key_label">License key</string>
+
+    <string name="license_activate_action">Activate</string>
+
+    <string name="license_clear_action">Remove key</string>
+
+    <string name="license_activated">License activated</string>
+
+    <string name="license_error_empty">Enter a license key</string>
+
+    <string name="license_error_invalid">Invalid or mismatched key</string>
+
+    <string name="license_error_expired">This license has expired</string>
+
+    <string name="license_required_feature">This feature needs an active license</string>
+
+    <string name="nightscout_sync_actions_title">Sync actions</string>
+
+    <string name="nightscout_url_label">Server address</string>
+
+    <string name="nightscout_url_placeholder">https://nightscout.example.com</string>
+
+    <string name="nightscout_use_v3_api">Use v3 API</string>
+
+    <string name="nightscout_use_v3_api_desc">Turn off for servers without v3 support</string>
+
+    <string name="nightscout_follow_desc">Create a read-only virtual sensor from this Nightscout URL.</string>
+
+    <string name="nightscout_follow_interval_title">Check interval</string>
+
+    <string name="nightscout_follow_interval_desc">Shorter intervals fetch readings sooner but use more battery. Longer intervals can delay alerts. Follower alerts can lag by about one check interval — prefer 1–2 min if you rely on alerts.</string>
+
+    <string name="nightscout_follow_interval_doze">Android may delay checks below 9 min while idle. Disable battery optimisation for more regular checks.</string>
+
+    <string name="nightscout_follow_url_required">Enter a Nightscout URL first</string>
+
+    <string name="nightscout_mode_upload">Send</string>
+
+    <string name="nightscout_mode_follow">Receive</string>
+
+    <string name="nightscout_test_connection">Test connection</string>
+
+    <string name="nightscout_test_ok">Connected - HTTP %1$d</string>
+
+    <string name="nightscout_test_error">Failed - %1$s</string>
+
+    <string name="nightscout_test_testing">Testing…</string>
+
+    <string name="nightscout_refresh_token">Refresh token</string>
+
+    <string name="nightscout_token_refreshing">Refreshing token…</string>
+
+    <string name="nightscout_token_ok">Token valid until %1$s - permissions: %2$s</string>
+
+    <string name="nightscout_token_error">Token refresh failed - %1$s</string>
+
+    <string name="no_active_sensor_selected">No active sensor selected</string>
+
+    <string name="no_calibrations_to_export">No calibrations to export</string>
+
+    <string name="not_implemented_natively">Not implemented natively</string>
+
+    <string name="notificationpermission">Notification Permission</string>
+
+    <string name="nutrients">Nutrients</string>
+
+    <string name="offset">Offset</string>
+
+    <string name="override_silent_mode">Override silent mode</string>
+
+    <string name="override_silent_mode_desc">Play alerts when phone is in silent mode.</string>
+
+    <string name="pair">Pair</string>
+
+    <string name="points">Points</string>
+
+    <string name="position_layout">Position and layout</string>
+
+    <string name="floating_reset_position">Reset position</string>
+
+    <string name="floating_reset_position_desc">Moves the floating glucose back to the middle of the screen.</string>
+
+    <string name="preview">Preview</string>
+
+    <string name="previous_calibrations">Previous calibrations</string>
+
+    <string name="show_less">Show less</string>
+
+    <string name="show_more">Show more</string>
+
+    <string name="show_all_count">Show all %1$d</string>
+
+    <string name="anytime_calibration_target_reading">Reading #%1$d</string>
+
+    <string name="anytime_calibration_applied_reading">Applied #%1$d</string>
+
+    <string name="anytime_calibration_pending_record">Pending next reading</string>
+
+    <string name="anytime_calibration_algorithm_output">Output: %1$s</string>
+
+    <string name="reinit_progress">Re-initializing…</string>
+
+    <string name="reminders">Reminders</string>
+
+    <string name="requesting_account_id">Requesting account ID…</string>
+
+    <string name="resend_data_reset">Resend Data (Reset)</string>
+
+    <string name="resend_triggered">Resend triggered</string>
+
+    <string name="reset_correction_desc">Manage initialization bias correction and hardware reset</string>
+
+    <string name="reset_correction_title">Reset and correction</string>
+
+    <string name="restart_algorithm">Restart algorithm</string>
+
+    <string name="restart_algorithm_to_apply">Restart algorithm to apply changes</string>
+
+    <string name="restart_with_current_window">Restart with current window</string>
+
+    <string name="restart_with_standard_algorithm">Restart with standard algorithm</string>
+
+    <string name="ringtone">Ringtone</string>
+
+    <string name="schedulehelp">Schedule Help</string>
+
+    <string name="searchhelp">Search Help</string>
+
+    <string name="expand_action">Expand</string>
+
+    <string name="collapse_action">Collapse</string>
+
+    <string name="select_alert_sound">Select alert sound</string>
+
+    <string name="select_all">Select all</string>
+
+    <string name="selected_count">Selected (%1$d)</string>
+
+    <string name="send_receive">Send / receive</string>
+
+    <string name="send_to_colon">Send to:</string>
+
+    <string name="sending_now">Sending…</string>
+
+    <string name="sensor_age">Sensor age</string>
+
+    <string name="sensor_expired_text">Sensor expired</string>
+
+    <string name="sensor_life">Remaining</string>
+
+    <string name="sensorhelp">Sensor Help</string>
+
+    <string name="sensormirror">Sensormirror</string>
+
+    <string name="setlibrenumtype">Setlibrenumtype</string>
+
+    <string name="settinghelp">Setting Help</string>
+
+    <string name="settings_changed_press_to_apply">Settings changed — press to apply</string>
+
+    <string name="shortcuthelp">Shortcut Help</string>
+
+    <string name="show_trend_arrow">Show trend arrow</string>
+
+    <string name="notification_large_arrow_title">Long trend arrow</string>
+
+    <string name="notification_large_arrow_desc">Use a longer arrow in notifications, widgets, and AOD</string>
+
+    <string name="slope">Slope</string>
+
+    <string name="start_time_with_value">Start: %1$s</string>
+
+    <string name="stathelp">Stat Help</string>
+
+    <string name="staticnum">Staticnum</string>
+
+    <string name="stop">Stop</string>
+
+    <string name="syncing">Syncing…</string>
+
+    <string name="talkhelp">Talk help</string>
+
+    <string name="test_alert">Test alert</string>
+
+    <string name="text_alignment">Text alignment</string>
+
+    <string name="this_action_can_be_undone">This action can be undone.</string>
+
+    <string name="threshold_mgdl">Threshold (mg/dL)</string>
+
+    <string name="typography">Typography</string>
+
+    <string name="unable_to_open_destination_file">Unable to open destination file</string>
+
+    <string name="unable_to_open_source_file">Unable to open source file</string>
+
+    <string name="undo">Undo</string>
+
+    <string name="unknown_error">Unknown error</string>
+
+    <string name="unpair">Unpair</string>
+
+    <string name="unpair_sensor_desc">Delete the pairing bond on the sensor and clear saved keys. The sensor will be free to pair with another device. The sensor entry will remain in the app but will no longer connect.</string>
+
+    <string name="unpair_sensor_title">Unpair sensor</string>
+
+    <string name="update">Update</string>
+
+    <string name="urls">URLs</string>
+
+    <string name="vertical_offset_dp">Vertical offset: %1$d dp</string>
+
+    <string name="visuals">Visuals</string>
+
+    <string name="wait_15m_unstable">Wait ~15 min (unstable)</string>
+
+    <string name="watchinfo">Watchinfo</string>
+
+    <string name="wearosinfo">Wearosinfo</string>
+
+    <string name="wipe_sensor_data_desc">Delete sensor data from this device.</string>
+
+    <string name="wipe_sensor_data_title">Wipe sensor data</string>
+
+    <string name="outbound_api_preset_sms">Emergency SMS</string>
+
+    <string name="outbound_api_preset_sms_desc">Text people when an alarm goes unanswered, a value turns critical, or the data connection drops</string>
+
+    <string name="sms_section_who">Who this is about</string>
+
+    <string name="sms_subject_name">Name</string>
+
+    <string name="sms_subject_name_help">Put at the start of every message, for example “Mia: LOW alarm unanswered”.</string>
+
+    <string name="sms_section_contacts">Contacts</string>
+
+    <string name="sms_no_contacts">No contacts yet. Nothing will be sent.</string>
+
+    <string name="sms_add_contact">Add contact</string>
+
+    <string name="sms_remove_contact">Remove contact</string>
+
+    <string name="sms_contact_number">Phone number</string>
+
+    <string name="sms_contact_label">Name (optional)</string>
+
+    <string name="sms_contact_invalid">Enter a valid phone number</string>
+
+    <string name="sms_contact_stage">When to text this person</string>
+
+    <string name="sms_stage_first">First</string>
+
+    <string name="sms_stage_backup">Backup</string>
+
+    <string name="sms_stage_last">Last resort</string>
+
+    <string name="sms_contact_relay">Also send offline updates</string>
+
+    <string name="sms_contact_relay_short">offline updates</string>
+
+    <string name="sms_contact_relay_desc">Include this person in routine readings sent while the data connection is down.</string>
+
+    <string name="sms_section_safety_net">Safety net</string>
+
+    <string name="sms_alarm_escalation_title">Unanswered alarms</string>
+
+    <string name="sms_alarm_escalation_desc">Text contacts when an alarm is not dismissed on this phone.</string>
+
+    <string name="sms_unacked_minutes">Wait before texting (min)</string>
+
+    <string name="sms_alarm_types">Alerts that escalate</string>
+
+    <string name="sms_alarm_types_desc">Only the selected alerts can send a text.</string>
+
+    <string name="sms_critical_title">Critical values</string>
+
+    <string name="sms_critical_desc">Text when glucose passes these limits.</string>
+
+    <string name="sms_critical_low">Critical low (%1$s)</string>
+
+    <string name="sms_critical_high">Critical high (%1$s)</string>
+
+    <string name="sms_critical_grace">Grace period (min)</string>
+
+    <string name="sms_critical_ignores_ack">Text even after dismissing</string>
+
+    <string name="sms_critical_ignores_ack_desc">Dismissing an alarm is not the same as treating a hypo.</string>
+
+    <string name="sms_no_data_title">Sensor silence</string>
+
+    <string name="sms_no_data_desc">Text when no reading has arrived for a while.</string>
+
+    <string name="sms_no_data_minutes">No data for (min)</string>
+
+    <string name="sms_section_escalation">Escalation</string>
+
+    <string name="sms_stage_step">Delay between contact groups (min)</string>
+
+    <string name="sms_repeat_minutes">Repeat while unresolved (min)</string>
+
+    <string name="sms_max_sends">Messages per event</string>
+
+    <string name="sms_all_clear_title">Send an all clear</string>
+
+    <string name="sms_all_clear_desc">Tell everyone who was texted once the situation is over.</string>
+
+    <string name="sms_section_relay">Offline relay</string>
+
+    <string name="sms_relay_mode">Routine readings</string>
+
+    <string name="sms_relay_help">Sent only to contacts marked for offline updates.</string>
+
+    <string name="sms_relay_off">Never</string>
+
+    <string name="sms_relay_when_offline">When offline</string>
+
+    <string name="sms_relay_always">Always</string>
+
+    <string name="sms_relay_interval">Send every (min)</string>
+
+    <string name="sms_relay_grace">Start after offline for (min)</string>
+
+    <string name="sms_section_limits">Limits</string>
+
+    <string name="sms_escalate_only_offline">Escalate only when offline</string>
+
+    <string name="sms_escalate_only_offline_desc">Use SMS purely as a backup for followers who normally see alarms over the network.</string>
+
+    <string name="sms_max_per_hour">Max messages per hour</string>
+
+    <string name="sms_max_per_day">Max messages per day</string>
+
+    <string name="sms_sent_today">Sent in the last 24 hours: %1$d</string>
+
+    <string name="sms_permission_desc">知糖 needs permission to send text messages before this destination can work.</string>
+
+    <string name="sms_permission_grant">Grant</string>
+
+    <string name="sms_no_telephony">This device cannot send text messages.</string>
+
+    <string name="sms_preview_title">Preview</string>
+
+    <string name="sms_send_test">Send test SMS</string>
+
+    <string name="sms_test_confirm_title">Send a real text?</string>
+
+    <string name="sms_test_confirm_message">This sends a real SMS to %1$d contacts. Your carrier may charge for it.</string>
+
+    <string name="sms_test_sent">Test message sent</string>
+
+    <string name="sms_test_no_contacts">Add a contact first</string>
+
+    <string name="sms_test_no_permission">Grant the SMS permission first</string>
+
+    <string name="sms_test_no_telephony">This device cannot send text messages</string>
+
+    <string name="sms_test_budget">Hourly or daily message limit reached</string>
+
+    <string name="sms_event_alarm_unacked">%1$s alarm unanswered for %2$d min</string>
+
+    <string name="sms_event_critical_low">CRITICAL LOW</string>
+
+    <string name="sms_event_critical_high">CRITICAL HIGH</string>
+
+    <string name="sms_event_no_data">No sensor data for %1$d min</string>
+
+    <string name="sms_event_all_clear">All clear</string>
+
+    <string name="sms_event_relay">Update (no data connection)</string>
+
+    <string name="sms_event_test">Test message from 知糖</string>
+
+    <string name="sms_body_no_reading">No reading yet</string>
+
+    <string name="quiet_window_title">Quiet window</string>
+
+    <string name="quiet_window_active_until">Alarms silent until %1$s</string>
+
+    <string name="quiet_window_chip">Silent until %1$s</string>
+
+    <string name="quiet_window_mode_title">During the window</string>
+
+    <string name="quiet_window_mode_vibrate_only">Vibrate only</string>
+
+    <string name="quiet_window_mode_notification_only">Notification only</string>
+
+    <string name="quiet_window_mode_vibrate_only_desc">No sound; vibration, notification and full-screen alarm stay</string>
+
+    <string name="quiet_window_mode_notification_only_desc">No sound and no vibration – the less safe choice</string>
+
+    <string name="quiet_window_start_for">Start for</string>
+
+    <string name="quiet_window_preset_until">Until…</string>
+
+    <string name="quiet_window_end_now">End now</string>
+
+    <string name="quiet_window_ended_title">Alarms active again</string>
+
+    <string name="quiet_window_ended_text">The quiet window has ended.</string>
+
+    <string name="quiet_window_breakthrough_title">Silent for at most</string>
+
+    <string name="quiet_window_breakthrough_desc">A silenced alarm that stays active longer than this sounds anyway</string>
+
+    <string name="quiet_window_breakthrough_scope_title">Sounds anyway for</string>
+
+    <string name="quiet_window_breakthrough_scope_all">All silenced alarms</string>
+
+    <string name="quiet_window_breakthrough_scope_very">Very high, low and very low</string>
+
+    <string name="quiet_window_breakthrough_scope_all_desc">Any silenced alarm that stays active and unacknowledged that long sounds again.</string>
+
+    <string name="quiet_window_breakthrough_scope_very_desc">A low, very low or very high sounds again; other silenced alarms stay quiet for the whole window.</string>
+
+    <string name="quiet_window_tile_label">Glucose alarms</string>
+
+    <string name="quiet_window_tile_active">Active</string>
+
+    <string name="quiet_window_tile_silent_until">Silent until %1$s</string>
+
+    <string name="quiet_window_tile_default_title">Quick-settings tile</string>
+
+    <string name="quiet_window_tile_default_desc">What one tap on the tile starts; a second tap ends the window</string>
+
+    <string name="quiet_window_add_tile">Add quick-settings tile</string>
+
+    <string name="quiet_window_add_tile_hint">The tile can be added from the quick-settings editor in the status bar.</string>
+
+    <string name="quiet_window_select_end_time">Silent until</string>
+
+    <string name="sibionics_adaptive_v2">Adaptive V2 (experimental)</string>
+
+    <string name="sibionics_adaptive_v2_desc">Independent sensor-state estimate with a likely range</string>
+
+    <string name="glucose_likely_range">Likely range</string>
+
+    <string name="glucose_likely_range_value">%1$s–%2$s likely range</string>
+
+    <string name="glucose_estimated">Estimated glucose</string>
+
+    <string name="glucose_uncertainty_elevated">Sensor uncertainty elevated</string>
+
+    <string name="glucose_possible_artifact">Possible transient sensor artifact</string>
+
+    <string name="sibionics_uncertainty_ribbon">Uncertainty ribbon</string>
+
+    <string name="sibionics_uncertainty_ribbon_desc">Show the likely-range band around the glucose line</string>
+
+    <string name="freeze_displayed_values">Keep displayed values</string>
+
+    <string name="freeze_displayed_values_desc">A reading keeps the value it was shown as. Calibration changes affect recent readings only.</string>
+
+    <string name="freeze_displayed_values_after">Locked after %1$s</string>
+
+    <string name="freeze_displayed_values_grace_desc">Until then a reading still follows calibration changes, so a late fingerstick can correct it. After that it keeps the value it was shown with.</string>
+
+    <string name="freeze_displayed_values_off">Recalculating on every change</string>
+
+    <string name="anytime_credentials_backup">Back up CT5 credentials</string>
+
+    <string name="anytime_credentials_backup_warning">This file can restore the transmitter session after reinstalling the app or removing the sensor. Store it securely.</string>
+
+    <string name="anytime_history_fetch_warning">Fetch the complete transmitter history up to the current live reading? This can take several minutes and increases Bluetooth traffic. Live readings will continue.</string>
+
+    <string name="anytime_restart_action">Restart</string>
+
+    <string name="anytime_restart_title">Restart sensor?</string>
+
+    <string name="anytime_restart_warning">End the current transmitter session and start a fresh pairing cycle? Existing glucose history will stay in the app.</string>
+
+    <string name="anytime_history_action">History</string>
+
+    <string name="trend_label_flat">Steady</string>
+
+    <string name="trend_label_slow_up">Rising slowly</string>
+
+    <string name="trend_label_up">Rising</string>
+
+    <string name="trend_label_fast_up">Rising fast</string>
+
+    <string name="trend_label_down">Falling</string>
+
+    <string name="trend_label_fast_down">Falling fast</string>
+
+    <string name="journal_metric_cob">COB</string>
+
+    <string name="tts_trend_stable">stable</string>
+
+    <string name="tts_trend_increasing">increasing</string>
+
+    <string name="tts_trend_decreasing">decreasing</string>
+
+    <string name="tts_trend_rising_quickly">rising quickly</string>
+
+    <string name="tts_trend_falling_quickly">falling quickly</string>
+
+    <string name="voice_readings">Voice readings</string>
+
+    <string name="voice_turn_off">Turn off voice</string>
+
+    <string name="voice_turn_on">Turn on voice</string>
+
+    <string name="voice_every_reading">Every reading</string>
+
+    <string name="voice_every_minutes">Every %1$d min</string>
+
+    <string name="voice_resumes_at">From %1$s</string>
+
+    <string name="voice_quick_dashboard">Show on dashboard</string>
+
+    <string name="voice_quick_dashboard_desc">One-tap switch at the top of the chart</string>
+
+    <string name="voice_quick_notification">Show in notification</string>
+
+    <string name="voice_quick_notification_desc">Voice button on the glucose notification</string>
+
+</resources>

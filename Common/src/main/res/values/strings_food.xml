@@ -1,0 +1,246 @@
+<resources>
+    <string name="open_food_facts" translatable="false">Open Food Facts</string>
+
+    <string name="food_count_of_unit" translatable="false">%1$s × %2$s</string>
+
+    <string name="food_scan_barcode">Scan barcode</string>
+
+    <string name="food_recent">Recent</string>
+
+    <string name="food_my_foods">My foods</string>
+
+    <string name="food_common_foods">Common foods</string>
+
+    <string name="food_reference_tables">Food tables (English)</string>
+
+    <string name="food_search_online">Search Open Food Facts</string>
+
+    <string name="food_online_empty">Nothing found in Open Food Facts</string>
+
+    <string name="food_online_failed">Couldn’t reach Open Food Facts</string>
+
+    <string name="food_enter_values">Enter values for “%1$s”</string>
+
+    <string name="food_enter_label_values">Enter values from the label</string>
+
+    <string name="food_barcode_looking">Looking up %1$s…</string>
+
+    <string name="food_barcode_not_found">No product with barcode %1$s in Open Food Facts</string>
+
+    <string name="food_try_again">Try again</string>
+
+    <string name="food_carbs">Carbs</string>
+
+    <string name="food_carbs_value">%1$s g carbs</string>
+
+    <string name="food_amount_ml">%1$s ml</string>
+
+    <string name="food_unit_ml">ml</string>
+
+    <string name="food_one_serving">1 serving</string>
+
+    <string name="food_servings">Servings</string>
+
+    <string name="food_weight">Weight</string>
+
+    <string name="food_volume">Volume</string>
+
+    <string name="food_portion_piece">piece</string>
+
+    <string name="food_portion_slice">slice</string>
+
+    <string name="food_portion_cup">cup</string>
+
+    <string name="food_portion_glass">glass</string>
+
+    <string name="food_portion_tbsp">tbsp</string>
+
+    <string name="food_portion_tsp">tsp</string>
+
+    <string name="food_portion_serving">serving</string>
+
+    <string name="food_portion_package">pack</string>
+
+    <string name="food_per_100g_label">In 100 g, from the label</string>
+
+    <string name="food_sources">Sources</string>
+
+    <string name="food_online_desc">Online search and barcodes</string>
+
+    <string name="meal_photo_action">Scan meal photo</string>
+
+    <string name="meal_photo_title">Scan a meal</string>
+
+    <string name="meal_photo_subtitle">Guesses several dishes from one photo. Confirm amounts before logging.</string>
+
+    <string name="meal_photo_camera">Take photo</string>
+
+    <string name="meal_photo_gallery">Choose from gallery</string>
+
+    <string name="meal_photo_demo">Try demo dishes</string>
+
+    <string name="meal_photo_recognizing">Recognizing dishes…</string>
+
+    <string name="meal_photo_failed">Couldn’t recognize this meal</string>
+
+    <string name="meal_photo_image_failed">Couldn’t read this photo</string>
+
+    <string name="meal_photo_retry">Try again</string>
+
+    <string name="meal_photo_demo_banner">Demo sample — not from your photo</string>
+
+    <string name="meal_photo_total">%1$s g carbs · %2$d dishes</string>
+
+    <string name="meal_photo_add_photo">Add another photo</string>
+
+    <string name="meal_photo_apply">Add to meal</string>
+
+    <string name="meal_photo_disclaimer">Estimates only. Check every dish before saving.</string>
+
+    <string name="meal_photo_dish_name">Dish</string>
+
+    <string name="meal_photo_grams">Grams</string>
+
+    <string name="meal_photo_item_carbs">%1$s g carbs · %2$d%%</string>
+
+    <string name="meal_photo_settings_title">Meal photo scan</string>
+
+    <string name="meal_photo_settings_desc">Guess multi-dish carbs from a meal photo</string>
+
+    <string name="meal_photo_endpoint_label">Recognition server (optional)</string>
+
+    <string name="meal_photo_endpoint_hint">https://…</string>
+
+    <string name="meal_photo_endpoint_help">Leave empty to use the local demo. HTTPS endpoint receives a JPEG and returns dish JSON.</string>
+
+    <string name="food_file_title">Import and export</string>
+
+    <string name="food_import">Import</string>
+
+    <string name="food_file_hint">A CSV or JSON table with name, carbs, protein, fat and per_grams columns. Without per_grams the values count as per 100 g.</string>
+
+    <string name="food_import_empty">No foods found in this file. It needs name and carbs columns.</string>
+
+    <string name="food_fiber">Fibre</string>
+
+    <string name="food_energy">Energy</string>
+
+    <string name="food_kcal_value">%1$s kcal</string>
+
+    <string name="food_values_for">Values are for</string>
+
+    <string name="food_serving_weight">Serving weight</string>
+
+    <string name="food_carbs_per_100">%1$s g / 100 g</string>
+
+    <string name="food_carbs_per_100_label">Carbs per 100 g</string>
+
+    <string name="food_gi">GI</string>
+
+    <string name="food_gi_value">GI %1$d</string>
+
+    <string name="food_gi_optional">optional</string>
+
+    <string name="food_gi_low">Low GI</string>
+
+    <string name="food_gi_medium">Medium GI</string>
+
+    <string name="food_gi_high">High GI</string>
+
+    <string name="food_category">Type</string>
+
+    <string name="food_category_grain">Staple</string>
+
+    <string name="food_category_starch">Starchy veg</string>
+
+    <string name="food_category_fruit">Fruit</string>
+
+    <string name="food_category_vegetable">Vegetable</string>
+
+    <string name="food_category_dairy">Dairy</string>
+
+    <string name="food_category_protein">Protein</string>
+
+    <string name="food_category_snack">Snack</string>
+
+    <string name="food_category_sweet">Sweet</string>
+
+    <string name="food_category_beverage">Drink</string>
+
+    <string name="food_category_mixed">Dish</string>
+
+    <string name="food_delete_title">Delete foods (%1$d)?</string>
+
+    <string name="food_deleted">Deleted foods: %1$d</string>
+
+    <string name="food_manage_failed">Could not update the food library</string>
+
+    <string name="food_reorder">Reorder food</string>
+
+    <string name="food_move_up">Move up</string>
+
+    <string name="food_move_down">Move down</string>
+
+    <string name="spanish">Spanish</string>
+
+    <string name="floating_layout_reading">Reading</string>
+
+    <string name="floating_layout_secondary">Secondary value</string>
+
+    <string name="floating_layout_delta">Delta</string>
+
+    <string name="floating_layout_arrow">Trend arrow</string>
+
+    <string name="floating_layout_camera">Camera cutout</string>
+
+    <string name="floating_layout_camera_desc">Items above it sit before the camera, the rest after it</string>
+
+    <string name="floating_layout_hidden">Hidden</string>
+
+    <string name="floating_layout_order_desc">Drag a handle to move an item</string>
+
+    <string name="sensor_expiry_soon_banner">%1$s expires in about %2$d day(s). Plan a replacement.</string>
+
+    <string name="calibration_overdue_hint">No fingerstick calibration in %1$d days. A fresh reading helps keep the curve accurate.</string>
+
+    <string name="calibration_overdue_none_hint">Journal fingersticks are used for calibration — add one when you can.</string>
+
+    <string name="calibration_overdue_hint_title">Calibration overdue hint</string>
+
+    <string name="calibration_overdue_hint_subtitle">Soft reminder on the Sensors tab after a few days without a fingerstick. On by default; stays in-app only — never a system notification.</string>
+
+    <string name="share_glucose_status">Share current reading</string>
+
+    <string name="share_glucose_status_disclaimer">Zhitang · for reference only, not for dosing decisions</string>
+
+    <string name="annotated_chart_export_need_data">Not enough glucose points in this meal window to export.</string>
+
+    <string name="annotated_chart_export_failed">Could not share the chart. Try again.</string>
+
+    <string name="journal_search_hint">Search notes or food</string>
+
+    <string name="journal_empty_filtered">Nothing matches this filter</string>
+
+    <string name="wizard_steps_remaining">Step %1$d of %2$d</string>
+
+    <string name="paper_empty_action">Get started</string>
+
+    <string name="journal_missed_meal_hint_title">Missed-meal nudge</string>
+
+    <string name="journal_missed_meal_hint_desc">Show a quiet tip at the top of the journal when lunch or dinner time has passed without a food entry. Off by default; never a system notification.</string>
+
+    <string name="journal_missed_meal_lunch">No lunch logged yet</string>
+
+    <string name="journal_missed_meal_dinner">No dinner logged yet</string>
+
+    <string name="journal_missed_meal_dismiss">Got it</string>
+
+    <string name="journal_carb_log_action">Log food</string>
+
+    <string name="sensor_picker_primary">Recommended</string>
+
+    <string name="sensor_picker_other">Other sensors</string>
+
+    <string name="settings_section_advanced_sharing">Advanced connections</string>
+
+</resources>

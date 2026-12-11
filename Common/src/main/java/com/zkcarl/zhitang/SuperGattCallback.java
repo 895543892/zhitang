@@ -193,6 +193,7 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
      */
     final void onBleCallbackFailure(String what, Throwable t) {
         try {
+            CrashGuard.recordFailure(SerialNumber, what, t);
             constatchange[1] = System.currentTimeMillis();
             handshake = "BLE " + what + ": " + (t != null ? t.getClass().getSimpleName() : "?");
             closeGattTransport();
