@@ -1,13 +1,12 @@
 package com.zkcarl.zhitang.modules
 
 /**
- * Module boundary for shared UI primitives.
+ * Placeholder module boundary — not a real UI package yet.
  *
- * Compose screens still compile inside `:Common` for this cut; extract into
- * `:ui` when a surface no longer needs the application module.
- *
- * Surfaces that only need degraded-reading copy can already observe
- * [com.zkcarl.zhitang.DegradedStateBus] from the app layer.
+ * All Compose screens still live under `:Common` (`src/mobile/.../ui`). This
+ * module exists so `:Common` can depend on a stable project coordinate while
+ * screens are extracted one surface at a time. Do not add app-facing screens
+ * here until they no longer need Application / Natives.
  */
 object UiModule {
     const val NAME = "ui"

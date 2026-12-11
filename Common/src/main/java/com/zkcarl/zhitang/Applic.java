@@ -884,7 +884,21 @@ public class Applic extends Application implements androidx.work.Configuration.P
         }
     }
 
+    /**
+     * Shared timed work (alerts, connect deadlines, UI deferrals). Must not run
+     * blocking BLE retry loops — those go on {@link #bleRetryScheduler}.
+     */
     static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2);
+
+    /**
+     * Isolated pool for GATT {@code tryer}-style retries that previously slept on
+     * {@link #scheduler} and starved alerts / reconnect deadlines.
+     */
+    static final ScheduledExecutorService bleRetryScheduler = Executors.newScheduledThreadPool(2, r -> {
+        final Thread t = new Thread(r, "zhitang-ble-retry");
+        t.setDaemon(true);
+        return t;
+    });
 
     void setmintime() {
         try {
@@ -1105,6 +1119,10 @@ public class Applic extends Application implements androidx.work.Configuration.P
     @Override
     public void onCreate() {
         super.onCreate();
+        // First: leave a breadcrumb if anything kills the process (BLE binder
+        // SecurityException included). Must precede bridges/init so a crash
+        // during startup is still recorded.
+        CrashGuard.install(this);
         // Before anything else: Application.onCreate precedes every component
         // (boot receiver, restarted service, activity), so this is the only
         // place that guarantees the trend/alert bridges exist before the first

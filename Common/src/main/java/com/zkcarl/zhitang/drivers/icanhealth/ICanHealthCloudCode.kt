@@ -481,9 +481,9 @@ internal object ICanHealthCloudCodeProtocol {
 internal object ICanCloudCredsLoader {
     internal const val CREDS_FILE_NAME = "ican-cloud-creds.json"
 
-    /** Vendor SDK cloud key pair; see the object kdoc for provenance. */
-    internal const val BUNDLED_CLOUD_APP_ID = "610001"
-    internal const val BUNDLED_CLOUD_APP_SECRET = "1395554be35742351fe165a69b50e0f8"
+    /** Vendor SDK cloud key pair; see the object kdoc for provenance. Injected via BuildConfig. */
+    internal val BUNDLED_CLOUD_APP_ID: String get() = com.zkcarl.zhitang.BuildConfig.ICAN_CLOUD_APP_ID
+    internal val BUNDLED_CLOUD_APP_SECRET: String get() = com.zkcarl.zhitang.BuildConfig.ICAN_CLOUD_APP_SECRET
 
     fun load(context: Context, prefsOverride: SharedPreferences): List<ICanCloudCreds> {
         val candidates = ArrayList<ICanCloudCreds>(3)

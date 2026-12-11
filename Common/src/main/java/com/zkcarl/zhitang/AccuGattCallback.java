@@ -300,17 +300,7 @@ public void onConnectionStateChange(BluetoothGatt bluetoothGatt, int status, int
      }
 
 private void tryer(Supplier<Boolean> worked) {
-        if(worked.get())
-            return;
-        Applic.scheduler.schedule(() -> { 
-             for(int i=0;i<16;i++) {
-                  if(!connected) {
-                       {if(doLog) {Log.i(LOG_ID,"tryer stops not connected");};};
-                      return;
-                      }
-                  if(worked.get()) return; 
-                  sleep(20) ;
-                 } }, 20, TimeUnit.MILLISECONDS);
+        bleTry(() -> connected, worked);
        }
 private boolean discovered=false;
 

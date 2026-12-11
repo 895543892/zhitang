@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -65,6 +66,8 @@ import com.zkcarl.zhitang.ui.components.SliderHeader
 import com.zkcarl.zhitang.ui.components.SliderHeaderGap
 import com.zkcarl.zhitang.ui.components.SliderHeaderStyle
 import com.zkcarl.zhitang.ui.components.CardPosition as SettingsItemPosition
+import com.zkcarl.zhitang.ui.ThemeMode
+import com.zkcarl.zhitang.ui.ZhitangTheme
 import com.zkcarl.zhitang.ui.theme.displayLargeExpressive
 import com.zkcarl.zhitang.ui.theme.labelLargeExpressive
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
@@ -77,13 +80,16 @@ import com.zkcarl.zhitang.ui.symbols.Symbols
 /**
  * State-of-the-art Alert Settings Screen with Material 3 Expressive design.
  * Inspired by xDrip+ best practices.
+ *
+ * @param isMmol unit preference injected by the caller so this surface can be
+ * previewed / screenshot-tested without reading [Applic.unit].
  */
 @Composable
 fun AlertSettingsScreen(
-    navController: NavController
+    navController: NavController,
+    isMmol: Boolean = Applic.unit == 1,
 ) {
     val context = LocalContext.current
-    val isMmol = Applic.unit == 1
     val restricted by com.zkcarl.zhitang.RestrictedMode.state.collectAsStateWithLifecycle()
     val voiceOpen = !restricted.locked || com.zkcarl.zhitang.ui.restricted.RestrictedModeRoutes.isOpenWhileLocked(
         com.zkcarl.zhitang.ui.restricted.RestrictedModeRoutes.VOICE,
@@ -2409,3 +2415,45 @@ internal fun CustomAlertConfig.soundPickerRequest(onSelect: (String?) -> Unit) =
         )
     ), onSelect
 )
+
+@Preview(name = "Alert card · mmol", showBackground = true, widthDp = 392)
+@Composable
+private fun AlertCardMmolPreview() {
+    ZhitangTheme(themeMode = ThemeMode.LIGHT) {
+        AlertCard(
+            config = AlertConfig(
+                type = AlertType.LOW,
+                enabled = true,
+                threshold = 3.9f,
+            ),
+            isMmol = true,
+            isExpanded = false,
+            position = CardPosition.SINGLE,
+            onToggle = {},
+            onExpand = {},
+            onConfigChange = {},
+            onPickSound = {},
+        )
+    }
+}
+
+@Preview(name = "Alert card · mg/dL", showBackground = true, widthDp = 392)
+@Composable
+private fun AlertCardMgdlPreview() {
+    ZhitangTheme(themeMode = ThemeMode.LIGHT) {
+        AlertCard(
+            config = AlertConfig(
+                type = AlertType.HIGH,
+                enabled = true,
+                threshold = 180f,
+            ),
+            isMmol = false,
+            isExpanded = false,
+            position = CardPosition.SINGLE,
+            onToggle = {},
+            onExpand = {},
+            onConfigChange = {},
+            onPickSound = {},
+        )
+    }
+}

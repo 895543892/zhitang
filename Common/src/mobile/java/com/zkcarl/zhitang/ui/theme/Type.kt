@@ -19,7 +19,7 @@ import com.zkcarl.zhitang.R
 
 val MainFontFile = R.font.inter_var
 private val CjkRegularFile = R.font.noto_sans_sc_regular
-private val CjkMediumFile = R.font.noto_sans_sc_medium
+// Single SC weight on disk (~2.5 MB saved). Heavier UI weights synthesize from regular.
 
 // Optical size (opsz): Inter 14–32. Larger for data figures.
 const val OpszDisplay = 32f
@@ -182,11 +182,9 @@ val AppUiFontFamily: FontFamily = FontFamily(
     Font(CjkRegularFile, weight = FontWeight.W200),
     Font(CjkRegularFile, weight = FontWeight.W300),
     Font(CjkRegularFile, weight = FontWeight.W400),
-    Font(CjkMediumFile, weight = FontWeight.W500),
-    // Noto Sans SC ships regular and medium only. These slots point at the medium
-    // file so a leftover SemiBold/Bold cannot synthesize a faux bold.
-    Font(CjkMediumFile, weight = FontWeight.W600),
-    Font(CjkMediumFile, weight = FontWeight.W700),
+    Font(CjkRegularFile, weight = FontWeight.W500),
+    Font(CjkRegularFile, weight = FontWeight.W600),
+    Font(CjkRegularFile, weight = FontWeight.W700),
 )
 
 // ============================================================================

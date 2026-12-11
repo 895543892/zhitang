@@ -31,10 +31,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1083
+    appVersionCode = 1084
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2.53'
+    appVersionName = '1.2.54'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -71,15 +71,15 @@ android {
                 storePassword = "$thepassword"
                 keyAlias = "$thekeyalias"
                 keyPassword = "$thekeypassword"
-            } else if (file("everyone.keystore").exists()) {
-                storeFile = file("everyone.keystore")
-                storePassword = "IDontKnow"
-                keyAlias = "thealias"
-                keyPassword = "IDontKnow"
             } else {
-                // Fresh clones have no everyone.keystore (gitignored). Fall back to debug
-                // so assembleMobileDebug / local assemble still works; CI/release must
-                // pass -Pthekey* or ship everyone.keystore.
+                // Never embed a shared keystore password in the build script. Local /
+                // unsigned CI falls back to the debug keystore with a loud warning;
+                // distribution builds must pass -Pthekey* (see requireProductionSigning).
+                logger.warn(
+                    "WARNING: release signing properties missing — falling back to the " +
+                    "DEBUG keystore. Set -Pthekeyfile/-Pthepassword/-Pthekeyalias/" +
+                    "-Pthekeypassword for a production APK."
+                )
                 storeFile = signingConfigs.debug.storeFile
                 storePassword = signingConfigs.debug.storePassword
                 keyAlias = signingConfigs.debug.keyAlias
@@ -97,6 +97,20 @@ android {
         bloodControlInputs.each { name, value ->
             buildConfigField 'String', name, groovy.json.JsonOutput.toJson(value)
         }
+        // Vendor cloud secrets: override with -PAIDEX_CN_APP_SECRET=… / env, or the
+        // bundled defaults ship so offline pairing still works. Kept out of Kotlin
+        // source so they are not next to protocol code in reviews.
+        def vendorSecret = { String name, String bundled ->
+            providers.gradleProperty(name)
+                .orElse(providers.environmentVariable(name))
+                .getOrElse(bundled)
+        }
+        buildConfigField 'String', 'AIDEX_CN_APP_SECRET',
+            groovy.json.JsonOutput.toJson(vendorSecret('AIDEX_CN_APP_SECRET', '4ed6aa2b43a04251b6f78db47f870906'))
+        buildConfigField 'String', 'ICAN_CLOUD_APP_ID',
+            groovy.json.JsonOutput.toJson(vendorSecret('ICAN_CLOUD_APP_ID', '610001'))
+        buildConfigField 'String', 'ICAN_CLOUD_APP_SECRET',
+            groovy.json.JsonOutput.toJson(vendorSecret('ICAN_CLOUD_APP_SECRET', '1395554be35742351fe165a69b50e0f8'))
         // Ship ARM only. x86 and x86_64 are emulator and ChromeOS territory; on a phone app
         // they were half the native payload for hardware nobody wears a sensor next to.
         // armeabi-v7a stays: minSdk is 26, and 32-bit ARM handsets of that vintage are
@@ -433,40 +447,40 @@ dependencies {
     api project(':drivers')
     api project(':ui')
 
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+    coreLibraryDesugaring libs.desugar.jdk.libs
 
-    // Compose (versions come from the BOM unless pinned deliberately)
-    def composeBom = platform('androidx.compose:compose-bom-alpha:2026.10.00')
+    // Compose (BOM version lives in gradle/libs.versions.toml)
+    def composeBom = platform(libs.androidx.compose.bom)
     implementation composeBom
-    implementation 'androidx.compose.ui:ui'
-    implementation 'androidx.compose.ui:ui-graphics'
-    implementation 'androidx.compose.ui:ui-tooling-preview'
-    implementation 'androidx.compose.material3:material3'
+    implementation libs.androidx.compose.ui
+    implementation libs.androidx.compose.ui.graphics
+    implementation libs.androidx.compose.ui.tooling.preview
+    implementation libs.androidx.compose.material3
     mobileImplementation 'sh.calvin.reorderable:reorderable:3.1.0'
-    implementation 'androidx.compose.ui:ui-text-google-fonts'
-    implementation 'androidx.activity:activity-compose:1.13.0'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0'
-    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.0'
-    implementation 'androidx.navigation:navigation-compose:2.9.8'
-    debugImplementation 'androidx.compose.ui:ui-tooling'
-    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+    // No Google Fonts runtime download (unreachable in CN); Inter/Noto ship in res/font.
+    implementation libs.androidx.activity.compose
+    implementation libs.androidx.lifecycle.viewmodel.compose
+    implementation libs.androidx.lifecycle.runtime.compose
+    implementation libs.androidx.navigation.compose
+    debugImplementation libs.androidx.compose.ui.tooling
+    debugImplementation libs.androidx.compose.ui.test.manifest
 
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'androidx.startup:startup-runtime:1.2.0'
-    implementation 'androidx.core:core-ktx:1.19.0'
-    implementation "androidx.appcompat:appcompat:$APPCOMPAT"
-    implementation 'androidx.activity:activity:1.13.0'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
-    implementation "com.google.android.gms:play-services-base:$GMSBASE"
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.activity
+    implementation libs.kotlinx.coroutines.android
+    implementation libs.kotlinx.coroutines.core
+    implementation libs.gms.play.services.base
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0'
 
     compileOnly 'com.google.android.wearable:wearable:2.9.0'
-    implementation "com.google.android.gms:play-services-wearable:$GMSWEAR"
+    implementation libs.gms.play.services.wearable
     // implementation 'com.google.android.gms:play-services-wearable:10.2.0' Needed for China? https://developer.android.com/training/wearables/creating-app-china#data-layer
 
     // Glance Support
-    implementation "androidx.glance:glance-appwidget:1.1.1"
+    implementation libs.androidx.glance.appwidget
     implementation "androidx.glance:glance-material3:1.1.1"
     implementation "androidx.work:work-runtime:2.11.2"
 

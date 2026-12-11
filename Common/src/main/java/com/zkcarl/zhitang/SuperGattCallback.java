@@ -20,6 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.zkcarl.zhitang.drivers.ManagedBluetoothSensorDriver;
 import com.zkcarl.zhitang.share.DexcomShareSettings;
@@ -88,6 +89,8 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
     long foundtime = 0L;
     protected volatile BluetoothGatt mBluetoothGatt;
     private volatile BluetoothGatt locallyConnectedGatt;
+    /** Framework-facing wrapper so every {@code on*} is try/caught once for all drivers. */
+    private volatile BluetoothGattCallback guardedCallback;
     private volatile boolean connectPending = false;
     private volatile ScheduledFuture<?> pendingConnectFuture = null;
     /** connectGatt() timestamp of the attempt now in flight, cleared by the first callback the
@@ -167,6 +170,72 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
             locallyConnectedGatt = null;
             WearSensorClaim.onLocalGattDisconnected(SerialNumber);
         }
+    }
+
+    /** Callback registered with {@code connectGatt}; never pass {@code this} raw. */
+    final BluetoothGattCallback asGuardedCallback() {
+        BluetoothGattCallback existing = guardedCallback;
+        if (existing == null) {
+            synchronized (this) {
+                existing = guardedCallback;
+                if (existing == null) {
+                    existing = new GuardedBluetoothGattCallback(this);
+                    guardedCallback = existing;
+                }
+            }
+        }
+        return existing;
+    }
+
+    /**
+     * Controlled exit for a BLE binder-thread failure: mark disconnected, close the
+     * transport, and hand back to {@link SensorBluetooth} reconnect. Never rethrows.
+     */
+    final void onBleCallbackFailure(String what, Throwable t) {
+        try {
+            constatchange[1] = System.currentTimeMillis();
+            handshake = "BLE " + what + ": " + (t != null ? t.getClass().getSimpleName() : "?");
+            closeGattTransport();
+            if (!stop) {
+                final SensorBluetooth sensorbluetooth = SensorBluetooth.blueone;
+                if (sensorbluetooth != null) {
+                    sensorbluetooth.connectToActiveDevice(this, 0);
+                }
+            }
+        } catch (Throwable recovery) {
+            Log.stack(LOG_ID, SerialNumber + " onBleCallbackFailure recovery after " + what, recovery);
+        }
+    }
+
+    /**
+     * Retry a BLE write/enable without sleeping on {@link Applic#scheduler}.
+     * Uses {@link Applic#bleRetryScheduler} + fixed delay so a stuck retry cannot
+     * starve alerts. Failures in {@code worked} cancel the retry instead of
+     * propagating off the pool thread.
+     */
+    protected final void bleTry(Supplier<Boolean> stillConnected, Supplier<Boolean> worked) {
+        try {
+            if (Boolean.TRUE.equals(worked.get())) return;
+        } catch (Throwable t) {
+            Log.stack(LOG_ID, SerialNumber + " bleTry first", t);
+            return;
+        }
+        final AtomicInteger attempt = new AtomicInteger(0);
+        final ScheduledFuture<?>[] holder = new ScheduledFuture<?>[1];
+        holder[0] = Applic.bleRetryScheduler.scheduleWithFixedDelay(() -> {
+            try {
+                if (!Boolean.TRUE.equals(stillConnected.get())
+                        || attempt.incrementAndGet() > 16
+                        || Boolean.TRUE.equals(worked.get())) {
+                    final ScheduledFuture<?> future = holder[0];
+                    if (future != null) future.cancel(false);
+                }
+            } catch (Throwable t) {
+                Log.stack(LOG_ID, SerialNumber + " bleTry", t);
+                final ScheduledFuture<?> future = holder[0];
+                if (future != null) future.cancel(false);
+            }
+        }, 20, 20, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -1688,16 +1757,17 @@ public abstract class SuperGattCallback extends BluetoothGattCallback {
             }
             try {
                 cb.armConnectCallbackLatency();
+                final BluetoothGattCallback guarded = cb.asGuardedCallback();
                 if (isWearable) {
-                    cb.mBluetoothGatt = device.connectGatt(Applic.app, cb.useAutoConnect(), cb,
+                    cb.mBluetoothGatt = device.connectGatt(Applic.app, cb.useAutoConnect(), guarded,
                             BluetoothDevice.TRANSPORT_LE);
                     cb.setGattOptions(cb.mBluetoothGatt);
                 } else {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        cb.mBluetoothGatt = device.connectGatt(Applic.app, cb.useAutoConnect(), cb,
+                        cb.mBluetoothGatt = device.connectGatt(Applic.app, cb.useAutoConnect(), guarded,
                                 BluetoothDevice.TRANSPORT_LE);
                     } else {
-                        cb.mBluetoothGatt = device.connectGatt(Applic.app, cb.useAutoConnect(), cb);
+                        cb.mBluetoothGatt = device.connectGatt(Applic.app, cb.useAutoConnect(), guarded);
                     }
                 }
 
