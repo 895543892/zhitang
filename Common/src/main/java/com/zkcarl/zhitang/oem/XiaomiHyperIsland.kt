@@ -2,23 +2,45 @@ package com.zkcarl.zhitang.oem
 
 import android.app.Notification
 import android.content.Context
+import android.graphics.drawable.Icon
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import com.zkcarl.zhitang.R
 import org.json.JSONObject
 
 /**
- * Xiaomi HyperOS 超级岛 / 焦点通知 extras (`miui.focus.param`).
+ * Xiaomi HyperOS 超级岛 / 焦点通知 extras (`miui.focus.param` + `miui.focus.pics`).
  *
- * Client-side only: on HyperOS 2/3 the system may promote the ongoing glucose
- * notification into the island when the scene is allowed. Official production
- * listing still needs Xiaomi scene review; without it the extras are harmless
- * and the shade notification stays as today.
+ * Stock HyperOS only promotes notifications from apps that completed Xiaomi's
+ * Super Island / focus-notification allowlisting. Personal developers cannot
+ * register for that service (enterprise-only). Extras are still attached so:
+ * - allowlisted / whitelist-debug devices show the island
+ * - user-side enhancers (e.g. LSPosed HyperIsland) receive structured payload
+ * - our settings page can report why the system is ignoring us
  */
 object XiaomiHyperIsland {
     const val PREF_ENABLED = "xiaomi_hyper_island_enabled"
     private const val PREFS = "com.zkcarl.zhitang_preferences"
     private const val EXTRA_PARAM = "miui.focus.param"
+    private const val EXTRA_PICS = "miui.focus.pics"
+    private const val PIC_IMAGE_TEXT = "miui.focus.pic_imageText"
+    private const val PIC_AOD = "miui.focus.pic_aod"
+    private const val PIC_TICKER = "miui.focus.pic_ticker"
+
+    data class Status(
+        val deviceFamily: Boolean,
+        val systemIslandProp: Boolean,
+        /** 0=none, 1=OS1 focus, 2=OS2 focus, 3=OS3 island templates. */
+        val focusProtocol: Int,
+        val appFocusPermission: Boolean,
+        val userEnabled: Boolean,
+    ) {
+        val canExpectSystemIsland: Boolean
+            get() = deviceFamily && systemIslandProp && focusProtocol >= 3 &&
+                appFocusPermission && userEnabled
+    }
 
     fun isDeviceFamily(): Boolean {
         val m = Build.MANUFACTURER.orEmpty().lowercase()
@@ -26,11 +48,11 @@ object XiaomiHyperIsland {
         return listOf(m, b).any { s ->
             s.contains("xiaomi") || s.contains("redmi") || s.contains("poco") ||
                 s.contains("blackshark")
-        }
+        } || systemProperty("ro.miui.ui.version.name").isNotBlank() ||
+            systemProperty("ro.mi.os.version.name").isNotBlank()
     }
 
     fun isEnabled(context: Context): Boolean {
-        if (!isDeviceFamily()) return false
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(PREF_ENABLED, true)
     }
@@ -42,9 +64,34 @@ object XiaomiHyperIsland {
             .apply()
     }
 
+    fun resolveStatus(context: Context): Status {
+        val family = isDeviceFamily()
+        return Status(
+            deviceFamily = family,
+            systemIslandProp = systemPropertyBoolean("persist.sys.feature.island", false),
+            focusProtocol = runCatching {
+                Settings.System.getInt(context.contentResolver, "notification_focus_protocol", 0)
+            }.getOrDefault(0),
+            appFocusPermission = hasFocusPermission(context),
+            userEnabled = isEnabled(context),
+        )
+    }
+
+    /** Xiaomi public API for “focus notification” permission for this package. */
+    fun hasFocusPermission(context: Context): Boolean {
+        return try {
+            val uri = Uri.parse("content://miui.statusbar.notification.public")
+            val extras = Bundle().apply { putString("package", context.packageName) }
+            val result = context.contentResolver.call(uri, "canShowFocus", null, extras)
+            result?.getBoolean("canShowFocus", false) == true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     /**
      * Attaches island / focus extras to an already-built notification.
-     * Safe no-op off Xiaomi devices or when the user turned the feature off.
+     * No-op when the user turned the feature off.
      */
     @JvmStatic
     fun decorateGlucose(
@@ -88,10 +135,16 @@ object XiaomiHyperIsland {
                 shareBody = share,
                 sequence = readingMillis.coerceAtLeast(1L),
             )
-            if (notification.extras == null) {
-                notification.extras = Bundle()
+            val extras = notification.extras ?: Bundle().also { notification.extras = it }
+            extras.putString(EXTRA_PARAM, json)
+
+            val appIcon = Icon.createWithResource(context, context.applicationInfo.icon)
+            val pics = Bundle().apply {
+                putParcelable(PIC_IMAGE_TEXT, appIcon)
+                putParcelable(PIC_AOD, appIcon)
+                putParcelable(PIC_TICKER, appIcon)
             }
-            notification.extras.putString(EXTRA_PARAM, json)
+            extras.putBundle(EXTRA_PICS, pics)
         } catch (t: Throwable) {
             android.util.Log.w("XiaomiHyperIsland", "decorate failed", t)
         }
@@ -119,7 +172,12 @@ object XiaomiHyperIsland {
 
         val left = JSONObject()
             .put("type", 1)
-            .put("picInfo", JSONObject().put("type", 1))
+            .put(
+                "picInfo",
+                JSONObject()
+                    .put("type", 1)
+                    .put("pic", PIC_IMAGE_TEXT),
+            )
             .put("textInfo", textInfo)
 
         val right = JSONObject()
@@ -131,7 +189,12 @@ object XiaomiHyperIsland {
             .put("textInfo", right)
 
         val small = JSONObject()
-            .put("picInfo", JSONObject().put("type", 1))
+            .put(
+                "picInfo",
+                JSONObject()
+                    .put("type", 1)
+                    .put("pic", PIC_IMAGE_TEXT),
+            )
 
         val island = JSONObject()
             .put("islandProperty", 1)
@@ -145,7 +208,8 @@ object XiaomiHyperIsland {
                 JSONObject()
                     .put("title", shareTitle)
                     .put("content", shareBody)
-                    .put("shareContent", shareBody),
+                    .put("shareContent", shareBody)
+                    .put("pic", PIC_IMAGE_TEXT),
             )
 
         val base = JSONObject()
@@ -162,9 +226,12 @@ object XiaomiHyperIsland {
             .put("updatable", true)
             .put("timeout", 720)
             .put("reopen", "reopen")
+            .put("filterWhenNoPermission", false)
             .put("sequence", sequence)
             .put("ticker", ticker)
+            .put("tickerPic", PIC_TICKER)
             .put("aodTitle", value)
+            .put("aodPic", PIC_AOD)
             .put("param_island", island)
             .put("baseInfo", base)
 
@@ -174,5 +241,25 @@ object XiaomiHyperIsland {
     private fun argbToCss(argb: Int): String {
         val rgb = argb and 0xFFFFFF
         return String.format("#%06X", rgb)
+    }
+
+    private fun systemProperty(key: String): String {
+        return try {
+            val clazz = Class.forName("android.os.SystemProperties")
+            val get = clazz.getDeclaredMethod("get", String::class.java, String::class.java)
+            (get.invoke(null, key, "") as? String).orEmpty()
+        } catch (_: Throwable) {
+            ""
+        }
+    }
+
+    private fun systemPropertyBoolean(key: String, default: Boolean): Boolean {
+        return try {
+            val clazz = Class.forName("android.os.SystemProperties")
+            val get = clazz.getDeclaredMethod("getBoolean", String::class.java, Boolean::class.javaPrimitiveType)
+            get.invoke(null, key, default) as Boolean
+        } catch (_: Throwable) {
+            default
+        }
     }
 }

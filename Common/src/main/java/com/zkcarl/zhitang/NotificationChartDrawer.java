@@ -1257,25 +1257,30 @@ public class NotificationChartDrawer {
     }
 
     public static int getGlucoseColor(Context context, float value, boolean isMmol) {
-        // Defaults
+        // Defaults match the dashboard traffic bands when Natives is unavailable.
         float low = 70.0f;
         float high = 180.0f;
+        float veryLow = 54.0f;
+        float veryHigh = 250.0f;
 
-        // Try to get from Natives
         try {
             float nLow = Natives.targetlow();
             float nHigh = Natives.targethigh();
-            if (nLow > 0)
-                low = nLow;
-            if (nHigh > 0)
-                high = nHigh;
+            float nVeryLow = Natives.alarmverylow();
+            float nVeryHigh = Natives.alarmveryhigh();
+            if (nLow > 0) low = nLow;
+            if (nHigh > 0) high = nHigh;
+            if (nVeryLow > 0) veryLow = nVeryLow;
+            if (nVeryHigh > 0) veryHigh = nVeryHigh;
         } catch (Throwable t) {
             // ignore
         }
 
-        // Standard Text Color (User requested removal of Red/Orange)
+        // Same Design V2 traffic colours as the home hero / notification / floating overlay.
         boolean isDark = useLightOnTransparentPalette(context);
-        return isDark ? Color.WHITE : Color.BLACK;
+        int fallback = isDark ? Color.WHITE : Color.BLACK;
+        return GlucoseValueTone.valueColorArgb(
+                value, isDark, isMmol, low, high, veryLow, veryHigh, fallback);
     }
 
     /**

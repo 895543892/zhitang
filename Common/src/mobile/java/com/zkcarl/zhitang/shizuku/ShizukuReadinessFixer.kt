@@ -25,6 +25,7 @@ object ShizukuReadinessFixer {
         FullScreenIntent,
         Notifications,
         DataSaver,
+        DndAccess,
     }
 
     enum class Outcome { Fixed, AlreadyOk, Skipped, Failed, NeedShizuku }
@@ -55,6 +56,7 @@ object ShizukuReadinessFixer {
                 fixFullScreenIntent(app),
                 fixNotifications(app),
                 fixDataSaver(app),
+                fixDndAccess(app),
             )
         )
     }
@@ -69,7 +71,20 @@ object ShizukuReadinessFixer {
             ItemId.FullScreenIntent -> fixFullScreenIntent(app)
             ItemId.Notifications -> fixNotifications(app)
             ItemId.DataSaver -> fixDataSaver(app)
+            ItemId.DndAccess -> fixDndAccess(app)
         }
+    }
+
+    /** Shared mapper used by CGM readiness rows and settings. */
+    fun itemIdForReadiness(id: String): ItemId? = when (id) {
+        "battery_optimization" -> ItemId.Battery
+        "overlay" -> ItemId.Overlay
+        "exact_alarms" -> ItemId.ExactAlarm
+        "full_screen_intent" -> ItemId.FullScreenIntent
+        "notification_permission", "notifications" -> ItemId.Notifications
+        "data_saver" -> ItemId.DataSaver
+        "dnd_access" -> ItemId.DndAccess
+        else -> null
     }
 
     /** Silent overlay grant for the floating glucose toggle (P2). */
@@ -108,12 +123,14 @@ object ShizukuReadinessFixer {
                     add("pm grant $pkg android.permission.POST_NOTIFICATIONS")
                 }
                 add("appops set $pkg POST_NOTIFICATION allow")
-                add("cmd notification allow_listener $pkg/${context.packageName}")
             }
             ItemId.DataSaver -> listOf(
                 "cmd netpolicy add restrict-background-whitelist $uid",
                 "appops set --uid $uid RUN_IN_BACKGROUND allow",
                 "appops set $pkg RUN_IN_BACKGROUND allow",
+            )
+            ItemId.DndAccess -> listOf(
+                "cmd notification allow_dnd $pkg",
             )
         }
     }
@@ -235,6 +252,23 @@ object ShizukuReadinessFixer {
             ItemResult(ItemId.DataSaver, Outcome.Fixed)
         } else {
             ItemResult(ItemId.DataSaver, Outcome.Failed, summarize(results))
+        }
+    }
+
+    private fun fixDndAccess(context: Context): ItemResult {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return ItemResult(ItemId.DndAccess, Outcome.Skipped, "unsupported")
+        }
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        if (nm?.isNotificationPolicyAccessGranted == true) {
+            return ItemResult(ItemId.DndAccess, Outcome.AlreadyOk)
+        }
+        val results = ShizukuShell.execAll(commandsFor(context, ItemId.DndAccess))
+        val ready = nm?.isNotificationPolicyAccessGranted == true
+        return if (ready) {
+            ItemResult(ItemId.DndAccess, Outcome.Fixed)
+        } else {
+            ItemResult(ItemId.DndAccess, Outcome.Failed, summarize(results))
         }
     }
 

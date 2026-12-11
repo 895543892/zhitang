@@ -12,9 +12,11 @@ import android.content.Intent
 import android.graphics.Typeface // Added for Google Sans
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.ExperimentalFoundationApi
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -77,6 +79,7 @@ import com.zkcarl.zhitang.ui.PeerCurrentReading
 import com.zkcarl.zhitang.ui.SecondarySensorDisplay
 import androidx.compose.ui.graphics.toArgb
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun FloatingGlucoseOverlay(
     repository: FloatingSettingsRepository,
@@ -99,6 +102,16 @@ internal fun FloatingGlucoseOverlay(
     val cornerRadius by repository.cornerRadius.collectAsState(initial = 28f)
     val opacity by repository.backgroundOpacity.collectAsState(initial = FloatingSettingsRepository.DEFAULT_BACKGROUND_OPACITY)
     val isDynamicIsland by repository.isDynamicIslandEnabled.collectAsState(initial = false)
+    var islandExpanded by remember { mutableStateOf(false) }
+    LaunchedEffect(isDynamicIsland) {
+        if (!isDynamicIsland) islandExpanded = false
+    }
+    LaunchedEffect(islandExpanded) {
+        if (islandExpanded) {
+            delay(4_000)
+            islandExpanded = false
+        }
+    }
     val islandNudge by repository.islandNudge.collectAsState(initial = FloatingSettingsRepository.DEFAULT_ISLAND_NUDGE)
     val islandManualOffset by repository.islandManualOffset.collectAsState(initial = FloatingSettingsRepository.DEFAULT_ISLAND_MANUAL_OFFSET)
     val manualGap by repository.islandGap.collectAsState(initial = 0f)
@@ -286,16 +299,31 @@ internal fun FloatingGlucoseOverlay(
     } else {
         FloatingOverlayContent(primary = "---", secondary = null, delta = null, trend = null)
     }
+    // Island summary: number only until tapped; expand shows delta / peer / arrow, then auto-collapses.
+    val displayContent = if (isDynamicIsland && !islandExpanded) {
+        content.copy(secondary = null, delta = null, trend = null)
+    } else {
+        content
+    }
 
     // Clip and click the pill itself, never a wrapper around it: the island's offset
     // wrapper is taller by the offset spacer, so its corner radius clamps differently
     // from the pill's own Surface and its arc cut into the bottom corners.
+    val openApp = { launchIntent?.let { context.startActivity(it) } }
     val pillModifier = Modifier
         .clip(style.shape)
-        .clickable(
+        .combinedClickable(
             interactionSource = overlayInteractionSource,
-            indication = overlayIndication
-        ) { launchIntent?.let { context.startActivity(it) } }
+            indication = overlayIndication,
+            onClick = {
+                if (isDynamicIsland) {
+                    if (!islandExpanded) islandExpanded = true else openApp()
+                } else {
+                    openApp()
+                }
+            },
+            onLongClick = { openApp() },
+        )
 
     if (isDynamicIsland) {
         CutoutOffsetLayout(
@@ -312,7 +340,7 @@ internal fun FloatingGlucoseOverlay(
                 mode = if (isVerticalIsland) FloatingOverlayMode.ISLAND_COLUMN else FloatingOverlayMode.ISLAND_ROW,
                 gap = if (cutoutData.anchor != null) maxOf(finalGap, cutoutSize) else finalGap,
                 style = style,
-                content = content,
+                content = displayContent,
                 modifier = pillModifier,
                 stackLimit = cutoutData.barHeight.takeIf { cutoutEdge == CutoutEdge.TOP && it > 0.dp } ?: Dp.Unspecified,
                 anchor = cutoutData.anchor,
@@ -324,7 +352,7 @@ internal fun FloatingGlucoseOverlay(
             mode = FloatingOverlayMode.PILL,
             gap = 0.dp,
             style = style,
-            content = content,
+            content = displayContent,
             modifier = Modifier
                 .wrapContentSize()
                 .then(dragModifier)
@@ -611,7 +639,7 @@ private fun FloatingLayoutBlockContent(
             textAlign = align
         )
     }
-    val secondaryColor = style.textColor.copy(alpha = 0.7f)
+    val secondaryColor = style.valueColor.copy(alpha = 0.72f)
     val valueColor = style.valueColor
     val delta = content.delta
     val deltaText: @Composable () -> Unit = {

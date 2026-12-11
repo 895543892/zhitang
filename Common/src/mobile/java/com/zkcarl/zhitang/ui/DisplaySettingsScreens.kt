@@ -117,8 +117,8 @@ fun NotificationSettingsScreen(
     var iobCobRiskColored by rememberSaveable { mutableStateOf(prefs.getBoolean("notification_iob_cob_risk_colored", false)) }
     var iobRiskWithoutCob by rememberSaveable { mutableStateOf(prefs.getBoolean("notification_iob_risk_without_cob", false)) }
     var statusIconScale by rememberSaveable { mutableFloatStateOf(prefs.getFloat("notification_status_icon_scale", 1.0f)) }
-    val xiaomiIslandSupported = remember {
-        com.zkcarl.zhitang.oem.XiaomiHyperIsland.isDeviceFamily()
+    val xiaomiIslandStatus = remember {
+        com.zkcarl.zhitang.oem.XiaomiHyperIsland.resolveStatus(context)
     }
     var xiaomiIslandEnabled by rememberSaveable {
         mutableStateOf(
@@ -245,22 +245,43 @@ fun NotificationSettingsScreen(
             }
         }
 
-        if (xiaomiIslandSupported) {
+        if (xiaomiIslandStatus.deviceFamily || xiaomiIslandStatus.focusProtocol > 0) {
             SectionLabel(
                 stringResource(R.string.xiaomi_island_title),
                 modifier = Modifier.padding(horizontal = screenHorizontalPadding)
             )
-            SettingsSwitchItem(
-                title = stringResource(R.string.xiaomi_island_title),
-                subtitle = stringResource(R.string.xiaomi_island_desc),
-                checked = xiaomiIslandEnabled,
-                onCheckedChange = { xiaomiIslandEnabled = it; save() },
-                icon = Symbols.SensorsFilled,
-                iconTint = MaterialTheme.colorScheme.primary,
-                position = CardPosition.SINGLE,
-                modifier = Modifier.padding(horizontal = screenHorizontalPadding),
-                searchAnchor = SettingsSearchAnchors.forRow(R.string.xiaomi_island_title),
-            )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.padding(horizontal = screenHorizontalPadding)
+            ) {
+                SettingsSwitchItem(
+                    title = stringResource(R.string.xiaomi_island_title),
+                    subtitle = stringResource(R.string.xiaomi_island_desc),
+                    checked = xiaomiIslandEnabled,
+                    onCheckedChange = { xiaomiIslandEnabled = it; save() },
+                    icon = Symbols.SensorsFilled,
+                    iconTint = MaterialTheme.colorScheme.primary,
+                    position = CardPosition.TOP,
+                    searchAnchor = SettingsSearchAnchors.forRow(R.string.xiaomi_island_title),
+                )
+                val diagBody = when {
+                    !xiaomiIslandStatus.deviceFamily && xiaomiIslandStatus.focusProtocol == 0 ->
+                        stringResource(R.string.xiaomi_island_diag_no_device)
+                    xiaomiIslandStatus.appFocusPermission ->
+                        stringResource(R.string.xiaomi_island_diag_ok)
+                    else -> stringResource(R.string.xiaomi_island_diag_blocked)
+                }
+                SettingsItem(
+                    title = stringResource(R.string.xiaomi_island_diag_title),
+                    subtitle = diagBody + "\n" + stringResource(
+                        R.string.xiaomi_island_diag_protocol,
+                        xiaomiIslandStatus.focusProtocol,
+                    ),
+                    icon = Symbols.Info,
+                    iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    position = CardPosition.BOTTOM,
+                )
+            }
         }
 
         val showAnyChart = notificationChartEnabled || collapsedChart

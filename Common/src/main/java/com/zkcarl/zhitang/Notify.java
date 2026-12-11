@@ -694,6 +694,7 @@ public class Notify {
             channel.setDescription(description);
             channel.setShowBadge(true);
             channel.setLockscreenVisibility(VISIBILITY_PUBLIC);
+            applyBypassDndIfAllowed(channel);
             notificationManager.createNotificationChannel(channel);
 
             description = context.getString(R.string.notification_description);
@@ -717,6 +718,7 @@ public class Notify {
             channelLow.setSound(null, null); // App plays sound manually
             channelLow.setShowBadge(false);
             channelLow.setLockscreenVisibility(VISIBILITY_PUBLIC);
+            applyBypassDndIfAllowed(channelLow);
             notificationManager.createNotificationChannel(channelLow);
 
             NotificationChannel channelHigh = new NotificationChannel(CHANNEL_HIGH,
@@ -766,6 +768,18 @@ public class Notify {
             notificationManager.createNotificationChannel(channelSensorExpiry);
         }
 
+    }
+
+    /** Let LOW / glucose-alarm channels surface under Priority DND when policy access is granted. */
+    private static void applyBypassDndIfAllowed(NotificationChannel channel) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        try {
+            NotificationManager nm = Applic.app.getSystemService(NotificationManager.class);
+            if (nm != null && nm.isNotificationPolicyAccessGranted()) {
+                channel.setBypassDnd(true);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     // channel.setShowBadge(false);

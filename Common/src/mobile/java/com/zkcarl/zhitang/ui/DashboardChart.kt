@@ -4298,7 +4298,6 @@ fun InteractiveGlucoseChart(
                 }
 
                 // --- 1. INFO CARD (Top) ---
-                // "Current Status Card styling" -> primaryContainer
                 Surface(
                     modifier = Modifier
                         .align(Alignment.TopStart)
@@ -4312,6 +4311,10 @@ fun InteractiveGlucoseChart(
                         }
                         // 2. Center
                         .graphicsLayer { translationX = -size.width / 2f }
+                        .graphicsLayer {
+                            // Quiet appear: no bounce; opacity settles with finger scrub.
+                            alpha = 0.96f
+                        }
                         .widthIn(min = 48.dp)
                         .clip(cardShape) // Clip ripple to match rounded corners
                         .pointerInput(overlayDataWidthPx, visibleDuration) {

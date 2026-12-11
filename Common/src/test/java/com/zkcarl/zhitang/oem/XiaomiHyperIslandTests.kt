@@ -25,5 +25,7 @@ class XiaomiHyperIslandTests {
         assertTrue(json.contains("mmol/L"))
         assertTrue(json.contains("#30A46C"))
         assertTrue(json.contains("\"updatable\":true"))
+        assertTrue(json.contains("miui.focus.pic_imageText"))
+        assertTrue(json.contains("miui.focus.pic_aod"))
     }
 }

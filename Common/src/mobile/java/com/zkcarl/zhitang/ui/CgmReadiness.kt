@@ -706,16 +706,7 @@ private fun CgmReadinessDetailRow(
 }
 
 private fun readinessItemToShizukuFix(id: String): com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId? =
-    when (id) {
-        "battery_optimization" -> com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.Battery
-        "overlay" -> com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.Overlay
-        "exact_alarms" -> com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.ExactAlarm
-        "full_screen_intent" -> com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.FullScreenIntent
-        "notification_permission", "notifications" ->
-            com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.Notifications
-        "data_saver" -> com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.ItemId.DataSaver
-        else -> null
-    }
+    com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer.itemIdForReadiness(id)
 
 @Composable
 private fun CgmReadinessCompactIssue(item: CgmReadinessItem) {
