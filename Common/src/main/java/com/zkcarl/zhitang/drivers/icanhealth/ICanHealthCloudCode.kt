@@ -473,10 +473,9 @@ internal object ICanHealthCloudCodeProtocol {
  * (single object or an array of them), then the bundled vendor SDK pair below. The first
  * candidate the fetch worker succeeds with wins.
  *
- * The bundled pair is the vendor SDK's own cloud key pair, identical in every iCan/Luch
- * vendor build (CE and RU alike); it was recovered at runtime from the plaintext-side
- * `RUSSIA_ENV` of `ru.luch.testcgm` and is published deliberately as a bundled vendor key,
- * mirroring `ICanHealthConstants.DEFAULT_CORRECT_CODE_AES_KEY_ASCII`. It is not user data.
+ * The optional bundled pair is the vendor SDK's own cloud key pair (identical in
+ * every iCan/Luch vendor build). It is injected at build time via BuildConfig from
+ * -P / env / local.properties — never committed as a Gradle default. Empty when unset.
  */
 internal object ICanCloudCredsLoader {
     internal const val CREDS_FILE_NAME = "ican-cloud-creds.json"
@@ -499,7 +498,9 @@ internal object ICanCloudCredsLoader {
         if (file.isFile) {
             runCatching { file.readText() }.getOrNull()?.let { parseCredsJson(it)?.let { entries -> candidates.addAll(entries) } }
         }
-        candidates.add(ICanCloudCreds(BUNDLED_CLOUD_APP_ID, BUNDLED_CLOUD_APP_SECRET, ""))
+        if (BUNDLED_CLOUD_APP_ID.isNotBlank() && BUNDLED_CLOUD_APP_SECRET.isNotBlank()) {
+            candidates.add(ICanCloudCreds(BUNDLED_CLOUD_APP_ID, BUNDLED_CLOUD_APP_SECRET, ""))
+        }
         return candidates.distinct()
     }
 

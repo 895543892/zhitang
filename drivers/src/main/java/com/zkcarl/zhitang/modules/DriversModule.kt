@@ -1,10 +1,10 @@
 package com.zkcarl.zhitang.modules
 
 /**
- * Module boundary for sensor / protocol drivers.
+ * Extracted protocol helpers (CRC / AES / opcodes) that need no Application.
  *
- * Driver sources still live under `:Common` for this cut; subsequent moves land
- * in `:drivers` once a driver no longer needs app-layer types at compile time.
+ * Full BLE managers and sensor UI still live under `:Common`. This module is
+ * not a staging area for "everything drivers" — only pure, already-moved code.
  */
 object DriversModule {
     const val NAME = "drivers"

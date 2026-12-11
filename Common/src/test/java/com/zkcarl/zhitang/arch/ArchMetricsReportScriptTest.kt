@@ -24,12 +24,29 @@ class ArchMetricsReportScriptTest {
             .firstOrNull { File(it, "scripts/arch-metrics.sh").isFile }
             ?: error("repository root with scripts/arch-metrics.sh not found from $moduleRoot")
 
+    private fun bashCommand(): List<String> {
+        val candidates = listOf(
+            "bash",
+            """C:\Program Files\Git\bin\bash.exe""",
+            """C:\Program Files\Git\usr\bin\bash.exe""",
+        )
+        for (candidate in candidates) {
+            try {
+                val probe = ProcessBuilder(candidate, "-c", "exit 0").start()
+                if (probe.waitFor() == 0) return listOf(candidate)
+            } catch (_: Exception) {
+                // try next
+            }
+        }
+        error("bash not found (install Git for Windows or put bash on PATH)")
+    }
+
     @Test
     fun theScriptRunsAndPrintsAReport() {
         val script = File(repoRoot(), "scripts/arch-metrics.sh")
         assertTrue("scripts/arch-metrics.sh not found", script.isFile)
 
-        val process = ProcessBuilder("bash", script.absolutePath)
+        val process = ProcessBuilder(bashCommand() + script.absolutePath)
             .directory(repoRoot())
             .redirectErrorStream(true)
             .start()
@@ -38,6 +55,10 @@ class ArchMetricsReportScriptTest {
 
         assertEquals("arch-metrics.sh exited non-zero:\n$output", 0, exitCode)
         assertTrue("missing volatile-fields line:\n$output", output.contains("@Volatile / volatile fields:"))
+        assertTrue("missing object-singletons line:\n$output", output.contains("object singletons:"))
+        assertTrue("missing suppress line:\n$output", output.contains("@Suppress / Lint / Warnings:"))
+        assertTrue("missing todo/fixme line:\n$output", output.contains("TODO / FIXME markers:"))
+        assertTrue("missing access/bridge line:\n$output", output.contains("*Access.kt / *Bridge.kt files:"))
         assertTrue("missing per-package section:\n$output", output.contains("lines of code by top-level package"))
         assertTrue("missing oversized-files section:\n$output", output.contains("files over 2000 lines"))
     }

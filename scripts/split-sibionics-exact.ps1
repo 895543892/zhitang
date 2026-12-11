@@ -1,5 +1,7 @@
 # Split generated Sibionics exact-algorithm dumps into reviewable files.
 # Behavior is unchanged: only file boundaries and file-private -> internal.
+# After splitting, run scripts/compress-sibionics-exact.ps1 so dumps land in
+# Common/src/exact/java with GENERATED banners (CI verifies -Verify).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 

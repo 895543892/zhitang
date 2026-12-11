@@ -1,0 +1,57 @@
+plugins {
+    // AGP 9 ships built-in Kotlin — do not apply org.jetbrains.kotlin.android.
+    id 'com.android.test'
+}
+
+android {
+    namespace = 'com.zkcarl.zhitang.benchmark'
+    compileSdk {
+        version = release(rootProject.ext.COMPILESDK as int) {
+            minorApiLevel = rootProject.ext.COMPILESDK_MINOR as int
+        }
+    }
+
+    defaultConfig {
+        minSdk = 26
+        targetSdk = rootProject.ext.TARGETSDK
+        testInstrumentationRunner = 'androidx.benchmark.junit4.AndroidBenchmarkRunner'
+        // Common's only flavour dimension; always target the phone APK.
+        missingDimensionStrategy 'wearos', 'mobile'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    targetProjectPath = ':Common'
+    experimentalProperties['android.experimental.self-instrumenting'] = true
+
+    buildTypes {
+        create('benchmark') {
+            debuggable = true
+            signingConfig = signingConfigs.getByName('debug')
+            matchingFallbacks += ['release']
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+androidComponents {
+    beforeVariants(selector().all()) { variantBuilder ->
+        // Only the benchmark build type is meaningful for MacrobenchmarkRule.
+        variantBuilder.enable = variantBuilder.buildType == 'benchmark'
+    }
+}
+
+dependencies {
+    implementation libs.androidx.benchmark.macro.junit4
+    implementation libs.androidx.test.ext.junit
+    implementation libs.androidx.test.runner
+    implementation libs.androidx.uiautomator
+}

@@ -1,0 +1,40 @@
+# Detect committed vendor secrets / keystore passwords. Values that used to live
+# in Common/build.gradle and gradle.properties must not return to Git history.
+title = "zhitang"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "zhitang-aidex-cn-app-secret"
+description = "AiDex CN APP_SECRET must not be committed"
+regex = '''(?i)4ed6aa2b43a04251b6f78db47f870906'''
+tags = ["key", "zhitang"]
+
+[[rules]]
+id = "zhitang-ican-cloud-app-secret"
+description = "iCan cloud APP_SECRET must not be committed"
+regex = '''(?i)1395554be35742351fe165a69b50e0f8'''
+tags = ["key", "zhitang"]
+
+[[rules]]
+id = "zhitang-keystore-password-literal"
+description = "Hardcoded everyone.keystore password / alias in build scripts"
+regex = '''(?i)(storePassword|keyPassword|thepassword|thekeypassword)\s*=\s*["']IDontKnow["']'''
+tags = ["key", "zhitang"]
+
+[[rules]]
+id = "zhitang-keystore-alias-literal"
+description = "Hardcoded keystore alias default in build scripts"
+regex = '''(?i)(keyAlias|thekeyalias)\s*=\s*["']thealias["']'''
+tags = ["key", "zhitang"]
+
+[allowlist]
+description = "Rule definitions, keystore generators, and cert-pin checks that open the historical keystore"
+paths = [
+  '''(?i)\.gitleaks\.toml$''',
+  '''(?i)\.pre-commit-config\.yaml$''',
+  '''(?i)scripts[/\\]gen-dev-keystore\.(ps1|sh)$''',
+  '''(?i)scripts[/\\]dist[/\\]release-contract\.py$''',
+  '''(?i)scripts[/\\]dist[/\\]tests[/\\]test_release_contract\.py$''',
+]

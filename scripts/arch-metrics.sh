@@ -2,16 +2,11 @@
 #
 # Architecture debt report (plan §2.3, docs/architecture/direction.md).
 #
-# Report-only: nothing here fails a build. These are counts that are useful to watch trend on but
-# whose "correct" value isn't unambiguous enough for a hard gate -- @Volatile fields, runCatching,
-# raw Thread/Handler use, object singletons, per-package line counts, oversized files. A shrinking
-# number is good news; a growing one is a prompt to look, not a red CI.
-#
-# The five checks that ARE unambiguous (Composable -> Natives/Applic/SharedPreferences,
-# Class.forName from src/main, fallbackToDestructiveMigration) are a hard gate instead, as plain
-# JUnit tests that scan sources directly: Common/src/test/java/com/zkcarl/zhitang/arch/
-# ArchitectureGateTests.kt. This script does not duplicate them and CI does not depend on this
-# script's exit code -- ArchMetricsReportScriptTest only checks that it runs and prints numbers.
+# Mostly report-only. @Volatile / runCatching / Thread / Handler / per-package LOC / oversized
+# files stay soft. object singletons, @Suppress*, TODO/FIXME, and *Access/*Bridge file counts
+# are also printed here for humans, but the hard ceilings live in ArchitectureGateTests
+# (shrink-or-hold). CI does not depend on this script's exit code --
+# ArchMetricsReportScriptTest only checks that it runs and prints numbers.
 #
 # Usage:
 #   scripts/arch-metrics.sh              # report to stdout
@@ -41,6 +36,18 @@ metric_raw_threads()       { grep -rh 'Thread('  $SRC 2>/dev/null | count_lines;
 metric_raw_handlers()      { grep -rh 'Handler(' $SRC 2>/dev/null | count_lines; }
 metric_object_singletons() {
     grep -rhE '^[[:space:]]*(internal |private |public )*object [A-Za-z]' $SRC 2>/dev/null | count_lines
+}
+metric_suppress_annotations() {
+    grep -rhE '@Suppress(Lint|Warnings)?\b' $SRC 2>/dev/null | count_lines
+}
+metric_todo_fixme() {
+    grep -rhE '\b(TODO|FIXME)\b' $SRC 2>/dev/null | count_lines
+}
+metric_access_bridge_files() {
+    for dir in $SRC; do
+        [ -d "$dir" ] || continue
+        find "$dir" -type f \( -name '*Access.kt' -o -name '*Bridge.kt' \)
+    done | count_lines
 }
 
 files_over_2000_lines() {
@@ -72,12 +79,15 @@ lines_by_top_level_package() {
     done | awk '{loc[$2]+=$1} END {for (p in loc) printf "%8d  %s\n", loc[p], p}' | sort -rn
 }
 
-echo "=== report-only architecture metrics (never gates CI) ==="
+echo "=== architecture metrics (ceilings gated in ArchitectureGateTests) ==="
 echo "@Volatile / volatile fields:     $(metric_volatile_fields)"
 echo "runCatching occurrences:         $(metric_runcatching)"
 echo "raw Thread( calls:               $(metric_raw_threads)"
 echo "raw Handler( calls:              $(metric_raw_handlers)"
 echo "object singletons:               $(metric_object_singletons)"
+echo "@Suppress / Lint / Warnings:     $(metric_suppress_annotations)"
+echo "TODO / FIXME markers:            $(metric_todo_fixme)"
+echo "*Access.kt / *Bridge.kt files:   $(metric_access_bridge_files)"
 echo
 echo "--- lines of code by top-level package (com.zkcarl.zhitang.*) ---"
 lines_by_top_level_package

@@ -112,12 +112,17 @@ def check_signing_pin() -> None:
     pins = allowed_signing_pins()
     if not DEFAULT_KEYSTORE.is_file():
         return
-    storepass = 'IDontKnow'
-    alias = 'thealias'
     source = gradle_text()
-    # Prefer documented default keystore credentials from Common/build.gradle.
-    if 'storePassword = "IDontKnow"' not in source:
-        raise ValueError('default everyone.keystore password changed; update release-contract.py')
+    # Passwords/aliases must be injected via local.properties / CI secrets, never
+    # hardcoded in Common/build.gradle (see item 3 / gitleaks rules).
+    if re.search(r'''(storePassword|keyPassword)\s*=\s*["']IDontKnow["']''', source):
+        raise ValueError('keystore password must not be hardcoded in Common/build.gradle')
+    if re.search(r'''keyAlias\s*=\s*["']thealias["']''', source):
+        raise ValueError('keystore alias must not be hardcoded in Common/build.gradle')
+    # Historical everyone.keystore credentials (same as scripts/gen-dev-keystore.*).
+    # Used only to open the local keystore for the cert-pin check — not a build default.
+    storepass = os.environ.get('ZHITANG_STORE_PASSWORD', 'IDontKnow')
+    alias = os.environ.get('ZHITANG_KEY_ALIAS', 'thealias')
     digest = keystore_sha256(DEFAULT_KEYSTORE, storepass, alias)
     if digest not in pins:
         raise ValueError(

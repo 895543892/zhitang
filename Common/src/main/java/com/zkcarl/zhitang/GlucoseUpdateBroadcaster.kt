@@ -82,7 +82,8 @@ object GlucoseUpdateBroadcaster {
             if (pendingDeadlineMillis in 1..deadline) return
             try {
                 alarmManager.cancel(freshnessDeadline)
-                alarmManager.setExact(
+                ExactAlarms.scheduleListener(
+                    alarmManager,
                     AlarmManager.RTC,
                     deadline,
                     "com.zkcarl.zhitang:glucose-freshness",
@@ -165,7 +166,8 @@ object GlucoseUpdateBroadcaster {
         synchronized(lock) {
             try {
                 alarmManager.cancel(widgetTick)
-                alarmManager.setExact(
+                ExactAlarms.scheduleListener(
+                    alarmManager,
                     AlarmManager.ELAPSED_REALTIME,
                     next,
                     "com.zkcarl.zhitang:widget-tick",

@@ -18,5 +18,5 @@ dependencyResolutionManagement {
 rootProject.name = "Zhitang"
 include ':core'
 include ':drivers'
-include ':ui'
 include ':Common'
+include ':benchmark'

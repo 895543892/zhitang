@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.zkcarl.zhitang.AlertDeliveryPolicy
 import com.zkcarl.zhitang.Applic
+import com.zkcarl.zhitang.ExactAlarms
 import com.zkcarl.zhitang.Log
 import com.zkcarl.zhitang.MainActivity
 import com.zkcarl.zhitang.Notify
@@ -411,15 +412,9 @@ object QuietWindow {
     }
 
     private fun armExact(alarmManager: AlarmManager, atMs: Long, pendingIntent: PendingIntent) {
-        try {
-            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pendingIntent)
-        } catch (e: SecurityException) {
-            // Exact alarms denied: an inexact one still ends the window (the clock
-            // check on every read ends it on time for anyone who asks) and still
-            // brings the breakthrough check round, a little late.
-            Log.stack(LOG_ID, "exact alarm denied, falling back", e)
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pendingIntent)
-        }
+        // Ends the quiet window even when USE_EXACT_ALARM / SCHEDULE_EXACT_ALARM
+        // is unavailable — wall-clock checks still close it for anyone who asks.
+        ExactAlarms.scheduleWakeup(alarmManager, atMs, pendingIntent)
     }
 
     private fun cancelExpiry(context: Context) {

@@ -1,0 +1,8 @@
+# https://pre-commit.com — install once: `pip install pre-commit && pre-commit install`
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+        name: gitleaks (secrets)
+        args: ["protect", "--verbose", "--redact", "--staged", "--config", ".gitleaks.toml"]

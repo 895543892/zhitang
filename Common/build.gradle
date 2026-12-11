@@ -1,7 +1,20 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.plugin.compose'
-    id 'com.google.devtools.ksp' version '2.3.11'
+    alias(libs.plugins.ksp)
+}
+
+// Secrets and signing: -P / env / local.properties (gitignored). Never commit defaults.
+def localProps = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) {
+    localFile.withInputStream { localProps.load(it) }
+}
+def resolveSecret = { String name ->
+    providers.gradleProperty(name)
+        .orElse(providers.environmentVariable(name))
+        .orElse(providers.provider { localProps.getProperty(name) ?: '' })
+        .getOrElse('')
 }
 
 // Optional private BloodControl inputs. Missing inputs keep ordinary/CI builds usable.
@@ -9,7 +22,7 @@ plugins {
 def bloodControlNames = ['BC_AIDEX_BEARER_TOKEN', 'BC_AIDEX_ENVELOPE_AES_BASE64',
                         'BC_AIDEX_SIGNING_KEY_PKCS8_BASE64', 'BC_AIDEX_SERVER_PUBLIC_DER_BASE64']
 def bloodControlInputs = bloodControlNames.collectEntries { name ->
-    [(name): providers.gradleProperty(name).orElse(providers.environmentVariable(name)).getOrElse('')]
+    [(name): resolveSecret(name)]
 }
 if (bloodControlInputs.values().any { !it.isEmpty() }) {
     try {
@@ -31,10 +44,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1085
+    appVersionCode = 1086
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2.55'
+    appVersionName = '1.2.56'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -42,9 +55,6 @@ ext {
     TARGETSDK    = rootProject.ext.TARGETSDK
     COMPILESDK   = rootProject.ext.COMPILESDK
     COMPILESDK_MINOR = rootProject.ext.COMPILESDK_MINOR
-    APPCOMPAT    = '1.8.0'
-    GMSBASE      = '18.10.1'
-    GMSWEAR      = '20.0.1'
 }
 
 android {
@@ -52,42 +62,45 @@ android {
     buildFeatures.resValues = true
     namespace = "com.zkcarl.zhitang"
 
-//Can be defined in ~/.gradle/gradle.properties by setting for example:
-//thepassword = IDontKnow
-//thekeyalias = thealias
-//thekeypassword = IDontKnow
-//thekeyfile = everyone.keystore
+// Inject via -Pthepassword=… / env / local.properties. No passwords in the repo.
     signingConfigs {
         alg {
+            def keyfile = resolveSecret('thekeyfile')
+            def password = resolveSecret('thepassword')
+            def alias = resolveSecret('thekeyalias')
+            def keypassword = resolveSecret('thekeypassword')
+            def everyone = file('everyone.keystore')
+
             if (project.hasProperty('requireProductionSigning')) {
                 ['thekeyfile', 'thepassword', 'thekeyalias', 'thekeypassword'].each { name ->
-                    if (!project.hasProperty(name) || project.property(name).toString().isEmpty()) {
+                    if (resolveSecret(name).isEmpty()) {
                         throw new GradleException("Distribution build requires signing property: $name")
                     }
                 }
             }
-            if (project.hasProperty('thekeypassword') && "$thekeypassword" != "") {
-                storeFile = file("$thekeyfile")
-                storePassword = "$thepassword"
-                keyAlias = "$thekeyalias"
-                keyPassword = "$thekeypassword"
-            } else if (file("everyone.keystore").exists()) {
-                // Historical install base: in-app updates refuse a different signing
-                // cert (ApkVerifier). Prefer this keystore over debug so a local
-                // assembleMobileRelease stays updatable. Override with -Pthekey*.
-                logger.warn(
-                    "WARNING: signing with Common/everyone.keystore (historical release key). " +
-                    "Pass -Pthekeyfile/-Pthepassword/-Pthekeyalias/-Pthekeypassword to override."
-                )
-                storeFile = file("everyone.keystore")
-                storePassword = project.hasProperty('thepassword') ? "$thepassword" : "IDontKnow"
-                keyAlias = project.hasProperty('thekeyalias') ? "$thekeyalias" : "thealias"
-                keyPassword = project.hasProperty('thekeypassword') && "$thekeypassword" != ""
-                        ? "$thekeypassword" : "IDontKnow"
+
+            if (!password.isEmpty() && !keypassword.isEmpty() && !alias.isEmpty()) {
+                def store = !keyfile.isEmpty() ? file(keyfile) : (everyone.exists() ? everyone : null)
+                if (store == null || !store.exists()) {
+                    throw new GradleException(
+                        "Signing keystore not found: ${keyfile.isEmpty() ? 'everyone.keystore' : keyfile}"
+                    )
+                }
+                if (keyfile.isEmpty() && store == everyone) {
+                    logger.warn(
+                        "WARNING: signing with Common/everyone.keystore (historical release key). " +
+                        "Pass -Pthekeyfile/-Pthepassword/-Pthekeyalias/-Pthekeypassword to override."
+                    )
+                }
+                storeFile = store
+                storePassword = password
+                keyAlias = alias
+                keyPassword = keypassword
             } else {
                 logger.warn(
-                    "WARNING: release signing properties missing and everyone.keystore absent — " +
-                    "falling back to the DEBUG keystore. Updates onto production installs will fail."
+                    "WARNING: release signing properties missing — " +
+                    "falling back to the DEBUG keystore. Updates onto production installs will fail. " +
+                    "Set thekeyfile/thepassword/thekeyalias/thekeypassword via -P, env, or local.properties."
                 )
                 storeFile = signingConfigs.debug.storeFile
                 storePassword = signingConfigs.debug.storePassword
@@ -106,20 +119,22 @@ android {
         bloodControlInputs.each { name, value ->
             buildConfigField 'String', name, groovy.json.JsonOutput.toJson(value)
         }
-        // Vendor cloud secrets: override with -PAIDEX_CN_APP_SECRET=… / env, or the
-        // bundled defaults ship so offline pairing still works. Kept out of Kotlin
-        // source so they are not next to protocol code in reviews.
-        def vendorSecret = { String name, String bundled ->
-            providers.gradleProperty(name)
-                .orElse(providers.environmentVariable(name))
-                .getOrElse(bundled)
+        // Vendor cloud secrets: -P / env / local.properties. Empty defaults stay out of Git.
+        def vendorSecrets = [
+            'AIDEX_CN_APP_SECRET': resolveSecret('AIDEX_CN_APP_SECRET'),
+            'ICAN_CLOUD_APP_ID': resolveSecret('ICAN_CLOUD_APP_ID'),
+            'ICAN_CLOUD_APP_SECRET': resolveSecret('ICAN_CLOUD_APP_SECRET'),
+        ]
+        if (project.hasProperty('requireProductionSigning')) {
+            vendorSecrets.each { name, value ->
+                if (value.isEmpty()) {
+                    throw new GradleException("Distribution build requires vendor secret: $name")
+                }
+            }
         }
-        buildConfigField 'String', 'AIDEX_CN_APP_SECRET',
-            groovy.json.JsonOutput.toJson(vendorSecret('AIDEX_CN_APP_SECRET', '4ed6aa2b43a04251b6f78db47f870906'))
-        buildConfigField 'String', 'ICAN_CLOUD_APP_ID',
-            groovy.json.JsonOutput.toJson(vendorSecret('ICAN_CLOUD_APP_ID', '610001'))
-        buildConfigField 'String', 'ICAN_CLOUD_APP_SECRET',
-            groovy.json.JsonOutput.toJson(vendorSecret('ICAN_CLOUD_APP_SECRET', '1395554be35742351fe165a69b50e0f8'))
+        vendorSecrets.each { name, value ->
+            buildConfigField 'String', name, groovy.json.JsonOutput.toJson(value)
+        }
         // Ship ARM only. x86 and x86_64 are emulator and ChromeOS territory; on a phone app
         // they were half the native payload for hardware nobody wears a sensor next to.
         // armeabi-v7a stays: minSdk is 26, and 32-bit ARM handsets of that vintage are
@@ -139,6 +154,7 @@ android {
         applicationId = "com.zkcarl.zhitang"
         versionName = appVersionName
         versionCode = appVersionCode
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         targetSdk = TARGETSDK
         minSdk = 26
@@ -412,6 +428,14 @@ android {
         debug {
             assets.srcDirs += files("$projectDir/schemas")
         }
+        // Sibionics exact-algorithm dumps (GENERATED). Same packages as main;
+        // kept in a separate tree so IDE indexing / reviews can treat them as
+        // generated rather than hand-written app code. kotlin.srcDir is
+        // required: AGP's Kotlin compile does not always inherit late java.srcDirs.
+        main {
+            java.srcDir("$projectDir/src/exact/java")
+            kotlin.srcDir("$projectDir/src/exact/java")
+        }
     }
 }
 
@@ -454,18 +478,17 @@ ksp {
 dependencies {
     api project(':core')
     api project(':drivers')
-    api project(':ui')
 
     coreLibraryDesugaring libs.desugar.jdk.libs
 
-    // Compose (BOM version lives in gradle/libs.versions.toml)
+    // Compose (BOM + aliases in gradle/libs.versions.toml)
     def composeBom = platform(libs.androidx.compose.bom)
     implementation composeBom
     implementation libs.androidx.compose.ui
     implementation libs.androidx.compose.ui.graphics
     implementation libs.androidx.compose.ui.tooling.preview
     implementation libs.androidx.compose.material3
-    mobileImplementation 'sh.calvin.reorderable:reorderable:3.1.0'
+    mobileImplementation libs.reorderable
     // No Google Fonts runtime download (unreachable in CN); Inter/Noto ship in res/font.
     implementation libs.androidx.activity.compose
     implementation libs.androidx.lifecycle.viewmodel.compose
@@ -474,91 +497,95 @@ dependencies {
     debugImplementation libs.androidx.compose.ui.tooling
     debugImplementation libs.androidx.compose.ui.test.manifest
 
-    implementation 'androidx.recyclerview:recyclerview:1.4.0'
-    implementation 'androidx.startup:startup-runtime:1.2.0'
+    implementation libs.androidx.recyclerview
+    implementation libs.androidx.startup
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat
     implementation libs.androidx.activity
     implementation libs.kotlinx.coroutines.android
     implementation libs.kotlinx.coroutines.core
     implementation libs.gms.play.services.base
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0'
+    implementation libs.kotlinx.coroutines.play.services
 
-    compileOnly 'com.google.android.wearable:wearable:2.9.0'
+    compileOnly libs.google.wearable
     implementation libs.gms.play.services.wearable
-    // implementation 'com.google.android.gms:play-services-wearable:10.2.0' Needed for China? https://developer.android.com/training/wearables/creating-app-china#data-layer
 
     // Glance Support
     implementation libs.androidx.glance.appwidget
-    implementation "androidx.glance:glance-material3:1.1.1"
-    implementation "androidx.work:work-runtime:2.11.2"
+    implementation libs.androidx.glance.material3
+    implementation libs.androidx.work.runtime
 
     // ---- mobile ----
-    mobileImplementation 'com.google.android.material:material:1.14.0'
-    mobileImplementation 'androidx.health.connect:connect-client:1.1.0'
-    mobileImplementation 'com.garmin.connectiq:ciq-companion-app-sdk:2.4.0@aar'
+    mobileImplementation libs.androidx.material
+    mobileImplementation libs.androidx.health.connect
+    mobileImplementation(libs.garmin.ciq) { artifact { type = 'aar' } }
     // Optional system enhancement (CGM readiness one-tap fix / diagnostics). Core
     // glucose reading never depends on Shizuku being installed or authorized.
-    def shizuku_version = '13.1.5'
-    mobileImplementation "dev.rikka.shizuku:api:$shizuku_version"
-    mobileImplementation "dev.rikka.shizuku:provider:$shizuku_version"
+    mobileImplementation libs.shizuku.api
+    mobileImplementation libs.shizuku.provider
 
     // Room Database for independent history storage
-    def room_version = "2.8.4"
-    mobileImplementation "androidx.room:room-runtime:$room_version"
-    mobileImplementation "androidx.room:room-ktx:$room_version"
-    ksp "androidx.room:room-compiler:$room_version"
+    mobileImplementation libs.androidx.room.runtime
+    mobileImplementation libs.androidx.room.ktx
+    ksp libs.androidx.room.compiler
 
     // Scanning (QR / barcode). Used by the phone sources in src/mobile,
     // including the ZXing shim.
-    def cameraXVersion = "1.6.1"
-    mobileImplementation 'com.google.zxing:core:3.5.4'
-    mobileImplementation 'com.journeyapps:zxing-android-embedded:4.3.0'
-    mobileImplementation "androidx.camera:camera-core:$cameraXVersion"
-    mobileImplementation "androidx.camera:camera-camera2:$cameraXVersion"
-    mobileImplementation "androidx.camera:camera-lifecycle:$cameraXVersion"
-    mobileImplementation "androidx.camera:camera-view:$cameraXVersion"
-    mobileImplementation 'com.google.guava:guava:33.7.1-android'
-    mobileImplementation 'com.google.mlkit:barcode-scanning:17.3.0'
-    mobileImplementation 'com.github.luben:zstd-jni:1.5.7-12@aar'
+    mobileImplementation libs.zxing.core
+    mobileImplementation libs.zxing.android.embedded
+    mobileImplementation libs.androidx.camera.core
+    mobileImplementation libs.androidx.camera.camera2
+    mobileImplementation libs.androidx.camera.lifecycle
+    mobileImplementation libs.androidx.camera.view
+    mobileImplementation libs.guava.android
+    mobileImplementation libs.mlkit.barcode.scanning
+    mobileImplementation(libs.zstd.jni) { artifact { type = 'aar' } }
 
     // ---- wear ----
-    wearImplementation 'androidx.activity:activity-ktx:1.13.0'
-    wearImplementation 'androidx.constraintlayout:constraintlayout:2.2.2'
-    wearImplementation 'com.google.android.material:material:1.14.0'
-    wearImplementation 'androidx.wear:wear:1.4.0'
-    wearImplementation 'androidx.percentlayout:percentlayout:1.0.0'
-    wearImplementation 'androidx.legacy:legacy-support-v4:1.0.0'
-    wearImplementation 'androidx.wear.watchface:watchface-style:1.2.1'
-    wearImplementation 'androidx.wear.watchface:watchface-complications:1.2.1'
-    wearImplementation 'androidx.wear.watchface:watchface-editor:1.2.1'
-    wearImplementation 'androidx.wear.watchface:watchface-client:1.2.1'
-    wearImplementation 'androidx.wear.watchface:watchface:1.2.1'
-    wearImplementation 'androidx.wear.watchface:watchface-complications-rendering:1.2.1'
-    wearImplementation 'androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1'
-    wearImplementation 'androidx.core:core-splashscreen:1.2.0'
-    wearImplementation 'androidx.wear.protolayout:protolayout-external-protobuf:1.4.2'
+    wearImplementation libs.androidx.activity.ktx
+    wearImplementation libs.androidx.constraintlayout
+    wearImplementation libs.androidx.material
+    wearImplementation libs.androidx.wear
+    wearImplementation libs.androidx.percentlayout
+    wearImplementation libs.androidx.legacy.support.v4
+    wearImplementation libs.androidx.watchface.style
+    wearImplementation libs.androidx.watchface.complications
+    wearImplementation libs.androidx.watchface.editor
+    wearImplementation libs.androidx.watchface.client
+    wearImplementation libs.androidx.watchface
+    wearImplementation libs.androidx.watchface.complications.rendering
+    wearImplementation libs.androidx.watchface.complications.data.source.ktx
+    wearImplementation libs.androidx.splashscreen
+    wearImplementation libs.androidx.protolayout.external.protobuf
     // Glucose tile (com.zkcarl.zhitang.tile)
-    wearImplementation 'androidx.wear.tiles:tiles:1.6.2'
-    wearImplementation 'androidx.wear.protolayout:protolayout:1.4.2'
-    wearImplementation 'androidx.concurrent:concurrent-futures:1.2.0'
+    wearImplementation libs.androidx.tiles
+    wearImplementation libs.androidx.protolayout
+    wearImplementation libs.androidx.concurrent.futures
     // Wear Compose Material 3 (Expressive) UI
-    wearImplementation 'androidx.wear.compose:compose-material3:1.6.2'
-    wearImplementation 'androidx.wear.compose:compose-foundation:1.6.2'
-    wearImplementation 'androidx.wear.compose:compose-navigation:1.6.2'
-    wearImplementation 'androidx.wear:wear-ongoing:1.1.0'
+    wearImplementation libs.androidx.wear.compose.material3
+    wearImplementation libs.androidx.wear.compose.foundation
+    wearImplementation libs.androidx.wear.compose.navigation
+    wearImplementation libs.androidx.wear.ongoing
 
     // Unit tests
-    testImplementation 'junit:junit:4.13.2'
+    testImplementation libs.junit
     // Execute recovery migration and rollback checks against SQLite on the JVM.
-    testImplementation 'org.xerial:sqlite-jdbc:3.41.2.2'
-    testImplementation 'org.json:json:20260814'
-    testImplementation 'com.github.luben:zstd-jni:1.5.7-12'
+    testImplementation libs.sqlite.jdbc
+    testImplementation libs.json.org
+    testImplementation libs.zstd.jni
     // Room migration tests (plan task H3): a real SQLite under Robolectric, and
     // MigrationTestHelper to run the production Migration objects against the
     // exported schemas in Common/schemas.
-    testImplementation 'org.robolectric:robolectric:4.14'
-    testImplementation 'androidx.test:core:1.6.1'
-    testMobileImplementation 'androidx.compose.ui:ui-test-junit4'
-    testImplementation "androidx.room:room-testing:$room_version"
+    testImplementation libs.robolectric
+    testImplementation libs.androidx.test.core
+    testMobileImplementation libs.androidx.compose.ui.test.junit4
+    testImplementation libs.androidx.room.testing
+
+    // Device smoke (src/androidTestMobile). Not on the default PR gate — see
+    // .github/workflows/device-smoke.yml (workflow_dispatch / local emulator).
+    androidTestMobileImplementation platform(libs.androidx.compose.bom)
+    androidTestMobileImplementation libs.androidx.compose.ui.test.junit4
+    androidTestMobileImplementation libs.androidx.test.ext.junit
+    androidTestMobileImplementation libs.androidx.test.runner
+    androidTestMobileImplementation libs.androidx.test.rules
 }

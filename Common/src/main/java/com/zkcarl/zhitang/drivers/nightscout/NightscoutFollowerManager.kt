@@ -4,7 +4,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
@@ -20,6 +19,7 @@ import java.util.concurrent.atomic.AtomicReference
 import org.json.JSONArray
 import org.json.JSONObject
 import com.zkcarl.zhitang.Applic
+import com.zkcarl.zhitang.ExactAlarms
 import com.zkcarl.zhitang.GlucoseReadingSource
 import com.zkcarl.zhitang.HistorySyncAccess
 import com.zkcarl.zhitang.Log
@@ -379,15 +379,8 @@ class NightscoutFollowerManager(
             handler.postDelayed(pollRunnable, delayMillis)
             return
         }
-        val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
         runCatching {
-            if (exact) {
-                alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pending)
-            } else {
-                // Without the exact-alarm permission this is the strongest thing left, and it
-                // still wakes the device; only its timing is the system's to choose.
-                alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pending)
-            }
+            ExactAlarms.scheduleElapsedWakeup(alarms, at, pending)
         }.onFailure {
             Log.w(TAG, "Poll alarm refused, falling back to an in-process timer: ${it.message}")
             handler.postDelayed(pollRunnable, delayMillis)

@@ -192,4 +192,68 @@ class ArchitectureGateTests {
             .count { it.isFile && (it.name.endsWith(".kt") || it.name.endsWith(".java")) }
         assertTrue("no src/main sources found", mainFileCount > 100)
     }
+
+    private fun sourceFiles(): Sequence<File> =
+        listOf("main", "mobile", "wear").asSequence().flatMap { flavor ->
+            File(moduleRoot, "src/$flavor/java").walkTopDown()
+                .filter { it.isFile && (it.name.endsWith(".kt") || it.name.endsWith(".java")) }
+        }
+
+    private fun countMatches(pattern: Regex): Int =
+        sourceFiles().sumOf { pattern.findAll(it.readText()).count() }
+
+    /**
+     * Global mutable `object` singletons are normal for process-wide BLE state, but the count
+     * must not keep climbing. Same shrink-or-hold idea as the allow-lists above: lower the
+     * ceiling in the same PR that deletes one.
+     *
+     * Pattern matches [scripts/arch-metrics.sh] `metric_object_singletons`.
+     */
+    @Test
+    fun objectSingletonsDoNotGrow() {
+        val count = countMatches(
+            Regex("""^[ \t]*(internal |private |public )*object [A-Za-z]""", RegexOption.MULTILINE),
+        )
+        assertTrue(
+            "object singletons grew to $count (ceiling 598). Prefer constructor-injected state " +
+                "or shrink an existing singleton in this PR, then lower the ceiling.",
+            count <= 598,
+        )
+    }
+
+    /** `@Suppress` / `@SuppressLint` / `@SuppressWarnings` — raise only with a documented reason. */
+    @Test
+    fun suppressAnnotationsDoNotGrow() {
+        val count = countMatches(Regex("""@Suppress(?:Lint|Warnings)?\b"""))
+        assertTrue(
+            "@Suppress* annotations grew to $count (ceiling 201). Fix the warning or lower the " +
+                "ceiling after deleting one.",
+            count <= 201,
+        )
+    }
+
+    @Test
+    fun todoAndFixmeMarkersDoNotGrow() {
+        val count = countMatches(Regex("""\b(?:TODO|FIXME)\b"""))
+        assertTrue(
+            "TODO/FIXME markers grew to $count (ceiling 31). Resolve one or turn it into a tracked " +
+                "issue, then lower the ceiling.",
+            count <= 31,
+        )
+    }
+
+    /**
+     * Java↔Kotlin / flavour seams. See docs/architecture/java-kotlin-bridges.md for when a
+     * new `*Access.kt` / `*Bridge.kt` is allowed at all.
+     */
+    @Test
+    fun accessAndBridgeFilesDoNotGrow() {
+        val count = sourceFiles().count { it.name.endsWith("Access.kt") || it.name.endsWith("Bridge.kt") }
+        assertTrue(
+            "*Access.kt/*Bridge.kt files grew to $count (ceiling 55). Read " +
+                "docs/architecture/java-kotlin-bridges.md before adding another; lower the " +
+                "ceiling when one is deleted.",
+            count <= 55,
+        )
+    }
 }

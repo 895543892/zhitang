@@ -1,10 +1,11 @@
 # General pull-request gate. What a change has to survive before it can land on
-# main: both flavours' JVM unit suites, and a phone + wear + release compile
-# including the native side.
+# main: both flavours' JVM unit suites, lintMobileRelease against the committed
+# Common/lint-baseline.xml, dependency-version catalog hygiene, and a phone +
+# wear + release compile including the native side.
 #
-# Deliberately NOT here: lint (lintMobileDebug reports ~2358 issues, ~530 of them
-# errors, so gating on it needs a committed baseline first), instrumentation
-# tests (no androidTest source set exists), and all-ABI builds.
+# Deliberately NOT here: device instrumentation / macrobenchmark (need an emulator;
+# see device-smoke.yml and startup-benchmark.yml, both workflow_dispatch) and
+# all-ABI builds.
 #
 # The APKs this produces are a compile check, not a build. Common/src/main/jniLibs
 # is gitignored, so a clean checkout has none of the prebuilt vendor .so files --
@@ -85,6 +86,66 @@ jobs:
         run: python3 scripts/ui-guardrails.py
       - name: Test UI guardrail detection
         run: python3 -m unittest discover -s scripts/tests -v
+
+  # Sibionics exact dumps under Common/src/exact must match the compressor.
+  # Hand-edits there are rejected; regenerate with scripts/compress-sibionics-exact.ps1.
+  sibionics-exact:
+    name: Sibionics exact generated
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify exact dumps match compressor output
+        shell: pwsh
+        run: ./scripts/compress-sibionics-exact.ps1 -Verify
+
+  # Dependabot only bumps gradle/libs.versions.toml. Inline "g:a:1.2.3" in
+  # build.gradle would silently drift again — reject them here.
+  dependency-versions:
+    name: Version catalog only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Reject inline Maven versions in build.gradle
+        run: python3 scripts/check-inline-versions.py
+
+  # Common/lint-baseline.xml already gates local release builds (abortOnError).
+  # Run the same incremental check on CI so new lint debt cannot land unnoticed.
+  lint:
+    name: Lint mobile release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install NDK and CMake
+        run: scripts/dist/install-sdk.sh
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Lint mobile release against committed baseline
+        run: ./gradlew :Common:lintMobileRelease --stacktrace
+
+      - name: Upload lint reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lint-reports
+          path: Common/build/reports/lint-results-mobileRelease.*
+          retention-days: 7
+          if-no-files-found: ignore
 
   unit-tests:
     name: JVM unit tests

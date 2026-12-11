@@ -2,10 +2,11 @@
 plugins {
     id 'com.android.application' version '9.3.2' apply false
     id 'com.android.library' version '9.3.2' apply false
+    id 'com.android.test' version '9.3.2' apply false
     id 'org.jetbrains.kotlin.plugin.compose' version '2.4.10' apply false
 }
 
-// Shared by :Common / :core / :drivers / :ui. Compose 1.13 needs API 37.1.
+// Shared by :Common / :core / :drivers. Compose 1.13 needs API 37.1.
 ext {
     COMPILESDK = 37
     COMPILESDK_MINOR = 1

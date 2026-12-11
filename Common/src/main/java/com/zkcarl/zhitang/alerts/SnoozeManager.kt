@@ -5,8 +5,8 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import com.zkcarl.zhitang.Applic
+import com.zkcarl.zhitang.ExactAlarms
 import com.zkcarl.zhitang.Log
 import com.zkcarl.zhitang.Notify
 
@@ -135,8 +135,9 @@ object SnoozeManager {
         durationMinutes: Int
     ) {
         if (snoozeLow) {
+            // VERY_LOW is intentionally excluded: "I ate carbs" should quiet the
+            // LOW chime, not silence a continued drop into urgent hypo.
             snooze(AlertType.LOW, durationMinutes, preemptive = true)
-            snooze(AlertType.VERY_LOW, durationMinutes, preemptive = true)
             snooze(AlertType.PRE_LOW, durationMinutes, preemptive = true)
         }
         if (snoozeHigh) {
@@ -180,19 +181,7 @@ object SnoozeManager {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                expiryTime,
-                pendingIntent
-            )
-        } else {
-            alarmManager.setExact(
-                AlarmManager.RTC_WAKEUP,
-                expiryTime,
-                pendingIntent
-            )
-        }
+        ExactAlarms.scheduleWakeup(alarmManager, expiryTime, pendingIntent)
     }
     
     private fun cancelSnoozeExpiry(alertType: AlertType) {

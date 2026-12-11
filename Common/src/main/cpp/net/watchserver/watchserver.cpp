@@ -547,26 +547,24 @@ R"(<!DOCTYPE html>
 </body>
 </html>
 )"; */
-/*
-typedef std::array<chars,180> auth_t;
-auth_t mkauth() {
-   static constexpr const char chars[]={'0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','.','-'};
-   constexpr const int maxchars=sizeof(chars);
-   auth_t authbuf;
-   authbuf.back()='\0';
-   constexpr const int len=autbuf.size()-1
-   for(int i=0;i<len;i++) {
-      authbuf[i]=random()/maxchars;
-      }
-   return authbuf;
-   }
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3NUb2tlbiI6ImFhcHMtOTQ0Y2YzZGVkYTMxMTkxNCIsImlhdCI6MTcwNTMyNDMzMSwiZXhwIjoxNzA1MzUzMTMxfQ.-Ct6FxKCsNmO-HNqNJO2JUtuO3PZCgIB-zEV2kYDCak"
-{"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3NUb2tlbiI6ImFhcHMtOTQ0Y2YzZGVkYTMxMTkxNCIsImlhdCI6MTcwNTMyNDMzMSwiZXhwIjoxNzA1MzUzMTMxfQ.-Ct6FxKCsNmO-HNqNJO2JUtuO3PZCgIB-zEV2kYDCak","sub":"aaps","permissionGroups":[["*"],["*:*:read"]],"iat":1705324331,"exp":1705353131}
-
-static std::unordered_map<auth_t,uint32_t> authority;
-*/
 #include "net/makerandom.hpp"
 typedef std::array<char,179> auth_t;
+
+// Android libg does not link OpenSSL; keep API-key compares constant-time locally.
+static int consttime_memcmp(const void *a, const void *b, size_t len) {
+   const unsigned char *x = static_cast<const unsigned char *>(a);
+   const unsigned char *y = static_cast<const unsigned char *>(b);
+   unsigned char diff = 0;
+   for(size_t i = 0; i < len; ++i) {
+      diff |= static_cast<unsigned char>(x[i] ^ y[i]);
+   }
+   return diff;
+}
+/** Fill authbuf with 179 charset symbols from 135 bytes of entropy.
+ *  First 135 chars: one random byte → low 6 bits → charset index.
+ *  Remaining 44 chars: three random bytes packed into 6 bits (reuses the
+ *  front of rbuf) so the whole token stays within the 64-symbol alphabet
+ *  without needing a second entropy draw. */
 static bool mkauth(auth_t &authbuf) {
    static constexpr const char chars[]={'0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','.','-'};
    constexpr const int authlen=tuple_size<auth_t>();
@@ -646,7 +644,7 @@ bool find(const auth_t *authori)  {
    int st=start();
    for(int it=en-1;it>=st;--it) {
       const authpair &au=dat[it%AUTHMAX];
-      if(!memcmp(au.auth.data(),authori->data(),authori->size())) {
+      if(!consttime_memcmp(au.auth.data(),authori->data(),authori->size())) {
          if((au.expires+expirelater)<time(nullptr)){
             LOGGER("%d Authority expired: %.*s\n",it, (int)au.auth.size(), au.auth.data());
             start()=it+1;
@@ -681,21 +679,25 @@ auto end() const {
    return authmap.end();
    }
 bool find(const auth_t *authori) {
-   if(const auto hit=authmap.find(*authori);hit!=authmap.end()) {
+   // Walk explicitly so the compare is constant-time, not map's operator==.
+   for(auto hit = authmap.begin(); hit != authmap.end(); ) {
+      if(consttime_memcmp(hit->first.data(), authori->data(), authori->size()) != 0) {
+         ++hit;
+         continue;
+         }
       if((hit->second+expirelater)>=time(nullptr)){
          return true;
          }
       LOGGER("expired %u\n",hit->second);
-      authmap.erase(hit);
+      hit = authmap.erase(hit);
+      return false;
       }
-   else {
-   #ifndef NOLOG
-      LOGGER("Authority not found: %.*s\n",(int)authori->size(), authori->data());
-      for(auto [el,_ex]:authmap) {
-         LOGGER("not: %.*s\n",(int)el.size(), el.data());
-         }
-   #endif
+#ifndef NOLOG
+   LOGGER("Authority not found: %.*s\n",(int)authori->size(), authori->data());
+   for(auto [el,_ex]:authmap) {
+      LOGGER("not: %.*s\n",(int)el.size(), el.data());
       }
+#endif
    return false;
    };
    } authority;
@@ -1106,20 +1108,7 @@ char * givecage(char *outiter) {
          //  {"delta":{"absolute":-2,"elapsedMins":5,"interpolated":false,"mean5MinsAgo":137,"times":{"recent":1676718516000,"previous":1676718216000},"mgdl":-2,"scaled":-2,"display":"-2","previous":{"mean":137,"last":137,"mills":1676718216000,"sgvs":[{"_id":"63f0b09d4d77ce842e333f3d","mgdl":137,"mills":1676718216000,"device":"loop://iPhone","direction":"Flat","type":"sgv","scaled":137}]}}}
 
 extern uint32_t getnumlasttime() ;
-/*
-static bool getv2auth(recdata *outdata) {
-   static constexpr const char auth[]=R"({"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3NUb2tlbiI6Im93bGV0LTIyYjliMjE3YTIwOGJhNzUiLCJpYXQiOjE3MDQ0NTMzOTUsImV4cCI6MTcwNDQ4MjE5NX0.HQzcZ8N_fFcXiGv7qRuiiUXkZFBsdGTvV1O1nvpRWpQ","sub":"owlet","permissionGroups":[["*:*:read"],["*:*:read"]],"iat":%u,"exp":%u})";
-      outdata->allbuf=new(std::nothrow) char[512+sizeof(auth)+2*10];
-   if(!outdata->allbuf) {
-      return outofmemory(outdata);
-      }
-       char *start=outdata->allbuf+150;
-   uint32_t now=time(nullptr);
-   uint32_t expire=now+60*60*8;
-   auto alllen=sprintf(start,auth,now,expire);
-   mkjsonheader(start,start+alllen,false,outdata); 
-   return true;
-   } */
+
 static bool getv3modified(std::string_view origin,recdata *outdata) {
    uint32_t now=time(nullptr);
    auto lastentries= sensors->timelastdata();
@@ -1352,37 +1341,50 @@ static void nosecret(std::string_view secret, recdata *outdata) {
    }
 
 void wrongpath(std::string_view toget, recdata *outdata);
+
+/** Prefix match with an explicit length gate so leftlen - prefix.size() cannot underflow. */
+static bool pathPrefix(const char *input, int leftlen, std::string_view prefix, int *consumed = nullptr) {
+   if(!input || leftlen < 0 || static_cast<size_t>(leftlen) < prefix.size())
+      return false;
+   if(memcmp(input, prefix.data(), prefix.size()) != 0)
+      return false;
+   if(consumed)
+      *consumed = static_cast<int>(prefix.size());
+   return true;
+}
+
 static bool apiv1(const char *input,int leftlen,bool behead,bool json,bool hassecret,std::string_view origin,recdata *outdata) {
       const char *posptr=input;
+      int consumed = 0;
       std::string_view api="entries";
-      if(!memcmp(api.data(),posptr,api.size())) {
-         posptr+=api.size();
-         leftlen-=api.size();
+      if(pathPrefix(posptr, leftlen, api, &consumed)) {
+         posptr+=consumed;
+         leftlen-=consumed;
          std::string_view sgvjson="/sgv.json";
-         if(!memcmp(sgvjson.data(),posptr,sgvjson.size())) {
-            return sgvinterpret(posptr+sgvjson.size(),leftlen-sgvjson.size(),behead,false,origin,outdata);
+         if(pathPrefix(posptr, leftlen, sgvjson, &consumed)) {
+            return sgvinterpret(posptr+consumed,leftlen-consumed,behead,false,origin,outdata);
             }
          else {
             std::string_view api2=".json";
-            if(!memcmp(api2.data(),posptr,api2.size())) {
-               return sgvinterpret(posptr+api2.size(),leftlen-api2.size(),behead,false,origin,outdata);
+            if(pathPrefix(posptr, leftlen, api2, &consumed)) {
+               return sgvinterpret(posptr+consumed,leftlen-consumed,behead,false,origin,outdata);
                }
             else {
                const constexpr std::string_view api2="/sgv";
-               if(!memcmp(api2.data(),posptr,api2.size())) {
-                  posptr+=api2.size();
-                  leftlen-=api2.size();
+               if(pathPrefix(posptr, leftlen, api2, &consumed)) {
+                  posptr+=consumed;
+                  leftlen-=consumed;
 
                   {const constexpr std::string_view ext1=".txt";
                   const constexpr std::string_view ext2=".tsv";
-                   if(!memcmp(ext1.data(),posptr,ext1.size())||!memcmp(ext2.data(),posptr,ext2.size())) 
-                     return givesgvtxt(posptr+ext1.size(),leftlen-ext1.size(),origin,outdata,9);
+                   if(pathPrefix(posptr, leftlen, ext1, &consumed)||pathPrefix(posptr, leftlen, ext2, &consumed))
+                     return givesgvtxt(posptr+consumed,leftlen-consumed,origin,outdata,9);
                    }
                   const constexpr std::string_view ext1=".csv";
-                   if(!memcmp(ext1.data(),posptr,ext1.size())) 
-                     return givesgvtxt(posptr+ext1.size(),leftlen-ext1.size(),origin,outdata,',');
+                   if(pathPrefix(posptr, leftlen, ext1, &consumed))
+                     return givesgvtxt(posptr+consumed,leftlen-consumed,origin,outdata,',');
 
-                  if(*posptr==' '||*posptr=='?') {
+                  if(leftlen > 0 && (*posptr==' '||*posptr=='?')) {
                      return sgvinterpret(posptr,leftlen,false,false,origin,outdata);
                      }
 
@@ -1390,19 +1392,21 @@ static bool apiv1(const char *input,int leftlen,bool behead,bool json,bool hasse
                   }
                else  {
                  std::string_view current="/current";
-                 const auto cursize= current.size();
-                 if(!memcmp(current.data(),posptr,cursize)) {
-                    posptr+=cursize;
+                 if(pathPrefix(posptr, leftlen, current, &consumed)) {
+                    posptr+=consumed;
+                    leftlen-=consumed;
                     std::string_view json2=".json";
-                    if(!memcmp(json2.data(),posptr,json2.size())) 
+                    if(pathPrefix(posptr, leftlen, json2))
                        return currentjson(origin,outdata);
                     else 
                        return givecurrent(origin,outdata);
                     }
                  else {
-                    if(*posptr=='/')
+                    if(leftlen > 0 && *posptr=='/') {
                         ++posptr;
-                      if(*posptr==' '||*posptr=='?') {
+                        --leftlen;
+                        }
+                      if(leftlen > 0 && (*posptr==' '||*posptr=='?')) {
                          return sgvinterpret(posptr,leftlen,false,false,origin,outdata);
                          }
                      else {
@@ -1415,8 +1419,8 @@ static bool apiv1(const char *input,int leftlen,bool behead,bool json,bool hasse
             }
          }
    std::string_view status="status";
-   if(!memcmp(status.data(),posptr,status.size())) {
-      const char *end=posptr+status.size();
+   if(pathPrefix(posptr, leftlen, status, &consumed)) {
+      const char *end=posptr+consumed;
       if(!json&&(*end==' '||*end=='/'))
          return givestatushtml(outdata);
       else {
@@ -1425,25 +1429,22 @@ static bool apiv1(const char *input,int leftlen,bool behead,bool json,bool hasse
          }
       }
    std::string_view treatments="treatments";
-   const auto treatsize= treatments.size();
-      if(!memcmp(treatments.data(),posptr,treatsize)) {
-         return givetreatments(posptr+treatsize,leftlen-treatsize,origin,outdata);
+      if(pathPrefix(posptr, leftlen, treatments, &consumed)) {
+         return givetreatments(posptr+consumed,leftlen-consumed,origin,outdata);
          }
 /*
    constexpr const std::string_view devicestatus="devicestatus.json";
-      if(!memcmp(devicestatus.data(),posptr,devicestatus.size())) {
+      if(pathPrefix(posptr, leftlen, devicestatus)) {
          return showdevicestatus(outdata);
          }  */
 
 std::string_view properties="properties";
-const auto propsize= properties.size();
-   if(!memcmp(properties.data(),input,propsize)) {
-      return giveproperties(input+propsize,leftlen-propsize,origin,outdata);
+   if(pathPrefix(input, leftlen, properties, &consumed)) {
+      return giveproperties(input+consumed,leftlen-consumed,origin,outdata);
       }
 
 std::string_view authv2=R"(authorization/request/)";
-const auto authv2size= authv2.size();
-   if(!memcmp(authv2.data(),input,authv2size)) {
+   if(pathPrefix(input, leftlen, authv2)) {
       return authorization(hassecret,origin,outdata);
       }
 
@@ -1459,52 +1460,50 @@ static bool       getv3treatments(const char *input,int inputlen,std::string_vie
 
 static bool treatmenthistoryV3(const char *start,const char *ends,std::string_view origin,recdata *outdata) ;
 static bool apiv3(const char *input,const char *inpend,std::string_view origin,recdata *outdata) {
+   const int leftlen = (input && inpend && inpend >= input) ? static_cast<int>(inpend - input) : 0;
+   int consumed = 0;
 std::string_view statusv3="status";
-const auto stav3size= statusv3.size();
-   if(!memcmp(statusv3.data(),input,stav3size)) {
+   if(pathPrefix(input, leftlen, statusv3)) {
       return givestatusv3(outdata);
       }
 std::string_view entriesv3="entries";
-const auto entries3size= entriesv3.size();
-   if(!memcmp(entriesv3.data(),input,entries3size)) {
-      const char *start=input+entries3size;
+   if(pathPrefix(input, leftlen, entriesv3, &consumed)) {
+      const char *start=input+consumed;
       return getv3entries(start,inpend,origin,outdata);
       }
 std::string_view treatmentsv3="treatments";
-const auto treatments3size= treatmentsv3.size();
 
-   if(!memcmp(treatmentsv3.data(),input,treatments3size)) {
-      const char *start=input+treatmentsv3.size();
+   if(pathPrefix(input, leftlen, treatmentsv3, &consumed)) {
+      const char *start=input+consumed;
+      int rem = leftlen - consumed;
+      int nested = 0;
       std::string_view history="/history/";
-      if(!memcmp(start,history.data(),history.size()))  {
-         start+=history.size();
+      if(pathPrefix(start, rem, history, &nested))  {
+         start+=nested;
          return treatmenthistoryV3(start,inpend,origin,outdata);
          }
       std::string_view jsonstr=".json";
-      if(!memcmp(start,jsonstr.data(),jsonstr.size())) 
-         start+=jsonstr.size();
+      if(pathPrefix(start, rem, jsonstr, &nested))
+         start+=nested;
       return getv3treatments( start,inpend-start, origin,outdata,0);
       }
 std::string_view foodv3=R"(food)";
-const auto food3size= foodv3.size();
-   if(!memcmp(foodv3.data(),input,food3size)) {
+   if(pathPrefix(input, leftlen, foodv3)) {
       return getv3food(outdata);
       }
 //https://example.invalid:3333/api/v3/treatments/history/1704969101?limit=100&fields=_all'
 
 std::string_view devicestatusv3=R"(devicestatus/history)";
-const auto devicestatus3size= devicestatusv3.size();
-   if(!memcmp(devicestatusv3.data(),input,devicestatus3size)) {
+   if(pathPrefix(input, leftlen, devicestatusv3)) {
       return nothingV3(outdata);
       }
 std::string_view modifiedv3="lastModified";
-const auto modified3size= modifiedv3.size();
-   if(!memcmp(modifiedv3.data(),input,modified3size)) {
+   if(pathPrefix(input, leftlen, modifiedv3)) {
       return getv3modified(origin,outdata);
       }
 
 
-   wrongpath({input,static_cast<size_t>(inpend-input)}, outdata);
+   wrongpath({input,static_cast<size_t>(leftlen)}, outdata);
    return false;
    }
 static bool setitertrue(const char *&iter,std::string_view cond) {

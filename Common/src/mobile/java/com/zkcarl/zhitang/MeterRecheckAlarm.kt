@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.SystemClock
 import java.util.concurrent.TimeUnit
 
@@ -34,14 +33,8 @@ class MeterRecheckAlarm : BroadcastReceiver() {
                 return
             }
             val at = SystemClock.elapsedRealtime() + delayMillis
-            val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
             runCatching {
-                if (exact) {
-                    alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pending)
-                } else {
-                    // Still wakes the device; only its timing is the system's to choose.
-                    alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pending)
-                }
+                ExactAlarms.scheduleElapsedWakeup(alarms, at, pending)
             }.onFailure {
                 Log.e(LOG_ID, "$meterIndex alarm refused, falling back to an in-process timer: ${it.message}")
                 fallback(meterIndex, ticket, delayMillis)

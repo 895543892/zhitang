@@ -16,6 +16,12 @@
 
 独立产品：不与 Juggluco / xDrip+ 的私有广播协议互通。实时分享请用知糖广播或 Nightscout。
 
+## 模块结构（有意为之）
+
+应用代码以 **`:Common` 单体 + `main` / `mobile` / `wear` source set** 为主。`:core` 与 `:drivers` 只承载已抽出的零 Android / 协议纯逻辑（血糖数学、CRC/AES 等），不是“半成品拆分中途”——Compose 屏幕与 BLE 驱动仍在 Common，后续按叶节点再迁。已删除几乎空壳的 `:ui`，避免错误预期。
+
+Sibionics 精确算法 dump 在 `Common/src/exact/java`（`// GENERATED`），由 `scripts/compress-sibionics-exact.ps1` 维护；CI 会校验与脚本输出一致。
+
 ## 构建
 
 正式签名（本机有 `Common/everyone.keystore` 或传入 `-Pthekey*`）：
@@ -40,9 +46,9 @@ Linux / CI（ubuntu）：
 
 ```bash
 scripts/gen-dev-keystore.sh
-# 或一行：
-# keytool -genkeypair -v -keystore Common/everyone.keystore -alias thealias -keyalg RSA -keysize 2048 -validity 10000 -storepass IDontKnow -keypass IDontKnow -dname 'CN=Zhitang Dev, OU=Dev, O=zkcarl, L=Local, ST=Local, C=CN'
 ```
+
+签名口令与厂商云密钥通过 `local.properties`（已 gitignore）或 CI secrets / `-P` 注入，不要写进 `build.gradle`。
 
 产物：`Common/build/outputs/apk/mobile/release/知糖-<version>.apk`
 

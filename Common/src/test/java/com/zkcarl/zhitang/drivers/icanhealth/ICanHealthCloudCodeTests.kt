@@ -148,11 +148,17 @@ class ICanHealthCloudCodeTests {
     // --- vendor creds candidates -------------------------------------------
 
     @Test
-    fun bundledVendorKeyPairIsPinned() {
-        // The vendor SDK cloud pair is deliberately pinned: any change to it must be a
-        // conscious edit (it is the same pair every iCan/Luch vendor build carries).
-        assertEquals("610001", ICanCloudCredsLoader.BUNDLED_CLOUD_APP_ID)
-        assertEquals("1395554be35742351fe165a69b50e0f8", ICanCloudCredsLoader.BUNDLED_CLOUD_APP_SECRET)
+    fun bundledVendorKeyPairComesFromBuildConfig() {
+        // Injected via -P / env / local.properties → BuildConfig. Empty when unset
+        // (no secret literals in Git). Assert the loader reads BuildConfig, not a fork.
+        assertEquals(
+            com.zkcarl.zhitang.BuildConfig.ICAN_CLOUD_APP_ID,
+            ICanCloudCredsLoader.BUNDLED_CLOUD_APP_ID,
+        )
+        assertEquals(
+            com.zkcarl.zhitang.BuildConfig.ICAN_CLOUD_APP_SECRET,
+            ICanCloudCredsLoader.BUNDLED_CLOUD_APP_SECRET,
+        )
     }
 
     @Test
