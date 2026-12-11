@@ -4961,6 +4961,22 @@ public class Notify {
                 fallbackDisplay != null ? fallbackDisplay.getTimeMillis() : 0L);
 
         Notification notif = GluNotBuilder.build();
+        try {
+            final String islandTrend = showArrow
+                    ? com.zkcarl.zhitang.ExchangeTrend.fromRate(rate).arrow
+                    : "";
+            com.zkcarl.zhitang.oem.XiaomiHyperIsland.decorateGlucose(
+                    app,
+                    notif,
+                    valueText != null ? valueText.toString() : null,
+                    app.getString(isMmol ? R.string.mmolL : R.string.mgdL),
+                    islandTrend,
+                    primaryDisplayColor,
+                    newStatusText != null ? newStatusText.toString() : null,
+                    fallbackDisplay != null ? fallbackDisplay.getTimeMillis() : System.currentTimeMillis());
+        } catch (Throwable th) {
+            Log.stack(LOG_ID, "xiaomiHyperIsland", th);
+        }
 
         long fingerprint = 0L;
         if (customPhone) {

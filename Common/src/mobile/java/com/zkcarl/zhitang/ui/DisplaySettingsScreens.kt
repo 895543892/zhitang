@@ -117,6 +117,17 @@ fun NotificationSettingsScreen(
     var iobCobRiskColored by rememberSaveable { mutableStateOf(prefs.getBoolean("notification_iob_cob_risk_colored", false)) }
     var iobRiskWithoutCob by rememberSaveable { mutableStateOf(prefs.getBoolean("notification_iob_risk_without_cob", false)) }
     var statusIconScale by rememberSaveable { mutableFloatStateOf(prefs.getFloat("notification_status_icon_scale", 1.0f)) }
+    val xiaomiIslandSupported = remember {
+        com.zkcarl.zhitang.oem.XiaomiHyperIsland.isDeviceFamily()
+    }
+    var xiaomiIslandEnabled by rememberSaveable {
+        mutableStateOf(
+            prefs.getBoolean(
+                com.zkcarl.zhitang.oem.XiaomiHyperIsland.PREF_ENABLED,
+                true,
+            )
+        )
+    }
 
     fun save() {
         prefs.edit()
@@ -136,6 +147,7 @@ fun NotificationSettingsScreen(
             .putBoolean("notification_iob_cob_risk_colored", iobCobRiskColored)
             .putBoolean("notification_iob_risk_without_cob", iobRiskWithoutCob)
             .putFloat("notification_status_icon_scale", statusIconScale)
+            .putBoolean(com.zkcarl.zhitang.oem.XiaomiHyperIsland.PREF_ENABLED, xiaomiIslandEnabled)
             .apply()
         viewModel.refreshNotificationSurfaces()
     }
@@ -231,6 +243,24 @@ fun NotificationSettingsScreen(
                     )
                 }
             }
+        }
+
+        if (xiaomiIslandSupported) {
+            SectionLabel(
+                stringResource(R.string.xiaomi_island_title),
+                modifier = Modifier.padding(horizontal = screenHorizontalPadding)
+            )
+            SettingsSwitchItem(
+                title = stringResource(R.string.xiaomi_island_title),
+                subtitle = stringResource(R.string.xiaomi_island_desc),
+                checked = xiaomiIslandEnabled,
+                onCheckedChange = { xiaomiIslandEnabled = it; save() },
+                icon = Symbols.SensorsFilled,
+                iconTint = MaterialTheme.colorScheme.primary,
+                position = CardPosition.SINGLE,
+                modifier = Modifier.padding(horizontal = screenHorizontalPadding),
+                searchAnchor = SettingsSearchAnchors.forRow(R.string.xiaomi_island_title),
+            )
         }
 
         val showAnyChart = notificationChartEnabled || collapsedChart

@@ -3373,6 +3373,9 @@
     <string name="settings_section_developer">开发者</string>
     <string name="settings_data_management_title">数据与系统</string>
     <string name="settings_data_management_desc">安全、备份、开发者工具与重置</string>
+    <string name="xiaomi_island_title">小米超级岛</string>
+    <string name="xiaomi_island_desc">在澎湃 OS 支持时，把当前血糖推到超级岛 / 焦点通知。正式上架场景仍可能需要小米审核；未通过时仍显示普通通知。</string>
+    <string name="xiaomi_island_status_default">持续监测</string>
     <string name="settings_unit_title">血糖单位</string>
     <string name="settings_alerts_desc">低血糖、高血糖、快速变化和信号丢失</string>
     <string name="settings_alerts_off_desc">所有提醒已关闭</string>
