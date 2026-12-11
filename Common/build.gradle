@@ -71,14 +71,23 @@ android {
                 storePassword = "$thepassword"
                 keyAlias = "$thekeyalias"
                 keyPassword = "$thekeypassword"
-            } else {
-                // Never embed a shared keystore password in the build script. Local /
-                // unsigned CI falls back to the debug keystore with a loud warning;
-                // distribution builds must pass -Pthekey* (see requireProductionSigning).
+            } else if (file("everyone.keystore").exists()) {
+                // Historical install base: in-app updates refuse a different signing
+                // cert (ApkVerifier). Prefer this keystore over debug so a local
+                // assembleMobileRelease stays updatable. Override with -Pthekey*.
                 logger.warn(
-                    "WARNING: release signing properties missing — falling back to the " +
-                    "DEBUG keystore. Set -Pthekeyfile/-Pthepassword/-Pthekeyalias/" +
-                    "-Pthekeypassword for a production APK."
+                    "WARNING: signing with Common/everyone.keystore (historical release key). " +
+                    "Pass -Pthekeyfile/-Pthepassword/-Pthekeyalias/-Pthekeypassword to override."
+                )
+                storeFile = file("everyone.keystore")
+                storePassword = project.hasProperty('thepassword') ? "$thepassword" : "IDontKnow"
+                keyAlias = project.hasProperty('thekeyalias') ? "$thekeyalias" : "thealias"
+                keyPassword = project.hasProperty('thekeypassword') && "$thekeypassword" != ""
+                        ? "$thekeypassword" : "IDontKnow"
+            } else {
+                logger.warn(
+                    "WARNING: release signing properties missing and everyone.keystore absent — " +
+                    "falling back to the DEBUG keystore. Updates onto production installs will fail."
                 )
                 storeFile = signingConfigs.debug.storeFile
                 storePassword = signingConfigs.debug.storePassword
