@@ -1,14 +1,19 @@
 package com.zkcarl.zhitang.data.prediction
 
+import com.zkcarl.zhitang.data.journal.JournalDosePresetPolicy
 import com.zkcarl.zhitang.data.journal.JournalEntry
 import com.zkcarl.zhitang.data.journal.JournalEntryType
 import com.zkcarl.zhitang.data.journal.JournalInsulinPreset
 import com.zkcarl.zhitang.data.journal.JournalIntensity
 import com.zkcarl.zhitang.data.journal.JournalCurvePoint
+import com.zkcarl.zhitang.data.journal.builtInJournalCurve
+import com.zkcarl.zhitang.data.journal.JournalBuiltInCurveProfile
 import com.zkcarl.zhitang.ui.GlucosePoint
 import com.zkcarl.zhitang.ui.util.GlucoseFormatter
 import java.util.TimeZone
 import kotlin.math.exp
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sqrt
 
 // GlucosePredictionPoint / GlucosePredictionSeries[Kind] now live beside the
@@ -155,18 +160,37 @@ private fun JournalEntry.projectedDisplayDelta(
         JournalEntryType.INSULIN -> {
             val units = amount?.takeIf { it > 0f } ?: return 0f
             val preset = insulinPresetId?.let(insulinPresetsById::get)
-            if (preset != null && !preset.countsTowardIob) return 0f
+            // No preset → allow (legacy rows); with preset, AAPS-style bolus IOB gate.
+            if (preset != null && !JournalDosePresetPolicy.participatesInBolusIob(preset)) return 0f
             val snapshot = com.zkcarl.zhitang.data.journal.parseJournalCurve(insulinCurveJsonSnapshot)
             val points = when {
                 snapshot.size >= 2 -> snapshot
                 preset != null && preset.curvePoints.size >= 2 -> preset.curvePoints
-                else -> com.zkcarl.zhitang.data.journal.builtInJournalCurve(
-                    com.zkcarl.zhitang.data.journal.JournalBuiltInCurveProfile.ASPART
-                )
+                else -> builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
             }
             if (points.size < 2) return 0f
             val futureAction = cumulativeCurveFraction(points, timestamp, atMillis)
             val baselineAction = cumulativeCurveFraction(points, timestamp, baselineMillis)
+            -(units * sensitivityDisplay * (futureAction - baselineAction))
+        }
+        JournalEntryType.TEMP_BASAL -> {
+            // AAPS-lite without a basal profile: amount is absolute U/h. Units infused
+            // in the prediction window are treated as a mid-window micro-bolus on a
+            // rapid PD curve (same spirit as convolving basal rate into DIA IOB).
+            val rateUh = amount?.takeIf { it.isFinite() && it > 0f } ?: return 0f
+            val durationMin = (durationMinutes ?: return 0f).coerceAtLeast(1)
+            val segmentEnd = timestamp + durationMin * 60_000L
+            val overlapStart = max(baselineMillis, timestamp)
+            val overlapEnd = min(atMillis, segmentEnd)
+            if (overlapEnd <= overlapStart) return 0f
+            val hours = (overlapEnd - overlapStart) / 3_600_000f
+            val units = rateUh * hours
+            if (units <= 0f) return 0f
+            val mid = (overlapStart + overlapEnd) / 2L
+            val points = builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
+            if (points.size < 2) return 0f
+            val futureAction = cumulativeCurveFraction(points, mid, atMillis)
+            val baselineAction = cumulativeCurveFraction(points, mid, baselineMillis)
             -(units * sensitivityDisplay * (futureAction - baselineAction))
         }
         JournalEntryType.ACTIVITY -> {
@@ -184,7 +208,6 @@ private fun JournalEntry.projectedDisplayDelta(
                 )
         }
         JournalEntryType.FINGERSTICK,
-        JournalEntryType.TEMP_BASAL,
         JournalEntryType.NOTE -> 0f
     }
 }

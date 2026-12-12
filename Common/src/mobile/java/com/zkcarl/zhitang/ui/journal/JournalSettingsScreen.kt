@@ -1068,8 +1068,11 @@ private fun JournalInsulinPresetSheet(
                     CompactPresetToggleRow(
                         title = stringResource(R.string.journal_active_insulin),
                         subtitle = stringResource(R.string.journal_active_insulin_subtitle),
-                        checked = draft.countsTowardIob,
-                        enabled = !draft.isArchived,
+                        checked = draft.countsTowardIob &&
+                            draft.curveEvidence.supportsPerDoseCalculation,
+                        // AAPS-aligned: steady-state / incomplete reference cannot be bolus IOB.
+                        enabled = !draft.isArchived &&
+                            draft.curveEvidence.supportsPerDoseCalculation,
                         onCheckedChange = { draft = draft.copy(countsTowardIob = it) },
                         contentPadding = PaddingValues(
                             start = cardSidePadding,
@@ -1201,6 +1204,8 @@ private fun JournalInsulinPresetSheet(
                                         curveProfileId = resetProfile.storageValue,
                                         curveModelVersion = JournalInsulinCurveCatalogue.MODEL_VERSION,
                                         curveEvidence = definition.evidence,
+                                        countsTowardIob = draft.countsTowardIob &&
+                                            definition.evidence.supportsPerDoseCalculation,
                                         useForCalculation = draft.useForCalculation &&
                                             definition.evidence.supportsPerDoseCalculation
                                     )

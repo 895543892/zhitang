@@ -1,7 +1,24 @@
 package com.zkcarl.zhitang.data.journal
 
-/** Keeps dose-assist eligibility separate from dashboard IOB participation. */
+/**
+ * AAPS-aligned eligibility for bolus IOB / prediction / dose assist.
+ *
+ * Steady-state and incomplete-reference GIR profiles describe repeated dosing or
+ * truncated clamps — not one injection. They may still be shown as library
+ * references, but must not enter classic bolus IOB maths (same spirit as AAPS
+ * treating basal via rate profiles, not as a daily Tresiba “bolus curve”).
+ */
 object JournalDosePresetPolicy {
+    /**
+     * Whether this preset’s doses may contribute to bolus IOB, eIOB, and the
+     * journal arm of glucose prediction.
+     *
+     * Requires the user toggle [JournalInsulinPreset.countsTowardIob] **and**
+     * evidence that supports a per-dose PD curve ([JournalCurveEvidence.supportsPerDoseCalculation]).
+     */
+    fun participatesInBolusIob(preset: JournalInsulinPreset): Boolean =
+        preset.countsTowardIob && preset.curveEvidence.supportsPerDoseCalculation
+
     fun preferredPreset(presets: List<JournalInsulinPreset>): JournalInsulinPreset? {
         return presets
             .asSequence()
@@ -18,7 +35,7 @@ object JournalDosePresetPolicy {
         return entries.sumOf { entry ->
             if (entry.type != JournalEntryType.INSULIN) return@sumOf 0.0
             val preset = entry.insulinPresetId?.let(presetsById::get) ?: return@sumOf 0.0
-            if (!preset.countsTowardIob || !preset.useForCalculation) return@sumOf 0.0
+            if (!participatesInBolusIob(preset) || !preset.useForCalculation) return@sumOf 0.0
             val amount = entry.amount?.takeIf { it.isFinite() && it > 0f } ?: return@sumOf 0.0
             val snapshot = parseJournalCurve(entry.insulinCurveJsonSnapshot)
             val points = if (snapshot.size >= 2) snapshot else preset.curvePoints

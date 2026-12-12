@@ -17,6 +17,15 @@ These are population-average reference models, not clinical validation for an in
 - `source_reference`: the source is pharmacodynamic, but the observation window ends while material activity remains or otherwise does not support a complete per-dose tail. Calculation is disabled.
 - `unverified`: the curve is a legacy approximation or a custom user curve. It is explicitly labelled and never presented as source-backed.
 
+## AAPS-aligned bolus IOB gate (1.2.67+)
+
+Classic bolus IOB / eIOB / journal prediction only include a dose when **both** are true:
+
+1. User toggle `countsTowardIob`
+2. Evidence `supportsPerDoseCalculation` (`source_single_dose` or `unverified`)
+
+Steady-state (Toujeo, Tresiba, Awiqli, …) and incomplete-reference curves are **hard-excluded** from bolus IOB maths even if an older install left the toggle on — same idea as AAPS modelling basal via rates, not as a daily long-acting “bolus curve”. Temp basal absolute U/h contributes to prediction as mid-window micro-boluses on a rapid PD curve when no basal profile exists.
+
 “Source-backed” describes traceability, not personal accuracy. Interpolated or clamped dose models are additionally marked `approximated` on the dose snapshot.
 
 ## Catalogue

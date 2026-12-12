@@ -69,9 +69,10 @@ object JournalIobCalculator {
         presetsById: Map<Long, JournalInsulinPreset>
     ): Dose? {
         // Archived presets intentionally still count: insulin injected with a
-        // since-disabled preset keeps acting.
+        // since-disabled preset keeps acting. Steady-state / reference curves
+        // never enter bolus IOB (AAPS: basal ≠ single-dose PD).
         val preset = presetId?.let(presetsById::get) ?: return null
-        if (!preset.countsTowardIob) return null
+        if (!JournalDosePresetPolicy.participatesInBolusIob(preset)) return null
         val units = amount?.takeIf { it.isFinite() && it > 0f } ?: return null
         val snapshotPoints = parseJournalCurve(curveJsonSnapshot)
         val points = if (snapshotPoints.size >= 2) snapshotPoints else preset.curvePoints
