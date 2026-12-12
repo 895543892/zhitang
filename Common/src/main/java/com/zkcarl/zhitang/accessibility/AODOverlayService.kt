@@ -216,10 +216,8 @@ class AODOverlayService : AccessibilityService(), SensorEventListener {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        if (!com.zkcarl.zhitang.license.LicenseRuntime.entitled()) {
-            disableSelf()
-            return
-        }
+        // AOD is a reading surface (息屏可见血糖), not a paid extra. Floating /
+        // Nightscout stay behind FeatureGate; do not gate core glucose display.
         connectedInstance = this
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         createOverlay()

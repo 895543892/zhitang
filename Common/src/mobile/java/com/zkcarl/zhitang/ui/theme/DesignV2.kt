@@ -25,17 +25,15 @@ import androidx.compose.ui.unit.sp
 import com.zkcarl.zhitang.R
 
 /**
- * Design V2 — cool neutral chrome + interactive blue accent.
+ * Design V2 — Atelier (rewrite).
  *
- * Large areas stay near-gray (3–5% blue cast). Only interactive chrome is blue.
- * Glucose band colors live in [com.zkcarl.zhitang.GlucoseRangeColors] — independent
- * presets; brand blue must never paint hypo/hyper digits.
+ * Premium clinic: luminous ink surfaces, sapphire interaction, glass-ready
+ * overlay steps. Glucose band colours stay in [com.zkcarl.zhitang.GlucoseRangeColors]
+ * — never paint hypo/hyper with brand sapphire.
  *
- * Structure rules:
- * 1. Level by type scale, not bold/color blocks.
- * 2. Group by surface steps + section space, not card strokes.
- * 3. No gradient chrome, blur glass, glow, or colored shadows.
- *    Only chart fill may use an 8%→0 vertical fade under the glucose line.
+ * 1. Hierarchy from type + surface steps, not loud colour blocks.
+ * 2. Cards may lift slightly; floating chrome uses [GlassTokens].
+ * 3. Spatial motion may overshoot ([ExpressiveMotion]); effects do not.
  */
 
 enum class AppStyle { V1, V2 }
@@ -48,55 +46,57 @@ val LocalAppStyleCurrent: AppStyle
     get() = LocalAppStyle.current
 
 // -----------------------------------------------------------------------------
-// Raw palette (agent must not retune these hex values)
+// Palette — deep ink / luminous stone + sapphire (not purple, not terracotta)
 // -----------------------------------------------------------------------------
 
 object AppTokensV2 {
-    // Dark (default) — cool neutrals; accent only on interaction
-    val bgDark = Color(0xFF0B0D11)
-    val surface1Dark = Color(0xFF12151B)
-    val surface2Dark = Color(0xFF1A1E26)
-    val overlayDark = Color(0xFF232833)
-    val hairlineDark = Color(0x14FFFFFF)
-    val textPrimaryDark = Color(0xFFF2F4F7)
-    val textSecondaryDark = Color(0xFF9AA1AC)
-    val textTertiaryDark = Color(0xFF6E7582)
-    /** Interactive blue on dark. */
-    val accentDark = Color(0xFF5B8CFF)
-    val onAccentDark = Color(0xFF0A1226)
-    /** Selected / chip wash — low-sat blue over surface-2. */
-    val accentWashDark = Color(0xFF1A2438)
+    // Dark — gallery ink
+    val bgDark = Color(0xFF07080C)
+    val surface1Dark = Color(0xFF0E1016)
+    val surface2Dark = Color(0xFF161A24)
+    val overlayDark = Color(0xFF1E2433)
+    val glassDark = Color(0xCC161A24)
+    val hairlineDark = Color(0x28FFFFFF)
+    val textPrimaryDark = Color(0xFFF5F7FB)
+    val textSecondaryDark = Color(0xFFA7B0C0)
+    val textTertiaryDark = Color(0xFF6F788A)
+    val accentDark = Color(0xFF7AA2FF)
+    val onAccentDark = Color(0xFF061018)
+    val accentWashDark = Color(0xFF152038)
+    val accentFillLight = Color(0xFF2F6BFF)
 
-    // Light (day) — gray page, white cards, black type; blue only interactive
-    val bgLight = Color(0xFFF6F7F9)
-    val surface1Light = Color(0xFFFFFFFF)
-    val surface2Light = Color(0xFFECF0F6)
+    // Light — cool luminous stone (not cream)
+    val bgLight = Color(0xFFEEF1F6)
+    val surface1Light = Color(0xFFFAFBFD)
+    val surface2Light = Color(0xFFE4E9F2)
     val overlayLight = Color(0xFFFFFFFF)
-    val hairlineLight = Color(0x14000000)
-    val textPrimaryLight = Color(0xFF14171C)
-    val textSecondaryLight = Color(0xFF5A6068)
-    val textTertiaryLight = Color(0xFF8A9099)
-    /** Text / icon accent. */
-    val accentLight = Color(0xFF1E4FBF)
-    /** Filled-button accent (+ white label). */
-    val accentFillLight = Color(0xFF2A5FD9)
+    val glassLight = Color(0xB8F7F9FC)
+    val hairlineLight = Color(0x1A0A1220)
+    val textPrimaryLight = Color(0xFF0C1018)
+    val textSecondaryLight = Color(0xFF4E5668)
+    val textTertiaryLight = Color(0xFF7A8496)
+    val accentLight = Color(0xFF1A4DE0)
     val onAccentLight = Color(0xFFFFFFFF)
-    /** Selected / chip wash. */
-    val accentWashLight = Color(0xFFE8EFFC)
+    val accentWashLight = Color(0xFFE4ECFF)
 
-    // Chrome helpers that still need a status tint (not glucose digits — those
-    // come from GlucoseRangeColors presets). Light = MUTED pressed; dark = lifted.
+    // Soft luxury tertiary (teal success chrome — not glucose digits)
+    val luxTeal = Color(0xFF1FA887)
+    val luxTealDark = Color(0xFF3DDBB0)
+    val luxTealWash = Color(0xFFE3F6F0)
+    val luxTealWashDark = Color(0xFF0F2A24)
+
+    // Clinical status (digits / alerts only)
     val statusLow = Color(0xFF3E63DD)
-    val statusLowDark = Color(0xFF6B86E8)
+    val statusLowDark = Color(0xFF7B96F0)
     val statusHigh = Color(0xFFE5484D)
-    val statusHighDark = Color(0xFFE06B6E)
-    val statusTarget = Color(0xFF30A46C)
-    val statusTargetDark = Color(0xFF4EBA85)
+    val statusHighDark = Color(0xFFFF7A7E)
+    val statusTarget = Color(0xFF1FA887)
+    val statusTargetDark = Color(0xFF3DDBB0)
 
-    val scrimSheet = Color(0x14000000)
+    val scrimSheet = Color(0x66000000)
+    val scrimSheetLight = Color(0x330A1220)
 }
 
-/** Glucose / alert hues. Do not paint navigation or cards with these. */
 object StatusColorsV2 {
     val low: Color get() = AppTokensV2.statusLow
     val high: Color get() = AppTokensV2.statusHigh
@@ -104,14 +104,10 @@ object StatusColorsV2 {
 }
 
 // -----------------------------------------------------------------------------
-// ColorSchemeV2 — real surface steps (fixes five slots sharing one card color)
+// ColorScheme — richer ladder so glass / paper can stack
 // -----------------------------------------------------------------------------
 
 object ColorSchemeV2 {
-    /**
-     * M3 surface ladder (dark):
-     * Lowest/Low = surface-1, Container(Base) = bg, High = surface-2, Highest = overlay.
-     */
     val dark: ColorScheme = darkColorScheme(
         primary = AppTokensV2.accentDark,
         onPrimary = AppTokensV2.onAccentDark,
@@ -120,12 +116,12 @@ object ColorSchemeV2 {
         inversePrimary = AppTokensV2.accentFillLight,
         secondary = AppTokensV2.textSecondaryDark,
         onSecondary = AppTokensV2.bgDark,
-        secondaryContainer = AppTokensV2.accentWashDark,
+        secondaryContainer = AppTokensV2.surface2Dark,
         onSecondaryContainer = AppTokensV2.textPrimaryDark,
-        tertiary = AppTokensV2.textTertiaryDark,
-        onTertiary = AppTokensV2.bgDark,
-        tertiaryContainer = AppTokensV2.surface2Dark,
-        onTertiaryContainer = AppTokensV2.textSecondaryDark,
+        tertiary = AppTokensV2.luxTealDark,
+        onTertiary = AppTokensV2.onAccentDark,
+        tertiaryContainer = AppTokensV2.luxTealWashDark,
+        onTertiaryContainer = AppTokensV2.luxTealDark,
         background = AppTokensV2.bgDark,
         onBackground = AppTokensV2.textPrimaryDark,
         surface = AppTokensV2.bgDark,
@@ -135,24 +131,23 @@ object ColorSchemeV2 {
         surfaceTint = Color.Transparent,
         inverseSurface = AppTokensV2.textPrimaryDark,
         inverseOnSurface = AppTokensV2.bgDark,
-        error = AppTokensV2.statusHigh,
+        error = AppTokensV2.statusHighDark,
         onError = AppTokensV2.onAccentDark,
-        errorContainer = Color(0xFF3A2224),
-        onErrorContainer = AppTokensV2.statusHigh,
+        errorContainer = Color(0xFF3A1C20),
+        onErrorContainer = AppTokensV2.statusHighDark,
         outline = AppTokensV2.hairlineDark,
-        outlineVariant = AppTokensV2.hairlineDark,
+        outlineVariant = Color(0x14FFFFFF),
         scrim = Color(0xFF000000),
         surfaceBright = AppTokensV2.overlayDark,
         surfaceDim = AppTokensV2.bgDark,
         surfaceContainerLowest = AppTokensV2.surface1Dark,
         surfaceContainerLow = AppTokensV2.surface1Dark,
-        surfaceContainer = AppTokensV2.bgDark,
-        surfaceContainerHigh = AppTokensV2.surface2Dark,
-        surfaceContainerHighest = AppTokensV2.overlayDark,
+        surfaceContainer = AppTokensV2.surface2Dark,
+        surfaceContainerHigh = AppTokensV2.overlayDark,
+        surfaceContainerHighest = Color(0xFF262C3C),
     )
 
     val light: ColorScheme = lightColorScheme(
-        // Filled controls use fill blue; ink blue sits on wash via onPrimaryContainer.
         primary = AppTokensV2.accentFillLight,
         onPrimary = AppTokensV2.onAccentLight,
         primaryContainer = AppTokensV2.accentWashLight,
@@ -160,12 +155,12 @@ object ColorSchemeV2 {
         inversePrimary = AppTokensV2.accentDark,
         secondary = AppTokensV2.textSecondaryLight,
         onSecondary = AppTokensV2.bgLight,
-        secondaryContainer = AppTokensV2.accentWashLight,
+        secondaryContainer = AppTokensV2.surface2Light,
         onSecondaryContainer = AppTokensV2.textPrimaryLight,
-        tertiary = AppTokensV2.textTertiaryLight,
-        onTertiary = AppTokensV2.bgLight,
-        tertiaryContainer = AppTokensV2.surface2Light,
-        onTertiaryContainer = AppTokensV2.accentLight,
+        tertiary = AppTokensV2.luxTeal,
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = AppTokensV2.luxTealWash,
+        onTertiaryContainer = Color(0xFF0A3D32),
         background = AppTokensV2.bgLight,
         onBackground = AppTokensV2.textPrimaryLight,
         surface = AppTokensV2.bgLight,
@@ -177,25 +172,25 @@ object ColorSchemeV2 {
         inverseOnSurface = AppTokensV2.bgLight,
         error = AppTokensV2.statusHigh,
         onError = Color(0xFFFFFFFF),
-        errorContainer = Color(0xFFF6EEEE),
-        onErrorContainer = Color(0xFF5C2A2C),
+        errorContainer = Color(0xFFFFEBEE),
+        onErrorContainer = Color(0xFF5C1A1E),
         outline = AppTokensV2.hairlineLight,
-        outlineVariant = AppTokensV2.hairlineLight,
+        outlineVariant = Color(0x140A1220),
         scrim = Color(0xFF000000),
         surfaceBright = AppTokensV2.surface1Light,
         surfaceDim = AppTokensV2.surface2Light,
-        surfaceContainerLowest = AppTokensV2.surface1Light,
+        surfaceContainerLowest = AppTokensV2.overlayLight,
         surfaceContainerLow = AppTokensV2.surface1Light,
-        surfaceContainer = AppTokensV2.bgLight,
+        surfaceContainer = AppTokensV2.surface1Light,
         surfaceContainerHigh = AppTokensV2.surface2Light,
-        surfaceContainerHighest = AppTokensV2.overlayLight,
+        surfaceContainerHighest = Color(0xFFD8DEEA),
     )
 
     fun scheme(darkTheme: Boolean): ColorScheme = if (darkTheme) dark else light
 }
 
 // -----------------------------------------------------------------------------
-// TypographyV2 — large jumps; Chinese titles Medium only
+// Typography — larger hero, tighter display tracking
 // -----------------------------------------------------------------------------
 
 private const val TabularFiguresV2 = "tnum, lnum"
@@ -220,26 +215,26 @@ private fun interV2(opsz: Float): FontFamily = try {
     FontFamily(Font(R.font.inter_var))
 }
 
-private val InterDisplayV2 = interV2(32f)
+private val InterDisplayV2 = interV2(36f)
 private val InterTextV2 = interV2(18f)
 
 object TypographyV2 {
-    /** Only the home glucose hero may use this size. */
+    /** Home glucose hero only. */
     val heroGlucose: TextStyle = TextStyle(
         fontFamily = InterDisplayV2,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 60.sp,
-        lineHeight = (60f * 1.1f).sp,
-        letterSpacing = (-1.2).sp, // ≈ -2% of 60sp
+        fontSize = 64.sp,
+        lineHeight = (64f * 1.05f).sp,
+        letterSpacing = (-1.6).sp,
         fontFeatureSettings = TabularFiguresV2,
     )
 
     val display: TextStyle = TextStyle(
         fontFamily = InterDisplayV2,
         fontWeight = FontWeight.Medium,
-        fontSize = 34.sp,
-        lineHeight = (34f * 1.15f).sp,
-        letterSpacing = (-0.4).sp,
+        fontSize = 36.sp,
+        lineHeight = (36f * 1.12f).sp,
+        letterSpacing = (-0.6).sp,
         fontFeatureSettings = TabularFiguresV2,
     )
 
@@ -247,7 +242,7 @@ object TypographyV2 {
         fontFamily = AppUiFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 20.sp,
-        lineHeight = (20f * 1.25f).sp,
+        lineHeight = (20f * 1.28f).sp,
         letterSpacing = 0.sp,
     )
 
@@ -255,11 +250,10 @@ object TypographyV2 {
         fontFamily = AppUiFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
-        lineHeight = (15f * 1.45f).sp,
+        lineHeight = (15f * 1.48f).sp,
         letterSpacing = 0.sp,
     )
 
-    /** English-only captions: all caps + tracking. Do not uppercase CJK. */
     val caption: TextStyle = TextStyle(
         fontFamily = InterTextV2,
         fontWeight = FontWeight.Medium,
@@ -272,14 +266,14 @@ object TypographyV2 {
     val material: Typography = Typography(
         displayLarge = heroGlucose,
         displayMedium = display,
-        displaySmall = display.copy(fontSize = 28.sp, lineHeight = (28f * 1.15f).sp),
-        headlineLarge = title.copy(fontSize = 22.sp, lineHeight = (22f * 1.25f).sp),
+        displaySmall = display.copy(fontSize = 28.sp, lineHeight = (28f * 1.14f).sp),
+        headlineLarge = title.copy(fontSize = 24.sp, lineHeight = (24f * 1.25f).sp),
         headlineMedium = title,
-        headlineSmall = title.copy(fontSize = 18.sp, lineHeight = (18f * 1.25f).sp),
+        headlineSmall = title.copy(fontSize = 18.sp, lineHeight = (18f * 1.28f).sp),
         titleLarge = title,
         titleMedium = body.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
         titleSmall = body.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = (14f * 1.35f).sp),
-        bodyLarge = body.copy(fontSize = 16.sp, lineHeight = (16f * 1.45f).sp),
+        bodyLarge = body.copy(fontSize = 16.sp, lineHeight = (16f * 1.48f).sp),
         bodyMedium = body,
         bodySmall = caption.copy(letterSpacing = 0.sp, fontFamily = AppUiFontFamily, fontWeight = FontWeight.Normal),
         labelLarge = body.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp),
@@ -289,13 +283,13 @@ object TypographyV2 {
 }
 
 // -----------------------------------------------------------------------------
-// ShapesV2 — only three radii
+// Shapes — softer premium radii (still not pills)
 // -----------------------------------------------------------------------------
 
 object ShapesV2 {
-    val control = 10.dp
-    val card = 16.dp
-    val sheet = 28.dp
+    val control = 12.dp
+    val card = 20.dp
+    val sheet = 32.dp
 
     val controlShape = RoundedCornerShape(control)
     val cardShape = RoundedCornerShape(card)
@@ -310,17 +304,11 @@ object ShapesV2 {
     )
 }
 
-// -----------------------------------------------------------------------------
-// SpaceV2 — only four steps
-// -----------------------------------------------------------------------------
-
 object SpaceV2 {
     val xs = 4.dp
     val sm = 8.dp
-    /** Page / group gutter. */
     val gutter = 20.dp
-    /** Section break between groups. */
-    val section = 32.dp
+    val section = 36.dp
 
     val page = gutter
     val row = sm
@@ -329,21 +317,17 @@ object SpaceV2 {
 
 object ElevationV2 {
     val none: Dp = 0.dp
-    val card: Dp = 0.dp
-    /** Sheets: 8dp lift with [AppTokensV2.scrimSheet] ambient (wired in phase 2+). */
-    val sheet: Dp = 8.dp
+    /** Soft paper lift — reads as depth without Material mud. */
+    val card: Dp = 2.dp
+    val sheet: Dp = 12.dp
 }
 
-// -----------------------------------------------------------------------------
-// MotionV2
-// -----------------------------------------------------------------------------
-
 object MotionV2 {
-    val enterMs = 200
-    val layoutMs = 260
-    val pressMs = 60
-    val heroDigitMs = 400
-    val chartCrossfadeMs = 260
+    val enterMs = 240
+    val layoutMs = 300
+    val pressMs = 70
+    val heroDigitMs = 420
+    val chartCrossfadeMs = 280
 
     val easing = FastOutSlowInEasing
 
@@ -354,30 +338,23 @@ object MotionV2 {
     fun <T> chartCrossfade() = tween<T>(durationMillis = chartCrossfadeMs, easing = easing)
 }
 
-/** Chart chrome tokens for phase 3 (defined early so pages share one source). */
 object ChartV2 {
-    val lineWidth = 1.5.dp
-    val gridAlpha = 0.08f
-    val fillTopAlpha = 0.08f
+    val lineWidth = 1.75.dp
+    val gridAlpha = 0.07f
+    val fillTopAlpha = 0.12f
     val fillBottomAlpha = 0f
-    /** Chart tooltip only — the sole intentional exception to the 10/16/28 radius set. */
-    val tooltipRadius = 12.dp
+    val tooltipRadius = 14.dp
 }
 
-/** Resolve which Material tokens the active [LocalAppStyle] should feed. */
+/**
+ * Active theme resolver. V1 is retired into the same Atelier tokens so
+ * leftover `AppStyle.V1` call sites still look premium.
+ */
 object DesignV2 {
-    fun colorScheme(darkTheme: Boolean, style: AppStyle = AppStyle.V2): ColorScheme = when (style) {
-        AppStyle.V2 -> ColorSchemeV2.scheme(darkTheme)
-        AppStyle.V1 -> if (darkTheme) ClinicDarkColorScheme else ClinicLightColorScheme
-    }
+    fun colorScheme(darkTheme: Boolean, style: AppStyle = AppStyle.V2): ColorScheme =
+        ColorSchemeV2.scheme(darkTheme)
 
-    fun typography(style: AppStyle = AppStyle.V2): Typography = when (style) {
-        AppStyle.V2 -> TypographyV2.material
-        AppStyle.V1 -> AppTypography
-    }
+    fun typography(style: AppStyle = AppStyle.V2): Typography = TypographyV2.material
 
-    fun shapes(style: AppStyle = AppStyle.V2): Shapes = when (style) {
-        AppStyle.V2 -> ShapesV2.material
-        AppStyle.V1 -> AppShapes
-    }
+    fun shapes(style: AppStyle = AppStyle.V2): Shapes = ShapesV2.material
 }

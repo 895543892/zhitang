@@ -1,0 +1,37 @@
+# Incremental gate: baseline absorbs the inherited backlog; only NEW findings fail.
+build:
+  maxIssues: 0
+
+complexity:
+  LongMethod:
+    threshold: 80
+  LongParameterList:
+    functionThreshold: 10
+    constructorThreshold: 10
+  ComplexCondition:
+    threshold: 6
+  TooManyFunctions:
+    thresholdInFiles: 30
+    thresholdInClasses: 30
+
+empty-blocks:
+  EmptyCatchBlock:
+    active: true
+  EmptyFunctionBlock:
+    active: true
+    ignoreOverridden: true
+
+style:
+  MagicNumber:
+    active: false
+  WildcardImport:
+    active: false
+  ReturnCount:
+    max: 5
+  MaxLineLength:
+    maxLineLength: 140
+    excludeCommentStatements: true
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: [ 'Composable', 'Test', 'ParameterizedTest' ]

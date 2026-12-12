@@ -34,6 +34,12 @@ object HistoryRepositoryAccess {
     }
 
     @JvmStatic
+    fun invalidateNotifyHistoryCache() {
+        runCatching { bridge?.invalidateNotifyHistoryCache() }
+            .onFailure { Log.stack(TAG, "invalidateNotifyHistoryCache failed", it) }
+    }
+
+    @JvmStatic
     fun storeAidexReadingAsync(timestamp: Long, valueMmol: Float, source: Int) {
         runCatching { bridge?.storeAidexReadingAsync(timestamp, valueMmol, source) }
             .onFailure { Log.stack(TAG, "storeAidexReadingAsync failed", it) }

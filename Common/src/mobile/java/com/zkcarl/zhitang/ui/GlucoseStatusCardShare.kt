@@ -24,6 +24,56 @@ object GlucoseStatusCardShare {
     private const val WIDTH = 1080
     private const val HEIGHT = 1350
 
+    /** Payload for the Compose 落版 dialog before the system share sheet. */
+    data class Pending(
+        val primaryText: String,
+        val ageLabel: String,
+        val valueColorArgb: Int,
+        val rateMgdlPerMin: Float,
+        val readingMillis: Long,
+        val isMmol: Boolean,
+        val primaryValue: Float,
+    )
+
+    fun pending(
+        context: Context,
+        primaryText: String,
+        rateMgdlPerMin: Float,
+        readingMillis: Long,
+        isMmol: Boolean,
+        primaryValue: Float,
+    ): Pending {
+        val night = false
+        val valueColor = GlucoseValueTone.valueColorArgb(
+            primaryValue,
+            night,
+            isMmol,
+            Natives.targetlow(),
+            Natives.targethigh(),
+            Natives.alarmverylow(),
+            Natives.alarmveryhigh(),
+            0xFF1C1C1E.toInt(),
+        )
+        val age = if (readingMillis > 0L) {
+            DateUtils.getRelativeTimeSpanString(
+                readingMillis,
+                System.currentTimeMillis(),
+                DateUtils.MINUTE_IN_MILLIS,
+            ).toString()
+        } else {
+            ""
+        }
+        return Pending(
+            primaryText = primaryText,
+            ageLabel = age,
+            valueColorArgb = valueColor,
+            rateMgdlPerMin = rateMgdlPerMin,
+            readingMillis = readingMillis,
+            isMmol = isMmol,
+            primaryValue = primaryValue,
+        )
+    }
+
     fun share(
         context: Context,
         primaryText: String,

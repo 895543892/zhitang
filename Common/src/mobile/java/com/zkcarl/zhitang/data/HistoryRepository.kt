@@ -7,6 +7,7 @@ import com.zkcarl.zhitang.chart.MainSensorOwnership
 import androidx.annotation.Keep
 import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -33,6 +34,7 @@ import com.zkcarl.zhitang.ui.util.GlucoseFormatter
 import com.zkcarl.zhitang.ui.util.inDisplayUnit
 import java.util.HashMap
 import java.util.LinkedHashSet
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -214,7 +216,60 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         private val backfillInProgressStartMs = HashMap<String, Long>()
         private val backfillAttemptStartMs = HashMap<String, Long>()
         private val backfillAttemptWallMs = HashMap<String, Long>()
-        
+
+        /**
+         * Notify / widget / AOD often re-query the same window within one second
+         * (fingerprint reconcile + interactive follow-up). A short TTL avoids
+         * stacking runBlocking→Room on the refresh handler thread.
+         */
+        private const val NOTIFY_HISTORY_CACHE_TTL_MS = 1_500L
+        private data class NotifyHistoryCacheKey(
+            val serial: String,
+            val startMinute: Long,
+            val isMmol: Boolean,
+            val raw: Boolean,
+        )
+        private data class NotifyHistoryCacheEntry(
+            val points: List<com.zkcarl.zhitang.GlucosePoint>,
+            val storedAtMs: Long,
+        )
+        private val notifyHistoryCache = ConcurrentHashMap<NotifyHistoryCacheKey, NotifyHistoryCacheEntry>()
+
+        private fun <T> notifyIo(block: suspend () -> T): T =
+            runBlocking(Dispatchers.IO) { block() }
+
+        private fun cachedNotifyHistory(
+            serial: String,
+            startTimeMs: Long,
+            isMmol: Boolean,
+            raw: Boolean,
+            load: suspend () -> List<com.zkcarl.zhitang.GlucosePoint>,
+        ): List<com.zkcarl.zhitang.GlucosePoint> {
+            val key = NotifyHistoryCacheKey(
+                serial = serial,
+                startMinute = startTimeMs / 60_000L,
+                isMmol = isMmol,
+                raw = raw,
+            )
+            val now = System.currentTimeMillis()
+            notifyHistoryCache[key]?.let { hit ->
+                if (now - hit.storedAtMs <= NOTIFY_HISTORY_CACHE_TTL_MS) return hit.points
+            }
+            val points = notifyIo { load() }
+            notifyHistoryCache[key] = NotifyHistoryCacheEntry(points, now)
+            if (notifyHistoryCache.size > 32) {
+                val staleBefore = now - NOTIFY_HISTORY_CACHE_TTL_MS
+                notifyHistoryCache.entries.removeIf { it.value.storedAtMs < staleBefore }
+            }
+            return points
+        }
+
+        /** Drop notify-history cache after writes so the next shade refresh sees Room. */
+        @JvmStatic
+        fun invalidateNotifyHistoryCache() {
+            notifyHistoryCache.clear()
+        }
+
         /**
          * Reset per-sensor backfill tracking so [ensureBackfilled] re-checks native
          * history on the next subscription. Used when a vendor/driver history import
@@ -239,7 +294,7 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
          */
         @JvmStatic
         fun getHistoryBlocking(startTime: Long, isMmol: Boolean): List<GlucosePoint> {
-            return kotlinx.coroutines.runBlocking {
+            return notifyIo {
                 HistoryRepository()
                     .getDisplayHistory(SensorIdentity.resolveMainSensor(), startTime)
                     .inDisplayUnit(isMmol)
@@ -331,18 +386,16 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
          */
         @JvmStatic
         fun getHistoryForNotification(startTime: Long, isMmol: Boolean): List<com.zkcarl.zhitang.GlucosePoint> {
-            return kotlinx.coroutines.runBlocking {
-                val serial = SensorIdentity.resolveMainSensor() ?: ""
-                val repo = HistoryRepository()
-                val uiPoints = if (serial.isNotEmpty()) {
-                    repo.getHistoryForDisplaySensor(serial, startTime)
-                } else {
-                    Log.w(TAG, "getHistoryForNotification: no main sensor serial, returning empty list")
-                    emptyList()
-                }
-                uiPoints.inDisplayUnit(isMmol).map { p ->
-                    p.toSharedGlucosePoint()
-                }
+            val serial = SensorIdentity.resolveMainSensor() ?: ""
+            if (serial.isEmpty()) {
+                Log.w(TAG, "getHistoryForNotification: no main sensor serial, returning empty list")
+                return emptyList()
+            }
+            return cachedNotifyHistory(serial, startTime, isMmol, raw = false) {
+                HistoryRepository()
+                    .getHistoryForDisplaySensor(serial, startTime)
+                    .inDisplayUnit(isMmol)
+                    .map { p -> p.toSharedGlucosePoint() }
             }
         }
 
@@ -356,23 +409,21 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
             startTime: Long,
             isMmol: Boolean
         ): List<com.zkcarl.zhitang.GlucosePoint> {
-            return kotlinx.coroutines.runBlocking {
-                val serial = SensorIdentity.resolveAppSensorId(sensorSerial)
-                    ?: SensorIdentity.resolveMainSensor()
-                    ?: ""
-                if (serial.isEmpty()) {
-                    Log.w(TAG, "getHistoryForNotificationForSensor: no sensor serial, returning empty list")
-                    return@runBlocking emptyList()
-                }
+            val serial = SensorIdentity.resolveAppSensorId(sensorSerial)
+                ?: SensorIdentity.resolveMainSensor()
+                ?: ""
+            if (serial.isEmpty()) {
+                Log.w(TAG, "getHistoryForNotificationForSensor: no sensor serial, returning empty list")
+                return emptyList()
+            }
+            return cachedNotifyHistory(serial, startTime, isMmol, raw = false) {
                 HistoryRepository()
                     .getHistoryForDisplaySensor(serial, startTime)
                     .inDisplayUnit(isMmol)
-                    .map { p ->
-                        p.toSharedGlucosePoint()
-                    }
+                    .map { p -> p.toSharedGlucosePoint() }
             }
         }
-        
+
         /**
          * Blocking ownership for shared/main renderers, so the notification
          * resolves who is main at each minute from the same record the
@@ -381,7 +432,7 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         @Keep
         @JvmStatic
         fun getMainSensorOwnershipForNotification(startTime: Long): MainSensorOwnership {
-            return kotlinx.coroutines.runBlocking {
+            return notifyIo {
                 runCatching { HistoryRepository().mainSensorOwnership(startTime = startTime) }
                     .getOrDefault(MainSensorOwnership.NONE)
             }
@@ -393,18 +444,15 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
          */
         @JvmStatic
         fun getHistoryRawForNotification(startTime: Long): List<com.zkcarl.zhitang.GlucosePoint> {
-            return kotlinx.coroutines.runBlocking {
-                val serial = SensorIdentity.resolveMainSensor() ?: ""
-                val repo = HistoryRepository()
-                val uiPoints = if (serial.isNotEmpty()) {
-                    repo.getHistoryForDisplaySensor(serial, startTime)
-                } else {
-                    Log.w(TAG, "getHistoryRawForNotification: no main sensor serial, returning empty list")
-                    emptyList()
-                }
-                uiPoints.map { p ->
-                    p.toSharedGlucosePoint()
-                }
+            val serial = SensorIdentity.resolveMainSensor() ?: ""
+            if (serial.isEmpty()) {
+                Log.w(TAG, "getHistoryRawForNotification: no main sensor serial, returning empty list")
+                return emptyList()
+            }
+            return cachedNotifyHistory(serial, startTime, isMmol = false, raw = true) {
+                HistoryRepository()
+                    .getHistoryForDisplaySensor(serial, startTime)
+                    .map { p -> p.toSharedGlucosePoint() }
             }
         }
 

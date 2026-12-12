@@ -29,6 +29,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.glassContainerColor
+import com.zkcarl.zhitang.ui.theme.glassScrimColor
+import com.zkcarl.zhitang.ui.util.paperReveal
 
 /**
  * App-wide modal sheet entry point.
@@ -57,10 +60,11 @@ fun StableModalBottomSheet(
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     sheetGesturesEnabled: Boolean = true,
     shape: Shape = RoundedCornerShape(topStart = AppRadii.sheet, topEnd = AppRadii.sheet),
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest,
-    contentColor: Color = contentColorFor(containerColor),
+    // Frosted glass fill; callers can still override for opaque forms.
+    containerColor: Color = glassContainerColor(),
+    contentColor: Color = contentColorFor(MaterialTheme.colorScheme.surface),
     tonalElevation: Dp = 0.dp,
-    scrimColor: Color = Color.Black.copy(alpha = 0.32f),
+    scrimColor: Color = glassScrimColor(),
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
     properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
@@ -72,8 +76,9 @@ fun StableModalBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = if (adaptiveHeight) modifier.reserveSheetTopInset()
-            else modifier.stabilizeViewportHeight(heightPolicy),
+        modifier = (if (adaptiveHeight) modifier.reserveSheetTopInset()
+            else modifier.stabilizeViewportHeight(heightPolicy))
+            .paperReveal(),
         sheetState = sheetState,
         sheetMaxWidth = sheetMaxWidth,
         sheetGesturesEnabled = sheetGesturesEnabled,

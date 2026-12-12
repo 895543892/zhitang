@@ -90,6 +90,16 @@ class HistoryDatabaseSafetyTests {
         // The version no longer lives in the test as a literal: that made every bump edit the app
         // and the test together, so the pin protected nothing. It now has to match a committed
         // schema JSON -- the actual input MigrationTestHelper validates against.
+        // Historical 11–32 JSON also live under tk.glucodata… (pre-repackage); they must stay
+        // mirrored into com.zkcarl… so MigrationTestHelper can createDatabase(from).
+        assertTrue(
+            "Pre-repackage history schemas (11+) must remain under com.zkcarl… for MigrationTestHelper",
+            highestCommittedSchemaVersion("com.zkcarl.zhitang.data.HistoryDatabase") >= 34,
+        )
+        assertTrue(
+            "Legacy tk.glucodata history schemas must keep the recovered upgrade ladder",
+            highestCommittedSchemaVersion("tk.glucodata.data.HistoryDatabase") >= 34,
+        )
         assertEquals(
             "HISTORY_DATABASE_VERSION must equal the highest committed schema; bump the constant, " +
                 "commit the new JSON and add its migration test together",

@@ -2,6 +2,9 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.plugin.compose'
     alias(libs.plugins.ksp)
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.spotless)
+    alias(libs.plugins.kover)
 }
 
 // Secrets and signing: -P / env / local.properties (gitignored). Never commit defaults.
@@ -44,10 +47,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1088
+    appVersionCode = 1089
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2.58'
+    appVersionName = '1.2.59'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -341,7 +344,10 @@ android {
     packagingOptions {
         pickFirst 'lib/arm64-v8a/libg.so'
         jniLibs {
-            useLegacyPackaging = true
+            // Compressed .so in the APK (no second on-disk copy at install). Vendor
+            // libs below are still doNotStrip'd; flip back only if a specific .so
+            // requires extractNativeLibs=true / legacy packaging.
+            useLegacyPackaging = false
             // The managed Kotlin Sibionics driver is self-contained. Keep the old native
             // implementation source for now, but never package its proprietary vendor blobs.
             excludes += [
@@ -386,6 +392,10 @@ android {
     testOptions {
         unitTests {
             all {
+                // Juggluco-era code still has process-wide statics; start mild so CI
+                // stays green, then raise if Robolectric stays stable.
+                maxParallelForks = 4
+                forkEvery = 200
                 systemProperty 'robolectric.dependency.repo.url',
                     'https://maven-central.storage-download.googleapis.com/maven2/'
                 systemProperty 'robolectric.dependency.repo.id',
@@ -597,4 +607,69 @@ dependencies {
     androidTestMobileImplementation libs.androidx.test.ext.junit
     androidTestMobileImplementation libs.androidx.test.runner
     androidTestMobileImplementation libs.androidx.test.rules
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    parallel = true
+    ignoreFailures = false
+    config.setFrom(rootProject.file('config/detekt/detekt.yml'))
+    baseline = rootProject.file('config/detekt/baseline.xml')
+    source.setFrom(
+            'src/main/java',
+            'src/mobile/java',
+            'src/wear/java',
+    )
+}
+
+tasks.named('detekt').configure {
+    // First-time / regenerate: ./gradlew :Common:detektBaseline
+    reports {
+        html.required.set(true)
+        sarif.required.set(true)
+        xml.required.set(false)
+        txt.required.set(false)
+        md.required.set(false)
+    }
+}
+
+spotless {
+    // Only files that diverge from main — keeps multi-agent PRs from reformatting the world.
+    ratchetFrom 'origin/main'
+    kotlin {
+        target 'src/**/*.kt'
+        ktlint('1.5.0')
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
+
+kover {
+    reports {
+        filters {
+            includes {
+                // :core / :drivers modules report separately; here gate the
+                // critical packages that live inside :Common.
+                packages(
+                        'com.zkcarl.zhitang.drivers',
+                        'com.zkcarl.zhitang.data',
+                )
+            }
+        }
+        total {
+            xml {
+                onCheck = false
+            }
+            html {
+                onCheck = false
+            }
+            // Soft floor: raise once CI baselines settle. verify is wired; CI
+            // still continues-on-error until the number is trusted.
+            verify {
+                rule {
+                    minBound(15)
+                }
+            }
+        }
+    }
 }

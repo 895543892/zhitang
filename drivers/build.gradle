@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.library'
+    alias(libs.plugins.kover)
 }
 
 android {
@@ -22,4 +23,17 @@ android {
 
 dependencies {
     api project(':core')
+}
+
+kover {
+    reports {
+        total {
+            verify {
+                // Protocol/crypto helpers; floor stays low until more unit tests land.
+                rule {
+                    minBound(10)
+                }
+            }
+        }
+    }
 }

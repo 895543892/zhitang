@@ -80,13 +80,12 @@ fun ZhitangTheme(
         }
     }
 
-    // Quiet motion: stock components and ExpressiveMotion use the standard
-    // (no-bounce) scheme. The theme type is still Expressive so chips and
-    // buttons keep the shapes() morph API.
+    // Expressive motion scheme: stock chips/buttons morph with overshoot;
+    // custom paths use ExpressiveMotion (spatial may bounce, effects do not).
     CompositionLocalProvider(LocalAppStyle provides appStyle) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            motionScheme = MotionScheme.standard(),
+            motionScheme = MotionScheme.expressive(),
             shapes = shapes,
             typography = typography,
         ) {

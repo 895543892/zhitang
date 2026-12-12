@@ -107,6 +107,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import com.zkcarl.zhitang.ui.util.ExpressiveMotion
+import com.zkcarl.zhitang.ui.util.StatusCardSettleDialog
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.slideInVertically
@@ -119,9 +121,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.alpha
 import androidx.compose.animation.togetherWith
-
-import androidx.compose.ui.draw.alpha
-
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -1170,6 +1169,27 @@ fun DashboardScreen(
                 }
             }
             var isChartExpanded by rememberSaveable(isLandscape) { mutableStateOf(!isLandscape) }
+            var pendingStatusShare by remember {
+                mutableStateOf<GlucoseStatusCardShare.Pending?>(null)
+            }
+            pendingStatusShare?.let { pending ->
+                StatusCardSettleDialog(
+                    primaryText = pending.primaryText,
+                    ageLabel = pending.ageLabel,
+                    valueColor = androidx.compose.ui.graphics.Color(pending.valueColorArgb),
+                    onSettled = {
+                        GlucoseStatusCardShare.share(
+                            context = context,
+                            primaryText = pending.primaryText,
+                            rateMgdlPerMin = pending.rateMgdlPerMin,
+                            readingMillis = pending.readingMillis,
+                            isMmol = pending.isMmol,
+                            primaryValue = pending.primaryValue,
+                        )
+                    },
+                    onDismiss = { pendingStatusShare = null },
+                )
+            }
             // Collected rather than keyed on: as a LaunchedEffect key the fraction was
             // read during composition, which is the recomposition-per-frame again. The
             // hysteresis thresholds are unchanged.
@@ -1762,7 +1782,7 @@ fun DashboardScreen(
                                     val value = snap?.primaryValue
                                         ?: latestPoint?.value
                                         ?: com.zkcarl.zhitang.GlucoseValueParser.parseFirstOrZero(currentGlucose)
-                                    GlucoseStatusCardShare.share(
+                                    pendingStatusShare = GlucoseStatusCardShare.pending(
                                         context = context,
                                         primaryText = primary,
                                         rateMgdlPerMin = snap?.rate ?: currentRate,
@@ -2124,7 +2144,7 @@ fun DashboardScreen(
                                 val value = snap?.primaryValue
                                     ?: latestPoint?.value
                                     ?: com.zkcarl.zhitang.GlucoseValueParser.parseFirstOrZero(currentGlucose)
-                                GlucoseStatusCardShare.share(
+                                pendingStatusShare = GlucoseStatusCardShare.pending(
                                     context = context,
                                     primaryText = primary,
                                     rateMgdlPerMin = snap?.rate ?: currentRate,
@@ -2213,10 +2233,8 @@ fun DashboardScreen(
                         animationSpec = if (followLiveChartMotion) {
                             tween(durationMillis = 0)
                         } else {
-                            spring(
-                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                stiffness = Spring.StiffnessMediumLow
-                            )
+                            // Paper unfold: size spring may overshoot slightly when settling.
+                            ExpressiveMotion.defaultSpatial()
                         },
                         label = "DashboardChartCollapse"
                     )
@@ -2233,10 +2251,7 @@ fun DashboardScreen(
                         animationSpec = if (followLiveChartMotion) {
                             tween(durationMillis = 0)
                         } else {
-                            spring(
-                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                stiffness = Spring.StiffnessLow
-                            )
+                            ExpressiveMotion.slowSpatial()
                         },
                         label = "DashboardChartItemHeight"
                     )

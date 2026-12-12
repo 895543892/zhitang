@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.components.SensorArt
 import com.zkcarl.zhitang.ui.components.SensorType
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
+import com.zkcarl.zhitang.ui.theme.glassPanel
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
@@ -139,9 +140,18 @@ private fun SensorSetupStatusScreen(
     )
     val heroScale by animateFloatAsState(
         targetValue = if (tone == SensorSetupStatusTone.Success) 1f else 0.98f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 700f),
+        animationSpec = ExpressiveMotion.playfulSpatial(),
         label = "HeroScale"
     )
+    val bandSweep = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(tone) {
+        if (tone == SensorSetupStatusTone.Success) {
+            bandSweep.snapTo(0f)
+            bandSweep.animateTo(1f, ExpressiveMotion.slowEffects())
+        } else {
+            bandSweep.snapTo(0f)
+        }
+    }
     val completionProgress by animateFloatAsState(
         targetValue = if (tone == SensorSetupStatusTone.Success) 1f else 0f,
         animationSpec = tween(
@@ -219,15 +229,27 @@ private fun SensorSetupStatusScreen(
             }
 
             Surface(
-                color = containerColor,
+                color = if (tone == SensorSetupStatusTone.Success) {
+                    containerColor.copy(alpha = 0.72f)
+                } else {
+                    containerColor
+                },
                 contentColor = contentColor,
                 shape = heroShape,
-                tonalElevation = 3.dp,
+                tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
-                modifier = Modifier.graphicsLayer {
-                    scaleX = heroScale
-                    scaleY = heroScale
-                }
+                modifier = Modifier
+                    .graphicsLayer {
+                        scaleX = heroScale
+                        scaleY = heroScale
+                    }
+                    .then(
+                        if (tone == SensorSetupStatusTone.Success) {
+                            Modifier.glassPanel(shape = heroShape)
+                        } else {
+                            Modifier
+                        },
+                    )
             ) {
                 Box(
                     modifier = Modifier.size(heroSize),
@@ -252,7 +274,12 @@ private fun SensorSetupStatusScreen(
                 // screen that opens already successful.
                 val badge = remember { androidx.compose.animation.core.Animatable(0f) }
                 LaunchedEffect(tone) {
-                    badge.animateTo(if (tone == SensorSetupStatusTone.Success) 1f else 0f, ExpressiveMotion.fastSpatial())
+                    if (tone == SensorSetupStatusTone.Success) {
+                        badge.snapTo(0f)
+                        badge.animateTo(1f, ExpressiveMotion.playfulSpatial())
+                    } else {
+                        badge.snapTo(0f)
+                    }
                 }
                 val badgeScale = badge.value
                 Icon(
@@ -264,8 +291,10 @@ private fun SensorSetupStatusScreen(
                         .offset(x = heroSize / 2 - 8.dp, y = heroSize / 2 - 8.dp)
                         .size(40.dp)
                         .graphicsLayer {
-                            scaleX = badgeScale
-                            scaleY = badgeScale
+                            // Overshoot past 1 reads as a confirmation pop.
+                            scaleX = 0.35f + 0.65f * badgeScale
+                            scaleY = 0.35f + 0.65f * badgeScale
+                            alpha = badgeScale.coerceIn(0f, 1f)
                         }
                         .background(MaterialTheme.colorScheme.surface, CircleShape)
                 )
@@ -296,6 +325,20 @@ private fun SensorSetupStatusScreen(
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface
         )
+
+        if (tone == SensorSetupStatusTone.Success) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth(0.42f)
+                    .height(3.dp)
+                    .graphicsLayer {
+                        scaleX = bandSweep.value.coerceIn(0f, 1f)
+                        alpha = 0.85f
+                    }
+                    .background(accentColor, RoundedCornerShape(2.dp))
+            )
+        }
 
         if (!supportingText.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(ui.spacerSmall))

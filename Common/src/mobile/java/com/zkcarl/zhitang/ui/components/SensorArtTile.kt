@@ -755,10 +755,11 @@ private suspend fun settleBackdrops(layers: SnapshotStateList<BackdropLayer>) {
 }
 
 /** The settle after a tap's hop: soft, with one small overshoot. */
-private val SoftSettle = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 520f)
+private val SoftSettle = ExpressiveMotion.defaultSpatial<Float>()
 
 /** The bounce the hero's circle comes in on: under-damped, so it overshoots and settles. */
-private val HeroBounce = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 700f)
+// Sensor stands up with paper overshoot (style-guide hero spring family).
+private val HeroBounce = ExpressiveMotion.slowSpatial<Float>()
 
 /**
  * How much room a wizard's hero takes: the full picture with its text centred under it, or a

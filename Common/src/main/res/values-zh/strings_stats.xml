@@ -559,7 +559,7 @@
 
     <string name="license_activate_title">激活</string>
 
-    <string name="license_activate_desc">粘贴为本机签发的 ZT1… 密钥（或通用密钥）。无试用；未激活时整个应用不可用。</string>
+    <string name="license_activate_desc">粘贴为本机签发的 ZT1… 密钥（或通用密钥）。无试用。未激活时血糖读数与报警仍可用；Nightscout 上传、浮窗和高级分享需授权。</string>
 
     <string name="license_key_label">授权密钥</string>
 

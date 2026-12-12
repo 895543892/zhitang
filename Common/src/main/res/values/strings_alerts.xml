@@ -777,7 +777,7 @@
 
     <string name="license_activate_title">Activate</string>
 
-    <string name="license_activate_desc">Paste a ZT1… key issued for this device (or a universal key). No trial — the app stays locked until activated.</string>
+    <string name="license_activate_desc">Paste a ZT1… key issued for this device (or a universal key). No trial. Readings and alarms stay available without a license; Nightscout upload, floating glucose, and advanced sharing need activation.</string>
 
     <string name="license_key_label">License key</string>
 

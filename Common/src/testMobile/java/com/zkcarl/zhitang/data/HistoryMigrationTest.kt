@@ -20,9 +20,13 @@ import org.robolectric.annotation.ConscryptMode
  * migration that drops a column or a table fails here.
  *
  * The starting points are the released schemas recovered in H2: v11
- * (1.1.2-Alpha) and v12 (1.1.3-Alpha). v33 is the current version. The row tests
+ * (1.1.2-Alpha) and v12 (1.1.3-Alpha). v34 is the current version. The row tests
  * matter most: Room migrations are the one place a bug permanently destroys
  * user history.
+ *
+ * Schemas 11–32 must stay mirrored under `com.zkcarl.zhitang.data.HistoryDatabase`
+ * (copied from the pre-repackage `tk.glucodata…` tree) so [committedSchemaVersions]
+ * and MigrationTestHelper.createDatabase(from) both see the full ladder.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -247,11 +251,19 @@ class HistoryMigrationTest {
     private fun committedSchemaVersions(): List<Int> {
         var directory: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
         while (directory != null) {
-            val candidate = File(directory, "Common/schemas/com.zkcarl.zhitang.data.HistoryDatabase")
-            if (candidate.isDirectory) {
-                return candidate.listFiles { file -> file.extension == "json" }!!
-                    .map { it.nameWithoutExtension.toInt() }
-                    .sorted()
+            val current = File(directory, "Common/schemas/com.zkcarl.zhitang.data.HistoryDatabase")
+            // Pre-repackage releases lived under tk.glucodata; keep those JSON as a
+            // second source so a bump that forgets to copy 11–32 into the new path
+            // still fails the migrate-every-version gate instead of silently
+            // shrinking the set to 33→34 only.
+            val legacy = File(directory, "Common/schemas/tk.glucodata.data.HistoryDatabase")
+            if (current.isDirectory || legacy.isDirectory) {
+                fun versions(dir: File): Sequence<Int> =
+                    dir.listFiles { file -> file.extension == "json" }
+                        ?.asSequence()
+                        ?.map { it.nameWithoutExtension.toInt() }
+                        .orEmpty()
+                return (versions(current) + versions(legacy)).distinct().sorted().toList()
             }
             directory = directory.parentFile
         }

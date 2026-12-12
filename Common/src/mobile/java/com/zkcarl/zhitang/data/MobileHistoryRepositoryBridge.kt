@@ -13,6 +13,8 @@ import com.zkcarl.zhitang.chart.MainSensorOwnership
 object MobileHistoryRepositoryBridge : HistoryRepositoryBridge {
     override fun resetBackfillFlag() = HistoryRepository.resetBackfillFlag()
 
+    override fun invalidateNotifyHistoryCache() = HistoryRepository.invalidateNotifyHistoryCache()
+
     override fun storeAidexReadingAsync(timestamp: Long, valueMmol: Float, source: Int) =
         HistoryRepository.storeReadingAsync(timestamp, valueMmol, source)
 

@@ -1,6 +1,8 @@
 package com.zkcarl.zhitang.ui.journal
 
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.glassPanel
+import com.zkcarl.zhitang.ui.util.ExpressiveMotion
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -151,8 +153,10 @@ fun JournalFloatingActionMenu(
     // The FAB menu's order, top to bottom, as arranged under Entry types.
     val actionTypes by JournalActionOrderStore.order.collectAsStateWithLifecycle()
     val progress = remember { List(actionTypes.size) { Animatable(0f) } }
-    val enterSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    val exitSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    // Playful overshoot: items fly past their seat and settle — spatial may bounce;
+    // exit uses effects (no bounce) so the fold-back does not wobble.
+    val enterSpec = ExpressiveMotion.playfulSpatial<Float>()
+    val exitSpec = ExpressiveMotion.fastEffects<Float>()
     // What is drawn outlives selectedTimestamp by the close animation.
     var shownTimestamp by remember { mutableStateOf<Long?>(null) }
     val open = selectedTimestamp != null
@@ -294,7 +298,7 @@ private object WholeWindow : PopupPositionProvider {
     ): IntOffset = IntOffset.Zero
 }
 
-private const val ChartMenuStaggerMillis = 30L
+private const val ChartMenuStaggerMillis = 42L
 
 // From the dot's centre to the column, clear of the dot's halo.
 private val ChartMenuDotGap = 24.dp
@@ -361,9 +365,11 @@ private fun ChartMenuColumn(
                 val item = progress[index]
                 placeable.placeWithLayer(x, y) {
                     val t = item.value
+                    // Alpha clamps; scale/translation keep overshoot so the spring reads.
                     alpha = t.coerceIn(0f, 1f)
-                    scaleX = 0.4f + 0.6f * t
-                    scaleY = 0.4f + 0.6f * t
+                    val scale = 0.32f + 0.68f * t
+                    scaleX = scale
+                    scaleY = scale
                     transformOrigin = TransformOrigin(if (opensLeft) 1f else 0f, if (fromBottom) 1f else 0f)
                     translationX = fromX * (1f - t)
                     translationY = fromY * (1f - t)
@@ -424,11 +430,14 @@ private fun ChartMenuItem(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = FabMenuItemHeight),
+        modifier = modifier
+            .heightIn(min = FabMenuItemHeight)
+            .glassPanel(shape = shape),
         interactionSource = interactionSource,
         shapes = paperButtonShapes(shape = shape),
         colors = ButtonDefaults.buttonColors(
-            containerColor = journalTypeSelectedContainerColor(actionType),
+            // Translucent wash so the glass rim/sheen reads through.
+            containerColor = journalTypeSelectedContainerColor(actionType).copy(alpha = 0.55f),
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         contentPadding = PaddingValues(horizontal = 16.dp)
@@ -486,8 +495,8 @@ fun BoxScope.JournalExpandableFab(
     AnimatedVisibility(
         visible = expanded,
         modifier = Modifier.matchParentSize(),
-        enter = fadeIn(),
-        exit = fadeOut()
+        enter = fadeIn(ExpressiveMotion.defaultEffects()),
+        exit = fadeOut(ExpressiveMotion.fastEffects())
     ) {
         Box(
             modifier = Modifier

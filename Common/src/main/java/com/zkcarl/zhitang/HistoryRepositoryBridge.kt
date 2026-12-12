@@ -13,6 +13,9 @@ enum class HistoryReplaceOutcome { REPLACED, NOTHING_TO_STORE, FAILED }
 interface HistoryRepositoryBridge {
     fun resetBackfillFlag()
 
+    /** Clears the short-lived notify/widget history cache after Room writes. */
+    fun invalidateNotifyHistoryCache()
+
     fun storeAidexReadingAsync(timestamp: Long, valueMmol: Float, source: Int)
 
     fun storeCurrentReadingAsync(

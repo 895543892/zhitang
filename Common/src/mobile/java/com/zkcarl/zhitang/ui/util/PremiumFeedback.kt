@@ -8,36 +8,61 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.GlassSurface
+import com.zkcarl.zhitang.ui.theme.rememberDialogGlassBlur
+import kotlinx.coroutines.delay
 
 /**
- * Shared enter/exit for sheets, popovers, and content swaps — short fade + tiny scale,
- * no bounce. Replaces raw Material tweens that feel abrupt or theatrical.
+ * Shared enter/exit for sheets, popovers, and content swaps.
+ * Spatial may overshoot; alpha stays critically damped.
  */
 object PremiumTransitions {
     fun fadeScaleIn() = fadeIn(ExpressiveMotion.defaultEffects()) +
         scaleIn(
             animationSpec = ExpressiveMotion.defaultSpatial(),
-            initialScale = 0.98f,
+            initialScale = 0.92f,
         )
 
     fun fadeScaleOut() = fadeOut(ExpressiveMotion.fastEffects()) +
         scaleOut(
             animationSpec = ExpressiveMotion.fastSpatial(),
-            targetScale = 0.98f,
+            targetScale = 0.96f,
+        )
+
+    /** Sheet / dialog: rise with overshoot + paper squeeze. */
+    fun paperSheetIn() = fadeIn(ExpressiveMotion.defaultEffects()) +
+        slideInVertically(ExpressiveMotion.defaultSpatial()) { it / 8 } +
+        scaleIn(
+            animationSpec = ExpressiveMotion.defaultSpatial(),
+            initialScale = 0.94f,
         )
 
     fun pageFadeIn() = fadeIn(animationSpec = tween(240))
@@ -45,7 +70,7 @@ object PremiumTransitions {
 }
 
 /**
- * Soft press: 2% settle, critically damped — tactile without rubber-band toys.
+ * Soft press with a touch of overshoot on release — tactile paper.
  */
 fun Modifier.softPress(
     enabled: Boolean = true,
@@ -56,13 +81,11 @@ fun Modifier.softPress(
     val pressed by source.collectIsPressedAsState()
     val scale = remember { Animatable(1f) }
     LaunchedEffect(pressed) {
-        scale.animateTo(
-            targetValue = if (pressed) 0.98f else 1f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = 1400f,
-            ),
-        )
+        if (pressed) {
+            scale.animateTo(0.97f, ExpressiveMotion.fastSpatial())
+        } else {
+            scale.animateTo(1f, ExpressiveMotion.playfulSpatial())
+        }
     }
     graphicsLayer {
         scaleX = scale.value
@@ -70,7 +93,27 @@ fun Modifier.softPress(
     }
 }
 
-/** Quiet indeterminate loader — thin stroke, muted ink, no loud primary wash. */
+/**
+ * First-composition paper squeeze: scale overshoots into place.
+ * Keep translation alone — Material sheets already slide; stacking both fights.
+ */
+fun Modifier.paperReveal(): Modifier = composed {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, ExpressiveMotion.defaultSpatial())
+    }
+    val t = progress.value
+    graphicsLayer {
+        // Allow overshoot past 1 on scale for the squeeze settle.
+        val s = 0.96f + 0.04f * t
+        scaleX = s
+        scaleY = s
+        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+    }
+}
+
+/** Quiet indeterminate loader — thin stroke, muted ink. */
 @Composable
 fun QuietProgressIndicator(
     modifier: Modifier = Modifier,
@@ -83,4 +126,78 @@ fun QuietProgressIndicator(
         strokeWidth = strokeWidth,
         strokeCap = StrokeCap.Round,
     )
+}
+
+/**
+ * 「落版」preview before the WeChat share sheet: card drops in with overshoot,
+ * holds a beat, then [onSettled] fires (typically [GlucoseStatusCardShare.share]).
+ */
+@Composable
+fun StatusCardSettleDialog(
+    primaryText: String,
+    ageLabel: String,
+    valueColor: androidx.compose.ui.graphics.Color,
+    onSettled: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val settle = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        settle.animateTo(1f, ExpressiveMotion.playfulSpatial())
+        delay(420)
+        onSettled()
+        onDismiss()
+    }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = true,
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
+    ) {
+        rememberDialogGlassBlur()
+        val t = settle.value
+        GlassSurface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp)
+                .graphicsLayer {
+                    val s = 0.88f + 0.12f * t
+                    scaleX = s
+                    scaleY = s
+                    translationY = (1f - t.coerceIn(0f, 1f)) * 48f
+                    alpha = t.coerceIn(0f, 1f)
+                },
+            shape = RoundedCornerShape(AppRadii.sheet),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(420.dp)
+                    .padding(28.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = primaryText,
+                        color = valueColor,
+                        fontSize = 64.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-1).sp,
+                    )
+                    if (ageLabel.isNotBlank()) {
+                        Text(
+                            text = ageLabel,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

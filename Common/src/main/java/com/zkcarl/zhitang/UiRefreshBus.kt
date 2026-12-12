@@ -29,6 +29,7 @@ object UiRefreshBus {
     @JvmStatic
     fun requestDataRefresh() {
         bumpRevision()
+        HistoryRepositoryAccess.invalidateNotifyHistoryCache()
         _events.tryEmit(Event.DataChanged)
         Notify.scheduleDataChangedRefresh()
         GlucoseUpdateBroadcaster.send(Applic.app)
