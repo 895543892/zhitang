@@ -16,9 +16,12 @@ import com.zkcarl.zhitang.GlucoseReadingSource
  */
 @Entity(
     tableName = "history_readings",
-    indices = [Index(value = ["timestamp", "sensorSerial"], unique = true),
-               Index(value = ["sensorSerial"]),
-               Index(value = ["sensorSerial", "timestamp"])]
+    indices = [
+        Index(value = ["timestamp", "sensorSerial"], unique = true),
+        // (sensorSerial, timestamp) covers sensor-scoped range scans; a lone
+        // sensorSerial index was only a write-cost prefix of that composite.
+        Index(value = ["sensorSerial", "timestamp"]),
+    ]
 )
 data class HistoryReading(
     @PrimaryKey(autoGenerate = true)
@@ -39,6 +42,14 @@ data class HistoryIndexRow(
     val id: Long,
     val timestamp: Long,
     val sensorSerial: String,
+)
+
+/** Chart / trend projection: skips rate/source/firstStoredAt to shrink CursorWindow rows. */
+data class HistoryChartSample(
+    val timestamp: Long,
+    val sensorSerial: String,
+    val value: Float,
+    val rawValue: Float,
 )
 
 /**

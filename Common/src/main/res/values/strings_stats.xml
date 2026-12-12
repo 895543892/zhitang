@@ -1558,6 +1558,9 @@
 
     <string name="chart_size_label">Chart size</string>
 
+    <string name="floating_font_size_label">Number size</string>
+    <string name="floating_auto_contrast_title">Auto white on dark</string>
+    <string name="floating_auto_contrast_desc">In transparent mode, switch the number to white over dark apps/video. Best with lock-screen AOD accessibility on (for screen sampling).</string>
     <string name="use_subtle_outline">Use subtle outline</string>
 
     <string name="use_subtle_outline_desc">Thin edge highlight around overlay</string>

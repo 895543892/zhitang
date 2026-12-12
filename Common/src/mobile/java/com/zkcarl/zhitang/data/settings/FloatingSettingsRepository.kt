@@ -39,12 +39,15 @@ class FloatingSettingsRepository(context: Context) {
         const val KEY_NOTIFICATION_DOT = "floating_notification_dot"
         const val KEY_SUBTLE_OUTLINE = "floating_subtle_outline"
         const val KEY_LAYOUT_ORDER = "floating_layout_order" // see FloatingLayoutOrder
+        /** Transparent mode: flip to white text when the backdrop looks dark. */
+        const val KEY_AUTO_CONTRAST = "floating_auto_contrast"
 
         // 知糖默认跟通知同量级的大数字；已有用户保留自己调过的字号。
         const val DEFAULT_FONT_SIZE = 22f
         const val DEFAULT_BACKGROUND_OPACITY = 1.0f
         const val DEFAULT_ISLAND_NUDGE = 0f
         const val DEFAULT_ISLAND_MANUAL_OFFSET = 8f
+        const val DEFAULT_AUTO_CONTRAST = true
     }
 
     // Modern Flow wrappers for SharedPreferences using a helper or manual callbackChannel would be best,
@@ -73,6 +76,7 @@ class FloatingSettingsRepository(context: Context) {
     val islandGap: Flow<Float> = prefFlow(KEY_ISLAND_GAP, 0f) // 0 implies auto/default
     val showNotificationDot: Flow<Boolean> = prefFlow(KEY_NOTIFICATION_DOT, true)
     val useSubtleOutline: Flow<Boolean> = prefFlow(KEY_SUBTLE_OUTLINE, false)
+    val autoContrast: Flow<Boolean> = prefFlow(KEY_AUTO_CONTRAST, DEFAULT_AUTO_CONTRAST)
     val layoutOrder: Flow<List<FloatingLayoutItem>> =
         prefFlow(KEY_LAYOUT_ORDER, FloatingLayoutOrder.serialize(FloatingLayoutOrder.DEFAULT)).map(FloatingLayoutOrder::parse)
 
@@ -86,6 +90,7 @@ class FloatingSettingsRepository(context: Context) {
     fun setIslandGap(gap: Float) = prefs.edit().putFloat(KEY_ISLAND_GAP, gap).apply()
     fun setShowNotificationDot(show: Boolean) = prefs.edit().putBoolean(KEY_NOTIFICATION_DOT, show).apply()
     fun setUseSubtleOutline(use: Boolean) = prefs.edit().putBoolean(KEY_SUBTLE_OUTLINE, use).apply()
+    fun setAutoContrast(enabled: Boolean) = prefs.edit().putBoolean(KEY_AUTO_CONTRAST, enabled).apply()
     fun setShowSecondary(show: Boolean) = prefs.edit().putBoolean(KEY_SHOW_SECONDARY, show).apply()
     fun setFontSource(source: String) = prefs.edit().putString(KEY_FONT_SOURCE, source).apply()
     fun setFontSize(size: Float) = prefs.edit().putFloat(KEY_FONT_SIZE, size).apply()

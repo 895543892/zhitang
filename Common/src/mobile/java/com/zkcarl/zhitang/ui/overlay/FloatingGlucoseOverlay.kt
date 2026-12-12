@@ -7,7 +7,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.tween
+import android.graphics.Rect
 import android.view.MotionEvent
+import android.view.View
 import android.content.Intent
 import android.graphics.Typeface // Added for Google Sans
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -39,6 +41,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -57,8 +60,10 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collectLatest
+import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 import com.zkcarl.zhitang.data.settings.FloatingSettingsRepository
 import com.zkcarl.zhitang.ui.theme.MainFontFile
@@ -116,6 +121,9 @@ internal fun FloatingGlucoseOverlay(
     val islandManualOffset by repository.islandManualOffset.collectAsState(initial = FloatingSettingsRepository.DEFAULT_ISLAND_MANUAL_OFFSET)
     val manualGap by repository.islandGap.collectAsState(initial = 0f)
     val useSubtleOutline by repository.useSubtleOutline.collectAsState(initial = false)
+    val autoContrast by repository.autoContrast.collectAsState(
+        initial = FloatingSettingsRepository.DEFAULT_AUTO_CONTRAST,
+    )
     val layoutOrder by repository.layoutOrder.collectAsState(initial = FloatingLayoutOrder.DEFAULT)
 
     // Metrics State (from Service WindowInsets)
@@ -211,9 +219,37 @@ internal fun FloatingGlucoseOverlay(
     } else {
         70.dp
     }
+    val systemDark = isSystemInDarkTheme()
+    val overlayView = LocalView.current
+    var sampledDarkBackdrop by remember { mutableStateOf(systemDark) }
+    LaunchedEffect(autoContrast, isTransparent, systemDark) {
+        if (!autoContrast || !isTransparent) {
+            sampledDarkBackdrop = systemDark
+            return@LaunchedEffect
+        }
+        while (true) {
+            val root = overlayView.rootView
+            val loc = IntArray(2)
+            root.getLocationOnScreen(loc)
+            val region = Rect(loc[0], loc[1], loc[0] + root.width, loc[1] + root.height)
+            // Hide briefly so the screenshot samples what is behind the overlay.
+            val previous = root.visibility
+            root.visibility = View.INVISIBLE
+            delay(48)
+            val dark = suspendCancellableCoroutine { cont ->
+                OverlayBackdropSampler.estimateDark(context, region) { result ->
+                    if (cont.isActive) cont.resume(result)
+                }
+            }
+            root.visibility = previous
+            sampledDarkBackdrop = dark
+            delay(1_500)
+        }
+    }
+    val darkBackdrop = if (autoContrast && isTransparent) sampledDarkBackdrop else systemDark
     val style = rememberFloatingOverlayStyle(
         isTransparent = isTransparent,
-        darkBackdrop = isSystemInDarkTheme(),
+        darkBackdrop = darkBackdrop,
         fontSource = fontSource,
         fontSize = fontSize,
         fontWeightSetting = fontWeightSetting,
@@ -299,9 +335,10 @@ internal fun FloatingGlucoseOverlay(
     } else {
         FloatingOverlayContent(primary = "---", secondary = null, delta = null, trend = null)
     }
-    // Island summary: number only until tapped; expand shows delta / peer / arrow, then auto-collapses.
+    // Island summary: number (+ arrow if enabled) until tapped; expand shows delta / peer, then auto-collapses.
+    // Keep the trend arrow in the collapsed pill — it is compact and the setting is otherwise a no-op.
     val displayContent = if (isDynamicIsland && !islandExpanded) {
-        content.copy(secondary = null, delta = null, trend = null)
+        content.copy(secondary = null, delta = null)
     } else {
         content
     }

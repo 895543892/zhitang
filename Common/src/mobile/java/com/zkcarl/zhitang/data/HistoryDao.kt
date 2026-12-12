@@ -39,8 +39,26 @@ interface HistoryDao {
     @Query("SELECT * FROM history_readings WHERE sensorSerial = :serial AND timestamp >= :startTime ORDER BY timestamp ASC")
     fun getHistoryFlowForSensor(serial: String, startTime: Long): Flow<List<HistoryReading>>
 
+    @Query(
+        """
+        SELECT timestamp, sensorSerial, value, rawValue FROM history_readings
+        WHERE sensorSerial = :serial AND timestamp >= :startTime
+        ORDER BY timestamp ASC
+        """
+    )
+    fun getChartSamplesFlowForSensor(serial: String, startTime: Long): Flow<List<HistoryChartSample>>
+
     @Query("SELECT * FROM history_readings WHERE sensorSerial = :serial AND timestamp >= :startTime ORDER BY timestamp ASC")
     suspend fun getReadingsSinceForSensor(serial: String, startTime: Long): List<HistoryReading>
+
+    @Query(
+        """
+        SELECT timestamp, sensorSerial, value, rawValue FROM history_readings
+        WHERE sensorSerial IN (:serials) AND timestamp >= :startTime
+        ORDER BY timestamp ASC
+        """
+    )
+    fun getChartSamplesFlowForSensors(serials: List<String>, startTime: Long): Flow<List<HistoryChartSample>>
 
     @Query("SELECT * FROM history_readings WHERE sensorSerial IN (:serials) AND timestamp >= :startTime ORDER BY timestamp ASC")
     fun getHistoryFlowForSensors(serials: List<String>, startTime: Long): Flow<List<HistoryReading>>

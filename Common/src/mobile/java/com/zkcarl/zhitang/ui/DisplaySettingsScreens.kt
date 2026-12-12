@@ -117,18 +117,6 @@ fun NotificationSettingsScreen(
     var iobCobRiskColored by rememberSaveable { mutableStateOf(prefs.getBoolean("notification_iob_cob_risk_colored", false)) }
     var iobRiskWithoutCob by rememberSaveable { mutableStateOf(prefs.getBoolean("notification_iob_risk_without_cob", false)) }
     var statusIconScale by rememberSaveable { mutableFloatStateOf(prefs.getFloat("notification_status_icon_scale", 1.0f)) }
-    val xiaomiIslandStatus = remember {
-        com.zkcarl.zhitang.oem.XiaomiHyperIsland.resolveStatus(context)
-    }
-    var xiaomiIslandEnabled by rememberSaveable {
-        mutableStateOf(
-            prefs.getBoolean(
-                com.zkcarl.zhitang.oem.XiaomiHyperIsland.PREF_ENABLED,
-                true,
-            )
-        )
-    }
-
     fun save() {
         prefs.edit()
             .putFloat("notification_font_size", fontSize)
@@ -147,7 +135,6 @@ fun NotificationSettingsScreen(
             .putBoolean("notification_iob_cob_risk_colored", iobCobRiskColored)
             .putBoolean("notification_iob_risk_without_cob", iobRiskWithoutCob)
             .putFloat("notification_status_icon_scale", statusIconScale)
-            .putBoolean(com.zkcarl.zhitang.oem.XiaomiHyperIsland.PREF_ENABLED, xiaomiIslandEnabled)
             .apply()
         viewModel.refreshNotificationSurfaces()
     }
@@ -242,45 +229,6 @@ fun NotificationSettingsScreen(
                         range = 0.5f..1.5f
                     )
                 }
-            }
-        }
-
-        if (xiaomiIslandStatus.deviceFamily || xiaomiIslandStatus.focusProtocol > 0) {
-            SectionLabel(
-                stringResource(R.string.xiaomi_island_title),
-                modifier = Modifier.padding(horizontal = screenHorizontalPadding)
-            )
-            Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                modifier = Modifier.padding(horizontal = screenHorizontalPadding)
-            ) {
-                SettingsSwitchItem(
-                    title = stringResource(R.string.xiaomi_island_title),
-                    subtitle = stringResource(R.string.xiaomi_island_desc),
-                    checked = xiaomiIslandEnabled,
-                    onCheckedChange = { xiaomiIslandEnabled = it; save() },
-                    icon = Symbols.SensorsFilled,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    position = CardPosition.TOP,
-                    searchAnchor = SettingsSearchAnchors.forRow(R.string.xiaomi_island_title),
-                )
-                val diagBody = when {
-                    !xiaomiIslandStatus.deviceFamily && xiaomiIslandStatus.focusProtocol == 0 ->
-                        stringResource(R.string.xiaomi_island_diag_no_device)
-                    xiaomiIslandStatus.appFocusPermission ->
-                        stringResource(R.string.xiaomi_island_diag_ok)
-                    else -> stringResource(R.string.xiaomi_island_diag_blocked)
-                }
-                SettingsItem(
-                    title = stringResource(R.string.xiaomi_island_diag_title),
-                    subtitle = diagBody + "\n" + stringResource(
-                        R.string.xiaomi_island_diag_protocol,
-                        xiaomiIslandStatus.focusProtocol,
-                    ),
-                    icon = Symbols.Info,
-                    iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    position = CardPosition.BOTTOM,
-                )
             }
         }
 
@@ -556,6 +504,9 @@ fun FloatingGlucoseSettingsScreen(
     val islandManualOffset by repository.islandManualOffset.collectAsStateWithLifecycle(initialValue = FloatingSettingsRepository.DEFAULT_ISLAND_MANUAL_OFFSET)
     val manualGap by repository.islandGap.collectAsStateWithLifecycle(initialValue = 0f)
     val useSubtleOutline by repository.useSubtleOutline.collectAsStateWithLifecycle(initialValue = false)
+    val autoContrast by repository.autoContrast.collectAsStateWithLifecycle(
+        initialValue = FloatingSettingsRepository.DEFAULT_AUTO_CONTRAST,
+    )
     val layoutOrder by repository.layoutOrder.collectAsStateWithLifecycle(initialValue = FloatingLayoutOrder.DEFAULT)
     val unit by viewModel.unit.collectAsStateWithLifecycle()
     val rangeColorsEnabled by viewModel.glucoseValueRangeColorsEnabled.collectAsStateWithLifecycle()
@@ -640,6 +591,25 @@ fun FloatingGlucoseSettingsScreen(
                     )
                 }
             }
+            SettingsControlsCard(position = CardPosition.MIDDLE) {
+                SettingsSlider(
+                    title = stringResource(R.string.floating_font_size_label),
+                    valueText = stringResource(R.string.sp_value, fontSize.toInt()),
+                    value = fontSize,
+                    onValueChange = { repository.setFontSize(it) },
+                    range = 12f..56f,
+                    steps = 43
+                )
+            }
+            SettingsSwitchItem(
+                title = stringResource(R.string.floating_auto_contrast_title),
+                searchAnchor = SettingsSearchAnchors.forRow(R.string.floating_auto_contrast_title),
+                subtitle = stringResource(R.string.floating_auto_contrast_desc),
+                checked = autoContrast,
+                onCheckedChange = { repository.setAutoContrast(it) },
+                position = CardPosition.MIDDLE,
+                enabled = isTransparent,
+            )
             SettingsSwitchItem(
                 title = stringResource(R.string.use_subtle_outline),
                 searchAnchor = SettingsSearchAnchors.forRow(R.string.use_subtle_outline),
@@ -793,14 +763,6 @@ fun FloatingGlucoseSettingsScreen(
                 labels = listOf(stringResource(R.string.font_app_plex), stringResource(R.string.font_system_sans)),
                 selectedOption = fontSource,
                 onOptionSelected = { repository.setFontSource(it) }
-            )
-            SettingsSlider(
-                title = stringResource(R.string.size_label),
-                valueText = stringResource(R.string.sp_value, fontSize.toInt()),
-                value = fontSize,
-                onValueChange = { repository.setFontSize(it) },
-                range = 12f..48f,
-                steps = 35
             )
             SettingsChoice(
                 title = stringResource(R.string.font_weight_label),

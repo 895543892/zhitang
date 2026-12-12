@@ -1,0 +1,18 @@
+# Hand-seeded startup Baseline Profile for Zhitang.
+# Class rules: Lpkg/Class;
+# Method rules: HSPLpkg/Class;->method(Desc)Return
+# Regenerate on-device with BaselineProfileGenerator when available.
+Lcom/zkcarl/zhitang/Applic;
+HSPLcom/zkcarl/zhitang/Applic;->onCreate()V
+HSPLcom/zkcarl/zhitang/Applic;->initproc()V
+Lcom/zkcarl/zhitang/MainActivity;
+HSPLcom/zkcarl/zhitang/MainActivity;->onCreate(Landroid/os/Bundle;)V
+Lcom/zkcarl/zhitang/Notify;
+Lcom/zkcarl/zhitang/Natives;
+Lcom/zkcarl/zhitang/keeprunning;
+Lcom/zkcarl/zhitang/CurrentDisplaySource;
+Lcom/zkcarl/zhitang/GlucoseUpdateBroadcaster;
+Lcom/zkcarl/zhitang/ui/DashboardScreenKt;
+Lcom/zkcarl/zhitang/ui/DashboardChartKt;
+Lcom/zkcarl/zhitang/data/HistoryDatabase;
+Lcom/zkcarl/zhitang/data/HistoryDatabase$Companion;

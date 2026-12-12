@@ -62,6 +62,8 @@ import com.zkcarl.zhitang.data.journal.JournalPendingDeleteEntity
  *         here through the steps above, so this is the one place the tables
  *         are guaranteed rather than assumed.
  *   v33 — journal meals keep every food id (foodIdsJson), not only the first.
+ *   v34 — drop redundant history_readings(sensorSerial) index (prefix of the
+ *         composite sensorSerial+timestamp index).
  */
 /**
  * The current schema version (plan task H5). The migration tests migrate from the
@@ -69,7 +71,7 @@ import com.zkcarl.zhitang.data.journal.JournalPendingDeleteEntity
  * A version bump also needs its exported schema JSON committed — the CI schema
  * check in H1 catches that.
  */
-internal const val HISTORY_DATABASE_VERSION = 33
+internal const val HISTORY_DATABASE_VERSION = 34
 
 @Database(
     entities = [
@@ -735,6 +737,13 @@ abstract class HistoryDatabase : RoomDatabase() {
             }
         }
 
+        /** v33 → v34: drop the lone sensorSerial index (covered by the composite). */
+        private val MIGRATION_33_34 = object : Migration(33, 34) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP INDEX IF EXISTS index_history_readings_sensorSerial")
+            }
+        }
+
         /**
          * The Clone-owned tables and the identity backfills, idempotently. Kept
          * separate from [ensureV30Compatibility] because that one is also what a
@@ -825,7 +834,8 @@ abstract class HistoryDatabase : RoomDatabase() {
             bridgeCloneToV30(29),
             MIGRATION_30_31,
             MIGRATION_31_32,
-            MIGRATION_32_33
+            MIGRATION_32_33,
+            MIGRATION_33_34,
         )
 
         fun getInstance(context: Context): HistoryDatabase =

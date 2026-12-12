@@ -147,21 +147,25 @@
         <receiver
             android:name=".LossOfSensorAlarm"
             android:enabled="true"
-            android:exported="true"/>
+            android:exported="false"/>
         <receiver
             android:name=".ConnectReceiver"
             android:enabled="true"
-            android:exported="true"/>
+            android:exported="false"/>
         <receiver
             android:name=".Maintenance"
             android:enabled="true"
-            android:exported="true"/>
+            android:exported="false"/>
         <receiver
             android:name=".receivers.AlarmActionReceiver"
             android:enabled="true"
             android:exported="false" />
         <receiver
             android:name=".receivers.AlarmLaunchReceiver"
+            android:enabled="true"
+            android:exported="false" />
+        <receiver
+            android:name=".receivers.AlertTestScheduleReceiver"
             android:enabled="true"
             android:exported="false" />
         <receiver
@@ -196,7 +200,7 @@
         <service
             android:name="com.zkcarl.zhitang.keeprunning"
             android:enabled="true"
-            android:exported="true"
+            android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
         <provider

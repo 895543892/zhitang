@@ -962,6 +962,8 @@
     <string name="talkhelp">Talk help</string>
 
     <string name="test_alert">Test alert</string>
+    <string name="test_alert_in_10s">Test in 10s</string>
+    <string name="test_alert_delayed_toast">Alert test in %1$d s — lock the screen now</string>
 
     <string name="text_alignment">Text alignment</string>
 

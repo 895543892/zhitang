@@ -178,4 +178,12 @@ class HistoryDatabaseSafetyTests {
         assertTrue(source.contains("SET foodIdsJson = CAST(foodId AS TEXT)"))
         assertFalse(source.contains("DROP TABLE journal_entries"))
     }
+
+    @Test
+    fun redundantSensorSerialIndexDropIsRegistered() {
+        val source = historyDatabaseSource()
+        assertTrue(source.contains("Migration(33, 34)"))
+        assertTrue(source.contains("MIGRATION_33_34"))
+        assertTrue(source.contains("DROP INDEX IF EXISTS index_history_readings_sensorSerial"))
+    }
 }

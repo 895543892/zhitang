@@ -33,18 +33,11 @@ public class CommonCanvas {
             extraScale: Float = 1.0f
 		): Boolean {
 			if (!ratein.isNaN()) {
-				// Optical Stroke Arrow (Notification Version)
-				// Matches TrendIndicator.kt logic (Detached Chevrons)
-				
-				// 0. Normalize Rate
-                val unit = Natives.getunit()
-                val normalizedRate = if (unit == 1) ratein * 18.0182f else ratein
+				// Optical Stroke Arrow — same rotation math as TrendIndicator /
+				// NotificationChartDrawer. [ratein] is mg/dL per minute.
+				val rotation = TrendArrowAngle.rotationDegrees(ratein)
 
-				// 1. Rotation (User Tuned 25f)
-				val rotation = (-normalizedRate * 25f).coerceIn(-90f, 90f)
-
-				// 2. Scale
-				val speed = kotlin.math.abs(normalizedRate)
+				val speed = kotlin.math.abs(ratein)
 				val scale = (1.0f + (speed * 0.12f).coerceAtMost(0.5f)) * extraScale
 
 				// 3. Specs (User Tuned + Visible Shaft)

@@ -2496,12 +2496,12 @@ class SibionicsBleManager(
             toDisplay(reading.glucoseMgdl),
             reading.rawMgdl.takeIf { it.isFinite() && it > 0f }?.let(::toDisplay) ?: Float.NaN,
         )
-        val displayRate = if (Applic.unit == 1) latestRateMgdlPerMin / SibionicsConstants.MGDL_PER_MMOLL else latestRateMgdlPerMin
         markLocalReadingAccepted(reading.sampleMs)
         SuperGattCallback.processExternalCurrentReading(
             SerialNumber,
             displayReading,
-            displayRate.takeIf { it.isFinite() } ?: 0f,
+            // Rate for arrows is mg/dL/min regardless of display glucose unit.
+            latestRateMgdlPerMin.takeIf { it.isFinite() } ?: 0f,
             reading.sampleMs,
             SibionicsConstants.SENSOR_GEN,
         )
@@ -2928,17 +2928,14 @@ class SibionicsBleManager(
         val raw = latestRawMgdl
         val displayGlucose = toDisplay(glucose)
         val displayRaw = if (raw.isFinite() && raw > 0f) toDisplay(raw) else Float.NaN
-        val displayRate = if (latestRateMgdlPerMin.isFinite()) {
-            if (Applic.unit == 1) latestRateMgdlPerMin / SibionicsConstants.MGDL_PER_MMOLL else latestRateMgdlPerMin
-        } else {
-            Float.NaN
-        }
+        // rate stays mg/dL/min for TrendArrowAngle / widgets / notifications even
+        // when glucoseValue is shown in mmol/L.
         return ManagedSensorCurrentSnapshot(
             timeMillis = time,
             glucoseValue = displayGlucose,
             rawGlucoseValue = displayRaw,
             calibratedGlucoseValue = Float.NaN,
-            rate = displayRate,
+            rate = latestRateMgdlPerMin,
             sensorGen = SibionicsConstants.SENSOR_GEN,
         )
     }

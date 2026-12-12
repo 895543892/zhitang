@@ -355,22 +355,6 @@
 
     <string name="settings_data_management_desc">Security, backup, developer tools, and resets</string>
 
-    <string name="xiaomi_island_title">Xiaomi Hyper Island</string>
-
-    <string name="xiaomi_island_desc">Attach HyperOS Super Island extras to the glucose notification. Stock HyperOS only shows the island for Xiaomi-allowlisted apps (enterprise developer + scene review). Personal accounts cannot apply.</string>
-
-    <string name="xiaomi_island_status_default">Continuous glucose</string>
-
-    <string name="xiaomi_island_diag_title">Island diagnostics</string>
-
-    <string name="xiaomi_island_diag_ok">System reports focus permission — island may appear on HyperOS 3.</string>
-
-    <string name="xiaomi_island_diag_blocked">No Xiaomi focus/island permission for this package (canShowFocus=false). Extras are still sent; the stock system will keep a normal shade notification. Online “adapters” are usually LSPosed modules on the phone, not an app API.</string>
-
-    <string name="xiaomi_island_diag_no_device">Not a Xiaomi/HyperOS device (or properties hidden).</string>
-
-    <string name="xiaomi_island_diag_protocol">Focus protocol: %1$d (3 = HyperOS 3 island templates)</string>
-
     <string name="settings_unit_title">Glucose unit</string>
 
     <string name="settings_alerts_desc">Lows, highs, fast changes and signal loss</string>

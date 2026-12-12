@@ -496,17 +496,12 @@ class MQFollowerManager(
         latestReadingMgdl = latest.glucoseMgdl
 
         val previousPoint = history.dropLast(1).lastOrNull()
+        // Keep mg/dL/min for arrows even when glucose is shown in mmol/L.
         latestRateDisplay = when {
             previousPoint != null && previousPoint.timestampMs > 0L && latest.timestampMs > previousPoint.timestampMs -> {
                 val deltaMinutes = (latest.timestampMs - previousPoint.timestampMs) / 60000f
                 if (deltaMinutes > 0f) {
-                    val deltaMgdl = latest.glucoseMgdl - previousPoint.glucoseMgdl
-                    val deltaDisplay = if (Applic.unit == 1) {
-                        (deltaMgdl / MQConstants.MMOL_TO_MGDL).toFloat()
-                    } else {
-                        deltaMgdl
-                    }
-                    deltaDisplay.toFloat() / deltaMinutes
+                    (latest.glucoseMgdl - previousPoint.glucoseMgdl) / deltaMinutes
                 } else {
                     0f
                 }

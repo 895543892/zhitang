@@ -19,22 +19,6 @@
 
     <string name="settings_data_management_desc">安全、备份、开发者工具与重置</string>
 
-    <string name="xiaomi_island_title">小米超级岛</string>
-
-    <string name="xiaomi_island_desc">给血糖常驻通知附带超级岛参数。原生机只给「开通超级岛服务 + 场景审核通过」的应用上岛；小米开平目前不接受个人开发者账号，个人无法申请白名单。</string>
-
-    <string name="xiaomi_island_status_default">持续监测</string>
-
-    <string name="xiaomi_island_diag_title">超级岛诊断</string>
-
-    <string name="xiaomi_island_diag_ok">系统返回已有焦点通知权限，HyperOS 3 上可能显示超级岛。</string>
-
-    <string name="xiaomi_island_diag_blocked">当前包没有小米焦点/超级岛权限（canShowFocus=false）。参数仍会发出，但原生机只会当普通通知。网上能「个人适配上岛」的，多半是手机里装了 LSPosed 模块（如 HyperIsland）强制改通知，不是 App 官方接口。</string>
-
-    <string name="xiaomi_island_diag_no_device">未识别为小米 / 澎湃设备（或系统属性不可读）。</string>
-
-    <string name="xiaomi_island_diag_protocol">焦点协议版本：%1$d（3 = HyperOS 3 超级岛模板）</string>
-
     <string name="settings_unit_title">血糖单位</string>
 
     <string name="settings_alerts_desc">低血糖、高血糖、快速变化和信号丢失</string>

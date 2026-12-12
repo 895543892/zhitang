@@ -17,6 +17,8 @@ object GlucoseUpdateBroadcaster {
     private const val LOG_ID = "GlucoseUpdateBroadcast"
     private const val MIN_BROADCAST_INTERVAL_MS = 1_000L
     private const val WIDGET_TICK_MS = 60_000L
+    /** Mobile Glance receiver; referenced by name so main stays free of a mobile-only type. */
+    private const val EXPRESSIVE_WIDGET_RECEIVER = "com.zkcarl.zhitang.widget.ExpressiveWidgetReceiver"
     private val lock = Any()
     private var lastBroadcastElapsedRealtime = 0L
 
@@ -157,6 +159,9 @@ object GlucoseUpdateBroadcaster {
             Log.stack(LOG_ID, "legacy widget", th)
         }
         requestProviderUpdate(context, GlucoseWidget::class.java.name)
+        // Glance receiver lives in the mobile source set; update by class name so
+        // main does not take a compile-time dependency on it.
+        requestProviderUpdate(context, EXPRESSIVE_WIDGET_RECEIVER)
     }
 
     private fun armWidgetTick(context: Context) {
@@ -183,7 +188,10 @@ object GlucoseUpdateBroadcaster {
     private fun hasHomeScreenWidgets(context: Context): Boolean {
         return try {
             val manager = AppWidgetManager.getInstance(context)
-            manager.getAppWidgetIds(ComponentName(context, GlucoseWidget::class.java)).isNotEmpty()
+            if (manager.getAppWidgetIds(ComponentName(context, GlucoseWidget::class.java)).isNotEmpty()) {
+                return true
+            }
+            manager.getAppWidgetIds(ComponentName(context, EXPRESSIVE_WIDGET_RECEIVER)).isNotEmpty()
         } catch (_: Throwable) {
             false
         }

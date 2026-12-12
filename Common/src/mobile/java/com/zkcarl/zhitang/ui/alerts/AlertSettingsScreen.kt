@@ -871,6 +871,23 @@ fun CustomAlertCard(
                                 alert.soundVolumePercent
                             )
                         },
+                        onDelayedTest = {
+                            Notify.scheduleCustomTestTrigger(
+                                alert.soundUri,
+                                alert.sound,
+                                alert.vibrate,
+                                alert.flash,
+                                alert.type == CustomAlertType.HIGH,
+                                alert.style,
+                                alert.hapticProfile,
+                                sanitizeAlertDurationSeconds(alert.durationSeconds),
+                                alert.overrideDnd,
+                                alert.id,
+                                alert.name,
+                                alert.soundVolumePercent,
+                                Notify.TEST_DELAY_LOCK_SCREEN_SECONDS,
+                            )
+                        },
                         headerContent = {
                             // Name Field
                             OutlinedTextField(
@@ -1134,6 +1151,12 @@ private fun AlertCard(
                             // Use Notify.testTrigger to simulate real alarm flow
                             Notify.testTrigger(config.type.id)
                         },
+                        onDelayedTest = {
+                            Notify.scheduleTestTrigger(
+                                config.type.id,
+                                Notify.TEST_DELAY_LOCK_SCREEN_SECONDS,
+                            )
+                        },
                         onPickSound = onPickSound
                     )
                 }
@@ -1152,6 +1175,7 @@ internal fun AlertSettingsExpanded(
     isMmol: Boolean,
     onConfigChange: (AlertConfig) -> Unit,
     onTest: () -> Unit,
+    onDelayedTest: (() -> Unit)? = null,
     onPickSound: () -> Unit
 ) {
     Column(
@@ -1165,6 +1189,7 @@ internal fun AlertSettingsExpanded(
             onConfigChange = onConfigChange,
             onPickSound = { onPickSound() },
             onTest = onTest,
+            onDelayedTest = onDelayedTest,
             onReset = { onConfigChange(config.resetToDefaults(isMmol)) },
             isModified = config.isModifiedFromDefaults(isMmol),
             headerContent = {

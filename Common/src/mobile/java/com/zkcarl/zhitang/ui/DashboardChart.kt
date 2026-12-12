@@ -1012,6 +1012,11 @@ fun InteractiveGlucoseChart(
     val reusablePeerPath = remember { Path() }
     val reusableRawPath = remember { Path() }
     val reusableAutoPath = remember { Path() }
+    val reusableFillPath = remember { Path() }
+    val reusablePathMeasure = remember { android.graphics.PathMeasure() }
+    val reusablePosStart = remember { FloatArray(2) }
+    val reusablePosEnd = remember { FloatArray(2) }
+    val reusableFillColors = remember { mutableListOf<Color>() }
     val reusableDate = remember { java.util.Date() }
 
     // Hoist intervals array to avoid allocation in Canvas loop
@@ -2545,28 +2550,29 @@ fun InteractiveGlucoseChart(
                     drawPath(reusableDemotedPath, demotedColor, style = Stroke(width = laneStroke, cap = strokeCap, join = strokeJoin))
                     drawIsolated(demotedRun, demotedColor, laneStroke)
                     // Design V2: under-curve fill 8% → 0 (only allowed gradient).
+                    // Reuse Path/PathMeasure/color list — animated zoom used to allocate these every frame.
                     run {
                         val androidPath = reusablePath.asAndroidPath()
                         if (!androidPath.isEmpty) {
-                            val measure = android.graphics.PathMeasure(androidPath, false)
-                            if (measure.length > 1f) {
-                                val start = FloatArray(2)
-                                val end = FloatArray(2)
-                                measure.getPosTan(0f, start, null)
-                                measure.getPosTan(measure.length, end, null)
-                                val fillPath = Path().apply {
-                                    addPath(reusablePath)
-                                    lineTo(end[0], chartHeight)
-                                    lineTo(start[0], chartHeight)
-                                    close()
-                                }
+                            reusablePathMeasure.setPath(androidPath, false)
+                            if (reusablePathMeasure.length > 1f) {
+                                reusablePathMeasure.getPosTan(0f, reusablePosStart, null)
+                                reusablePathMeasure.getPosTan(reusablePathMeasure.length, reusablePosEnd, null)
+                                reusableFillPath.rewind()
+                                reusableFillPath.addPath(reusablePath)
+                                reusableFillPath.lineTo(reusablePosEnd[0], chartHeight)
+                                reusableFillPath.lineTo(reusablePosStart[0], chartHeight)
+                                reusableFillPath.close()
                                 val fillTop = cgmLineColor.copy(alpha = com.zkcarl.zhitang.ui.theme.ChartV2.fillTopAlpha)
                                 val fillBottom = cgmLineColor.copy(alpha = com.zkcarl.zhitang.ui.theme.ChartV2.fillBottomAlpha)
+                                reusableFillColors.clear()
+                                reusableFillColors.add(fillTop)
+                                reusableFillColors.add(fillBottom)
                                 drawPath(
-                                    path = fillPath,
+                                    path = reusableFillPath,
                                     brush = Brush.verticalGradient(
-                                        colors = listOf(fillTop, fillBottom),
-                                        startY = minOf(start[1], end[1]).coerceAtLeast(0f),
+                                        colors = reusableFillColors,
+                                        startY = minOf(reusablePosStart[1], reusablePosEnd[1]).coerceAtLeast(0f),
                                         endY = chartHeight,
                                     ),
                                 )

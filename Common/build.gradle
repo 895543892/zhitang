@@ -44,10 +44,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1086
+    appVersionCode = 1088
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2.56'
+    appVersionName = '1.2.58'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -468,6 +468,13 @@ kotlin {
     }
 }
 
+// Compose stability / restartable reports for CI and local inspection of
+// unstable parameters (HistoryReading lists, large DashboardScreen args, …).
+composeCompiler {
+    reportsDestination = layout.buildDirectory.dir("reports/compose")
+    metricsDestination = layout.buildDirectory.dir("reports/compose-metrics")
+}
+
 // Room schema export (plan task H1). The JSON under Common/schemas/ is the
 // contract the migration tests compare against; it is committed, and CI fails if
 // a build changes it without that change being committed.
@@ -514,6 +521,8 @@ dependencies {
     implementation libs.androidx.glance.appwidget
     implementation libs.androidx.glance.material3
     implementation libs.androidx.work.runtime
+    // Installs Baseline Profiles on first run (and local release installs).
+    implementation libs.androidx.profileinstaller
 
     // ---- mobile ----
     mobileImplementation libs.androidx.material

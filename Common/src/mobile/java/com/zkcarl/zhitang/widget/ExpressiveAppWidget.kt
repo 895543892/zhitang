@@ -96,7 +96,18 @@ class ExpressiveAppWidget : GlanceAppWidget() {
     )
 
     private fun loadWidgetState(context: Context): WidgetState {
-        val currentDisplay = WidgetDisplaySource.resolveWidgetSnapshot()
+        // Same frame as the legacy GlucoseWidget: measured history drives both
+        // the arrow rate and Δ so they cannot disagree at a peak/turn.
+        val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", Context.MODE_PRIVATE)
+        val frame = WidgetDisplaySource.resolveWidgetFrame(
+            Notify.glucosetimeout,
+            prefs.getBoolean(com.zkcarl.zhitang.DisplayDeltaSource.WIDGET_ENABLED, false),
+            prefs.getInt(
+                com.zkcarl.zhitang.DisplayDeltaSource.INTERVAL,
+                com.zkcarl.zhitang.GlucoseDelta.DEFAULT_INTERVAL_MINUTES,
+            ),
+        )
+        val currentDisplay = frame.snapshot
         val chartHistory = WidgetDisplaySource.resolveChartHistory(currentDisplay, WidgetDisplaySource.CHART_WINDOW_MS)
         val activeSensorSerial = currentDisplay?.sensorId ?: WidgetDisplaySource.resolveActiveSensorSerial()
         val resolvedDisplay = WidgetDisplaySource.resolveDisplaySnapshot(currentDisplay, chartHistory, activeSensorSerial)
@@ -106,11 +117,6 @@ class ExpressiveAppWidget : GlanceAppWidget() {
         if (dataState.isFresh) {
             GlucoseUpdateBroadcaster.armFreshnessDeadline(dataState.latestTimestampMillis)
         }
-        val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", Context.MODE_PRIVATE)
-        val deltaText = com.zkcarl.zhitang.DisplayDeltaSource.resolve(
-            prefs.getBoolean(com.zkcarl.zhitang.DisplayDeltaSource.WIDGET_ENABLED, false), resolvedDisplay,
-            prefs.getInt(com.zkcarl.zhitang.DisplayDeltaSource.INTERVAL, com.zkcarl.zhitang.GlucoseDelta.DEFAULT_INTERVAL_MINUTES)
-        )
         return WidgetState(
             // Same rule as the dashboard hero: a reading past glucosetimeout is not
             // shown as current, whether it came from the live source or from history.
@@ -120,7 +126,7 @@ class ExpressiveAppWidget : GlanceAppWidget() {
             activeSensorSerial = activeSensorSerial,
             viewMode = viewMode,
             hasCalibration = hasCalibration,
-            deltaText = deltaText
+            deltaText = frame.deltaText,
         )
     }
 
@@ -249,7 +255,9 @@ class ExpressiveAppWidget : GlanceAppWidget() {
                         if (arrowBitmap != null) {
                             Image(
                                 provider = ImageProvider(arrowBitmap),
-                                contentDescription = "Trend"
+                                // Include the rate so OEM launchers that key on
+                                // contentDescription cannot keep a previous opposite arrow.
+                                contentDescription = "Trend $rate"
                             )
                         }
                     }

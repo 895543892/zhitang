@@ -1,5 +1,8 @@
 package com.zkcarl.zhitang.benchmark
 
+import androidx.benchmark.macro.BaselineProfileMode
+import androidx.benchmark.macro.CompilationMode
+import androidx.benchmark.macro.FrameTimingMetric
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
@@ -19,6 +22,9 @@ import org.junit.runner.RunWith
  *
  * Targets the mobile **release** applicationId (no `.debug` suffix) because the
  * benchmark build type falls back to release on `:Common`.
+ *
+ * [FrameTimingMetric] covers the first frames after startActivityAndWait so
+ * homepage jank shows up alongside raw startup ms.
  */
 @LargeTest
 @RunWith(AndroidJUnit4::class)
@@ -30,11 +36,16 @@ class StartupBenchmark {
     @Test
     fun coldStartup() = benchmarkRule.measureRepeated(
         packageName = "com.zkcarl.zhitang",
-        metrics = listOf(StartupTimingMetric()),
+        metrics = listOf(StartupTimingMetric(), FrameTimingMetric()),
         iterations = 5,
         startupMode = StartupMode.COLD,
+        compilationMode = CompilationMode.Partial(
+            baselineProfileMode = BaselineProfileMode.UseIfAvailable,
+        ),
     ) {
         pressHome()
         startActivityAndWait()
+        // Settle the first home frames so FrameTimingMetric has samples.
+        device.waitForIdle()
     }
 }

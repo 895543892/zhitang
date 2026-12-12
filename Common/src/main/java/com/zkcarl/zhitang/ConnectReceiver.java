@@ -13,14 +13,19 @@ public class ConnectReceiver extends BroadcastReceiver {
 static final private String LOG_ID="ConnectReceiver";
         @Override
   public void onReceive(Context context, Intent intent) {
+      // Receiver is not exported; still reject system-looking actions so a
+      // mistaken PendingIntent cannot treat BOOT_COMPLETED as a device name.
+      String id = intent != null ? intent.getAction() : null;
+      if (id == null || id.isEmpty() || id.startsWith("android.intent.action.")) {
+          if (doLog) {
+              Log.i(LOG_ID, "onReceive ignored action=" + id);
+          }
+          return;
+      }
       var blue=SensorBluetooth.blueone;
       if(blue!=null) {
-            String id=intent.getAction();
             if(doLog) {Log.i(LOG_ID,"onReceive "+id);};
-            if(id!=null) {
-                  blue.connectNamedDevice(id,0);
-                  return;
-                  }
+            blue.connectNamedDevice(id,0);
            }
       else {
           if (doLog) {

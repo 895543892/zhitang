@@ -61,6 +61,13 @@ class AODOverlayService : AccessibilityService(), SensorEventListener {
         const val PREF_SHOW_ON_LOCKSCREEN = "aod_show_on_lockscreen"
         const val DEFAULT_SHOW_ON_LOCKSCREEN = true
 
+        @Volatile
+        private var connectedInstance: AODOverlayService? = null
+
+        /** Live accessibility instance for floating-overlay backdrop sampling, or null. */
+        @JvmStatic
+        fun instanceOrNull(): AODOverlayService? = connectedInstance
+
         /**
          * A slow ellipse for burn-in, in dp. Consecutive entries always differ, so every
          * tick produces a window layout the compositor has to act on — content-only
@@ -213,6 +220,7 @@ class AODOverlayService : AccessibilityService(), SensorEventListener {
             disableSelf()
             return
         }
+        connectedInstance = this
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         createOverlay()
 
@@ -798,6 +806,7 @@ class AODOverlayService : AccessibilityService(), SensorEventListener {
     }
 
     override fun onInterrupt() {
+        if (connectedInstance === this) connectedInstance = null
         serviceScope.cancel()
         if (overlayView != null) {
             try {

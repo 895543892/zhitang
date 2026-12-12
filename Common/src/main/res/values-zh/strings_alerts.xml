@@ -347,4 +347,7 @@
 
     <string name="alert_signal_restored">信号已恢复</string>
 
+    <string name="test_alert_in_10s">10秒后测试</string>
+    <string name="test_alert_delayed_toast">将在 %1$d 秒后测试警报 — 请立刻锁屏</string>
+
 </resources>

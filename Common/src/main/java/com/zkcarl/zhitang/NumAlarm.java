@@ -23,24 +23,41 @@ public class NumAlarm extends BroadcastReceiver {
 static final private String LOG_ID="NumAlarm";
         @Override
         public void onReceive(Context context, Intent intent) {
-	   String action=intent.getAction();
+	   String action=intent != null ? intent.getAction() : null;
+	   // Exported for BOOT_COMPLETED / OEM quickboot only. AlarmManager
+	   // PendingIntents are explicit (null or scheduleProfileAlarm). Drop anything else.
+	   if (!isAllowedAction(action)) {
+		{if(doLog) {Log.i(LOG_ID,"onReceive ignored action="+action);};};
+		return;
+	   }
            Applic app=(Applic) context.getApplicationContext();
           app.initproc();
 	   {if(doLog) {Log.i(LOG_ID,"onReceive "+((action!=null)?action:" null"));};};
 	   handlealarm(app);
-	   if(action!=null) {
-             if(scheduleProfileAlarm.equals(action)) {
+	   if(scheduleProfileAlarm.equals(action)) {
                         if(Natives.set2Schedule()) {
                             SuperGattCallback.initAlarmTalk();
                             VoiceReadings.changed();
                             }
-                        }
 		}
-//		if(!keeprunning.started&&(Intent.ACTION_BOOT_COMPLETED.equals(action))) 
-	if(!keeprunning.started) {
-		Applic.possiblybluetooth(context) ;
-		}
+	   final boolean fromBoot = Intent.ACTION_BOOT_COMPLETED.equals(action)
+			|| "android.intent.action.QUICKBOOT_POWERON".equals(action);
+	   if (fromBoot) {
+		// Heavy bring-up off the exported receiver; AlarmManager paths stay sync.
+		BootInitWorker.enqueue(context);
+	   } else if (!keeprunning.started) {
+		Applic.possiblybluetooth(context);
+	   }
         }
+
+/** Package-visible for unit tests; also the allow-list for the exported BOOT receiver. */
+public static boolean isAllowedAction(String action) {
+	if (action == null || action.isEmpty()) return true; // AlarmManager explicit PI without setAction
+	if (Intent.ACTION_BOOT_COMPLETED.equals(action)) return true;
+	if ("android.intent.action.QUICKBOOT_POWERON".equals(action)) return true;
+	if (scheduleProfileAlarm.equals(action)) return true;
+	return false;
+}
 
 static void killprogram(int ret) {
 		Notify.cancelmessages();

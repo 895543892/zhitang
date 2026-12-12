@@ -46,6 +46,8 @@ fun CommonAlertSettings(
     onConfigChange: (AlertConfig) -> Unit,
     onPickSound: (AlertConfig) -> Unit,
     onTest: () -> Unit,
+    /** Lock-screen check: schedule the same test after a short delay. */
+    onDelayedTest: (() -> Unit)? = null,
     showTestButton: Boolean = true,
     // Put every editable setting back to the alert's defaults. The button only
     // shows while [isModified] says there is something to undo.
@@ -73,17 +75,34 @@ fun CommonAlertSettings(
         }
 
         if (showTestButton) {
-            OutlinedButton(
-                onClick = onTest,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = sectionHorizontalPadding),
-                contentPadding = PaddingValues(vertical = 8.dp),
-                shapes = paperButtonShapes()
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(Symbols.PlayArrowFilled, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.test_alert))
+                OutlinedButton(
+                    onClick = onTest,
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    shapes = paperButtonShapes()
+                ) {
+                    Icon(Symbols.PlayArrowFilled, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.test_alert))
+                }
+                if (onDelayedTest != null) {
+                    OutlinedButton(
+                        onClick = onDelayedTest,
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(vertical = 8.dp),
+                        shapes = paperButtonShapes()
+                    ) {
+                        Icon(Symbols.TimerFilled, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.test_alert_in_10s))
+                    }
+                }
             }
         }
 

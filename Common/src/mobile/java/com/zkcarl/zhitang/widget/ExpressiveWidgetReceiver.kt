@@ -16,11 +16,10 @@ class ExpressiveWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == GlucoseUpdateBroadcaster.ACTION_GLUCOSE_UPDATE) {
-            if (intent.getBooleanExtra(GlucoseUpdateBroadcaster.EXTRA_TICK_DELIVERED, false) &&
-                GlucoseUpdateBroadcaster.hasActiveTickObservers()
-            ) {
-                return
-            }
+            // Always push a Glance update. Relying on an in-process tick collector
+            // alone leaves a stale arrow on the launcher when the composition is
+            // frozen or the observer count is a false positive — at a peak/turn the
+            // old arrow points the opposite way from the new reading / Δ.
             val pendingResult = goAsync()
             scope.launch {
                 try {

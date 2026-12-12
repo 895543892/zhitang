@@ -15,9 +15,15 @@ static final private String LOG_ID="TimeZoneChangedReceiver";
 
     @Override
     public void onReceive(Context context, Intent intent) {
+       final String action = intent != null ? intent.getAction() : null;
+       if (!Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+            if (doLog) {
+                Log.i(LOG_ID, "onReceive ignored action=" + action);
+            }
+            return;
+       }
        if(doLog) {
-            String action=intent.getAction();
-            Log.i(LOG_ID,"onReceive "+((action!=null)?action:" null"));
+            Log.i(LOG_ID,"onReceive "+action);
             };
        Applic.setremoveviews=true;
        final var app=Applic.app;

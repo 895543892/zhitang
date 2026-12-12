@@ -61,7 +61,7 @@ class ForecastLowAdvancedSettingsTests {
                     Surface {
                         Box(Modifier.size(420.dp, 900.dp).testTag("screen")) {
                             Column(Modifier.verticalScroll(rememberScrollState())) {
-                                AlertSettingsExpanded(config, false, { config = it; onChange(it) }, {}, {})
+                                AlertSettingsExpanded(config, false, { config = it; onChange(it) }, {}, {}, {})
                             }
                         }
                     }

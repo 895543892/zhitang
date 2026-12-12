@@ -3187,6 +3187,43 @@ public class Notify {
      */
     private static long lastTestTime = 0;
 
+    /** Delay used by "test after lock screen" so the user can lock before it fires. */
+    public static final int TEST_DELAY_LOCK_SCREEN_SECONDS = 10;
+
+    /**
+     * Schedule [testTrigger] after [delaySeconds] via AlarmManager so the phone can be
+     * locked in between. delaySeconds &lt;= 0 runs immediately.
+     */
+    public static void scheduleTestTrigger(int kind, int delaySeconds) {
+        if (delaySeconds <= 0) {
+            testTrigger(kind);
+            return;
+        }
+        try {
+            final android.app.AlarmManager am =
+                    (android.app.AlarmManager) Applic.app.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) {
+                testTrigger(kind);
+                return;
+            }
+            final Intent intent = new Intent(Applic.app,
+                    com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.class);
+            intent.setAction(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.ACTION_TEST_BUILTIN);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_KIND, kind);
+            final PendingIntent pi = PendingIntent.getBroadcast(Applic.app,
+                    com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.REQUEST_BUILTIN,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | penmutable);
+            ExactAlarms.scheduleWakeup(am, System.currentTimeMillis() + delaySeconds * 1000L, pi);
+            android.widget.Toast.makeText(Applic.app,
+                    Applic.app.getString(R.string.test_alert_delayed_toast, delaySeconds),
+                    android.widget.Toast.LENGTH_LONG).show();
+        } catch (Throwable th) {
+            Log.stack(LOG_ID, "scheduleTestTrigger", th);
+            testTrigger(kind);
+        }
+    }
+
     public static void testTrigger(int kind) {
         long now = System.currentTimeMillis();
         if (now - lastTestTime < 2000)
@@ -3257,6 +3294,54 @@ public class Notify {
         float dummyValue = isHigh ? (isMmol ? 12.0f : 216f) : (isMmol ? 3.5f : 63f);
         triggerCustomAlertInternal(soundUri, sound, vibrate, flash, isHigh, dummyValue, true, deliveryMode,
                 hapticProfile, durationSeconds, overrideDnd, customAlertId, customAlertName, Float.NaN, soundVolumePercent);
+    }
+
+    /** Like [scheduleTestTrigger] for custom alerts — lock the screen before it fires. */
+    public static void scheduleCustomTestTrigger(String soundUri, boolean sound, boolean vibrate, boolean flash,
+            boolean isHigh, String deliveryMode, String hapticProfile, int durationSeconds,
+            boolean overrideDnd, String customAlertId, String customAlertName, int soundVolumePercent,
+            int delaySeconds) {
+        if (delaySeconds <= 0) {
+            testCustomTrigger(soundUri, sound, vibrate, flash, isHigh, deliveryMode, hapticProfile,
+                    durationSeconds, overrideDnd, customAlertId, customAlertName, soundVolumePercent);
+            return;
+        }
+        try {
+            final android.app.AlarmManager am =
+                    (android.app.AlarmManager) Applic.app.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) {
+                testCustomTrigger(soundUri, sound, vibrate, flash, isHigh, deliveryMode, hapticProfile,
+                        durationSeconds, overrideDnd, customAlertId, customAlertName, soundVolumePercent);
+                return;
+            }
+            final Intent intent = new Intent(Applic.app,
+                    com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.class);
+            intent.setAction(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.ACTION_TEST_CUSTOM);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_SOUND_URI, soundUri);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_SOUND, sound);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_VIBRATE, vibrate);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_FLASH, flash);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_IS_HIGH, isHigh);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_DELIVERY_MODE, deliveryMode);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_HAPTIC, hapticProfile);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_DURATION_SECONDS, durationSeconds);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_OVERRIDE_DND, overrideDnd);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_CUSTOM_ID, customAlertId);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_CUSTOM_NAME, customAlertName);
+            intent.putExtra(com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.EXTRA_VOLUME_PERCENT, soundVolumePercent);
+            final PendingIntent pi = PendingIntent.getBroadcast(Applic.app,
+                    com.zkcarl.zhitang.receivers.AlertTestScheduleReceiver.REQUEST_CUSTOM,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | penmutable);
+            ExactAlarms.scheduleWakeup(am, System.currentTimeMillis() + delaySeconds * 1000L, pi);
+            android.widget.Toast.makeText(Applic.app,
+                    Applic.app.getString(R.string.test_alert_delayed_toast, delaySeconds),
+                    android.widget.Toast.LENGTH_LONG).show();
+        } catch (Throwable th) {
+            Log.stack(LOG_ID, "scheduleCustomTestTrigger", th);
+            testCustomTrigger(soundUri, sound, vibrate, flash, isHigh, deliveryMode, hapticProfile,
+                    durationSeconds, overrideDnd, customAlertId, customAlertName, soundVolumePercent);
+        }
     }
 
     private static long lastCustomTriggerTime = 0;
@@ -4975,22 +5060,6 @@ public class Notify {
                 fallbackDisplay != null ? fallbackDisplay.getTimeMillis() : 0L);
 
         Notification notif = GluNotBuilder.build();
-        try {
-            final String islandTrend = showArrow
-                    ? com.zkcarl.zhitang.ExchangeTrend.fromRate(rate).arrow
-                    : "";
-            com.zkcarl.zhitang.oem.XiaomiHyperIsland.decorateGlucose(
-                    app,
-                    notif,
-                    valueText != null ? valueText.toString() : null,
-                    app.getString(isMmol ? R.string.mmolL : R.string.mgdL),
-                    islandTrend,
-                    primaryDisplayColor,
-                    newStatusText != null ? newStatusText.toString() : null,
-                    fallbackDisplay != null ? fallbackDisplay.getTimeMillis() : System.currentTimeMillis());
-        } catch (Throwable th) {
-            Log.stack(LOG_ID, "xiaomiHyperIsland", th);
-        }
 
         long fingerprint = 0L;
         if (customPhone) {

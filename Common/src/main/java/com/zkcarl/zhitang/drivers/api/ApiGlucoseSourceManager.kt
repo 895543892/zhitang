@@ -123,13 +123,13 @@ class ApiGlucoseSourceManager(
         } else {
             Float.NaN
         }
-        val rateDisplay = if (Applic.unit == 1) latestRateMgdlPerMin / MGDL_PER_MMOLL else latestRateMgdlPerMin
         return ManagedSensorCurrentSnapshot(
             timeMillis = timestampMs,
             glucoseValue = glucoseDisplay,
             rawGlucoseValue = rawDisplay,
             calibratedGlucoseValue = calibratedDisplay,
-            rate = rateDisplay,
+            // Arrow math is always mg/dL/min; do not scale with the display unit.
+            rate = latestRateMgdlPerMin,
             sensorGen = SENSOR_GEN,
         )
     }

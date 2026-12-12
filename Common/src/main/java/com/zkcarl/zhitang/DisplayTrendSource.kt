@@ -169,6 +169,10 @@ object DisplayTrendSource {
                 return historyRate
             }
         }
+        // Fallback must already be mg/dL per minute (same as TrendEngine). Drivers
+        // that used to publish mmol/L/min when the app unit is mmol must convert
+        // before writing Snapshot.rate — never multiply here, or a second resolve
+        // (widget frame after CurrentDisplaySource) would scale an mg/dL rate again.
         return current?.rate?.takeIf { it.isFinite() } ?: fallbackRate
     }
 

@@ -1699,6 +1699,9 @@
 
     <string name="chart_size_label">图表大小</string>
 
+    <string name="floating_font_size_label">数字大小</string>
+    <string name="floating_auto_contrast_title">深色背景自动变白</string>
+    <string name="floating_auto_contrast_desc">透明模式下，识别到背后偏暗（短视频等）时数字自动改成白色。开启锁屏无障碍（AOD）后取样更准。</string>
     <string name="use_subtle_outline">使用细边框</string>
 
     <string name="use_subtle_outline_desc">在悬浮窗边缘添加细微边框高光</string>
