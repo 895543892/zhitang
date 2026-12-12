@@ -2,6 +2,9 @@ package com.zkcarl.zhitang.ui.journal
 
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.glassPanel
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
+import com.zkcarl.zhitang.ui.theme.v3FloatingGlass
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
 
 import androidx.compose.foundation.layout.height
@@ -233,6 +236,8 @@ fun JournalFloatingActionMenu(
             )
         }
     ) {
+        // Popup window — blur the live chart behind the glass pills when OEM allows.
+        if (isAppStyleV3() && open) rememberV3WindowBackdropBlur()
         var popupOnScreen by remember { mutableStateOf<Offset?>(null) }
         BoxWithConstraints(
             modifier = Modifier
@@ -428,16 +433,22 @@ private fun ChartMenuItem(
     modifier: Modifier,
     onClick: () -> Unit
 ) {
+    val v3 = isAppStyleV3()
     Button(
         onClick = onClick,
         modifier = modifier
             .heightIn(min = FabMenuItemHeight)
-            .glassPanel(shape = shape),
+            .then(if (v3) Modifier.v3FloatingGlass(shape = shape) else Modifier.glassPanel(shape = shape)),
         interactionSource = interactionSource,
         shapes = paperButtonShapes(shape = shape),
         colors = ButtonDefaults.buttonColors(
-            // Translucent wash so the glass rim/sheen reads through.
-            containerColor = journalTypeSelectedContainerColor(actionType).copy(alpha = 0.55f),
+            // V3: transparent so floating glass rim/sheen carries the surface.
+            // V2: translucent type wash under Atelier glassPanel.
+            containerColor = if (v3) {
+                Color.Transparent
+            } else {
+                journalTypeSelectedContainerColor(actionType).copy(alpha = 0.55f)
+            },
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         contentPadding = PaddingValues(horizontal = 16.dp)
@@ -639,11 +650,16 @@ private fun FloatingActionButtonMenuScope.JournalFabMenuItems(
     val view = LocalView.current
     val stateLayerColor = MaterialTheme.colorScheme.onSurface
     val stateLayerSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val v3 = isAppStyleV3()
     actionTypes.forEachIndexed { index, actionType ->
         val stateLayer by animateFloatAsState(if (actionType == hoveredType) 1f else 0f, stateLayerSpec)
-        val solidContainerColor = journalTypeColor(actionType)
-            .copy(alpha = 0.28f)
-            .compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh)
+        val solidContainerColor = if (v3) {
+            MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+        } else {
+            journalTypeColor(actionType)
+                .copy(alpha = 0.28f)
+                .compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh)
+        }
         FloatingActionButtonMenuItem(
             onClick = {
                 view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)

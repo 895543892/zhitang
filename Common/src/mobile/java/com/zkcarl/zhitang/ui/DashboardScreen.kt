@@ -1752,7 +1752,9 @@ fun DashboardScreen(
                     .nestedScroll(nestedScrollConnection),
                 state = listState,
                 verticalArrangement = Arrangement.spacedBy(dashboardItemSpacing),
-                contentPadding = PaddingValues(bottom = AppSpace.row)
+                contentPadding = PaddingValues(
+                    bottom = AppSpace.row + com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset.current,
+                )
             ) {
                 if (showSensorReachPrompt) {
                     item(key = "sensor-reach") {

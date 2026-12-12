@@ -192,10 +192,10 @@ private val InterText = interV3(18f)
 object TypographyV3 {
     val hero: TextStyle = TextStyle(
         fontFamily = InterDisplay,
-        fontWeight = FontWeight.Medium,
-        fontSize = 44.sp,
-        lineHeight = (44f * 1.08f).sp,
-        letterSpacing = (-0.6).sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 60.sp,
+        lineHeight = (60f * 1.05f).sp,
+        letterSpacing = (-1.2).sp,
         fontFeatureSettings = Tabular,
     )
 
@@ -327,10 +327,10 @@ object MotionV3 {
         spring(dampingRatio = 0.86f, stiffness = 420f)
 
     fun <T> playful(): SpringSpec<T> =
-        spring(dampingRatio = 0.78f, stiffness = 260f)
+        spring(dampingRatio = 0.76f, stiffness = 280f)
 
     val digitCrossfadeMs = 400
-    val pressScale = 0.96f
+    val pressScale = 0.95f
 }
 
 object ElevationV3 {
@@ -338,20 +338,47 @@ object ElevationV3 {
 }
 
 /**
- * Chrome frost (tab / top bar / cards) — translucent fill + hairline sheen.
- * Same-window scroll-under blur needs a capture library; sheets/dialogs use
- * [rememberV3WindowBackdropBlur] (system window backdrop blur on API 31+).
- * Max one chrome layer per surface.
+ * Floating journal / overlay pills — denser rim + brighter sheen so they read as
+ * glass over a busy chart (Popup cannot share the page Haze source).
+ */
+fun Modifier.v3FloatingGlass(
+    shape: Shape = RoundedCornerShape(ShapesV3.card),
+): Modifier = composed {
+    val dark = isAppInDarkTheme()
+    val fill = if (dark) Color(0xCC1C212B) else Color(0xE6FFFFFF)
+    val sheen = if (dark) Color(0x66FFFFFF) else Color(0xB3FFFFFF)
+    val rim = if (dark) Color(0x73FFFFFF) else Color(0x99FFFFFF)
+    this
+        .clip(shape)
+        .background(fill, shape)
+        .drawWithContent {
+            drawContent()
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0f to sheen,
+                        0.22f to Color.Transparent,
+                        1f to Color.Transparent,
+                    ),
+                ),
+            )
+        }
+        .border(width = 1.dp, color = rim, shape = shape)
+}
+
+/**
+ * Card / tile frost — thin fill + strong top sheen. Scroll chrome uses
+ * [v3ChromeBlur] (Haze) instead; sheets/dialogs use [rememberV3WindowBackdropBlur].
  */
 fun Modifier.v3GlassChrome(
     shape: Shape = RoundedCornerShape(0.dp),
 ): Modifier = composed {
     val dark = isAppInDarkTheme()
-    val fill = if (dark) Color(0x241C1C1E) else Color(0x24FFFFFF)
-    // Slightly more open so content under chrome remains readable as frost, not a slab.
-    val fillSolid = if (dark) Color(0xD615181F) else Color(0xD6F9F9F9)
-    val sheen = if (dark) Color(0x33FFFFFF) else Color(0x66FFFFFF)
-    val rim = if (dark) AppTokensV3.hairlineDark else AppTokensV3.hairlineLight
+    val wash = if (dark) Color(0x301C1C1E) else Color(0x38FFFFFF)
+    // More open than pre-P4 so real chrome blur reads as the hero material.
+    val fillSolid = if (dark) Color(0xA315181F) else Color(0xB3FFFFFF)
+    val sheen = if (dark) Color(0x66FFFFFF) else Color(0x99FFFFFF)
+    val rim = if (dark) Color(0x55FFFFFF) else AppTokensV3.hairlineLight
     this
         .clip(shape)
         .background(fillSolid, shape)
@@ -361,7 +388,8 @@ fun Modifier.v3GlassChrome(
                 brush = Brush.verticalGradient(
                     colorStops = arrayOf(
                         0f to sheen,
-                        0.12f to fill,
+                        0.08f to wash,
+                        0.42f to Color.Transparent,
                         1f to Color.Transparent,
                     ),
                 ),
@@ -408,16 +436,17 @@ fun v3SheetScrimColor(): Color = AppTokensV3.scrim
 fun Modifier.v3ChartFrostOverlay(): Modifier = composed {
     if (!isAppStyleV3()) return@composed this
     val dark = isAppInDarkTheme()
-    val topSheen = if (dark) Color(0x22FFFFFF) else Color(0x33FFFFFF)
-    val bottomWash = if (dark) Color(0x660B0D11) else Color(0x33F6F7F9)
+    // Tighter bands — keep the plot middle clean; frost only kisses the edges.
+    val topSheen = if (dark) Color(0x18FFFFFF) else Color(0x22FFFFFF)
+    val bottomWash = if (dark) Color(0x4D0B0D11) else Color(0x22F6F7F9)
     this.drawWithContent {
         drawContent()
         drawRect(
             brush = Brush.verticalGradient(
                 colorStops = arrayOf(
                     0f to topSheen,
-                    0.14f to Color.Transparent,
-                    0.82f to Color.Transparent,
+                    0.08f to Color.Transparent,
+                    0.90f to Color.Transparent,
                     1f to bottomWash,
                 ),
             ),

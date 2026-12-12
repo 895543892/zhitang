@@ -316,9 +316,9 @@ val Typography.displayLargeExpressive: TextStyle
         letterSpacing = (-0.5).sp
     )
 
-/** Current glucose — home hero only (Design V2 60sp). Other sizes use display/title. */
+/** Current glucose — home hero only. Follows active style (V2 hero / V3 displayLarge). */
 val Typography.glucoseValue: TextStyle
-    get() = TypographyV2.heroGlucose
+    get() = displayLarge
 
 /** Trend caption under the glucose value (缓慢上升 / 稳定 / …). */
 val Typography.trendCaption: TextStyle

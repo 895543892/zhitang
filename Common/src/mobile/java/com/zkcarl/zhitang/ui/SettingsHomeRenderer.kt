@@ -2,9 +2,13 @@ package com.zkcarl.zhitang.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -13,6 +17,7 @@ import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsNavSwitchItem
 import com.zkcarl.zhitang.ui.theme.AppSpace
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.SpaceV3
 import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 
@@ -63,10 +68,22 @@ internal fun LazyListScope.settingsHomeSection(
         }
     }
     item(key = "${section.name.lowercase()}_group") {
+        val v3 = isAppStyleV3()
         val defaultTint = sectionTone(section)
         // V3 inset group: flush cells (0 gap). V2 keeps the 2dp Atelier seam.
-        val rowGap = if (isAppStyleV3()) 0.dp else 2.dp
-        Column(verticalArrangement = Arrangement.spacedBy(rowGap)) {
+        val rowGap = if (v3) 0.dp else 2.dp
+        // MORE has no section label — without top pad it kisses the previous group's
+        // bottom radii and leaves grey "ear" crescents at the sides.
+        val topPad = when {
+            v3 && section == SettingsHomeSection.MORE -> SpaceV3.section
+            else -> 0.dp
+        }
+        Column(
+            modifier = Modifier
+                .padding(top = topPad)
+                .then(if (v3) Modifier.clip(RoundedCornerShape(ShapesV3.card)) else Modifier),
+            verticalArrangement = Arrangement.spacedBy(rowGap),
+        ) {
             specs.forEachIndexed { index, spec ->
                 val binding = bindings.getValue(spec.id)
                 val position = cardPosition(index, specs.size)

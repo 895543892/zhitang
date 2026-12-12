@@ -42,6 +42,7 @@ import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.v3GlassChrome
+import com.zkcarl.zhitang.ui.util.softPress
 import com.zkcarl.zhitang.ui.theme.displayLargeExpressive
 import com.zkcarl.zhitang.ui.theme.glucoseValue
 import com.zkcarl.zhitang.ui.theme.labelSmallPrim
@@ -202,6 +203,7 @@ fun DashboardCombinedHeader(
     // V3: transparent fill — fake glass is drawn on the card modifier (portrait + landscape).
     val v3 = isAppStyleV3()
     val v3HeroGlass = v3
+    // V3 spotlight: punchier surface so the figure sits above the page field.
     val glucoseBaseContainerColor = if (v3HeroGlass) {
         Color.Transparent
     } else {
@@ -846,11 +848,17 @@ private fun DashboardHeroCard(
             HeroStatusContent(statusCopy, layout, reading.contentColor, contentModifier)
         }
 
-        else -> Card(
-            modifier = modifier.combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
-            ),
+        else -> {
+            val pressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            Card(
+            modifier = modifier
+                .then(if (isAppStyleV3()) Modifier.softPress(interactionSource = pressSource) else Modifier)
+                .combinedClickable(
+                    interactionSource = pressSource,
+                    indication = null,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                ),
             colors = colors,
             elevation = elevationSpec,
             shape = shape,
@@ -884,6 +892,7 @@ private fun DashboardHeroCard(
                     )
                 }
             }
+        }
         }
     }
 }
