@@ -3,7 +3,7 @@
 # this file; CI rejects new "group:artifact:1.2.3" literals in build.gradle.
 
 [versions]
-agp = "9.3.2"
+agp = "9.5.3"
 kotlin = "2.4.10"
 # Prefer stable Compose BOM unless an alpha-only API is required.
 # Material 3 Expressive (MaterialExpressiveTheme, motionScheme, …) still lives
