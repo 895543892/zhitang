@@ -50,34 +50,34 @@ val LocalAppStyleCurrent: AppStyle
 // -----------------------------------------------------------------------------
 
 object AppTokensV2 {
-    // Dark — gallery ink
-    val bgDark = Color(0xFF07080C)
-    val surface1Dark = Color(0xFF0E1016)
-    val surface2Dark = Color(0xFF161A24)
-    val overlayDark = Color(0xFF1E2433)
-    val glassDark = Color(0xCC161A24)
-    val hairlineDark = Color(0x28FFFFFF)
-    val textPrimaryDark = Color(0xFFF5F7FB)
-    val textSecondaryDark = Color(0xFFA7B0C0)
-    val textTertiaryDark = Color(0xFF6F788A)
-    val accentDark = Color(0xFF7AA2FF)
-    val onAccentDark = Color(0xFF061018)
-    val accentWashDark = Color(0xFF152038)
-    val accentFillLight = Color(0xFF2F6BFF)
+    // Dark — gallery ink with sapphire undertone (atmosphere does the rest)
+    val bgDark = Color(0xFF06070C)
+    val surface1Dark = Color(0xFF10131C)
+    val surface2Dark = Color(0xFF1A2030)
+    val overlayDark = Color(0xFF252D42)
+    val glassDark = Color(0x99101822)
+    val hairlineDark = Color(0x3DFFFFFF)
+    val textPrimaryDark = Color(0xFFF7F9FD)
+    val textSecondaryDark = Color(0xFFB0B9CB)
+    val textTertiaryDark = Color(0xFF748094)
+    val accentDark = Color(0xFF8BB0FF)
+    val onAccentDark = Color(0xFF041018)
+    val accentWashDark = Color(0xFF1A2A4A)
+    val accentFillLight = Color(0xFF2A66FF)
 
-    // Light — cool luminous stone (not cream)
-    val bgLight = Color(0xFFEEF1F6)
-    val surface1Light = Color(0xFFFAFBFD)
-    val surface2Light = Color(0xFFE4E9F2)
+    // Light — cool luminous stone with visible sapphire wash
+    val bgLight = Color(0xFFE8EDF6)
+    val surface1Light = Color(0xFFFBFCFE)
+    val surface2Light = Color(0xFFDCE3F0)
     val overlayLight = Color(0xFFFFFFFF)
-    val glassLight = Color(0xB8F7F9FC)
-    val hairlineLight = Color(0x1A0A1220)
-    val textPrimaryLight = Color(0xFF0C1018)
-    val textSecondaryLight = Color(0xFF4E5668)
-    val textTertiaryLight = Color(0xFF7A8496)
-    val accentLight = Color(0xFF1A4DE0)
+    val glassLight = Color(0xB3F4F7FC)
+    val hairlineLight = Color(0x280A1220)
+    val textPrimaryLight = Color(0xFF0A0E16)
+    val textSecondaryLight = Color(0xFF455064)
+    val textTertiaryLight = Color(0xFF6E7A90)
+    val accentLight = Color(0xFF1544D4)
     val onAccentLight = Color(0xFFFFFFFF)
-    val accentWashLight = Color(0xFFE4ECFF)
+    val accentWashLight = Color(0xFFD6E4FF)
 
     // Soft luxury tertiary (teal success chrome — not glucose digits)
     val luxTeal = Color(0xFF1FA887)
@@ -223,9 +223,9 @@ object TypographyV2 {
     val heroGlucose: TextStyle = TextStyle(
         fontFamily = InterDisplayV2,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 64.sp,
-        lineHeight = (64f * 1.05f).sp,
-        letterSpacing = (-1.6).sp,
+        fontSize = 72.sp,
+        lineHeight = (72f * 1.04f).sp,
+        letterSpacing = (-1.8).sp,
         fontFeatureSettings = TabularFiguresV2,
     )
 
@@ -317,17 +317,17 @@ object SpaceV2 {
 
 object ElevationV2 {
     val none: Dp = 0.dp
-    /** Soft paper lift — reads as depth without Material mud. */
-    val card: Dp = 2.dp
-    val sheet: Dp = 12.dp
+    /** Paper lift — deep enough to read as float, not a hairline. */
+    val card: Dp = 6.dp
+    val sheet: Dp = 20.dp
 }
 
 object MotionV2 {
-    val enterMs = 240
-    val layoutMs = 300
-    val pressMs = 70
-    val heroDigitMs = 420
-    val chartCrossfadeMs = 280
+    val enterMs = 280
+    val layoutMs = 360
+    val pressMs = 90
+    val heroDigitMs = 520
+    val chartCrossfadeMs = 340
 
     val easing = FastOutSlowInEasing
 

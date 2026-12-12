@@ -14,7 +14,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -24,15 +26,17 @@ import androidx.compose.ui.window.DialogWindowProvider
 import com.zkcarl.zhitang.ui.isAppInDarkTheme
 
 /**
- * Atelier glass — floating overlays only (sheets, 落版, FAB menus).
- * Tuned to [AppTokensV2] ink / stone so glass matches the rewritten Design V2.
+ * Atelier glass — floating overlays only (sheets, 落版, FAB menus, nav chrome).
+ * Fill stays translucent so blur / sheen / rim actually read on device.
  */
 object GlassTokens {
     data class Recipe(
         val fill: Color,
         val sheenTop: Color,
+        val sheenMid: Color,
         val sheenBottom: Color,
         val rim: Color,
+        val rimInner: Color,
         val blurRadiusPx: Int,
         val dimAmount: Float,
     )
@@ -42,21 +46,25 @@ object GlassTokens {
     fun recipe(dark: Boolean = isAppInDarkTheme()): Recipe =
         if (dark) {
             Recipe(
-                fill = AppTokensV2.glassDark,
-                sheenTop = Color(0x66FFFFFF),
+                fill = Color(0x99101822),
+                sheenTop = Color(0x99FFFFFF),
+                sheenMid = Color(0x28A8C4FF),
                 sheenBottom = Color(0x00FFFFFF),
-                rim = Color(0x73FFFFFF),
-                blurRadiusPx = 42,
-                dimAmount = 0.48f,
+                rim = Color(0xA6FFFFFF),
+                rimInner = Color(0x55FFFFFF),
+                blurRadiusPx = 72,
+                dimAmount = 0.58f,
             )
         } else {
             Recipe(
-                fill = AppTokensV2.glassLight,
-                sheenTop = Color(0xB3FFFFFF),
-                sheenBottom = Color(0x22FFFFFF),
-                rim = Color(0xF2FFFFFF),
-                blurRadiusPx = 48,
-                dimAmount = 0.32f,
+                fill = Color(0xB3F4F7FC),
+                sheenTop = Color(0xE6FFFFFF),
+                sheenMid = Color(0x66D6E4FF),
+                sheenBottom = Color(0x33FFFFFF),
+                rim = Color(0xFFFFFFFF),
+                rimInner = Color(0x88FFFFFF),
+                blurRadiusPx = 80,
+                dimAmount = 0.40f,
             )
         }
 }
@@ -75,13 +83,46 @@ fun Modifier.glassPanel(
                 brush = Brush.verticalGradient(
                     colorStops = arrayOf(
                         0f to tones.sheenTop,
-                        0.38f to tones.sheenBottom,
+                        0.22f to tones.sheenMid,
+                        0.55f to tones.sheenBottom,
                         1f to Color.Transparent,
                     ),
                 ),
             )
         }
-        .border(width = 1.dp, color = tones.rim, shape = shape)
+        .border(width = 1.5.dp, color = tones.rim, shape = shape)
+        .border(width = 0.5.dp, color = tones.rimInner, shape = shape)
+}
+
+/**
+ * Page atmosphere: soft sapphire wash so flat ink/stone backgrounds stop reading as
+ * a blank Material canvas. Safe on any full-bleed root (Scaffold / dashboard).
+ */
+fun Modifier.atelierAtmosphere(
+    dark: Boolean? = null,
+): Modifier = composed {
+    val isDark = dark ?: isAppInDarkTheme()
+    val top = if (isDark) Color(0xFF152038) else Color(0xFFD6E4FF)
+    val mid = if (isDark) AppTokensV2.bgDark else AppTokensV2.bgLight
+    val accent = if (isDark) Color(0x331A4DE0) else Color(0x221A4DE0)
+    drawBehind {
+        drawRect(
+            brush = Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0f to top.copy(alpha = if (isDark) 0.55f else 0.70f),
+                    0.42f to mid,
+                    1f to mid,
+                ),
+            ),
+        )
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(accent, Color.Transparent),
+                center = Offset(size.width * 0.82f, size.height * 0.08f),
+                radius = size.minDimension * 0.95f,
+            ),
+        )
+    }
 }
 
 @Composable
@@ -103,7 +144,7 @@ fun glassContainerColor(): Color = GlassTokens.recipe().fill
 @Composable
 @ReadOnlyComposable
 fun glassScrimColor(): Color =
-    if (isAppInDarkTheme()) AppTokensV2.scrimSheet else AppTokensV2.scrimSheetLight
+    if (isAppInDarkTheme()) Color(0x99000000) else Color(0x590A1220)
 
 @Composable
 fun rememberDialogGlassBlur(enabled: Boolean = true) {

@@ -84,6 +84,8 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.navigation.NavBackStackEntry
+import com.zkcarl.zhitang.ui.theme.atelierAtmosphere
+import com.zkcarl.zhitang.ui.theme.glassPanel
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
 import com.zkcarl.zhitang.InsulinPenManager
 import com.zkcarl.zhitang.RestrictedMode
@@ -790,8 +792,8 @@ private val NavigationLabelGutter = 6.dp
 @Composable
 private fun TabSelectionMark(selected: Boolean) {
     val width by animateDpAsState(
-        targetValue = if (selected) 14.dp else 0.dp,
-        animationSpec = ExpressiveMotion.fastSpatial(),
+        targetValue = if (selected) 22.dp else 0.dp,
+        animationSpec = ExpressiveMotion.playfulSpatial(),
         label = "TabSelectionWidth",
     )
     val alpha by animateFloatAsState(
@@ -801,11 +803,11 @@ private fun TabSelectionMark(selected: Boolean) {
     )
     Box(
         modifier = Modifier
-            .padding(top = 2.dp)
-            .height(2.dp)
+            .padding(top = 3.dp)
+            .height(3.dp)
             .width(width)
             .graphicsLayer { this.alpha = alpha }
-            .clip(RoundedCornerShape(1.dp))
+            .clip(RoundedCornerShape(2.dp))
             .background(MaterialTheme.colorScheme.primary)
     )
 }
@@ -1101,6 +1103,8 @@ private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> 
     UndoSnackbarEffect(undoSnackbarHostState)
 
     Scaffold(
+        modifier = Modifier.atelierAtmosphere(),
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0), // Child screens apply their own insets.
         snackbarHost = {
             androidx.compose.material3.SnackbarHost(
@@ -1116,12 +1120,14 @@ private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> 
         bottomBar = {
             if (!isLandscape) {
                 val navLabelSize = rememberNavigationLabelSize(navItems.map { it.label })
-                Box {
+                Box(
+                    Modifier.glassPanel(shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
+                ) {
                     ShortNavigationBar(
                         modifier = Modifier.height(56.dp),
                         arrangement = ShortNavigationBarArrangement.EqualWeight,
-                        // Same plane as the page — no raised tray competing with content.
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        // Glass tray floats over the page atmosphere.
+                        containerColor = Color.Transparent,
                     ) {
                         val tabColors = ShortNavigationBarItemDefaults.colors(
                             selectedIndicatorColor = MaterialTheme.colorScheme.primary,

@@ -1,9 +1,6 @@
 package com.zkcarl.zhitang.ui.util
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -47,30 +44,30 @@ import kotlinx.coroutines.delay
 object PremiumTransitions {
     fun fadeScaleIn() = fadeIn(ExpressiveMotion.defaultEffects()) +
         scaleIn(
-            animationSpec = ExpressiveMotion.defaultSpatial(),
-            initialScale = 0.92f,
+            animationSpec = ExpressiveMotion.playfulSpatial(),
+            initialScale = 0.78f,
         )
 
     fun fadeScaleOut() = fadeOut(ExpressiveMotion.fastEffects()) +
         scaleOut(
             animationSpec = ExpressiveMotion.fastSpatial(),
-            targetScale = 0.96f,
+            targetScale = 0.90f,
         )
 
     /** Sheet / dialog: rise with overshoot + paper squeeze. */
     fun paperSheetIn() = fadeIn(ExpressiveMotion.defaultEffects()) +
-        slideInVertically(ExpressiveMotion.defaultSpatial()) { it / 8 } +
+        slideInVertically(ExpressiveMotion.playfulSpatial()) { it / 4 } +
         scaleIn(
-            animationSpec = ExpressiveMotion.defaultSpatial(),
-            initialScale = 0.94f,
+            animationSpec = ExpressiveMotion.playfulSpatial(),
+            initialScale = 0.84f,
         )
 
-    fun pageFadeIn() = fadeIn(animationSpec = tween(240))
-    fun pageFadeOut() = fadeOut(animationSpec = tween(180))
+    fun pageFadeIn() = fadeIn(animationSpec = ExpressiveMotion.defaultEffects())
+    fun pageFadeOut() = fadeOut(animationSpec = ExpressiveMotion.fastEffects())
 }
 
 /**
- * Soft press with a touch of overshoot on release — tactile paper.
+ * Soft press with a readable squash + overshoot on release — tactile paper.
  */
 fun Modifier.softPress(
     enabled: Boolean = true,
@@ -82,8 +79,9 @@ fun Modifier.softPress(
     val scale = remember { Animatable(1f) }
     LaunchedEffect(pressed) {
         if (pressed) {
-            scale.animateTo(0.97f, ExpressiveMotion.fastSpatial())
+            scale.animateTo(0.90f, ExpressiveMotion.fastSpatial())
         } else {
+            // Playful spring overshoots past 1 before settling — that is the "feel".
             scale.animateTo(1f, ExpressiveMotion.playfulSpatial())
         }
     }
@@ -94,21 +92,22 @@ fun Modifier.softPress(
 }
 
 /**
- * First-composition paper squeeze: scale overshoots into place.
+ * First-composition paper squeeze: starts small, springs in with visible overshoot.
  * Keep translation alone — Material sheets already slide; stacking both fights.
  */
 fun Modifier.paperReveal(): Modifier = composed {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         progress.snapTo(0f)
-        progress.animateTo(1f, ExpressiveMotion.defaultSpatial())
+        progress.animateTo(1f, ExpressiveMotion.playfulSpatial())
     }
     val t = progress.value
     graphicsLayer {
-        // Allow overshoot past 1 on scale for the squeeze settle.
-        val s = 0.96f + 0.04f * t
+        // Overshoot past 1 on scale for the squeeze settle.
+        val s = 0.82f + 0.18f * t
         scaleX = s
         scaleY = s
+        translationY = (1f - t.coerceIn(0f, 1f)) * 36f
         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
     }
 }
@@ -143,7 +142,7 @@ fun StatusCardSettleDialog(
     val settle = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         settle.animateTo(1f, ExpressiveMotion.playfulSpatial())
-        delay(420)
+        delay(560)
         onSettled()
         onDismiss()
     }
@@ -161,12 +160,12 @@ fun StatusCardSettleDialog(
         GlassSurface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 28.dp)
+                .padding(horizontal = 24.dp)
                 .graphicsLayer {
-                    val s = 0.88f + 0.12f * t
+                    val s = 0.68f + 0.32f * t
                     scaleX = s
                     scaleY = s
-                    translationY = (1f - t.coerceIn(0f, 1f)) * 48f
+                    translationY = (1f - t.coerceIn(0f, 1f)) * 120f
                     alpha = t.coerceIn(0f, 1f)
                 },
             shape = RoundedCornerShape(AppRadii.sheet),
@@ -184,9 +183,9 @@ fun StatusCardSettleDialog(
                     Text(
                         text = primaryText,
                         color = valueColor,
-                        fontSize = 64.sp,
+                        fontSize = 72.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = (-1).sp,
+                        letterSpacing = (-1.4).sp,
                     )
                     if (ageLabel.isNotBlank()) {
                         Text(

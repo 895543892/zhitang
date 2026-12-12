@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -37,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.zkcarl.zhitang.ui.util.ExpressiveMotion
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -81,13 +81,13 @@ fun TabIcon(
     val parts = remember { List(PART_COUNT) { Animatable(1f) } }
     val pop = remember { Animatable(1f) }
     val fill by animateFloatAsState(
-        targetValue = 0f,
-        animationSpec = spring(dampingRatio = 1f, stiffness = 1600f),
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = ExpressiveMotion.defaultEffects(),
         label = "TabIconFill"
     )
     val pressScale by animateFloatAsState(
-        targetValue = if (pressed) 0.94f else 1f,
-        animationSpec = spring(dampingRatio = 1f, stiffness = 2000f),
+        targetValue = if (pressed) 0.86f else 1f,
+        animationSpec = if (pressed) ExpressiveMotion.fastSpatial() else ExpressiveMotion.playfulSpatial(),
         label = "TabIconPress"
     )
 
@@ -102,8 +102,8 @@ fun TabIcon(
         } else {
             // Leaving mid-arrival: settle the pieces quickly instead of finishing the show.
             coroutineScope {
-                parts.forEach { launch { it.animateTo(1f, spring(dampingRatio = 1f, stiffness = 900f)) } }
-                launch { pop.animateTo(1f, spring(dampingRatio = 1f, stiffness = 900f)) }
+                parts.forEach { launch { it.animateTo(1f, ExpressiveMotion.fastSpatial()) } }
+                launch { pop.animateTo(1f, ExpressiveMotion.fastSpatial()) }
             }
         }
     }
@@ -158,16 +158,12 @@ private class GlyphLayer(
 
 private fun lerp(start: Float, stop: Float, fraction: Float) = start + (stop - start) * fraction
 
-/** Critically damped — paper motion, no bounce (1.0 / 1.2). */
-private fun paperMotion(stiffness: Float): AnimationSpec<Float> =
-    spring(dampingRatio = 1f, stiffness = stiffness)
-
 private suspend fun playArrival(glyph: TabGlyph, parts: List<Animatable<Float, *>>, pop: Animatable<Float, *>) {
     coroutineScope {
         // Every arrival starts from nothing in the same frame, so no piece flashes at rest first.
         parts.forEach { it.snapTo(0f) }
-        pop.snapTo(if (glyph == TabGlyph.SETTINGS) 0.9f else 0.82f)
-        launch { pop.animateTo(1f, paperMotion(900f)) }
+        pop.snapTo(if (glyph == TabGlyph.SETTINGS) 0.72f else 0.55f)
+        launch { pop.animateTo(1f, ExpressiveMotion.playfulSpatial()) }
 
         fun stagger(index: Int, delayMillis: Long, spec: AnimationSpec<Float>) = launch {
             delay(delayMillis)
@@ -176,28 +172,28 @@ private suspend fun playArrival(glyph: TabGlyph, parts: List<Animatable<Float, *
 
         when (glyph) {
             TabGlyph.STATISTICS -> {
-                for (i in 0 until 3) stagger(i, i * 55L, paperMotion(700f))
+                for (i in 0 until 3) stagger(i, i * 70L, ExpressiveMotion.playfulSpatial())
                 parts[3].snapTo(1f)
             }
             TabGlyph.DASHBOARD -> {
-                stagger(0, 0L, paperMotion(900f))
-                stagger(1, 45L, paperMotion(900f))
-                stagger(2, 70L, paperMotion(700f))
+                stagger(0, 0L, ExpressiveMotion.playfulSpatial())
+                stagger(1, 55L, ExpressiveMotion.playfulSpatial())
+                stagger(2, 90L, ExpressiveMotion.defaultSpatial())
                 parts[3].snapTo(1f)
             }
             TabGlyph.SENSORS -> {
-                stagger(0, 0L, paperMotion(900f))
-                stagger(1, 70L, paperMotion(900f))
-                stagger(2, 140L, paperMotion(900f))
-                stagger(3, 150L, tween(durationMillis = 420, easing = FastOutSlowInEasing))
+                stagger(0, 0L, ExpressiveMotion.playfulSpatial())
+                stagger(1, 80L, ExpressiveMotion.playfulSpatial())
+                stagger(2, 160L, ExpressiveMotion.playfulSpatial())
+                stagger(3, 170L, tween(durationMillis = 480, easing = FastOutSlowInEasing))
             }
             TabGlyph.SETTINGS -> {
-                stagger(0, 0L, paperMotion(700f))
+                stagger(0, 0L, ExpressiveMotion.playfulSpatial())
                 for (i in 1 until PART_COUNT) parts[i].snapTo(1f)
             }
             TabGlyph.JOURNAL -> {
-                for (i in 0 until 3) stagger(i, 40L + i * 75L, paperMotion(700f))
-                stagger(3, 0L, paperMotion(900f))
+                for (i in 0 until 3) stagger(i, 50L + i * 85L, ExpressiveMotion.playfulSpatial())
+                stagger(3, 0L, ExpressiveMotion.playfulSpatial())
             }
             TabGlyph.OTHER -> parts.forEach { it.snapTo(1f) }
         }

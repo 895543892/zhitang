@@ -138,7 +138,7 @@ internal fun SensorArtTile(
             val half = size.minDimension / 2f
             val rest = half * TILE_CORNER
             val corner = (rest + (half - rest) * progress).coerceIn(0f, half)
-            val shrink = 1f - 0.06f * progress
+            val shrink = 1f - 0.12f * progress
             scale(shrink, shrink) {
                 drawRoundRect(containerColor, cornerRadius = CornerRadius(corner))
             }
@@ -149,14 +149,14 @@ internal fun SensorArtTile(
                 .graphicsLayer {
                     val progress = press.value
                     val drop = landing.value
-                    val squeeze = (1f - 0.08f * progress) * (1f + 0.07f * drop)
+                    val squeeze = (1f - 0.14f * progress) * (1f + 0.14f * drop)
                     scaleX = squeeze
                     scaleY = squeeze
-                    rotationZ = -type.tilt * progress
+                    rotationZ = -type.tilt * progress * 1.6f
                     // Up, and only a touch towards the text, so it stays clear of the title.
                     translationX = tileSize.toPx() * drift * (1f - progress)
                     translationY = -tileSize.toPx() * lift * (1f - progress)
-                    translationY += -5.dp.toPx() * drop
+                    translationY += -10.dp.toPx() * drop
                 },
         ) {
             drawPairLed(type, tones, lead(), pairSpread)
@@ -521,16 +521,16 @@ internal fun SensorHeroArt(
         coroutineScope {
             launch { if (arrival.value < 1f) arrival.animateTo(1f, ExpressiveMotion.slowSpatial()) }
             launch {
-                pop.animateTo(0.95f, tween(durationMillis = 120, easing = FastOutSlowInEasing))
-                pop.animateTo(1f, SoftSettle)
+                pop.animateTo(0.78f, tween(durationMillis = 110, easing = FastOutSlowInEasing))
+                pop.animateTo(1f, HeroBounce)
             }
             launch {
-                swing.animateTo(5f, tween(durationMillis = 140, easing = FastOutSlowInEasing))
+                swing.animateTo(14f, tween(durationMillis = 130, easing = FastOutSlowInEasing))
                 swing.animateTo(0f, SoftSettle)
             }
             launch { settleBackdrops(backdrops) }
             launch {
-                nudge.animateTo(1f, tween(durationMillis = 160, easing = FastOutSlowInEasing))
+                nudge.animateTo(1f, tween(durationMillis = 140, easing = FastOutSlowInEasing))
                 nudge.animateTo(0f, SoftSettle)
             }
             signal.snapTo(0f)
@@ -754,12 +754,11 @@ private suspend fun settleBackdrops(layers: SnapshotStateList<BackdropLayer>) {
     layers.removeAll { it !== newest && it.shown.value <= 0f }
 }
 
-/** The settle after a tap's hop: soft, with one small overshoot. */
-private val SoftSettle = ExpressiveMotion.defaultSpatial<Float>()
+/** The settle after a tap's hop — readable overshoot. */
+private val SoftSettle = ExpressiveMotion.playfulSpatial<Float>()
 
-/** The bounce the hero's circle comes in on: under-damped, so it overshoots and settles. */
-// Sensor stands up with paper overshoot (style-guide hero spring family).
-private val HeroBounce = ExpressiveMotion.slowSpatial<Float>()
+/** Sensor stands up with loud overshoot — playful spring, not a quiet ease. */
+private val HeroBounce = ExpressiveMotion.playfulSpatial<Float>()
 
 /**
  * How much room a wizard's hero takes: the full picture with its text centred under it, or a

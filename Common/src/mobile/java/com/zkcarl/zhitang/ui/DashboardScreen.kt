@@ -103,8 +103,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
@@ -1063,6 +1061,7 @@ fun DashboardScreen(
 
     // Undo snackbars are shown from the app root (UndoSnackbar), above the navigation bar.
     Scaffold(
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
         // FAB removed - empty state now has inline cards
     ) { padding ->
@@ -1332,14 +1331,11 @@ fun DashboardScreen(
                     animate(
                         initialValue = currentBoostPx,
                         targetValue = clampedTarget,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = if (isCollapsing) {
-                                Spring.StiffnessMedium
-                            } else {
-                                Spring.StiffnessMediumLow
-                            },
-                        ),
+                        animationSpec = if (isCollapsing) {
+                            ExpressiveMotion.defaultSpatial()
+                        } else {
+                            ExpressiveMotion.playfulSpatial()
+                        },
                     ) { value, _ ->
                         chartBoostState.floatValue = (value / maxChartBoostPx).coerceIn(0f, 1f)
                     }
@@ -1657,7 +1653,7 @@ fun DashboardScreen(
 
         // Empty state check
             if (isLoading) {
-            Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            Box(modifier = Modifier.fillMaxSize().background(Color.Transparent))
             } else if (glucoseHistory.isEmpty() && !hasSensorContext && !sensorSetupSkipped) {
             com.zkcarl.zhitang.ui.components.DashboardEmptyState(
                 allowedTypes = addableSensorTypes,
