@@ -748,9 +748,10 @@ class JournalRepository {
             preset(R.string.journal_preset_nph_named, JournalBuiltInCurveProfile.NPH, 0xFFE67E22.toInt(), 9, countsTowardIob = true),
             preset(R.string.journal_preset_ultra_long_generic, JournalBuiltInCurveProfile.ULTRA_LONG_BASAL, 0xFF3949AB.toInt(), 10),
             preset(R.string.journal_preset_lantus, JournalBuiltInCurveProfile.GLARGINE_U100, 0xFF5E6C3B.toInt(), 11),
-            preset(R.string.journal_preset_toujeo, JournalBuiltInCurveProfile.GLARGINE_U300, 0xFF4E6041.toInt(), 12, archived = false, countsTowardIob = true),
+            // Steady-state GIR: library reference only — never default into bolus IOB.
+            preset(R.string.journal_preset_toujeo, JournalBuiltInCurveProfile.GLARGINE_U300, 0xFF4E6041.toInt(), 12, archived = false, countsTowardIob = false),
             preset(R.string.journal_preset_levemir, JournalBuiltInCurveProfile.DETEMIR, 0xFF7B6A3C.toInt(), 13),
-            preset(R.string.journal_preset_tresiba, JournalBuiltInCurveProfile.DEGLUDEC, 0xFF3949AB.toInt(), 14, archived = false, countsTowardIob = true),
+            preset(R.string.journal_preset_tresiba, JournalBuiltInCurveProfile.DEGLUDEC, 0xFF3949AB.toInt(), 14, archived = false, countsTowardIob = false),
             preset(R.string.journal_preset_awiqli, JournalBuiltInCurveProfile.ICODEC, 0xFF512DA8.toInt(), 15),
             preset(R.string.journal_preset_regular_u500, JournalBuiltInCurveProfile.HUMAN_REGULAR_U500, 0xFF8E244D.toInt(), 16),
             preset(R.string.journal_preset_ryzodeg, JournalBuiltInCurveProfile.RYZODEG_70_30, 0xFF6D4C41.toInt(), 17),
@@ -845,10 +846,11 @@ internal fun enableCommonInsulinPreset(
     localizedName: String
 ): JournalInsulinPresetEntity {
     val evidence = JournalCurveEvidence.fromStorage(existing.curveEvidence)
+    // Unarchive for display, but only bolt onto IOB when the curve is a real per-dose PD.
     return existing.copy(
         displayName = localizedName,
         isArchived = false,
-        countsTowardIob = true,
+        countsTowardIob = evidence.supportsPerDoseCalculation,
         useForCalculation = evidence.supportsPerDoseCalculation
     )
 }
@@ -903,17 +905,30 @@ internal fun mergeBuiltInPreset(
         existing.curveProfileId == null &&
         runCatching { serializeJournalCurve(legacyGeneratedJournalCurve(profile)) }
             .getOrNull() == existing.curveJson
-    if (!staleSourceCurve && !untouchedLegacyCurve) return merged
-    val evidence = JournalCurveEvidence.fromStorage(newPreset.curveEvidence)
-    return merged.copy(
-        onsetMinutes = newPreset.onsetMinutes,
-        durationMinutes = newPreset.durationMinutes,
-        curveJson = newPreset.curveJson,
-        curveProfileId = newPreset.curveProfileId,
-        curveModelVersion = newPreset.curveModelVersion,
-        curveEvidence = newPreset.curveEvidence,
-        useForCalculation = existing.useForCalculation && evidence.supportsPerDoseCalculation
-    )
+    val afterCurve = if (!staleSourceCurve && !untouchedLegacyCurve) {
+        merged
+    } else {
+        val evidence = JournalCurveEvidence.fromStorage(newPreset.curveEvidence)
+        merged.copy(
+            onsetMinutes = newPreset.onsetMinutes,
+            durationMinutes = newPreset.durationMinutes,
+            curveJson = newPreset.curveJson,
+            curveProfileId = newPreset.curveProfileId,
+            curveModelVersion = newPreset.curveModelVersion,
+            curveEvidence = newPreset.curveEvidence,
+            useForCalculation = existing.useForCalculation && evidence.supportsPerDoseCalculation
+        )
+    }
+    return clampNonBolusEvidenceFlags(afterCurve)
+}
+
+/** Steady-state / reference presets cannot honestly participate in bolus IOB. */
+internal fun clampNonBolusEvidenceFlags(
+    preset: JournalInsulinPresetEntity
+): JournalInsulinPresetEntity {
+    val evidence = JournalCurveEvidence.fromStorage(preset.curveEvidence)
+    if (evidence.supportsPerDoseCalculation) return preset
+    return preset.copy(countsTowardIob = false, useForCalculation = false)
 }
 
 internal fun isSameNightscoutJournalKind(

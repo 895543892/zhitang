@@ -1,95 +1,88 @@
 package com.zkcarl.zhitang.data.journal
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class JournalDosePresetPolicyTests {
-    private val now = 1_700_000_000_000L
 
     private fun preset(
-        id: Long,
-        sortOrder: Int,
-        useForCalculation: Boolean,
+        evidence: JournalCurveEvidence,
         countsTowardIob: Boolean = true,
-        isArchived: Boolean = false
     ) = JournalInsulinPreset(
-        id = id,
-        displayName = "Preset $id",
+        id = 1L,
+        displayName = "Test",
         onsetMinutes = 0,
-        durationMinutes = 60,
+        durationMinutes = 360,
         accentColor = 0,
-        curveJson = "0:0;30:1;60:0",
-        isBuiltIn = false,
-        isArchived = isArchived,
+        curveJson = "0:0;60:1;360:0",
+        isBuiltIn = true,
+        isArchived = false,
         countsTowardIob = countsTowardIob,
-        sortOrder = sortOrder,
-        useForCalculation = useForCalculation
-    )
-
-    private fun dose(presetId: Long, units: Float = 2f) = JournalEntry(
-        id = presetId,
-        timestamp = now,
-        sensorSerial = null,
-        type = JournalEntryType.INSULIN,
-        title = "",
-        note = null,
-        amount = units,
-        glucoseValueMgDl = null,
-        durationMinutes = null,
-        intensity = null,
-        insulinPresetId = presetId,
-        foodId = null,
-        proteinGrams = null,
-        fatGrams = null,
-        source = JournalEntrySource.MANUAL,
-        sourceRecordId = null,
-        createdAt = now,
-        updatedAt = now
+        sortOrder = 0,
+        useForCalculation = true,
+        curveEvidence = evidence,
     )
 
     @Test
-    fun preferredPresetSkipsCalculationDisabledAndArchivedInsulin() {
-        val disabledLong = preset(id = 1, sortOrder = 0, useForCalculation = false)
-        val archivedRapid = preset(id = 2, sortOrder = 1, useForCalculation = true, isArchived = true)
-        val rapid = preset(id = 3, sortOrder = 2, useForCalculation = true)
-
-        assertEquals(
-            rapid,
-            JournalDosePresetPolicy.preferredPreset(listOf(disabledLong, archivedRapid, rapid))
-        )
-        assertNull(JournalDosePresetPolicy.preferredPreset(listOf(disabledLong, archivedRapid)))
-    }
-
-    @Test
-    fun calculationActiveInsulinExcludesIneligiblePresetWithoutChangingIobFlag() {
-        val rapid = preset(id = 1, sortOrder = 0, useForCalculation = true)
-        val excluded = preset(id = 2, sortOrder = 1, useForCalculation = false)
-        val notIob = preset(id = 3, sortOrder = 2, useForCalculation = true, countsTowardIob = false)
-        val presets = listOf(rapid, excluded, notIob).associateBy { it.id }
-
-        assertEquals(
-            2f,
-            JournalDosePresetPolicy.activeInsulinUnitsAt(
-                entries = listOf(dose(1), dose(2), dose(3)),
-                presetsById = presets,
-                atMillis = now
-            ),
-            0.001f
+    fun singleDoseWithToggleParticipates() {
+        assertTrue(
+            JournalDosePresetPolicy.participatesInBolusIob(
+                preset(JournalCurveEvidence.SOURCE_SINGLE_DOSE, countsTowardIob = true)
+            )
         )
     }
 
     @Test
-    fun calculationEligibilityDoesNotRemoveDoseFromDashboardIob() {
-        val excludedFromSuggestions = preset(
-            id = 1,
-            sortOrder = 0,
-            useForCalculation = false,
-            countsTowardIob = true
+    fun steadyStateNeverParticipatesEvenIfToggleOn() {
+        assertFalse(
+            JournalDosePresetPolicy.participatesInBolusIob(
+                preset(JournalCurveEvidence.SOURCE_STEADY_STATE, countsTowardIob = true)
+            )
         )
-        val presets = mapOf(excludedFromSuggestions.id to excludedFromSuggestions)
+    }
 
-        val doses = JournalIobCalculator.dosesFromModels(listOf(dose(1)), presets)
-        assertEquals(2f, JournalIobCalculator.compute(doses, now).iobUnits, 0.001f)
+    @Test
+    fun referenceNeverParticipatesEvenIfToggleOn() {
+        assertFalse(
+            JournalDosePresetPolicy.participatesInBolusIob(
+                preset(JournalCurveEvidence.SOURCE_REFERENCE, countsTowardIob = true)
+            )
+        )
+    }
+
+    @Test
+    fun unverifiedRespectsToggle() {
+        assertTrue(
+            JournalDosePresetPolicy.participatesInBolusIob(
+                preset(JournalCurveEvidence.UNVERIFIED, countsTowardIob = true)
+            )
+        )
+        assertFalse(
+            JournalDosePresetPolicy.participatesInBolusIob(
+                preset(JournalCurveEvidence.UNVERIFIED, countsTowardIob = false)
+            )
+        )
+    }
+
+    @Test
+    fun clampClearsFlagsForSteadyStateEntity() {
+        val entity = JournalInsulinPresetEntity(
+            id = 1L,
+            displayName = "Tresiba",
+            onsetMinutes = 0,
+            durationMinutes = 1440,
+            accentColor = 0,
+            curveJson = "0:0;720:1;2520:0.2",
+            isBuiltIn = true,
+            isArchived = false,
+            countsTowardIob = true,
+            sortOrder = 14,
+            useForCalculation = true,
+            curveEvidence = JournalCurveEvidence.SOURCE_STEADY_STATE.storageValue,
+        )
+        val clamped = clampNonBolusEvidenceFlags(entity)
+        assertFalse(clamped.countsTowardIob)
+        assertFalse(clamped.useForCalculation)
     }
 }

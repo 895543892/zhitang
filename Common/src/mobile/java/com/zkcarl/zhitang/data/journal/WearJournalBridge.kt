@@ -154,7 +154,9 @@ object WearJournalBridge : JournalBridge {
      * the phone's own model treats it.
      */
     private fun curvePointsOf(preset: JournalInsulinPreset): List<JournalCurvePoint> {
-        if (preset.isArchived || !preset.countsTowardIob) return emptyList()
+        if (preset.isArchived || !JournalDosePresetPolicy.participatesInBolusIob(preset)) {
+            return emptyList()
+        }
         return thinCurve(preset.curvePoints, MAX_CURVE_POINTS)
     }
 
@@ -182,7 +184,9 @@ object WearJournalBridge : JournalBridge {
         presetsById: Map<Long, JournalInsulinPreset>
     ): List<JournalCurvePoint> {
         val preset = entry.insulinPresetId?.let(presetsById::get)
-        if (preset != null && !preset.countsTowardIob) return emptyList()
+        if (preset != null && !JournalDosePresetPolicy.participatesInBolusIob(preset)) {
+            return emptyList()
+        }
         val snapshot = thinCurve(parseJournalCurve(entry.insulinCurveJsonSnapshot), MAX_CURVE_POINTS)
         return if (snapshot.size >= 2) snapshot else preset?.let(::curvePointsOf).orEmpty()
     }
