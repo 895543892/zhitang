@@ -7,6 +7,7 @@ import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperFilterChipShapes
 
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.zkcarl.zhitang.ui.SettingsSearchAnchors
 import androidx.compose.animation.AnimatedVisibility
@@ -130,7 +131,7 @@ fun RestrictedModeSettingsScreen(navController: NavController) {
             item(key = "unlock_label") { SectionLabel(stringResource(R.string.restricted_section_unlock)) }
             item(key = "unlock") {
                 val color = MaterialTheme.colorScheme.primary
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsItem(
                         title = stringResource(R.string.restricted_pin_title),
                         searchAnchor = SettingsSearchAnchors.forRow(R.string.restricted_pin_title),
@@ -169,7 +170,7 @@ fun RestrictedModeSettingsScreen(navController: NavController) {
             item(key = "allowed_label") { SectionLabel(stringResource(R.string.restricted_section_allowed)) }
             item(key = "allowed") {
                 val color = MaterialTheme.colorScheme.tertiary
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     DisclosingSwitchCard(
                         title = stringResource(R.string.restricted_allow_sensor_change),
                         searchAnchor = SettingsSearchAnchors.forRow(R.string.restricted_allow_sensor_change),
@@ -236,7 +237,7 @@ fun RestrictedModeSettingsScreen(navController: NavController) {
             item(key = "settings_label") { SectionLabel(stringResource(R.string.restricted_section_settings)) }
             item(key = "settings") {
                 val color = MaterialTheme.colorScheme.tertiary
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsSwitchItem(
                         title = stringResource(R.string.glucose_alerts_title),
                         subtitle = stringResource(R.string.restricted_allow_alarm_settings_desc),

@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import androidx.compose.runtime.mutableStateOf
@@ -147,7 +148,7 @@ fun InsulinPenSettingsScreen(navController: NavController) {
             item("pen_background") {
                 Column(
                     modifier = Modifier.padding(top = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = settingsRowGroupArrangement(),
                 ) {
                     SettingsSwitchItem(
                         title = stringResource(R.string.insulin_pen_background_title),
@@ -318,7 +319,7 @@ private fun DuplicateCleanupDialog(
                 Spacer(Modifier.size(4.dp))
                 LazyColumn(
                     modifier = Modifier.heightIn(max = 200.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = settingsRowGroupArrangement(),
                 ) {
                     items(duplicates, key = PenDuplicateEntry::entryId) { entry ->
                         Text(

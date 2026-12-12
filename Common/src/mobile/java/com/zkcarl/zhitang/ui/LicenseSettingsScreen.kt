@@ -36,6 +36,7 @@ import androidx.navigation.NavController
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.license.LicenseManager
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.SettingsItem
@@ -115,7 +116,7 @@ private fun LicenseActivationScaffold(
             }
 
             item(key = "status") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsItem(
                         title = stringResource(R.string.license_status_title),
                         subtitle = buildString {

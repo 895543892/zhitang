@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.CloneIceNetworkConfig
 import com.zkcarl.zhitang.R
+import com.zkcarl.zhitang.ui.components.settingsRowGroupGap
 import com.zkcarl.zhitang.ui.components.*
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.symbols.Symbols
@@ -186,7 +187,7 @@ internal fun HybridSettingsContent(
                 onCheckedChange = { onDraftChange(draft.copy(useLocalDiscovery = it)) },
                 position = CardPosition.TOP,
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(settingsRowGroupGap()))
             SettingsSwitchItem(
                 title = stringResource(R.string.clone_prefer_ipv4),
                 searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_prefer_ipv4),
@@ -217,7 +218,7 @@ internal fun HybridSettingsContent(
                         onApply = onApplyTurn,
                         accent = accent,
                     )
-                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(settingsRowGroupGap()))
                     RendezvousServerSetting(
                         draft = draft,
                         saved = saved,
@@ -233,7 +234,7 @@ internal fun HybridSettingsContent(
                         exit = shrinkVertically() + fadeOut(),
                     ) {
                         Column {
-                            Spacer(Modifier.height(2.dp))
+                            Spacer(Modifier.height(settingsRowGroupGap()))
                             SettingsSwitchItem(
                                 title = stringResource(R.string.clone_allow_fallback_servers),
                                 searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_allow_fallback_servers),
@@ -246,7 +247,7 @@ internal fun HybridSettingsContent(
                             )
                         }
                     }
-                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(settingsRowGroupGap()))
                     SettingsSwitchItem(
                         title = stringResource(R.string.clone_stun_short),
                         searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_stun_short),
@@ -349,7 +350,7 @@ private fun ColumnScope.RendezvousServerSetting(
         exit = shrinkVertically() + fadeOut(),
     ) {
         Column {
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(settingsRowGroupGap()))
             val verify = draft.verifyRendezvousCertificate
             SettingsSwitchItem(
                 title = stringResource(R.string.verify_rendezvous_certificate),

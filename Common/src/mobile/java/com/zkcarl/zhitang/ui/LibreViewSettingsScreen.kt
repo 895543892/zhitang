@@ -5,6 +5,7 @@ import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.Arrangement
@@ -437,7 +438,7 @@ fun LibreViewSettingsScreen(navController: NavController) {
                 Text(stringResource(R.string.libreview_get_account_id))
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = settingsRowGroupArrangement()) {
                 SettingsSwitchItem(
                     title = stringResource(R.string.libreview_russia),
                     searchAnchor = SettingsSearchAnchors.forRow(R.string.libreview_russia),

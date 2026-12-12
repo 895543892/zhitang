@@ -6,6 +6,7 @@ import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.zkcarl.zhitang.ui.components.AdaptiveButtonRow
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
@@ -163,7 +164,7 @@ fun WatchSettingsScreen(navController: NavController) {
         ) {
             item("watch_transport_section") {
                 SectionLabel(stringResource(R.string.watch_transport_section), topPadding = 0.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsSwitchItem(
                         title = "GadgetBridge",
                         checked = gadgetBridgeEnabled,
@@ -184,7 +185,7 @@ fun WatchSettingsScreen(navController: NavController) {
 
             item("watch_wearos_section") {
                 SectionLabel("WearOS", topPadding = 0.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsSwitchItem(
                         title = "WearOS",
                         subtitle = if (gmsAvailable) stringResource(R.string.watch_wearos_enable_desc) else stringResource(R.string.watch_gms_unavailable),
@@ -230,7 +231,7 @@ fun WatchSettingsScreen(navController: NavController) {
 
             item("watch_garmin_section") {
                 SectionLabel("Garmin", topPadding = 0.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsSwitchItem(
                         title = "Garmin Connect IQ",
                         subtitle = stringResource(R.string.watch_kerfstok_bridge),
@@ -271,7 +272,7 @@ fun WatchSettingsScreen(navController: NavController) {
                 SectionLabel(stringResource(R.string.watch_forwarding_section), topPadding = 0.dp)
                 val forwardingChoice = NotificationForwardingSettings.choice(forwardingMode)
                 val intervalChosen = forwardingChoice == NotificationForwardingSettings.MODE_INTERVAL
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsItem(
                         title = stringResource(R.string.watch_forwarding_title),
                         searchAnchor = SettingsSearchAnchors.forRow(R.string.watch_forwarding_title),
@@ -605,7 +606,7 @@ fun WearOsConfigScreen(navController: NavController) {
                         iconTint = MaterialTheme.colorScheme.tertiary
                     )
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = settingsRowGroupArrangement()) {
                         nodes.forEachIndexed { index, node ->
                             val position = when {
                                 nodes.size == 1 -> CardPosition.SINGLE
@@ -664,7 +665,7 @@ fun WearOsConfigScreen(navController: NavController) {
 
             item("wear_routing") {
                 SectionLabel(stringResource(R.string.watch_routing_section), topPadding = 0.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     // Say which phase the handoff is in, so a switch that is on
                     // while the phone still owns Bluetooth reads as "waiting",
                     // not as "broken".
@@ -915,7 +916,7 @@ fun GarminStatusScreen(navController: NavController) {
         ) {
             item("garmin_status") {
                 SectionLabel(stringResource(R.string.garmin_state_section), topPadding = 0.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsItem(
                         title = stringResource(R.string.garmin_sdk_ready),
                         subtitle = if (snapshot.sdkReady) stringResource(R.string.answer_yes) else stringResource(R.string.answer_no),
@@ -1442,7 +1443,7 @@ fun WebServerSettingsScreen(navController: NavController) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .alpha(childAlpha),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    verticalArrangement = settingsRowGroupArrangement()
                 ) {
                     val localOnlySubtitle = when {
                         childEnabled && !localOnly && !sslEnabled ->

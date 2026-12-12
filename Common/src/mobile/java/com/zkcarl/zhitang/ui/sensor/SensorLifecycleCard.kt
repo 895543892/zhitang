@@ -6,12 +6,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,7 +33,12 @@ import com.zkcarl.zhitang.ui.theme.AppTokens
  * signal + calibration metrics, plus at most one quiet tip.
  */
 @Composable
-fun SensorLifecycleCard(snapshot: SensorLifecycleSnapshot, modifier: Modifier = Modifier) {
+fun SensorLifecycleCard(
+    snapshot: SensorLifecycleSnapshot,
+    modifier: Modifier = Modifier,
+    /** When embedded in the wear/details stack, pass mid-stack corners (e.g. 4dp). */
+    shape: Shape? = null,
+) {
     val signal = snapshot.signalQualityPercent
     val mae = snapshot.meanAbsCalibrationErrorMgdl
     val tip = lifecycleTip(snapshot)
@@ -43,7 +51,7 @@ fun SensorLifecycleCard(snapshot: SensorLifecycleSnapshot, modifier: Modifier = 
     }
     if (signal == null && mae == null && tip == null && alertLine == null) return
 
-    PaperSurface(modifier = modifier, weight = PaperWeight.Metric) {
+    PaperSurface(modifier = modifier, weight = PaperWeight.Metric, shape = shape) {
         Text(
             text = stringResource(R.string.sensor_lifecycle_title),
             style = MaterialTheme.typography.labelMedium,
@@ -65,7 +73,8 @@ fun SensorLifecycleCard(snapshot: SensorLifecycleSnapshot, modifier: Modifier = 
                         progress = { signal / 100f },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(3.dp),
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(50)),
                         color = signalTone(signal),
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     )

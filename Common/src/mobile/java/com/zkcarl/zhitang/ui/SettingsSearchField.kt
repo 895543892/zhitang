@@ -26,6 +26,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.components.CardPosition
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
 import com.zkcarl.zhitang.ui.components.SectionLabel
 import com.zkcarl.zhitang.ui.components.SettingsItem
@@ -130,7 +131,7 @@ private fun ResultStack(
     )
     val viaMark = SpanStyle(fontWeight = MaterialTheme.typography.bodyMediumEmphasized.fontWeight)
     val quietTitle = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = settingsRowGroupArrangement()) {
         results.forEachIndexed { index, match ->
             val result = match.item
             val inner = result.entry.inner

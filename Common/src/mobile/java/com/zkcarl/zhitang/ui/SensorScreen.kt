@@ -33,6 +33,8 @@ import com.zkcarl.zhitang.ui.components.TabScreenHeader
 import com.zkcarl.zhitang.ui.components.StyledSwitch
 import com.zkcarl.zhitang.ui.lifetimeEndMs
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.AppTokens
 import com.zkcarl.zhitang.ui.viewmodel.SensorInfo
@@ -599,12 +601,16 @@ private fun SensorExpirySoonBanners(sensors: List<SensorInfo>) {
         } else null
     }
     soon.forEach { (sensor, days) ->
+        val v3 = isAppStyleV3()
         Surface(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
-            shape = RoundedCornerShape(AppRadii.card),
+            modifier = Modifier.fillMaxWidth().padding(bottom = if (v3) 0.dp else 2.dp),
+            shape = RoundedCornerShape(if (v3) ShapesV3.card else AppRadii.card),
             color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
             contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            border = BorderStroke(AppSpace.stroke, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
+            border = BorderStroke(
+                if (v3) 0.5.dp else AppSpace.stroke,
+                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f),
+            ),
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
         ) {

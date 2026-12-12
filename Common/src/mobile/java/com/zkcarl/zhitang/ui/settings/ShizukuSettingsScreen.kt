@@ -32,6 +32,7 @@ import com.zkcarl.zhitang.shizuku.ShizukuAccess
 import com.zkcarl.zhitang.shizuku.ShizukuDiagnostics
 import com.zkcarl.zhitang.shizuku.ShizukuReadinessFixer
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.PaperSurface
@@ -138,7 +139,7 @@ fun ShizukuSettingsScreen(navController: NavController) {
             }
 
             item(key = "actions") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = settingsRowGroupArrangement(), modifier = Modifier.fillMaxWidth()) {
                     when (state) {
                         ShizukuAccess.State.NotInstalled -> {
                             SettingsItem(

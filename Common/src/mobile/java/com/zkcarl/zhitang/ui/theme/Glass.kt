@@ -105,18 +105,33 @@ fun glassContainerColor(): Color = GlassTokens.recipe().fill
 fun glassScrimColor(): Color =
     if (isAppInDarkTheme()) AppTokensV2.scrimSheet else AppTokensV2.scrimSheetLight
 
+/** True when this process can ask a dialog window to blur content behind it (API 31+). */
+fun supportsWindowBackdropBlur(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+/**
+ * System backdrop blur on the dialog / sheet window (API 31+).
+ * Blurs whatever sits behind that window — the live app surface for modal sheets.
+ * No-ops below S or when the host is not a dialog window; callers keep a translucent fill.
+ */
 @Composable
-fun rememberDialogGlassBlur(enabled: Boolean = true) {
-    val view = LocalView.current
+fun rememberWindowBackdropBlur(
+    enabled: Boolean = true,
+    blurRadiusPx: Int? = null,
+    dimAmount: Float? = null,
+) {
     val recipe = GlassTokens.recipe()
-    DisposableEffect(enabled, recipe.blurRadiusPx, view) {
-        if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+    val radius = blurRadiusPx ?: recipe.blurRadiusPx
+    val dim = dimAmount ?: recipe.dimAmount
+    val view = LocalView.current
+    DisposableEffect(enabled, radius, dim, view) {
+        if (!enabled || !supportsWindowBackdropBlur()) {
             return@DisposableEffect onDispose { }
         }
         val window = findDialogWindow(view) ?: return@DisposableEffect onDispose { }
         try {
-            window.setBackgroundBlurRadius(recipe.blurRadiusPx)
-            window.setDimAmount(recipe.dimAmount)
+            window.setBackgroundBlurRadius(radius.coerceIn(0, 80))
+            window.setDimAmount(dim.coerceIn(0f, 1f))
         } catch (_: Throwable) {
         }
         onDispose {
@@ -126,6 +141,22 @@ fun rememberDialogGlassBlur(enabled: Boolean = true) {
             }
         }
     }
+}
+
+@Composable
+fun rememberDialogGlassBlur(enabled: Boolean = true) {
+    rememberWindowBackdropBlur(enabled = enabled)
+}
+
+/** V3 sheet / choice dialog — slightly stronger blur, lighter dim so frost shows through. */
+@Composable
+fun rememberV3WindowBackdropBlur(enabled: Boolean = true) {
+    val dark = isAppInDarkTheme()
+    rememberWindowBackdropBlur(
+        enabled = enabled,
+        blurRadiusPx = if (dark) 36 else 40,
+        dimAmount = if (dark) 0.28f else 0.18f,
+    )
 }
 
 private fun findDialogWindow(view: View): Window? {

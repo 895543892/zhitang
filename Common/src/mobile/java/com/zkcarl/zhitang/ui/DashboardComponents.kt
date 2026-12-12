@@ -526,7 +526,7 @@ fun DashboardCombinedHeader(
                 onClick = onSensorCardClick,
                 onQuietWindowClick = onQuietWindowClick,
                 modifier = panelModifier.then(
-                    if (v3HeroGlass && !isExpiring) Modifier.v3GlassChrome(sensorShape) else Modifier
+                    if (v3HeroGlass) Modifier.v3GlassChrome(sensorShape) else Modifier
                 ),
             )
         }

@@ -78,6 +78,7 @@ import com.zkcarl.zhitang.glucosemeter.MeterAdvertisement
 import com.zkcarl.zhitang.glucosemeter.MeterNames
 import com.zkcarl.zhitang.glucosemeter.MeterSyncPacing
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
@@ -404,7 +405,7 @@ internal fun GlucoseMeterSettingsContent(
     // Folded again by every new search, which starts from an empty list.
     var showOtherDevices by remember(otherDevices.isEmpty()) { mutableStateOf(false) }
     val body: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(verticalArrangement = settingsRowGroupArrangement()) {
             if (showIntro) {
                 Text(
                     stringResource(R.string.glucose_meters_journal_desc),

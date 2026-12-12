@@ -63,6 +63,7 @@ import com.zkcarl.zhitang.service.FloatingGlucoseService
 import com.zkcarl.zhitang.ui.overlay.FloatingLayoutOrder
 import com.zkcarl.zhitang.ui.overlay.rememberFloatingOverlayStyle
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
@@ -196,7 +197,7 @@ fun NotificationSettingsScreen(
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         ) {
             SettingsSwitchItem(
@@ -238,7 +239,7 @@ fun NotificationSettingsScreen(
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         ) {
             SettingsSwitchItem(
@@ -262,7 +263,7 @@ fun NotificationSettingsScreen(
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically()
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsSwitchItem(
                         title = stringResource(R.string.show_target_range),
                         searchAnchor = SettingsSearchAnchors.forRow(R.string.show_target_range),
@@ -289,7 +290,7 @@ fun NotificationSettingsScreen(
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         ) {
             SettingsSwitchItem(
@@ -390,7 +391,7 @@ fun DisplayAndColorSettingsScreen(
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         ) {
             SettingsSwitchItem(
@@ -429,7 +430,7 @@ fun DisplayAndColorSettingsScreen(
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         ) {
             SettingsItem(
@@ -560,7 +561,7 @@ fun FloatingGlucoseSettingsScreen(
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         ) {
             SettingsControlsCard(position = CardPosition.TOP) {
@@ -633,7 +634,7 @@ fun FloatingGlucoseSettingsScreen(
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         ) {
             SettingsSwitchItem(
@@ -725,7 +726,7 @@ fun FloatingGlucoseSettingsScreen(
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         ) {
             SettingsSwitchItem(
@@ -936,7 +937,7 @@ fun AodSettingsScreen(navController: NavController) {
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         ) {
             SettingsSwitchItem(

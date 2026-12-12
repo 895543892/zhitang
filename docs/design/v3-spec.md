@@ -51,7 +51,8 @@ Compose `Modifier.blur` 只糊自身，不做真背景模糊。V3 使用：
 1. **P0 骨架**（完成）：`AppStyle.V3` + `AppTokensV3` / `ShapesV3` / `MotionV3` / `TypographyV3`；底部 Tab 栏与 AppTopBar。验收：切 V2/V3 不崩、无布局跳动。
 2. **P1 外壳**（完成）：设置首页 inset 分组（flush 中缝 + 内缩分隔线 + `v3GroupedCellColor`）；`StableModalBottomSheet` / `SingleChoiceDialog` V3 填充与 32 圆角；`paperReveal` / `softPress` 在 V3 走 `MotionV3` 且尊重 reduced-motion。
 3. **P2 动效**（完成主路径）：设置行 `softPress` + Confirm；血糖数字 400ms 交叉淡化；导航页进退 V3 淡入+0.98 弹簧；均尊重 reduced-motion。Sheet 拖拽速度曲线依赖 M3 内部 AnchoredDraggable，暂不改框架，记入后续评估。
-4. **P3 图表与仪表盘**（主路径完成，随 1.2.64 发布）：拆屏完成；hero（竖/横）+ 读数卡 + home-metrics 六格瓦片外围假玻璃；图表 `v3ChartFrostOverlay` 顶底轻雾。六格 tile **顺序未改**。设置「外观」搜索行需带 `route`/`action`（1.2.63 起已修，无目标 searchable 行不再进索引）。延后：Sheet 拖拽曲线、真 backdrop blur。
+4. **P3 图表与仪表盘**（主路径完成，随 1.2.64 发布）：拆屏完成；hero（竖/横）+ 读数卡 + home-metrics 六格瓦片外围假玻璃；图表 `v3ChartFrostOverlay` 顶底轻雾。六格 tile **顺序未改**。设置「外观」搜索行需带 `route`/`action`（1.2.63 起已修，无目标 searchable 行不再进索引）。
+5. **真 backdrop blur**（1.2.65）：Sheet / 单选对话框走 `Window.setBackgroundBlurRadius`（API 31+，`rememberV3WindowBackdropBlur`）；更低不支持时回退半透明填充。同窗滚动底栏/顶栏仍用 `v3GlassChrome` 假霜（无新增依赖）。延后：Sheet 拖拽速度曲线（M3 AnchoredDraggable 未开放）。
 
 ## 每轮工作法
 

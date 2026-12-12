@@ -34,6 +34,7 @@ import androidx.navigation.NavController
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.drivers.nightscout.NightscoutModePreference
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.SettingsItem
@@ -197,7 +198,7 @@ fun ShareAndFollowSettingsScreen(
                 .fillMaxSize()
                 .padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
         ) {
             // Phone apps sit above the outbound/follow tabs: same "who sees my glucose" hub.
             item(key = "phone_apps") {

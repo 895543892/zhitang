@@ -34,6 +34,7 @@ import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.data.ScheduledBackupSettings
 import com.zkcarl.zhitang.data.ScheduledBackupWorker
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.DangerItem
@@ -140,7 +141,7 @@ fun DataManagementSettingsScreen(navController: NavController) {
             }
             item(key = "security_group") {
                 val securityColor = MaterialTheme.colorScheme.onSurfaceVariant
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsNavSwitchItem(
                         title = stringResource(R.string.restricted_mode_title),
                         subtitle = stringResource(R.string.restricted_mode_desc),
@@ -177,7 +178,7 @@ fun DataManagementSettingsScreen(navController: NavController) {
             }
             item(key = "backup_group") {
                 val backupColor = MaterialTheme.colorScheme.secondary
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsItem(
                         title = stringResource(R.string.scheduled_backup_title),
                         subtitle = scheduledBackupSummary(scheduledBackupConfig),
@@ -213,7 +214,7 @@ fun DataManagementSettingsScreen(navController: NavController) {
             }
             item(key = "developer_group") {
                 val developerColor = MaterialTheme.colorScheme.onSurfaceVariant
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsItem(
                         title = stringResource(R.string.debug_logs),
                         subtitle = stringResource(R.string.debug_logs_desc),
@@ -256,7 +257,7 @@ fun DataManagementSettingsScreen(navController: NavController) {
                 PaperSectionLabel(stringResource(R.string.danger_zone), isError = true)
             }
             item(key = "danger_group") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     DangerItem(
                         title = stringResource(R.string.restart_app),
                         subtitle = stringResource(R.string.restart_app_desc),

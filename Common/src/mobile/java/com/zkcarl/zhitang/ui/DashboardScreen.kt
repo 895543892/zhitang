@@ -168,6 +168,7 @@ import com.zkcarl.zhitang.ui.journal.buildJournalChartMarkers
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.displayLargeExpressive
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.compose.ui.res.stringResource
@@ -1450,6 +1451,8 @@ fun DashboardScreen(
                                 presetsById = journalPresetsById,
                                 showEiob = journalEiobDisplayEnabled,
                                 paperCards = true,
+                                compact = true,
+                                auxiliaryStrip = true,
                                 isMmol = isMmolUnit,
                                 hiddenChartTypes = journalDashboardHiddenTypes,
                                 onToggleChartType = { type ->
@@ -1637,6 +1640,14 @@ fun DashboardScreen(
                     modifier = Modifier
                         .zIndex(2f)
                         .fillMaxWidth()
+                        // V3: opaque page fill so expanded chart does not show through sticky gaps.
+                        .then(
+                            if (isAppStyleV3()) {
+                                Modifier.background(MaterialTheme.colorScheme.background)
+                            } else {
+                                Modifier
+                            }
+                        )
                         .padding(horizontal = contentHorizontalPadding)
                         .padding(top = dashboardListTopPadding, bottom = AppSpace.tile)
                         .onSizeChanged { measuredHeaderHeightPx = it.height }
