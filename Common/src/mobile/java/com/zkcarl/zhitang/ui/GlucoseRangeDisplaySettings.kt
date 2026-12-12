@@ -48,6 +48,7 @@ import kotlin.math.roundToInt
 import com.zkcarl.zhitang.GlucoseRangeColors.Band
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.components.SliderHeader
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.SliderHeaderGap
 import com.zkcarl.zhitang.ui.components.SliderHeaderStyle
 import com.zkcarl.zhitang.ui.components.CardPosition
@@ -133,7 +134,7 @@ fun GlucoseRangeDisplaySettings(viewModel: DashboardViewModel) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = settingsRowGroupArrangement()
     ) {
         ExpandableSettingsCard(
             title = stringResource(R.string.chart_limits_title),

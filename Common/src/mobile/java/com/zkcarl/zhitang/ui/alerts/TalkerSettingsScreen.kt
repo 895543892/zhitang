@@ -8,6 +8,7 @@ import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 import com.zkcarl.zhitang.ui.SettingsSearchAnchors
 import androidx.compose.material3.TimePickerDefaults
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.DropdownMenuGroup
@@ -252,7 +253,7 @@ fun TalkerSettingsScreen(navController: NavController) {
 //                mediaEnabled = uiState.mediaSound
 //            )
 
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = settingsRowGroupArrangement()) {
                 SettingsSwitchItem(
                     title = stringResource(R.string.speakglucose),
                     searchAnchor = SettingsSearchAnchors.forRow(R.string.speakglucose),
@@ -303,7 +304,7 @@ fun TalkerSettingsScreen(navController: NavController) {
                 )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = settingsRowGroupArrangement()) {
 //                DropdownSettingsCard(
 //                    title = stringResource(R.string.profile).trim(),
 //                    value = profileLabel,
@@ -390,7 +391,7 @@ fun TalkerSettingsScreen(navController: NavController) {
                 )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = settingsRowGroupArrangement()) {
                 NumericInputCard(
                     title = stringResource(R.string.secondsbetween),
                     value = separationText,
@@ -461,7 +462,7 @@ fun TalkerSettingsScreen(navController: NavController) {
 //                }
 //            }
 
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = settingsRowGroupArrangement()) {
                 SettingsSwitchItem(
                     title = stringResource(R.string.voice_schedule_title),
                     subtitle = stringResource(R.string.voice_schedule_desc),
@@ -496,7 +497,7 @@ fun TalkerSettingsScreen(navController: NavController) {
             }
 
             // Where the one-tap on/off switch shows (#840); each can be turned off on its own.
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = settingsRowGroupArrangement()) {
                 SettingsSwitchItem(
                     title = stringResource(R.string.voice_quick_dashboard),
                     searchAnchor = SettingsSearchAnchors.forRow(R.string.voice_quick_dashboard),

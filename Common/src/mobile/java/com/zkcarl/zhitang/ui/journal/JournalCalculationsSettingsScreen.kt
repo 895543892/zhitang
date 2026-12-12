@@ -3,6 +3,7 @@ package com.zkcarl.zhitang.ui.journal
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import com.zkcarl.zhitang.ui.components.settingsSearchAnchor
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.zkcarl.zhitang.ui.SettingsSearchAnchors
@@ -120,7 +121,7 @@ fun JournalCalculationsSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "model") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsItem(
                         title = stringResource(R.string.predictive_model_tuning),
                         subtitle = if (predictionModelProfile.blocks.size == 1) {
@@ -201,7 +202,7 @@ fun JournalCalculationsSettingsScreen(
             item(key = "suggestions") {
                 Column {
                     SectionLabel(text = stringResource(R.string.journal_calculations_suggestions_section), topPadding = 8.dp)
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = settingsRowGroupArrangement()) {
                         SettingsSwitchItem(
                             title = stringResource(R.string.state_dose_hint_title),
                             searchAnchor = SettingsSearchAnchors.forRow(R.string.state_dose_hint_title),

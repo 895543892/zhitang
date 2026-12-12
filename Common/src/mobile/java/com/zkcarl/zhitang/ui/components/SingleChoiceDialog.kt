@@ -31,6 +31,7 @@ import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
 import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
 import com.zkcarl.zhitang.ui.util.paperReveal
 
@@ -57,6 +58,7 @@ internal fun <T> SingleChoiceDialog(
     val v3 = isAppStyleV3()
     val shape = if (v3) RoundedCornerShape(ShapesV3.sheet) else MaterialTheme.shapes.extraLarge
     BasicAlertDialog(onDismissRequest = onDismiss) {
+        if (v3) rememberV3WindowBackdropBlur()
         Surface(
             modifier = if (v3) Modifier.paperReveal() else Modifier,
             shape = shape,

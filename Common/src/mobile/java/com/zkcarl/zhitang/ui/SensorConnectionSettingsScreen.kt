@@ -22,6 +22,7 @@ import androidx.navigation.NavController
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.alerts.SensorHandoverRuntime
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
@@ -75,7 +76,7 @@ fun SensorConnectionSettingsScreen(navController: NavController) {
             }
             item(key = "handover") {
                 val handoverColor = MaterialTheme.colorScheme.primary
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsSwitchItem(
                         title = stringResource(R.string.sensor_handover_title),
                         subtitle = stringResource(R.string.sensor_handover_desc),
@@ -114,7 +115,7 @@ fun SensorConnectionSettingsScreen(navController: NavController) {
             }
             item(key = "bluetooth") {
                 val bluetoothColor = MaterialTheme.colorScheme.onSurfaceVariant
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsSwitchItem(
                         title = stringResource(R.string.settings_turbo_title),
                         subtitle = stringResource(R.string.settings_turbo_desc),

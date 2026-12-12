@@ -67,10 +67,13 @@ fun ExpandableSettingsCard(
         label = "expandableSettingsChevron"
     )
 
+    val hPad = settingsListHorizontalPad()
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = cardShape(position),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        shape = settingsListShape(position),
+        color = settingsListCellColor(),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
     ) {
         Column {
             AdaptiveTrailingRow(
@@ -78,7 +81,7 @@ fun ExpandableSettingsCard(
                     .fillMaxWidth()
                     .clickable { onExpandedChange(!expanded) }
                     .heightIn(min = 72.dp)
-                    .padding(horizontal = AppSpace.gutter, vertical = AppSpace.gutter),
+                    .padding(horizontal = hPad, vertical = hPad),
                 trailingContent = {
                     Icon(
                         imageVector = Symbols.ExpandMoreFilled,
@@ -111,9 +114,16 @@ fun ExpandableSettingsCard(
                 exit = shrinkVertically() + fadeOut()
             ) {
                 Column {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(
+                        modifier = Modifier.padding(
+                            start = hPad + IconTileDefaults.Size + IconTileDefaults.Gap,
+                            end = hPad,
+                        ),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        thickness = if (isAppStyleV3()) 0.5.dp else AppSpace.stroke,
+                    )
                     Column(
-                        modifier = Modifier.padding(horizontal = AppSpace.gutter, vertical = AppSpace.row),
+                        modifier = Modifier.padding(horizontal = hPad, vertical = AppSpace.row),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         content()
@@ -143,10 +153,14 @@ fun DisclosingSwitchCard(
     content: @Composable () -> Unit,
 ) {
     val tint = iconTint ?: MaterialTheme.colorScheme.primary
+    val shape = settingsListShape(position)
+    val hPad = settingsListHorizontalPad()
     Surface(
-        modifier = Modifier.fillMaxWidth().settingsSearchAnchor(searchAnchor, cardShape(position)),
-        shape = cardShape(position),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        modifier = Modifier.fillMaxWidth().settingsSearchAnchor(searchAnchor, shape),
+        shape = shape,
+        color = settingsListCellColor(),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
     ) {
         Column {
             AdaptiveTrailingRow(
@@ -154,7 +168,7 @@ fun DisclosingSwitchCard(
                     .fillMaxWidth()
                     .clickable(enabled = enabled) { onCheckedChange(!checked) }
                     .heightIn(min = 72.dp)
-                    .padding(horizontal = AppSpace.gutter, vertical = AppSpace.gutter),
+                    .padding(horizontal = hPad, vertical = hPad),
                 trailingContent = {
                     StyledSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
                 }
@@ -182,9 +196,16 @@ fun DisclosingSwitchCard(
                 exit = shrinkVertically() + fadeOut()
             ) {
                 Column {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(
+                        modifier = Modifier.padding(
+                            start = hPad + IconTileDefaults.Size + IconTileDefaults.Gap,
+                            end = hPad,
+                        ),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        thickness = if (isAppStyleV3()) 0.5.dp else AppSpace.stroke,
+                    )
                     Column(
-                        modifier = Modifier.padding(horizontal = AppSpace.gutter, vertical = AppSpace.row),
+                        modifier = Modifier.padding(horizontal = hPad, vertical = AppSpace.row),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         content()
@@ -281,6 +302,38 @@ fun animatedCardShape(
     )
 }
 
+/** Shared list-row shape for SettingsItem siblings under the active AppStyle. */
+@Composable
+fun settingsListShape(
+    position: CardPosition,
+    animatePosition: Boolean = false,
+): RoundedCornerShape {
+    val v3 = isAppStyleV3()
+    val radius = if (v3) ShapesV3.card else AppRadii.card
+    return if (animatePosition) {
+        animatedCardShape(position, radius = radius, flush = v3)
+    } else {
+        cardShape(position, radius = radius, flush = v3)
+    }
+}
+
+@Composable
+fun settingsListCellColor() =
+    if (isAppStyleV3()) v3GroupedCellColor() else MaterialTheme.colorScheme.surfaceContainerLow
+
+@Composable
+fun settingsListHorizontalPad(): Dp =
+    if (isAppStyleV3()) SpaceV3.cardPad else AppSpace.gutter
+
+/** Row-group seam: V3 flush inset groups; V2 keeps the 2dp Atelier gap. */
+@Composable
+fun settingsRowGroupArrangement() =
+    Arrangement.spacedBy(if (isAppStyleV3()) 0.dp else 2.dp)
+
+@Composable
+fun settingsRowGroupGap(): Dp =
+    if (isAppStyleV3()) 0.dp else 2.dp
+
 @Composable
 fun SettingsItem(
     title: String,
@@ -324,14 +377,9 @@ fun SettingsItem(
     searchAnchor: String? = null,
 ) {
     val v3 = isAppStyleV3()
-    val radius = if (v3) ShapesV3.card else AppRadii.card
-    val shape = if (animatePosition) {
-        animatedCardShape(position, radius = radius, flush = v3)
-    } else {
-        cardShape(position, radius = radius, flush = v3)
-    }
-    val cellColor = if (v3) v3GroupedCellColor() else MaterialTheme.colorScheme.surfaceContainerLow
-    val hPad = if (v3) SpaceV3.cardPad else AppSpace.gutter
+    val shape = settingsListShape(position, animatePosition)
+    val cellColor = settingsListCellColor()
+    val hPad = settingsListHorizontalPad()
     val interactionSource = remember { MutableInteractionSource() }
     val haptic = LocalHapticFeedback.current
     val reduceMotion = prefersReducedMotion()
@@ -360,7 +408,7 @@ fun SettingsItem(
             AdaptiveTrailingRow(
                 modifier = Modifier
                     .heightIn(min = 72.dp) // M3 Two-line item standard
-                    .padding(horizontal = hPad, vertical = if (v3) SpaceV3.cardPad else AppSpace.gutter),
+                    .padding(horizontal = hPad, vertical = hPad),
                 trailingContent = {
                     if (trailingContent != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) { trailingContent() }
@@ -393,7 +441,7 @@ fun SettingsItem(
                 }
             }
         }
-        // V3 inset separator — only into the content column, past the icon tile.
+        // V3 inset separator — past the icon tile, inset on both ends.
         if (v3 && (position == CardPosition.TOP || position == CardPosition.MIDDLE)) {
             val insetStart = if (icon != null) {
                 hPad + 40.dp + IconTileDefaults.Gap
@@ -404,7 +452,7 @@ fun SettingsItem(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .padding(start = insetStart),
+                    .padding(start = insetStart, end = hPad),
                 thickness = 0.5.dp,
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
@@ -525,10 +573,17 @@ fun MasterSwitchCard(
         label = "masterSwitchCardContainer"
     )
 
+    val v3 = isAppStyleV3()
+    val hPad = settingsListHorizontalPad()
+    val resolvedContainer = if (v3) {
+        if (checked) MaterialTheme.colorScheme.surfaceContainerHigh else settingsListCellColor()
+    } else {
+        containerColor
+    }
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = RoundedCornerShape(AppRadii.card),
+        colors = CardDefaults.cardColors(containerColor = resolvedContainer),
+        shape = RoundedCornerShape(if (v3) ShapesV3.card else AppRadii.card),
         border = null, // Design V2: surface steps only
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -537,7 +592,7 @@ fun MasterSwitchCard(
                 .fillMaxWidth()
                 .heightIn(min = 84.dp)
                 .clickable(enabled = enabled) { onCheckedChange(!checked) }
-                .padding(horizontal = AppSpace.gutter, vertical = 16.dp),
+                .padding(horizontal = hPad, vertical = 16.dp),
             trailingContent = {
                 StyledSwitch(
                     checked = checked,
@@ -586,17 +641,20 @@ fun SettingsControlsCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val hPad = settingsListHorizontalPad()
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = if (animatePosition) animatedCardShape(position) else cardShape(position),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        shape = settingsListShape(position, animatePosition),
+        color = settingsListCellColor(),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
     ) {
         // A slider's touch target leaves ~14dp under its track and a choice keeps 12dp
         // under its buttons, so the bottom padding and the gaps are 8dp, not 16.
         Column(
             modifier = Modifier
                 .animateContentSize()
-                .padding(start = AppSpace.gutter, end = AppSpace.gutter, top = AppSpace.gutter, bottom = AppSpace.tile),
+                .padding(start = hPad, end = hPad, top = hPad, bottom = AppSpace.tile),
             verticalArrangement = Arrangement.spacedBy(AppSpace.tile),
             content = content
         )
@@ -738,22 +796,26 @@ fun DangerItem(
         DangerSeverity.HIGH -> colors.onErrorContainer
     }
     
+    val shape = settingsListShape(position)
+    val hPad = settingsListHorizontalPad()
     Surface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .settingsSearchAnchor(searchAnchor, cardShape(position)),
-        shape = cardShape(position),
-        color = containerColor
+            .settingsSearchAnchor(searchAnchor, shape),
+        shape = shape,
+        color = containerColor,
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
     ) {
         Row(
             modifier = Modifier
                 .heightIn(min = 72.dp)
-                .padding(horizontal = AppSpace.gutter, vertical = 16.dp),
+                .padding(horizontal = hPad, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconTile(icon = icon, tint = iconColor)
-            Spacer(Modifier.width(AppSpace.row))
+            Spacer(Modifier.width(IconTileDefaults.Gap))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     title,

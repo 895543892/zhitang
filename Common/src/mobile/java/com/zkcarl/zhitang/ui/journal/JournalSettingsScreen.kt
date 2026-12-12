@@ -17,6 +17,7 @@ import android.view.HapticFeedbackConstants
 import sh.calvin.reorderable.ReorderableColumn
 import com.zkcarl.zhitang.data.journal.JournalActionOrder
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.SettingsSearchAnchors
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
@@ -239,7 +240,7 @@ fun JournalSettingsScreen(
             // What the journal holds comes first: the libraries are what people open this
             // screen to edit, and History is the way into the entries themselves.
             item(key = "journal_libraries") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsItem(
                         title = stringResource(R.string.journal_food_library),
                         subtitle = stringResource(
@@ -277,7 +278,7 @@ fun JournalSettingsScreen(
                 }
                 Column {
                     SectionLabel(text = stringResource(R.string.journal_section_main_screen), topPadding = 8.dp)
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = settingsRowGroupArrangement()) {
                         SettingsSwitchItem(
                             title = stringResource(R.string.journal_dashboard_quickadd_title),
                             subtitle = stringResource(R.string.journal_dashboard_quickadd_desc),
@@ -347,7 +348,7 @@ fun JournalSettingsScreen(
             item(key = "dosing") {
                 Column {
                     SectionLabel(text = stringResource(R.string.journal_section_dosing), topPadding = 8.dp)
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = settingsRowGroupArrangement()) {
                         SettingsSwitchItem(
                             title = stringResource(R.string.journal_dose_math_title),
                             subtitle = stringResource(R.string.journal_dose_calculator_desc),
@@ -380,7 +381,7 @@ fun JournalSettingsScreen(
             item(key = "import") {
                 Column {
                     SectionLabel(text = stringResource(R.string.journal_section_import), topPadding = 8.dp)
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = settingsRowGroupArrangement()) {
                         SettingsSwitchItem(
                             title = stringResource(R.string.journal_import_health_activity),
                             subtitle = stringResource(R.string.journal_import_health_activity_desc),
@@ -489,7 +490,7 @@ internal fun JournalEntryTypesContent(
                         currentOnOrderChange(JournalActionOrder.moved(currentOrder, from, to))
                     },
                     onMove = { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) },
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    verticalArrangement = settingsRowGroupArrangement()
                 ) { index, type, dragging ->
                     key(type) {
                         ReorderableItem {
@@ -711,7 +712,7 @@ fun JournalInsulinLibraryScreen(
         ) {
             if (activePresets.isNotEmpty()) {
                 item(key = "active_group") {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = settingsRowGroupArrangement()) {
                         activePresets.forEachIndexed { index, preset ->
                             JournalPresetRow(
                                 preset = preset,
@@ -738,7 +739,7 @@ fun JournalInsulinLibraryScreen(
                     )
                 }
                 item(key = "archived_group") {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = settingsRowGroupArrangement()) {
                         archivedPresets.forEachIndexed { index, preset ->
                             JournalPresetRow(
                                 preset = preset,

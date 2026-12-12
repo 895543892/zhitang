@@ -5,6 +5,9 @@ package com.zkcarl.zhitang.ui
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.AppTokens
 import androidx.compose.foundation.BorderStroke
@@ -1552,17 +1555,24 @@ fun SensorCard(
                     Triple(2, R.string.sibionics_state_algorithm, R.string.sibionics_state_algorithm_desc),
                     Triple(8, R.string.sibionics_adaptive_v2, R.string.sibionics_adaptive_v2_desc),
                 )
+                val v3Algo = isAppStyleV3()
                 Column(
                     modifier = Modifier.selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (v3Algo) 0.dp else 2.dp),
                 ) {
                     algorithmOptions.forEachIndexed { index, (modelBase, titleRes, subtitleRes) ->
                         val selected = algorithmFeatures and 14 == modelBase
-                        val shape = when (index) {
-                            0 -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomStart = 4.dp, bottomEnd = 4.dp)
-                            algorithmOptions.lastIndex -> RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
-                            else -> RoundedCornerShape(4.dp)
+                        val position = when {
+                            algorithmOptions.size <= 1 -> CardPosition.SINGLE
+                            index == 0 -> CardPosition.TOP
+                            index == algorithmOptions.lastIndex -> CardPosition.BOTTOM
+                            else -> CardPosition.MIDDLE
                         }
+                        val shape = cardShape(
+                            position,
+                            radius = if (v3Algo) ShapesV3.card else 12.dp,
+                            flush = v3Algo,
+                        )
                         Surface(
                             shape = shape,
                             color = if (selected) MaterialTheme.colorScheme.secondaryContainer
@@ -2203,12 +2213,13 @@ fun SensorCard(
     }
 
 
+    val v3Card = isAppStyleV3()
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = containerColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        shape = RoundedCornerShape(AppRadii.card),
-        border = com.zkcarl.zhitang.ui.components.paperEdgeBorder(),
+        shape = RoundedCornerShape(if (v3Card) ShapesV3.card else AppRadii.card),
+        border = if (v3Card) null else com.zkcarl.zhitang.ui.components.paperEdgeBorder(),
     ) {
         // The lifetime fill is not on the card itself: it lives in the name's pill
         // (restricted) or the wear bar above the dates (full card).
@@ -2222,7 +2233,10 @@ fun SensorCard(
                         .fillMaxHeight()
                         .background(
                             sensorTint.copy(alpha = if (sensor.isActive) 1f else 0.4f),
-                            RoundedCornerShape(topStart = AppRadii.card, bottomStart = AppRadii.card)
+                            RoundedCornerShape(
+                                topStart = if (v3Card) ShapesV3.card else AppRadii.card,
+                                bottomStart = if (v3Card) ShapesV3.card else AppRadii.card,
+                            )
                         )
                 )
 
@@ -2636,6 +2650,7 @@ fun SensorCard(
             com.zkcarl.zhitang.ui.sensor.SensorLifecycleCard(
                 snapshot = lifecycleSnapshot,
                 modifier = Modifier.fillMaxWidth(),
+                shape = if (isAppStyleV3()) RoundedCornerShape(4.dp) else null,
             )
             val gapState = remember(
                 sensor.historyGapCapability,

@@ -338,15 +338,18 @@ object ElevationV3 {
 }
 
 /**
- * Fake glass for chrome (tab bar / top bar) — translucent fill + top hairline sheen.
- * Not backdrop blur. Max one layer per chrome surface (P0 budget).
+ * Chrome frost (tab / top bar / cards) — translucent fill + hairline sheen.
+ * Same-window scroll-under blur needs a capture library; sheets/dialogs use
+ * [rememberV3WindowBackdropBlur] (system window backdrop blur on API 31+).
+ * Max one chrome layer per surface.
  */
 fun Modifier.v3GlassChrome(
     shape: Shape = RoundedCornerShape(0.dp),
 ): Modifier = composed {
     val dark = isAppInDarkTheme()
     val fill = if (dark) Color(0x241C1C1E) else Color(0x24FFFFFF)
-    val fillSolid = if (dark) Color(0xE615181F) else Color(0xE6F9F9F9)
+    // Slightly more open so content under chrome remains readable as frost, not a slab.
+    val fillSolid = if (dark) Color(0xD615181F) else Color(0xD6F9F9F9)
     val sheen = if (dark) Color(0x33FFFFFF) else Color(0x66FFFFFF)
     val rim = if (dark) AppTokensV3.hairlineDark else AppTokensV3.hairlineLight
     this
@@ -354,7 +357,6 @@ fun Modifier.v3GlassChrome(
         .background(fillSolid, shape)
         .drawWithContent {
             drawContent()
-            // Three-stop wash ≈ soft frosted material (no API blur).
             drawRect(
                 brush = Brush.verticalGradient(
                     colorStops = arrayOf(
@@ -378,11 +380,22 @@ fun isAppStyleV3(): Boolean = LocalAppStyle.current == AppStyle.V3
 fun v3GroupedCellColor(): Color =
     if (isAppInDarkTheme()) AppTokensV3.surface1Dark else AppTokensV3.surface1Light
 
-/** Modal sheet / dialog fill — opaque enough to read, still “frosted”. */
+/**
+ * Modal sheet / dialog fill. When window backdrop blur is available (API 31+),
+ * stay more open so the system blur reads through; otherwise keep near-opaque frost.
+ */
 @Composable
 @ReadOnlyComposable
-fun v3SheetContainerColor(): Color =
-    if (isAppInDarkTheme()) Color(0xF215181F) else Color(0xF2FFFFFF)
+fun v3SheetContainerColor(): Color {
+    val dark = isAppInDarkTheme()
+    val open = supportsWindowBackdropBlur()
+    return when {
+        dark && open -> Color(0xB815181F)
+        dark -> Color(0xF215181F)
+        open -> Color(0xB8FFFFFF)
+        else -> Color(0xF2FFFFFF)
+    }
+}
 
 @Composable
 @ReadOnlyComposable

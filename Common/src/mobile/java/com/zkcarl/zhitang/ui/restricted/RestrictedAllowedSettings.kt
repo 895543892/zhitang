@@ -14,6 +14,7 @@ import com.zkcarl.zhitang.ui.SettingsHomeCatalog
 import com.zkcarl.zhitang.ui.SettingsHomeRowSpec
 import com.zkcarl.zhitang.ui.SettingsSearchTone
 import com.zkcarl.zhitang.ui.components.CardPosition
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.SettingsItem
 
 /**
@@ -61,7 +62,7 @@ internal fun RestrictedAllowedSettings(
         )
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = settingsRowGroupArrangement()) {
         rows.forEachIndexed { index, row ->
             SettingsItem(
                 title = row.title,

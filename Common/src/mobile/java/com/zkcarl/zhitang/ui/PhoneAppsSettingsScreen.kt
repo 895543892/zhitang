@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
@@ -86,7 +87,7 @@ fun PhoneAppsSettingsScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp)
         ) {
             item(key = "apps") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     if (broadcastAdvanced) {
                         SettingsSwitchItem(
                             title = stringResource(R.string.settings_patched_libre_title),
@@ -142,7 +143,7 @@ fun PhoneAppsSettingsScreen(
                     SectionLabel(stringResource(R.string.settings_broadcast_options))
                 }
                 item(key = "options") {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = settingsRowGroupArrangement()) {
                         SettingsSwitchItem(
                             title = stringResource(R.string.settings_app_trend_title),
                             subtitle = stringResource(R.string.settings_app_trend_desc),

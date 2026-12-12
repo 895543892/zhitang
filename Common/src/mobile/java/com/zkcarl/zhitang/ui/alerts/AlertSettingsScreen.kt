@@ -66,6 +66,8 @@ import com.zkcarl.zhitang.ui.components.SliderHeader
 import com.zkcarl.zhitang.ui.components.SliderHeaderGap
 import com.zkcarl.zhitang.ui.components.SliderHeaderStyle
 import com.zkcarl.zhitang.ui.components.CardPosition as SettingsItemPosition
+import com.zkcarl.zhitang.ui.components.settingsListShape
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.ThemeMode
 import com.zkcarl.zhitang.ui.ZhitangTheme
 import com.zkcarl.zhitang.ui.theme.displayLargeExpressive
@@ -226,7 +228,7 @@ fun AlertSettingsScreen(
                 .fillMaxSize()
                 .padding(padding),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = settingsRowGroupArrangement()
         ) {
             // === GLOBAL ALERTS SECTION ===
             item(key = "global-alerts") {
@@ -713,7 +715,7 @@ fun CustomAlertCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = cardShape(position),
+        shape = alertListShape(position),
         color = if (alert.enabled) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {
@@ -1016,14 +1018,16 @@ private fun <T> getCardPosition(item: T, list: List<T>): CardPosition {
     }
 }
 
-private fun cardShape(position: CardPosition, radius: androidx.compose.ui.unit.Dp = 12.dp): RoundedCornerShape {
-    return when (position) {
-        CardPosition.SINGLE -> RoundedCornerShape(radius)
-        CardPosition.TOP -> RoundedCornerShape(topStart = radius, topEnd = radius, bottomStart = 4.dp, bottomEnd = 4.dp)
-        CardPosition.MIDDLE -> RoundedCornerShape(4.dp)
-        CardPosition.BOTTOM -> RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = radius, bottomEnd = radius)
+@Composable
+private fun alertListShape(position: CardPosition) = settingsListShape(
+    when (position) {
+        CardPosition.SINGLE -> SettingsItemPosition.SINGLE
+        CardPosition.TOP -> SettingsItemPosition.TOP
+        CardPosition.MIDDLE -> SettingsItemPosition.MIDDLE
+        CardPosition.BOTTOM -> SettingsItemPosition.BOTTOM
     }
-}
+)
+
 
 private fun customHapticProfile(value: String): HapticProfile {
     return runCatching { HapticProfile.valueOf(value.uppercase()) }.getOrElse {
@@ -1057,7 +1061,7 @@ private fun AlertCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = cardShape(position),
+        shape = alertListShape(position),
         color = if (config.enabled) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {

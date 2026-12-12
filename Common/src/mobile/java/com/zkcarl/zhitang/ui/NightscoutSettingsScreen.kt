@@ -4,6 +4,7 @@ import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
 import androidx.compose.material3.IconButtonDefaults
@@ -800,7 +801,7 @@ fun NightscoutSettingsScreen(
                 if (journalEnabled) item("nightscout_follow_send_treatments") {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = settingsRowGroupArrangement()
                     ) {
                         SettingsSwitchItem(
                             title = stringResource(R.string.nightscout_send_treatments),
@@ -916,7 +917,7 @@ fun NightscoutSettingsScreen(
                 item("nightscout_options_group") {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = settingsRowGroupArrangement()
                     ) {
                         // Every row here but the API one is the journal's: without the journal
                         // there is nothing for them to send or to import into.

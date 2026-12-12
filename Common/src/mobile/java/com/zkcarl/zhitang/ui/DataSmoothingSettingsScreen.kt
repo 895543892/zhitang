@@ -51,6 +51,7 @@ import kotlin.math.roundToInt
 import com.zkcarl.zhitang.DataSmoothing
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
@@ -249,7 +250,7 @@ internal fun DataSmoothingSettingsContent(
 
                 // Apply to: one switch per place, as M3 lists have one control per row.
                 SectionLabel(stringResource(R.string.data_smoothing_scope_title))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     DataSmoothingPlace.entries.forEach { place ->
                         SettingsSwitchItem(
                             title = stringResource(place.title),

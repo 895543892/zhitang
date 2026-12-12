@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.components.AppScaffold
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.MasterSwitchCard
@@ -111,7 +112,7 @@ fun PredictiveSimulationSettingsScreen(
             }
 
             item(key = "behavior") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = settingsRowGroupArrangement()) {
                     SettingsSwitchItem(
                         title = stringResource(R.string.predictive_trend_momentum),
                         checked = trendMomentumEnabled,
@@ -202,7 +203,7 @@ internal fun PredictionAnalysisSettingsGroup(
 ) {
     Column {
         PaperSectionLabel(stringResource(R.string.prediction_analysis_section), topPadding = 0.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(verticalArrangement = settingsRowGroupArrangement()) {
             SettingsSwitchItem(
                 title = stringResource(R.string.prediction_analysis_record),
                 subtitle = stringResource(R.string.prediction_analysis_record_summary),

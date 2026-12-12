@@ -33,6 +33,8 @@ import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.glassContainerColor
 import com.zkcarl.zhitang.ui.theme.glassScrimColor
 import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.rememberDialogGlassBlur
+import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
 import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
 import com.zkcarl.zhitang.ui.theme.v3SheetScrimColor
 import com.zkcarl.zhitang.ui.util.paperReveal
@@ -102,8 +104,11 @@ fun StableModalBottomSheet(
         dragHandle = dragHandle,
         contentWindowInsets = contentWindowInsets,
         properties = properties,
-        content = content,
-    )
+    ) {
+        // Inside the sheet dialog window: system backdrop blur (API 31+), else translucent fill only.
+        if (v3) rememberV3WindowBackdropBlur() else rememberDialogGlassBlur()
+        content()
+    }
 }
 
 internal class StableSheetHeightPolicy {
