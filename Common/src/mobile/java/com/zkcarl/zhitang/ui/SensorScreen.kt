@@ -520,11 +520,11 @@ fun SensorScreen(
                     start = TabScreenDefaults.Gutter,
                     end = TabScreenDefaults.Gutter,
                     top = 4.dp,
-                    bottom = if (canAddSensor) {
+                    bottom = (if (canAddSensor) {
                         TabScreenDefaults.BottomPaddingWithFab
                     } else {
                         TabScreenDefaults.BottomPadding
-                    },
+                    }) + com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset.current,
                 )
             ) {
                 // Keep title + optional banners in one item so empty banners do not

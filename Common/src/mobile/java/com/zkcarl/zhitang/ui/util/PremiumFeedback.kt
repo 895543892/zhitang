@@ -70,12 +70,12 @@ object PremiumTransitions {
     fun pageFadeIn() = fadeIn(animationSpec = tween(240))
     fun pageFadeOut() = fadeOut(animationSpec = tween(180))
 
-    /** V3 page enter: short fade + 0.98→1 spring. Mute with [prefersReducedMotion]. */
-    fun pageEnterV3() = fadeIn(animationSpec = tween(280)) +
-        scaleIn(animationSpec = MotionV3.spatial(), initialScale = 0.98f)
+    /** V3 page enter: short fade + 0.97→1 spring. Mute with [prefersReducedMotion]. */
+    fun pageEnterV3() = fadeIn(animationSpec = tween(320)) +
+        scaleIn(animationSpec = MotionV3.spatial(), initialScale = 0.97f)
 
-    fun pageExitV3() = fadeOut(animationSpec = tween(200)) +
-        scaleOut(animationSpec = MotionV3.press(), targetScale = 0.98f)
+    fun pageExitV3() = fadeOut(animationSpec = tween(220)) +
+        scaleOut(animationSpec = MotionV3.press(), targetScale = 0.97f)
 
     fun pageMuted() = fadeIn(animationSpec = tween(0))
     fun pageMutedOut() = fadeOut(animationSpec = tween(0))
@@ -130,7 +130,7 @@ fun Modifier.paperReveal(): Modifier = composed {
         )
     }
     val t = progress.value
-    val start = if (v3) 0.94f else 0.96f
+    val start = if (v3) 0.92f else 0.96f
     graphicsLayer {
         val s = start + (1f - start) * t
         scaleX = s

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.FontScaleCap
 import com.zkcarl.zhitang.ui.theme.AppSpace
+import com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset
 import com.zkcarl.zhitang.ui.util.rememberAdaptiveWindowMetrics
 
 /**
@@ -35,11 +36,12 @@ object TabScreenDefaults {
     /** Bottom clearance on a tab with a FAB: the 56dp FAB, its 16dp margin, then [BottomPadding]. */
     val BottomPaddingWithFab: Dp = 112.dp
 
+    @Composable
     fun contentPadding(hasFab: Boolean = false) = PaddingValues(
         start = Gutter,
         end = Gutter,
         top = Gutter,
-        bottom = if (hasFab) BottomPaddingWithFab else BottomPadding,
+        bottom = (if (hasFab) BottomPaddingWithFab else BottomPadding) + LocalMainChromeBottomInset.current,
     )
 }
 

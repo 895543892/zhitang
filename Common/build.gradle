@@ -47,10 +47,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1095
+    appVersionCode = 1096
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2.65'
+    appVersionName = '1.2.66'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -506,6 +506,10 @@ dependencies {
     implementation libs.androidx.compose.ui.tooling.preview
     implementation libs.androidx.compose.material3
     mobileImplementation libs.reorderable
+    // V3 scroll-under chrome blur (Tab / TopBar). Keep all haze artifacts on the same version.
+    mobileImplementation libs.haze
+    mobileImplementation libs.haze.blur
+    mobileImplementation libs.haze.blur.materials
     // No Google Fonts runtime download (unreachable in CN); Inter/Noto ship in res/font.
     implementation libs.androidx.activity.compose
     implementation libs.androidx.lifecycle.viewmodel.compose
