@@ -91,6 +91,18 @@ internal object SettingsHomeCatalog {
             searchable = false,
         ),
         SettingsHomeRowSpec(
+            id = "look",
+            section = SettingsHomeSection.GENERAL,
+            title = R.string.app_style_title,
+            staticSubtitle = R.string.app_style_desc,
+            icon = Symbols.Palette,
+            tone = P,
+            action = SettingsSearchAction.APP_STYLE,
+            restrictedGate = SettingsRestrictedGate.ALWAYS,
+            searchKeywords = listOf(R.string.app_style_v2, R.string.app_style_v3),
+            searchable = false, // dialog action; hand-written search entry below
+        ),
+        SettingsHomeRowSpec(
             id = "language",
             section = SettingsHomeSection.GENERAL,
             title = R.string.languagename,
@@ -349,19 +361,21 @@ internal object SettingsHomeCatalog {
     }
 
     /** Home-level search entries derived from the catalog (skips [SettingsHomeRowSpec.searchable] false). */
-    fun searchEntries(): List<SettingsSearchEntry> = rows.filter { it.searchable }.map { row ->
-        SettingsSearchEntry(
-            title = row.title,
-            path = sectionPath(row.section),
-            icon = row.icon,
-            tone = row.tone,
-            target = when {
-                row.route != null -> SettingsSearchTarget.Route(row.route)
-                row.action != null -> SettingsSearchTarget.Action(row.action)
-                else -> error("SettingsHomeRowSpec ${row.id} needs a route or action")
-            },
-            keywords = row.searchKeywords + listOfNotNull(row.staticSubtitle),
-            terms = row.searchTerms,
-        )
-    }
+    fun searchEntries(): List<SettingsSearchEntry> = rows
+        .filter { it.searchable && (it.route != null || it.action != null) }
+        .map { row ->
+            SettingsSearchEntry(
+                title = row.title,
+                path = sectionPath(row.section),
+                icon = row.icon,
+                tone = row.tone,
+                target = when {
+                    row.route != null -> SettingsSearchTarget.Route(row.route)
+                    row.action != null -> SettingsSearchTarget.Action(row.action)
+                    else -> error("SettingsHomeRowSpec ${row.id} needs a route or action")
+                },
+                keywords = row.searchKeywords + listOfNotNull(row.staticSubtitle),
+                terms = row.searchTerms,
+            )
+        }
 }

@@ -3,7 +3,6 @@ package com.zkcarl.zhitang.ui.journal
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.glassPanel
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
-import com.zkcarl.zhitang.ui.util.softPress
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -299,7 +298,7 @@ private object WholeWindow : PopupPositionProvider {
     ): IntOffset = IntOffset.Zero
 }
 
-private const val ChartMenuStaggerMillis = 56L
+private const val ChartMenuStaggerMillis = 42L
 
 // From the dot's centre to the column, clear of the dot's halo.
 private val ChartMenuDotGap = 24.dp
@@ -368,7 +367,7 @@ private fun ChartMenuColumn(
                     val t = item.value
                     // Alpha clamps; scale/translation keep overshoot so the spring reads.
                     alpha = t.coerceIn(0f, 1f)
-                    val scale = 0.12f + 0.88f * t
+                    val scale = 0.32f + 0.68f * t
                     scaleX = scale
                     scaleY = scale
                     transformOrigin = TransformOrigin(if (opensLeft) 1f else 0f, if (fromBottom) 1f else 0f)
@@ -433,13 +432,12 @@ private fun ChartMenuItem(
         onClick = onClick,
         modifier = modifier
             .heightIn(min = FabMenuItemHeight)
-            .glassPanel(shape = shape)
-            .softPress(interactionSource = interactionSource),
+            .glassPanel(shape = shape),
         interactionSource = interactionSource,
         shapes = paperButtonShapes(shape = shape),
         colors = ButtonDefaults.buttonColors(
             // Translucent wash so the glass rim/sheen reads through.
-            containerColor = journalTypeSelectedContainerColor(actionType).copy(alpha = 0.42f),
+            containerColor = journalTypeSelectedContainerColor(actionType).copy(alpha = 0.55f),
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         contentPadding = PaddingValues(horizontal = 16.dp)

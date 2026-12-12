@@ -13,13 +13,17 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.symbols.Symbols
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
 
 /**
@@ -69,12 +73,12 @@ fun AppTopBar(
         }
     }
     val raised = LocalTopBarScroll.current?.contentUnderBar == true
-    // iOS nav bar material when content scrolls under.
-    val raisedColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.94f)
+    val v3 = isAppStyleV3()
+    val raisedColor = MaterialTheme.colorScheme.surfaceContainer
     val containerColor by animateColorAsState(
         // Its own colour with no alpha, not Color.Transparent: fading through transparent black
         // dims the bar half way on a light theme.
-        targetValue = if (raised) raisedColor else raisedColor.copy(alpha = 0f),
+        targetValue = if (raised && !v3) raisedColor else raisedColor.copy(alpha = 0f),
         animationSpec = ExpressiveMotion.defaultEffects(),
         label = "topBarContainer",
     )
@@ -82,7 +86,13 @@ fun AppTopBar(
         containerColor = Color.Transparent,
         scrolledContainerColor = Color.Transparent,
     )
-    Column(modifier.drawBehind { drawRect(containerColor) }) {
+    // P0 V3: fake-glass chrome when content scrolls under; V2 keeps solid surfaceContainer.
+    val barModifier = if (v3 && raised) {
+        modifier.v3GlassChrome(shape = RoundedCornerShape(0.dp))
+    } else {
+        modifier.drawBehind { drawRect(containerColor) }
+    }
+    Column(barModifier) {
         if (subtitle == null) {
             TopAppBar(
                 title = titleContent,

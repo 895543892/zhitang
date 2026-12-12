@@ -29,8 +29,12 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.glassContainerColor
 import com.zkcarl.zhitang.ui.theme.glassScrimColor
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
+import com.zkcarl.zhitang.ui.theme.v3SheetScrimColor
 import com.zkcarl.zhitang.ui.util.paperReveal
 
 /**
@@ -59,12 +63,12 @@ fun StableModalBottomSheet(
     sheetState: SheetState = rememberModalBottomSheetState(),
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     sheetGesturesEnabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(topStart = AppRadii.sheet, topEnd = AppRadii.sheet),
+    shape: Shape? = null,
     // Frosted glass fill; callers can still override for opaque forms.
-    containerColor: Color = glassContainerColor(),
+    containerColor: Color? = null,
     contentColor: Color = contentColorFor(MaterialTheme.colorScheme.surface),
     tonalElevation: Dp = 0.dp,
-    scrimColor: Color = glassScrimColor(),
+    scrimColor: Color? = null,
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
     properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
@@ -73,6 +77,14 @@ fun StableModalBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val heightPolicy = remember(sheetState, contentKey) { StableSheetHeightPolicy() }
+    val v3 = isAppStyleV3()
+    val resolvedShape = shape ?: if (v3) {
+        RoundedCornerShape(topStart = ShapesV3.sheet, topEnd = ShapesV3.sheet)
+    } else {
+        RoundedCornerShape(topStart = AppRadii.sheet, topEnd = AppRadii.sheet)
+    }
+    val resolvedContainer = containerColor ?: if (v3) v3SheetContainerColor() else glassContainerColor()
+    val resolvedScrim = scrimColor ?: if (v3) v3SheetScrimColor() else glassScrimColor()
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -82,11 +94,11 @@ fun StableModalBottomSheet(
         sheetState = sheetState,
         sheetMaxWidth = sheetMaxWidth,
         sheetGesturesEnabled = sheetGesturesEnabled,
-        shape = shape,
-        containerColor = containerColor,
+        shape = resolvedShape,
+        containerColor = resolvedContainer,
         contentColor = contentColor,
         tonalElevation = tonalElevation,
-        scrimColor = scrimColor,
+        scrimColor = resolvedScrim,
         dragHandle = dragHandle,
         contentWindowInsets = contentWindowInsets,
         properties = properties,

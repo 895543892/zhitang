@@ -47,10 +47,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppSpace
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.glucoseValue
-import com.zkcarl.zhitang.ui.theme.lumenWellColor
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.metricValue
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -1330,9 +1332,13 @@ private fun JournalMetricCard(
     val wash = journalTypeWash(type)
     val cardView = LocalView.current
     val reduceMotion = prefersReducedMotion()
+    // Home auxiliary strip under V3: per-tile fake glass; tile order unchanged.
+    val v3QuietGlass = quiet && isAppStyleV3()
+    val tileShape = RoundedCornerShape(if (v3QuietGlass) ShapesV3.card else AppRadii.card)
     val container = when {
-        quiet -> lumenWellColor()
-        wash == Color.Transparent -> lumenWellColor()
+        v3QuietGlass -> Color.Transparent
+        quiet -> MaterialTheme.colorScheme.surfaceContainerLow
+        wash == Color.Transparent -> MaterialTheme.colorScheme.surfaceContainerLowest
         else -> wash
     }
     val selectedContainer = journalTypeSelectedContainerColor(type, container)
@@ -1343,9 +1349,9 @@ private fun JournalMetricCard(
     )
     val borderColor by animateColorAsState(
         targetValue = when {
-            expanded -> tint.copy(alpha = 0.82f)
-            quiet -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-            else -> tint.copy(alpha = 0.38f)
+            expanded -> tint.copy(alpha = 0.78f)
+            quiet -> MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+            else -> tint.copy(alpha = 0.45f)
         },
         animationSpec = if (reduceMotion) snap() else ExpressiveMotion.defaultEffects(),
         label = "journalMetricCardBorder",
@@ -1359,7 +1365,8 @@ private fun JournalMetricCard(
     Surface(
         modifier = modifier
             .then(if (tileHeight != null) Modifier.height(tileHeight) else Modifier)
-            .clip(RoundedCornerShape(AppRadii.card))
+            .then(if (v3QuietGlass) Modifier.v3GlassChrome(tileShape) else Modifier)
+            .clip(tileShape)
             .combinedClickable(
                 enabled = onClick != null || onLongClick != null,
                 onClick = { onClick?.invoke() },
@@ -1370,11 +1377,10 @@ private fun JournalMetricCard(
                     }
                 }
             ),
-        shape = RoundedCornerShape(AppRadii.card),
+        shape = tileShape,
         color = containerColor,
-        border = if (edged) BorderStroke(AppSpace.stroke, borderColor) else null,
+        border = if (edged && !v3QuietGlass) BorderStroke(AppSpace.stroke, borderColor) else null,
         tonalElevation = 0.dp,
-        // iOS inset cells: no Material shadow — fill contrast only.
         shadowElevation = 0.dp
     ) {
         Box(modifier = if (compact || quiet) Modifier.fillMaxSize() else Modifier) {

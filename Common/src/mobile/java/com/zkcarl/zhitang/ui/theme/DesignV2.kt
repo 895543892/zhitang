@@ -25,19 +25,22 @@ import androidx.compose.ui.unit.sp
 import com.zkcarl.zhitang.R
 
 /**
- * Design V2 — iOS-inspired Atelier.
+ * Design V2 — Atelier (rewrite).
  *
- * Language tracks Apple HIG: systemGroupedBackground field, secondary
- * grouped cells, ultra-thin materials on chrome, systemBlue accent.
- * Glucose band colours stay in [com.zkcarl.zhitang.GlucoseRangeColors]
- * — never paint hypo/hyper with brand blue.
+ * Premium clinic: luminous ink surfaces, sapphire interaction, glass-ready
+ * overlay steps. Glucose band colours stay in [com.zkcarl.zhitang.GlucoseRangeColors]
+ * — never paint hypo/hyper with brand sapphire.
  *
- * 1. Hierarchy from fill steps + type (not Material elevation mud).
- * 2. Inset grouped cards; floating chrome uses [GlassTokens] materials.
- * 3. Springs stay fluid ([ExpressiveMotion]); effects stay critically damped.
+ * 1. Hierarchy from type + surface steps, not loud colour blocks.
+ * 2. Cards may lift slightly; floating chrome uses [GlassTokens].
+ * 3. Spatial motion may overshoot ([ExpressiveMotion]); effects do not.
  */
 
-enum class AppStyle { V1, V2 }
+/**
+ * V1 retired → V2 tokens. V3 is a parallel glass layer ([DesignV3] / docs/design/v3-spec.md);
+ * default remains [V2] — never overwrite V2 token values for V3 experiments.
+ */
+enum class AppStyle { V1, V2, V3 }
 
 val LocalAppStyle = staticCompositionLocalOf { AppStyle.V2 }
 
@@ -47,55 +50,55 @@ val LocalAppStyleCurrent: AppStyle
     get() = LocalAppStyle.current
 
 // -----------------------------------------------------------------------------
-// Palette — iOS system grouped + systemBlue (not Material purple / cream)
+// Palette — deep ink / luminous stone + sapphire (not purple, not terracotta)
 // -----------------------------------------------------------------------------
 
 object AppTokensV2 {
-    // Dark — systemBackground / secondarySystemGroupedBackground
-    val bgDark = Color(0xFF000000)
-    val surface1Dark = Color(0xFF1C1C1E)
-    val surface2Dark = Color(0xFF2C2C2E)
-    val overlayDark = Color(0xFF3A3A3C)
-    val glassDark = Color(0x991C1C1E)
-    val hairlineDark = Color(0x99545458) // separator
-    val textPrimaryDark = Color(0xFFFFFFFF)
-    val textSecondaryDark = Color(0x99EBEBF5) // secondaryLabel
-    val textTertiaryDark = Color(0x4DEBEBF5) // tertiaryLabel
-    val accentDark = Color(0xFF0A84FF) // systemBlue dark
-    val onAccentDark = Color(0xFFFFFFFF)
-    val accentWashDark = Color(0xFF0A2540)
-    val accentFillLight = Color(0xFF007AFF) // systemBlue light
+    // Dark — gallery ink
+    val bgDark = Color(0xFF07080C)
+    val surface1Dark = Color(0xFF0E1016)
+    val surface2Dark = Color(0xFF161A24)
+    val overlayDark = Color(0xFF1E2433)
+    val glassDark = Color(0xCC161A24)
+    val hairlineDark = Color(0x28FFFFFF)
+    val textPrimaryDark = Color(0xFFF5F7FB)
+    val textSecondaryDark = Color(0xFFA7B0C0)
+    val textTertiaryDark = Color(0xFF6F788A)
+    val accentDark = Color(0xFF7AA2FF)
+    val onAccentDark = Color(0xFF061018)
+    val accentWashDark = Color(0xFF152038)
+    val accentFillLight = Color(0xFF2F6BFF)
 
-    // Light — systemGroupedBackground / secondarySystemGroupedBackground
-    val bgLight = Color(0xFFF2F2F7)
-    val surface1Light = Color(0xFFFFFFFF)
-    val surface2Light = Color(0xFFE5E5EA)
+    // Light — cool luminous stone (not cream)
+    val bgLight = Color(0xFFEEF1F6)
+    val surface1Light = Color(0xFFFAFBFD)
+    val surface2Light = Color(0xFFE4E9F2)
     val overlayLight = Color(0xFFFFFFFF)
-    val glassLight = Color(0xF2F9F9F9)
-    val hairlineLight = Color(0x4A3C3C43) // separator
-    val textPrimaryLight = Color(0xFF000000)
-    val textSecondaryLight = Color(0x993C3C43)
-    val textTertiaryLight = Color(0x4C3C3C43)
-    val accentLight = Color(0xFF007AFF)
+    val glassLight = Color(0xB8F7F9FC)
+    val hairlineLight = Color(0x1A0A1220)
+    val textPrimaryLight = Color(0xFF0C1018)
+    val textSecondaryLight = Color(0xFF4E5668)
+    val textTertiaryLight = Color(0xFF7A8496)
+    val accentLight = Color(0xFF1A4DE0)
     val onAccentLight = Color(0xFFFFFFFF)
-    val accentWashLight = Color(0xFFE5F1FF)
+    val accentWashLight = Color(0xFFE4ECFF)
 
-    // systemGreen — success chrome (not glucose digits)
-    val luxTeal = Color(0xFF34C759)
-    val luxTealDark = Color(0xFF30D158)
-    val luxTealWash = Color(0xFFE8F8ED)
-    val luxTealWashDark = Color(0xFF0C2A16)
+    // Soft luxury tertiary (teal success chrome — not glucose digits)
+    val luxTeal = Color(0xFF1FA887)
+    val luxTealDark = Color(0xFF3DDBB0)
+    val luxTealWash = Color(0xFFE3F6F0)
+    val luxTealWashDark = Color(0xFF0F2A24)
 
-    // Clinical status ≈ systemBlue / systemRed / systemGreen
-    val statusLow = Color(0xFF007AFF)
-    val statusLowDark = Color(0xFF0A84FF)
-    val statusHigh = Color(0xFFFF3B30)
-    val statusHighDark = Color(0xFFFF453A)
-    val statusTarget = Color(0xFF34C759)
-    val statusTargetDark = Color(0xFF30D158)
+    // Clinical status (digits / alerts only)
+    val statusLow = Color(0xFF3E63DD)
+    val statusLowDark = Color(0xFF7B96F0)
+    val statusHigh = Color(0xFFE5484D)
+    val statusHighDark = Color(0xFFFF7A7E)
+    val statusTarget = Color(0xFF1FA887)
+    val statusTargetDark = Color(0xFF3DDBB0)
 
     val scrimSheet = Color(0x66000000)
-    val scrimSheetLight = Color(0x33000000)
+    val scrimSheetLight = Color(0x330A1220)
 }
 
 object StatusColorsV2 {
@@ -137,7 +140,7 @@ object ColorSchemeV2 {
         errorContainer = Color(0xFF3A1C20),
         onErrorContainer = AppTokensV2.statusHighDark,
         outline = AppTokensV2.hairlineDark,
-        outlineVariant = Color(0x33FFFFFF),
+        outlineVariant = Color(0x14FFFFFF),
         scrim = Color(0xFF000000),
         surfaceBright = AppTokensV2.overlayDark,
         surfaceDim = AppTokensV2.bgDark,
@@ -145,7 +148,7 @@ object ColorSchemeV2 {
         surfaceContainerLow = AppTokensV2.surface1Dark,
         surfaceContainer = AppTokensV2.surface2Dark,
         surfaceContainerHigh = AppTokensV2.overlayDark,
-        surfaceContainerHighest = Color(0xFF48484A),
+        surfaceContainerHighest = Color(0xFF262C3C),
     )
 
     val light: ColorScheme = lightColorScheme(
@@ -173,10 +176,10 @@ object ColorSchemeV2 {
         inverseOnSurface = AppTokensV2.bgLight,
         error = AppTokensV2.statusHigh,
         onError = Color(0xFFFFFFFF),
-        errorContainer = Color(0xFFFFEBEA),
+        errorContainer = Color(0xFFFFEBEE),
         onErrorContainer = Color(0xFF5C1A1E),
         outline = AppTokensV2.hairlineLight,
-        outlineVariant = Color(0x293C3C43),
+        outlineVariant = Color(0x140A1220),
         scrim = Color(0xFF000000),
         surfaceBright = AppTokensV2.surface1Light,
         surfaceDim = AppTokensV2.surface2Light,
@@ -184,7 +187,7 @@ object ColorSchemeV2 {
         surfaceContainerLow = AppTokensV2.surface1Light,
         surfaceContainer = AppTokensV2.surface1Light,
         surfaceContainerHigh = AppTokensV2.surface2Light,
-        surfaceContainerHighest = Color(0xFFD1D1D6),
+        surfaceContainerHighest = Color(0xFFD8DEEA),
     )
 
     fun scheme(darkTheme: Boolean): ColorScheme = if (darkTheme) dark else light
@@ -220,78 +223,77 @@ private val InterDisplayV2 = interV2(36f)
 private val InterTextV2 = interV2(18f)
 
 object TypographyV2 {
-    /** Home glucose — Health-style vitals figure (SF Rounded / Display feel). */
+    /** Home glucose hero only. */
     val heroGlucose: TextStyle = TextStyle(
         fontFamily = InterDisplayV2,
         fontWeight = FontWeight.SemiBold,
         fontSize = 64.sp,
         lineHeight = (64f * 1.05f).sp,
-        letterSpacing = (-0.8).sp,
+        letterSpacing = (-1.6).sp,
         fontFeatureSettings = TabularFiguresV2,
     )
 
-    /** Large Title ≈ 34pt Bold. */
     val display: TextStyle = TextStyle(
         fontFamily = InterDisplayV2,
-        fontWeight = FontWeight.Bold,
-        fontSize = 34.sp,
-        lineHeight = (34f * 1.12f).sp,
-        letterSpacing = 0.4.sp,
+        fontWeight = FontWeight.Medium,
+        fontSize = 36.sp,
+        lineHeight = (36f * 1.12f).sp,
+        letterSpacing = (-0.6).sp,
         fontFeatureSettings = TabularFiguresV2,
     )
 
     val title: TextStyle = TextStyle(
         fontFamily = AppUiFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 17.sp,
-        lineHeight = (17f * 1.29f).sp,
-        letterSpacing = (-0.4).sp,
+        fontWeight = FontWeight.Medium,
+        fontSize = 20.sp,
+        lineHeight = (20f * 1.28f).sp,
+        letterSpacing = 0.sp,
     )
 
     val body: TextStyle = TextStyle(
         fontFamily = AppUiFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 17.sp,
-        lineHeight = (17f * 1.29f).sp,
-        letterSpacing = (-0.4).sp,
+        fontSize = 15.sp,
+        lineHeight = (15f * 1.48f).sp,
+        letterSpacing = 0.sp,
     )
 
     val caption: TextStyle = TextStyle(
         fontFamily = InterTextV2,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = (13f * 1.38f).sp,
-        letterSpacing = (-0.08).sp,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = (12f * 1.35f).sp,
+        letterSpacing = (12f * 0.04f).sp,
         fontFeatureSettings = TabularFiguresV2,
     )
 
     val material: Typography = Typography(
         displayLarge = heroGlucose,
         displayMedium = display,
-        displaySmall = display.copy(fontSize = 28.sp, lineHeight = (28f * 1.14f).sp, fontWeight = FontWeight.Bold),
-        headlineLarge = title.copy(fontSize = 22.sp, lineHeight = (22f * 1.27f).sp, fontWeight = FontWeight.Bold),
-        headlineMedium = title.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
-        headlineSmall = title,
-        titleLarge = title.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
-        titleMedium = title,
-        titleSmall = body.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = (15f * 1.33f).sp),
-        bodyLarge = body,
-        bodyMedium = body.copy(fontSize = 15.sp, lineHeight = (15f * 1.33f).sp),
-        bodySmall = caption,
-        labelLarge = body.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
-        labelMedium = caption.copy(fontWeight = FontWeight.Medium),
-        labelSmall = caption.copy(fontSize = 11.sp, lineHeight = 13.sp),
+        displaySmall = display.copy(fontSize = 28.sp, lineHeight = (28f * 1.14f).sp),
+        headlineLarge = title.copy(fontSize = 24.sp, lineHeight = (24f * 1.25f).sp),
+        headlineMedium = title,
+        headlineSmall = title.copy(fontSize = 18.sp, lineHeight = (18f * 1.28f).sp),
+        titleLarge = title,
+        titleMedium = body.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
+        titleSmall = body.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = (14f * 1.35f).sp),
+        bodyLarge = body.copy(fontSize = 16.sp, lineHeight = (16f * 1.48f).sp),
+        bodyMedium = body,
+        bodySmall = caption.copy(letterSpacing = 0.sp, fontFamily = AppUiFontFamily, fontWeight = FontWeight.Normal),
+        labelLarge = body.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp),
+        labelMedium = caption.copy(letterSpacing = (12f * 0.02f).sp),
+        labelSmall = caption,
     )
 }
 
 // -----------------------------------------------------------------------------
-// Shapes — iOS continuous-ish radii (inset group ~10–12, sheet ~28)
+// Shapes — softer premium radii (still not pills)
 // -----------------------------------------------------------------------------
 
 object ShapesV2 {
-    val control = 10.dp
-    val card = 12.dp
-    val sheet = 28.dp
+    val control = 12.dp
+    val card = 20.dp
+    val sheet = 32.dp
 
     val controlShape = RoundedCornerShape(control)
     val cardShape = RoundedCornerShape(card)
@@ -309,9 +311,8 @@ object ShapesV2 {
 object SpaceV2 {
     val xs = 4.dp
     val sm = 8.dp
-    /** iOS standard margin. */
-    val gutter = 16.dp
-    val section = 32.dp
+    val gutter = 20.dp
+    val section = 36.dp
 
     val page = gutter
     val row = sm
@@ -320,17 +321,17 @@ object SpaceV2 {
 
 object ElevationV2 {
     val none: Dp = 0.dp
-    /** iOS prefers fill hierarchy over Material shadows. */
-    val card: Dp = 0.dp
-    val sheet: Dp = 0.dp
+    /** Soft paper lift — reads as depth without Material mud. */
+    val card: Dp = 2.dp
+    val sheet: Dp = 12.dp
 }
 
 object MotionV2 {
-    val enterMs = 320
-    val layoutMs = 350
-    val pressMs = 80
-    val heroDigitMs = 400
-    val chartCrossfadeMs = 300
+    val enterMs = 240
+    val layoutMs = 300
+    val pressMs = 70
+    val heroDigitMs = 420
+    val chartCrossfadeMs = 280
 
     val easing = FastOutSlowInEasing
 
@@ -342,22 +343,32 @@ object MotionV2 {
 }
 
 object ChartV2 {
-    val lineWidth = 2.dp
-    val gridAlpha = 0.06f
-    val fillTopAlpha = 0.14f
+    val lineWidth = 1.75.dp
+    val gridAlpha = 0.07f
+    val fillTopAlpha = 0.12f
     val fillBottomAlpha = 0f
-    val tooltipRadius = 12.dp
+    val tooltipRadius = 14.dp
 }
 
 /**
- * Active theme resolver. V1 is retired into the same Atelier tokens so
- * leftover `AppStyle.V1` call sites still look premium.
+ * Active theme resolver. V1 → V2 Atelier. V3 → [ColorSchemeV3] / [TypographyV3] / [ShapesV3].
  */
 object DesignV2 {
     fun colorScheme(darkTheme: Boolean, style: AppStyle = AppStyle.V2): ColorScheme =
-        ColorSchemeV2.scheme(darkTheme)
+        when (style) {
+            AppStyle.V3 -> ColorSchemeV3.scheme(darkTheme)
+            AppStyle.V1, AppStyle.V2 -> ColorSchemeV2.scheme(darkTheme)
+        }
 
-    fun typography(style: AppStyle = AppStyle.V2): Typography = TypographyV2.material
+    fun typography(style: AppStyle = AppStyle.V2): Typography =
+        when (style) {
+            AppStyle.V3 -> TypographyV3.material
+            AppStyle.V1, AppStyle.V2 -> TypographyV2.material
+        }
 
-    fun shapes(style: AppStyle = AppStyle.V2): Shapes = ShapesV2.material
+    fun shapes(style: AppStyle = AppStyle.V2): Shapes =
+        when (style) {
+            AppStyle.V3 -> ShapesV3.material
+            AppStyle.V1, AppStyle.V2 -> ShapesV2.material
+        }
 }

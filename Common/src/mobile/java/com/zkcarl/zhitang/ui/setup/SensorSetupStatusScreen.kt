@@ -139,7 +139,7 @@ private fun SensorSetupStatusScreen(
         label = "HaloAlphaSecondary"
     )
     val heroScale by animateFloatAsState(
-        targetValue = if (tone == SensorSetupStatusTone.Success) 1f else 0.92f,
+        targetValue = if (tone == SensorSetupStatusTone.Success) 1f else 0.98f,
         animationSpec = ExpressiveMotion.playfulSpatial(),
         label = "HeroScale"
     )
@@ -291,9 +291,9 @@ private fun SensorSetupStatusScreen(
                         .offset(x = heroSize / 2 - 8.dp, y = heroSize / 2 - 8.dp)
                         .size(40.dp)
                         .graphicsLayer {
-                        // Overshoot past 1 reads as a confirmation pop.
-                        scaleX = 0.18f + 0.82f * badgeScale
-                        scaleY = 0.18f + 0.82f * badgeScale
+                            // Overshoot past 1 reads as a confirmation pop.
+                            scaleX = 0.35f + 0.65f * badgeScale
+                            scaleY = 0.35f + 0.65f * badgeScale
                             alpha = badgeScale.coerceIn(0f, 1f)
                         }
                         .background(MaterialTheme.colorScheme.surface, CircleShape)

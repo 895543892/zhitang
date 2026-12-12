@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 
 /**
  * What scrolls under a screen's [AppTopBar], as its content reports it.
@@ -62,7 +61,6 @@ fun AppScaffold(
     CompositionLocalProvider(LocalTopBarScroll provides topBarScroll) {
         Scaffold(
             modifier = modifier,
-            containerColor = Color.Transparent,
             topBar = topBar,
             snackbarHost = snackbarHost,
             floatingActionButton = floatingActionButton,

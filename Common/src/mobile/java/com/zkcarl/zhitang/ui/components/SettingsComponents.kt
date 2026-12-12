@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -22,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -34,6 +37,12 @@ import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppSpace
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.SpaceV3
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
+import com.zkcarl.zhitang.ui.util.prefersReducedMotion
+import com.zkcarl.zhitang.ui.util.softPress
 
 /**
  * A settings row that opens its own content underneath, inside the same card:
@@ -222,12 +231,18 @@ enum class CardPosition {
     BOTTOM  // Bottom corners rounded
 }
 
-fun cardShape(position: CardPosition, radius: Dp = AppRadii.card): RoundedCornerShape {
+fun cardShape(
+    position: CardPosition,
+    radius: Dp = AppRadii.card,
+    /** V3 inset groups: flush middle edges (0) instead of a 4dp micro-radius. */
+    flush: Boolean = false,
+): RoundedCornerShape {
+    val mid = if (flush) 0.dp else 4.dp
     return when (position) {
         CardPosition.SINGLE -> RoundedCornerShape(radius)
-        CardPosition.TOP -> RoundedCornerShape(topStart = radius, topEnd = radius, bottomStart = 4.dp, bottomEnd = 4.dp)
-        CardPosition.MIDDLE -> RoundedCornerShape(4.dp)
-        CardPosition.BOTTOM -> RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = radius, bottomEnd = radius)
+        CardPosition.TOP -> RoundedCornerShape(topStart = radius, topEnd = radius, bottomStart = mid, bottomEnd = mid)
+        CardPosition.MIDDLE -> RoundedCornerShape(mid)
+        CardPosition.BOTTOM -> RoundedCornerShape(topStart = mid, topEnd = mid, bottomStart = radius, bottomEnd = radius)
     }
 }
 
@@ -238,18 +253,23 @@ fun cardShape(position: CardPosition, radius: Dp = AppRadii.card): RoundedCorner
  * open, which reads as a glitch rather than as one group re-forming.
  */
 @Composable
-fun animatedCardShape(position: CardPosition, radius: Dp = AppRadii.card): RoundedCornerShape {
+fun animatedCardShape(
+    position: CardPosition,
+    radius: Dp = AppRadii.card,
+    flush: Boolean = false,
+): RoundedCornerShape {
     val spec = spring<Dp>(
         dampingRatio = Spring.DampingRatioNoBouncy,
         stiffness = Spring.StiffnessMediumLow
     )
+    val mid = if (flush) 0.dp else 4.dp
     val topTarget = when (position) {
         CardPosition.SINGLE, CardPosition.TOP -> radius
-        CardPosition.MIDDLE, CardPosition.BOTTOM -> 4.dp
+        CardPosition.MIDDLE, CardPosition.BOTTOM -> mid
     }
     val bottomTarget = when (position) {
         CardPosition.SINGLE, CardPosition.BOTTOM -> radius
-        CardPosition.TOP, CardPosition.MIDDLE -> 4.dp
+        CardPosition.TOP, CardPosition.MIDDLE -> mid
     }
     val top by animateDpAsState(topTarget, spec, label = "cardTopRadius")
     val bottom by animateDpAsState(bottomTarget, spec, label = "cardBottomRadius")
@@ -303,50 +323,91 @@ fun SettingsItem(
     subtitleStyle: TextStyle? = null,
     searchAnchor: String? = null,
 ) {
-    val shape = if (animatePosition) animatedCardShape(position) else cardShape(position)
-    Surface(
-        onClick = onClick ?: {},
-        enabled = onClick != null,
-        modifier = modifier
-            .fillMaxWidth()
-            .settingsSearchAnchor(searchAnchor, shape),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
-    ) {
-        AdaptiveTrailingRow(
+    val v3 = isAppStyleV3()
+    val radius = if (v3) ShapesV3.card else AppRadii.card
+    val shape = if (animatePosition) {
+        animatedCardShape(position, radius = radius, flush = v3)
+    } else {
+        cardShape(position, radius = radius, flush = v3)
+    }
+    val cellColor = if (v3) v3GroupedCellColor() else MaterialTheme.colorScheme.surfaceContainerLow
+    val hPad = if (v3) SpaceV3.cardPad else AppSpace.gutter
+    val interactionSource = remember { MutableInteractionSource() }
+    val haptic = LocalHapticFeedback.current
+    val reduceMotion = prefersReducedMotion()
+    val pressMod = if (v3 && onClick != null && !reduceMotion) {
+        Modifier.softPress(interactionSource = interactionSource)
+    } else {
+        Modifier
+    }
+    Box(modifier = modifier.fillMaxWidth()) {
+        Surface(
+            onClick = {
+                if (v3) haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                onClick?.invoke()
+            },
+            enabled = onClick != null,
             modifier = Modifier
-                .heightIn(min = 72.dp) // M3 Two-line item standard
-                .padding(horizontal = AppSpace.gutter, vertical = AppSpace.gutter),
-            trailingContent = {
-                if (trailingContent != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { trailingContent() }
-                }
-            }
+                .fillMaxWidth()
+                .then(pressMod)
+                .settingsSearchAnchor(searchAnchor, shape),
+            shape = shape,
+            color = cellColor,
+            shadowElevation = 0.dp,
+            tonalElevation = 0.dp,
+            interactionSource = interactionSource,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) {
-                    // An untinted row keeps a bare glyph on the card colour: the tile's wash is
-                    // what says "this row belongs to a coloured group".
-                    val tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
-                    IconTile(
-                        icon = icon,
-                        tint = tint,
-                        containerColor = if (iconTint != null) tint.copy(alpha = IconTileDefaults.ContainerAlpha) else Color.Transparent,
-                    )
-                    Spacer(Modifier.width(IconTileDefaults.Gap))
+            AdaptiveTrailingRow(
+                modifier = Modifier
+                    .heightIn(min = 72.dp) // M3 Two-line item standard
+                    .padding(horizontal = hPad, vertical = if (v3) SpaceV3.cardPad else AppSpace.gutter),
+                trailingContent = {
+                    if (trailingContent != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) { trailingContent() }
+                    }
                 }
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium) // Heavier weight (500) for legibility
-                    if (subtitle != null) {
-                        Text(
-                            subtitle,
-                            style = subtitleStyle ?: MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (icon != null) {
+                        // An untinted row keeps a bare glyph on the card colour: the tile's wash is
+                        // what says "this row belongs to a coloured group".
+                        val tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
+                        IconTile(
+                            icon = icon,
+                            tint = tint,
+                            containerColor = if (iconTint != null) tint.copy(alpha = IconTileDefaults.ContainerAlpha) else Color.Transparent,
                         )
+                        Spacer(Modifier.width(IconTileDefaults.Gap))
+                    }
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(title, style = MaterialTheme.typography.titleMedium)
+                        if (subtitle != null) {
+                            Text(
+                                subtitle,
+                                style = subtitleStyle ?: MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
+        }
+        // V3 inset separator — only into the content column, past the icon tile.
+        if (v3 && (position == CardPosition.TOP || position == CardPosition.MIDDLE)) {
+            val insetStart = if (icon != null) {
+                hPad + 40.dp + IconTileDefaults.Gap
+            } else {
+                hPad
+            }
+            HorizontalDivider(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .padding(start = insetStart),
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
         }
     }
 }
