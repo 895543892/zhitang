@@ -39,11 +39,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.zkcarl.zhitang.ui.theme.AppElevation
 import com.zkcarl.zhitang.ui.theme.AppSpace
+import com.zkcarl.zhitang.ui.theme.LumenTokens
 import com.zkcarl.zhitang.ui.theme.displayLargeExpressive
 import com.zkcarl.zhitang.ui.theme.glucoseValue
 import com.zkcarl.zhitang.ui.theme.labelSmallPrim
 import com.zkcarl.zhitang.ui.theme.labelLargeExpressive
+import com.zkcarl.zhitang.ui.theme.lumenPaper
 import com.zkcarl.zhitang.ui.theme.metricValue
+import com.zkcarl.zhitang.ui.theme.footnoteIos
 import com.zkcarl.zhitang.ui.theme.trendCaption
 import com.zkcarl.zhitang.ui.components.CompactSheetDragHandle
 import com.zkcarl.zhitang.ui.components.StableModalBottomSheet
@@ -194,9 +197,8 @@ fun DashboardCombinedHeader(
      */
     spotlight: Boolean = false,
 ) {
-    // Determine Colors based on logic
-    // Glucose: primary tonal surface with a very light range tint when fresh data is out of range.
-    val glucoseBaseContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+    // Luminous paper — hero sits above the mist field, not a flat Material tray.
+    val glucoseBaseContainerColor = LumenTokens.paperFill()
     val glucoseContentColor = MaterialTheme.colorScheme.onSurface
 
     // Sensor: Surface Variant (Tonal) vs Tertiary Container (Expiring)
@@ -212,8 +214,8 @@ fun DashboardCombinedHeader(
         com.zkcarl.zhitang.ui.theme.AppTokens.warnWash.let { wash ->
             if (com.zkcarl.zhitang.ui.isAppInDarkTheme()) com.zkcarl.zhitang.ui.theme.AppTokens.warnWashDark else wash
         }
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLowest
+        } else {
+        LumenTokens.paperFill()
     }
     val sensorContentColor = if (isExpiring) {
         if (com.zkcarl.zhitang.ui.isAppInDarkTheme()) {
@@ -269,7 +271,7 @@ fun DashboardCombinedHeader(
     }
     val adaptiveMetrics = rememberAdaptiveWindowMetrics()
     val isLandscape = adaptiveMetrics.isLandscape
-    // Spotlight uses the same paper radius as other cards — oversized hero radius felt promotional.
+    // Spotlight keeps card radius; lumen sheen + status glow carry the premium read.
     val paperShape = RoundedCornerShape(AppRadii.card)
 
     // 1. Resolve Values using shared logic (with calibration if active)
@@ -485,6 +487,8 @@ fun DashboardCombinedHeader(
                 onAddSensorClick = onAddSensorClick,
                 modifier = modifier,
                 elevation = if (spotlight) AppElevation.heroFloating else AppElevation.hero,
+                lumen = true,
+                glow = if (spotlight) heroReading.valueColor else Color.Transparent,
             )
         }
         val sensorPanel: @Composable (Modifier) -> Unit = { modifier ->
@@ -506,7 +510,8 @@ fun DashboardCombinedHeader(
                 shape = sensorShape,
                 onClick = onSensorCardClick,
                 onQuietWindowClick = onQuietWindowClick,
-                modifier = modifier
+                modifier = modifier,
+                luminous = !isExpiring,
             )
         }
 
@@ -636,14 +641,14 @@ private fun resolveHeroLayout(
     val compact = homeTiles || (!spotlight && widthClass == AdaptiveContentWidthClass.Compact)
     val startPadding = when {
         isLandscape -> AppSpace.gutter
-        spotlight -> AppSpace.gutter
+        spotlight -> AppSpace.gutter + AppSpace.xs
         homeTiles -> AppSpace.sm
         compact -> AppSpace.gutter
         widthClass == AdaptiveContentWidthClass.Medium -> AppSpace.gutter
         else -> AppSpace.section
     }
     val endPadding = when {
-        spotlight -> AppSpace.sm
+        spotlight -> AppSpace.gutter
         homeTiles -> AppSpace.sm
         compact -> AppSpace.sm
         else -> AppSpace.gutter
@@ -653,7 +658,8 @@ private fun resolveHeroLayout(
     // Single-sensor padding defines the card height. With peers the inner padding is
     // smaller, so the scaled value + chip cluster fills the SAME pinned height.
     val singleVerticalPadding = when {
-        spotlight -> AppSpace.sm
+        // iOS Health vitals: comfortable but not oversized padding.
+        spotlight -> 14.dp
         homeTiles -> AppSpace.xs
         compact -> AppSpace.sm
         else -> AppSpace.sm
@@ -795,8 +801,18 @@ private fun DashboardHeroCard(
     onAddSensorClick: () -> Unit,
     modifier: Modifier = Modifier,
     elevation: androidx.compose.ui.unit.Dp = AppElevation.none,
+    lumen: Boolean = false,
+    glow: Color = Color.Transparent,
 ) {
-    val colors = CardDefaults.cardColors(containerColor = containerColor, contentColor = reading.contentColor)
+    val paper = if (lumen) {
+        Modifier.lumenPaper(shape = shape, glow = glow)
+    } else {
+        Modifier
+    }
+    val colors = CardDefaults.cardColors(
+        containerColor = if (lumen) Color.Transparent else containerColor,
+        contentColor = reading.contentColor,
+    )
     val elevationSpec = CardDefaults.cardElevation(defaultElevation = elevation)
     // Spotlight wraps content height — fillMaxSize left a tall empty card.
     val contentModifier = if (layout.spotlight) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
@@ -805,7 +821,9 @@ private fun DashboardHeroCard(
         reading.primaryText != "-"
     when {
         statusCopy != null && statusCopy.isNoSensor -> Card(
-            modifier = modifier.heightIn(min = if (isLandscape) 96.dp else layout.contentMinHeight),
+            modifier = modifier
+                .then(paper)
+                .heightIn(min = if (isLandscape) 96.dp else layout.contentMinHeight),
             colors = colors,
             elevation = elevationSpec,
             shape = shape,
@@ -817,7 +835,9 @@ private fun DashboardHeroCard(
 
         // Stale / waiting with no figure left to show.
         statusCopy != null && !hasRetainedReading -> Card(
-            modifier = modifier.heightIn(min = if (isLandscape) 96.dp else layout.contentMinHeight),
+            modifier = modifier
+                .then(paper)
+                .heightIn(min = if (isLandscape) 96.dp else layout.contentMinHeight),
             colors = colors,
             elevation = elevationSpec,
             shape = shape,
@@ -826,10 +846,12 @@ private fun DashboardHeroCard(
         }
 
         else -> Card(
-            modifier = modifier.combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
-            ),
+            modifier = modifier
+                .then(paper)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                ),
             colors = colors,
             elevation = elevationSpec,
             shape = shape,
@@ -1119,15 +1141,15 @@ private fun SpotlightHeroReadingContent(
             )
             Text(
                 text = reading.unitLabel,
-                style = MaterialTheme.typography.labelMedium,
-                color = reading.contentColor.copy(alpha = 0.45f),
+                style = MaterialTheme.typography.footnoteIos(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                modifier = Modifier.padding(bottom = 4.dp),
+                modifier = Modifier.padding(bottom = 8.dp),
             )
             com.zkcarl.zhitang.ui.components.TrendIndicator(
                 trendResult = reading.trend,
                 modifier = Modifier
-                    .padding(bottom = 3.dp)
+                    .padding(bottom = 4.dp)
                     .size(layout.trendIconSize),
                 color = reading.arrowColor,
             )
@@ -1135,13 +1157,13 @@ private fun SpotlightHeroReadingContent(
             if (caption.isNotEmpty() || delta != null) {
                 Column(
                     horizontalAlignment = Alignment.End,
-                    modifier = Modifier.padding(bottom = 3.dp),
+                    modifier = Modifier.padding(bottom = 4.dp),
                 ) {
                     if (caption.isNotEmpty()) {
                         Text(
                             text = caption,
                             style = MaterialTheme.typography.trendCaption,
-                            color = reading.contentColor.copy(alpha = 0.55f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                         )
                     }
@@ -1149,7 +1171,7 @@ private fun SpotlightHeroReadingContent(
                         Text(
                             text = delta,
                             style = MaterialTheme.typography.trendCaption.copy(fontFeatureSettings = "tnum, lnum"),
-                            color = reading.contentColor.copy(alpha = 0.45f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                         )
                     }
@@ -1160,7 +1182,7 @@ private fun SpotlightHeroReadingContent(
             Text(
                 text = range,
                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum, lnum"),
-                color = reading.valueColor.copy(alpha = 0.45f),
+                color = reading.valueColor.copy(alpha = 0.55f),
                 maxLines = 1,
                 softWrap = false,
             )
@@ -1953,15 +1975,22 @@ fun RecentReadingsCard(
         // This is a snapshot of recent history, including readings received
         // while hidden. Keep one stable subtree per reading: entrance wrappers
         // replayed missed rows and were removed on the very next recomposition.
+        val readingsShape = RoundedCornerShape(
+            topStart = AppRadii.card,
+            topEnd = AppRadii.card,
+            bottomStart = 6.dp,
+            bottomEnd = 6.dp,
+        )
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .lumenPaper(shape = readingsShape),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                containerColor = Color.Transparent,
             ),
-            // User Request: "readings row card 2 bottom edges 4dp radius"
-            // Top: card radius, Bottom: 4dp (Continuity)
-            shape = RoundedCornerShape(topStart = AppRadii.card, topEnd = AppRadii.card, bottomStart = 4.dp, bottomEnd = 4.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = AppElevation.log)
+            // Top: card radius, Bottom: soft continuity into the page.
+            shape = readingsShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = AppElevation.card)
         ) {
             Column {
                 leadingRows?.invoke()

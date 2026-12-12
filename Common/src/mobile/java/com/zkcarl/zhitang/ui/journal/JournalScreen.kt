@@ -48,6 +48,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.glucoseValue
+import com.zkcarl.zhitang.ui.theme.lumenWellColor
 import com.zkcarl.zhitang.ui.theme.metricValue
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import androidx.compose.material3.Icon
@@ -1330,8 +1331,8 @@ private fun JournalMetricCard(
     val cardView = LocalView.current
     val reduceMotion = prefersReducedMotion()
     val container = when {
-        quiet -> MaterialTheme.colorScheme.surfaceContainerLow
-        wash == Color.Transparent -> MaterialTheme.colorScheme.surfaceContainerLowest
+        quiet -> lumenWellColor()
+        wash == Color.Transparent -> lumenWellColor()
         else -> wash
     }
     val selectedContainer = journalTypeSelectedContainerColor(type, container)
@@ -1342,9 +1343,9 @@ private fun JournalMetricCard(
     )
     val borderColor by animateColorAsState(
         targetValue = when {
-            expanded -> tint.copy(alpha = 0.78f)
-            quiet -> MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-            else -> tint.copy(alpha = 0.45f)
+            expanded -> tint.copy(alpha = 0.82f)
+            quiet -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            else -> tint.copy(alpha = 0.38f)
         },
         animationSpec = if (reduceMotion) snap() else ExpressiveMotion.defaultEffects(),
         label = "journalMetricCardBorder",
@@ -1358,7 +1359,7 @@ private fun JournalMetricCard(
     Surface(
         modifier = modifier
             .then(if (tileHeight != null) Modifier.height(tileHeight) else Modifier)
-            .clip(RoundedCornerShape(if (quiet) AppRadii.card else AppRadii.card))
+            .clip(RoundedCornerShape(AppRadii.card))
             .combinedClickable(
                 enabled = onClick != null || onLongClick != null,
                 onClick = { onClick?.invoke() },
@@ -1373,6 +1374,7 @@ private fun JournalMetricCard(
         color = containerColor,
         border = if (edged) BorderStroke(AppSpace.stroke, borderColor) else null,
         tonalElevation = 0.dp,
+        // iOS inset cells: no Material shadow — fill contrast only.
         shadowElevation = 0.dp
     ) {
         Box(modifier = if (compact || quiet) Modifier.fillMaxSize() else Modifier) {

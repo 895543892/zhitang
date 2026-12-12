@@ -11,35 +11,32 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.theme.AppElevation
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppSpace
+import com.zkcarl.zhitang.ui.theme.lumenPaper
 
-/** Quiet hairline — separates modules from the page without a hard Material outline. */
+/** iOS separator hairline. */
 @Composable
 fun paperEdgeBorder(): BorderStroke =
     BorderStroke(
-        AppSpace.stroke,
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f),
+        0.5.dp,
+        MaterialTheme.colorScheme.outlineVariant,
     )
 
-/** Visual weight for paper modules — hierarchy without stacking identical boxes. */
 enum class PaperWeight {
-    /** Current glucose / status — soft lift. */
     Hero,
-    /** Chart / time-series — primary content frame. */
     Trend,
-    /** IOB / COB / TIR / sensor chips — quieter. */
     Metric,
-    /** Event / meal logs — flattest. */
     Log,
 }
 
 /**
- * Paper module: surface step only — no card stroke (Design V2).
- * Hero/Trend use surface-1; Metric/Log stay flat on the same step.
+ * Inset grouped module — secondarySystemGroupedBackground cell on the field.
  */
 @Composable
 fun PaperSurface(
@@ -51,11 +48,11 @@ fun PaperSurface(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .lumenPaper(shape = shape),
         shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         border = null,
         elevation = CardDefaults.cardElevation(defaultElevation = elevation),
     ) {
@@ -63,14 +60,7 @@ fun PaperSurface(
     }
 }
 
-private fun PaperWeight.defaultShape(): Shape = RoundedCornerShape(
-    when (this) {
-        PaperWeight.Hero -> AppRadii.card
-        PaperWeight.Trend -> AppRadii.card
-        PaperWeight.Metric -> AppRadii.card
-        PaperWeight.Log -> AppRadii.card
-    }
-)
+private fun PaperWeight.defaultShape(): Shape = RoundedCornerShape(AppRadii.card)
 
 private fun PaperWeight.defaultElevation(): Dp = when (this) {
     PaperWeight.Hero -> AppElevation.hero

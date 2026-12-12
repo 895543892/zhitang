@@ -32,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import com.zkcarl.zhitang.ui.theme.AppElevation
+import com.zkcarl.zhitang.ui.theme.lumenPaper
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
@@ -248,13 +250,19 @@ internal fun DashboardSensorPanel(
     shape: Shape,
     onClick: () -> Unit,
     onQuietWindowClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** False when the panel carries a warn wash (expiry) that must stay opaque. */
+    luminous: Boolean = true,
 ) {
     Card(
         onClick = onClick,
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = containerColor, contentColor = contentColor),
-        shape = shape
+        modifier = if (luminous) modifier.lumenPaper(shape = shape) else modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = if (luminous) Color.Transparent else containerColor,
+            contentColor = contentColor,
+        ),
+        shape = shape,
+        elevation = CardDefaults.cardElevation(defaultElevation = AppElevation.card),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             // Thin progress stroke along the bottom — same language as SensorWear, not a green wash.

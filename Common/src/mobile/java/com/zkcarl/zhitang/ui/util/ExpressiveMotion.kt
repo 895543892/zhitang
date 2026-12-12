@@ -5,40 +5,33 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 
 /**
- * Paper motion: spatial springs (position, size, corners) may overshoot;
- * effects springs (alpha, colour) never do — see docs/ui-style-guide.md §8.
+ * iOS-like springs: fluid, lightly under-damped — closer to UIKit spring
+ * than Material Expressive cartoon bounce.
  *
- * Tuned loud enough to feel on finger and eye — under-damped, long travel.
- * Fast = press / toggle / chip / FAB item.
- * Default = sheet chrome, chart expand, value swap.
- * Slow = page enter, wizard hero arrival.
- * Playful = celebratory one-shots (success badge, status-card settle, FAB fan).
+ * Spatial may overshoot a little; effects never do.
  */
 object ExpressiveMotion {
-    /** Soft under-damp so size/position visibly overshoots then settles. */
-    private const val PaperDamping = 0.42f
-    /** Extra bounce for one-shots — readable pop without cartoon chaos. */
-    private const val PlayfulDamping = 0.28f
+    private const val PaperDamping = 0.82f
+    private const val PlayfulDamping = 0.72f
 
     fun <T> fastSpatial(): SpringSpec<T> =
-        spring(dampingRatio = 0.52f, stiffness = 1_100f)
+        spring(dampingRatio = 0.86f, stiffness = 1_200f)
 
     fun <T> defaultSpatial(): SpringSpec<T> =
-        spring(dampingRatio = PaperDamping, stiffness = 480f)
+        spring(dampingRatio = PaperDamping, stiffness = 380f)
 
     fun <T> slowSpatial(): SpringSpec<T> =
-        spring(dampingRatio = PaperDamping, stiffness = 180f)
+        spring(dampingRatio = PaperDamping, stiffness = 220f)
 
-    /** Extra overshoot for FAB menus, success pops, status-card 落版. */
     fun <T> playfulSpatial(): SpringSpec<T> =
-        spring(dampingRatio = PlayfulDamping, stiffness = 340f)
+        spring(dampingRatio = PlayfulDamping, stiffness = 280f)
 
     fun <T> fastEffects(): SpringSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 3_200f)
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 2_800f)
 
     fun <T> defaultEffects(): SpringSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1_400f)
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1_200f)
 
     fun <T> slowEffects(): SpringSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 720f)
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 700f)
 }

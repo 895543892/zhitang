@@ -320,14 +320,23 @@ val Typography.displayLargeExpressive: TextStyle
 val Typography.glucoseValue: TextStyle
     get() = TypographyV2.heroGlucose
 
-/** Trend caption under the glucose value (缓慢上升 / 稳定 / …). */
+/** Trend caption under the glucose value (缓慢上升 / 稳定 / …) — iOS Footnote. */
 val Typography.trendCaption: TextStyle
     get() = labelLarge.copy(
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.15.sp,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = (-0.08).sp,
         fontFeatureSettings = TabularFigures
+    )
+
+/** iOS Footnote (13pt) for units / meta beside vitals. */
+fun Typography.footnoteIos(): TextStyle =
+    bodySmall.copy(
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = (-0.08).sp,
     )
 
 /** IOB, COB, carbs — secondary figures. */

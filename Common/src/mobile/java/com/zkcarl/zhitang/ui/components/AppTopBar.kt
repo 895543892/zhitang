@@ -69,7 +69,8 @@ fun AppTopBar(
         }
     }
     val raised = LocalTopBarScroll.current?.contentUnderBar == true
-    val raisedColor = MaterialTheme.colorScheme.surfaceContainer
+    // iOS nav bar material when content scrolls under.
+    val raisedColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.94f)
     val containerColor by animateColorAsState(
         // Its own colour with no alpha, not Color.Transparent: fading through transparent black
         // dims the bar half way on a light theme.

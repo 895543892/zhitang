@@ -791,9 +791,10 @@ private val NavigationLabelGutter = 6.dp
 
 @Composable
 private fun TabSelectionMark(selected: Boolean) {
+    // iOS tabs use tint on the glyph — keep a quiet selected cue without a thick underline.
     val width by animateDpAsState(
-        targetValue = if (selected) 22.dp else 0.dp,
-        animationSpec = ExpressiveMotion.playfulSpatial(),
+        targetValue = if (selected) 4.dp else 0.dp,
+        animationSpec = ExpressiveMotion.fastSpatial(),
         label = "TabSelectionWidth",
     )
     val alpha by animateFloatAsState(
@@ -803,11 +804,11 @@ private fun TabSelectionMark(selected: Boolean) {
     )
     Box(
         modifier = Modifier
-            .padding(top = 3.dp)
-            .height(3.dp)
+            .padding(top = 2.dp)
+            .height(2.dp)
             .width(width)
             .graphicsLayer { this.alpha = alpha }
-            .clip(RoundedCornerShape(2.dp))
+            .clip(RoundedCornerShape(1.dp))
             .background(MaterialTheme.colorScheme.primary)
     )
 }
@@ -1121,19 +1122,19 @@ private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> 
             if (!isLandscape) {
                 val navLabelSize = rememberNavigationLabelSize(navItems.map { it.label })
                 Box(
-                    Modifier.glassPanel(shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
+                    Modifier.glassPanel(shape = RoundedCornerShape(0.dp)),
                 ) {
                     ShortNavigationBar(
-                        modifier = Modifier.height(56.dp),
+                        modifier = Modifier.height(49.dp),
                         arrangement = ShortNavigationBarArrangement.EqualWeight,
-                        // Glass tray floats over the page atmosphere.
                         containerColor = Color.Transparent,
                     ) {
+                        // iOS tab: tinted glyph, no filled pill indicator.
                         val tabColors = ShortNavigationBarItemDefaults.colors(
-                            selectedIndicatorColor = MaterialTheme.colorScheme.primary,
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                            selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-                            selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
+                            selectedIndicatorColor = Color.Transparent,
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
+                            selectedTextColorStartIconPosition = MaterialTheme.colorScheme.primary,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1192,10 +1193,10 @@ private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> 
                                 WideNavigationRailItem(
                                     railExpanded = false,
                                     colors = ShortNavigationBarItemDefaults.colors(
-                                        selectedIndicatorColor = MaterialTheme.colorScheme.primary,
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-                                        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
+                                        selectedIndicatorColor = Color.Transparent,
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
+                                        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.primary,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                     ),

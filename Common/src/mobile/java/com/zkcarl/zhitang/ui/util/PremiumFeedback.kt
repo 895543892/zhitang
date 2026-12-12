@@ -79,10 +79,9 @@ fun Modifier.softPress(
     val scale = remember { Animatable(1f) }
     LaunchedEffect(pressed) {
         if (pressed) {
-            scale.animateTo(0.90f, ExpressiveMotion.fastSpatial())
+            scale.animateTo(0.96f, ExpressiveMotion.fastSpatial())
         } else {
-            // Playful spring overshoots past 1 before settling — that is the "feel".
-            scale.animateTo(1f, ExpressiveMotion.playfulSpatial())
+            scale.animateTo(1f, ExpressiveMotion.defaultSpatial())
         }
     }
     graphicsLayer {
