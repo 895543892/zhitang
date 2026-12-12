@@ -26,11 +26,13 @@ internal fun RestrictedAllowedSettings(
     themeIcon: ImageVector,
     themeLabel: String,
     languageLabel: String,
+    appStyleLabel: String = "",
     alertsEnabled: Boolean,
     floatingAllowed: Boolean,
     lockScreenEnabled: Boolean,
     onTheme: () -> Unit,
     onLanguage: () -> Unit,
+    onAppStyle: () -> Unit = {},
     onOpen: (route: String) -> Unit,
 ) {
     val rows = SettingsHomeCatalog.restrictedRows(config).map { spec ->
@@ -41,6 +43,7 @@ internal fun RestrictedAllowedSettings(
                 spec = spec,
                 themeLabel = themeLabel,
                 languageLabel = languageLabel,
+                appStyleLabel = appStyleLabel,
                 alertsEnabled = alertsEnabled,
                 floatingAllowed = floatingAllowed,
                 lockScreenEnabled = lockScreenEnabled,
@@ -51,6 +54,7 @@ internal fun RestrictedAllowedSettings(
                 when (spec.id) {
                     "theme" -> onTheme()
                     "language" -> onLanguage()
+                    "look" -> onAppStyle()
                     else -> spec.route?.let(onOpen)
                 }
             },
@@ -89,12 +93,16 @@ private fun restrictedSubtitle(
     spec: SettingsHomeRowSpec,
     themeLabel: String,
     languageLabel: String,
+    appStyleLabel: String,
     alertsEnabled: Boolean,
     floatingAllowed: Boolean,
     lockScreenEnabled: Boolean,
 ): String = when (spec.id) {
     "theme" -> themeLabel
     "language" -> languageLabel
+    "look" -> appStyleLabel.ifBlank {
+        spec.staticSubtitle?.let { stringResource(it) }.orEmpty()
+    }
     "alerts" -> stringResource(
         if (alertsEnabled) R.string.settings_alerts_desc else R.string.settings_alerts_off_desc
     )

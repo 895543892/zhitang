@@ -1,0 +1,413 @@
+@file:OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+
+package com.zkcarl.zhitang.ui.theme
+
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.zkcarl.zhitang.R
+import com.zkcarl.zhitang.ui.isAppInDarkTheme
+
+/**
+ * Design V3 — glass feel (see docs/design/v3-spec.md).
+ *
+ * Parallel to V2; never mutates [AppTokensV2]. Selected via [AppStyle.V3].
+ */
+
+// -----------------------------------------------------------------------------
+// Palette — page field + glass chrome (status colours for digits only)
+// -----------------------------------------------------------------------------
+
+object AppTokensV3 {
+    val bgDark = Color(0xFF0B0D11)
+    val bgLight = Color(0xFFF6F7F9)
+    val surface1Dark = Color(0xFF15181F)
+    val surface1Light = Color(0xFFFFFFFF)
+    val surface2Dark = Color(0xFF1C212B)
+    val surface2Light = Color(0xFFE8EAEE)
+    val overlayDark = Color(0xFF262C38)
+    val overlayLight = Color(0xFFFFFFFF)
+
+    val textPrimaryDark = Color(0xFFF4F6FA)
+    val textPrimaryLight = Color(0xFF0B0D11)
+    val textSecondaryDark = Color(0xFFA8B0C0)
+    val textSecondaryLight = Color(0xFF5A6474)
+    val textTertiaryDark = Color(0xFF6E7788)
+    val textTertiaryLight = Color(0xFF8A93A3)
+
+    // One accent
+    val accentDark = Color(0xFF7EB0FF)
+    val accentLight = Color(0xFF2F6BFF)
+    val onAccent = Color(0xFFFFFFFF)
+    val accentWashDark = Color(0xFF152238)
+    val accentWashLight = Color(0xFFE4ECFF)
+
+    // Status — digits / chart only
+    val statusLow = Color(0xFF3E63DD)
+    val statusLowDark = Color(0xFF7B96F0)
+    val statusHigh = Color(0xFFE5484D)
+    val statusHighDark = Color(0xFFFF7A7E)
+    val statusTarget = Color(0xFF1FA887)
+    val statusTargetDark = Color(0xFF3DDBB0)
+
+    val hairlineDark = Color(0x33FFFFFF)
+    val hairlineLight = Color(0x293C3C43)
+    val scrim = Color(0x66000000)
+}
+
+object ColorSchemeV3 {
+    val dark: ColorScheme = darkColorScheme(
+        primary = AppTokensV3.accentDark,
+        onPrimary = AppTokensV3.bgDark,
+        primaryContainer = AppTokensV3.accentWashDark,
+        onPrimaryContainer = AppTokensV3.accentDark,
+        inversePrimary = AppTokensV3.accentLight,
+        secondary = AppTokensV3.textSecondaryDark,
+        onSecondary = AppTokensV3.bgDark,
+        secondaryContainer = AppTokensV3.surface2Dark,
+        onSecondaryContainer = AppTokensV3.textPrimaryDark,
+        tertiary = AppTokensV3.statusTargetDark,
+        onTertiary = AppTokensV3.bgDark,
+        tertiaryContainer = Color(0xFF0F2A24),
+        onTertiaryContainer = AppTokensV3.statusTargetDark,
+        background = AppTokensV3.bgDark,
+        onBackground = AppTokensV3.textPrimaryDark,
+        surface = AppTokensV3.bgDark,
+        onSurface = AppTokensV3.textPrimaryDark,
+        surfaceVariant = AppTokensV3.surface2Dark,
+        onSurfaceVariant = AppTokensV3.textSecondaryDark,
+        surfaceTint = Color.Transparent,
+        inverseSurface = AppTokensV3.textPrimaryDark,
+        inverseOnSurface = AppTokensV3.bgDark,
+        error = AppTokensV3.statusHighDark,
+        onError = AppTokensV3.bgDark,
+        errorContainer = Color(0xFF3A1C20),
+        onErrorContainer = AppTokensV3.statusHighDark,
+        outline = AppTokensV3.hairlineDark,
+        outlineVariant = Color(0x14FFFFFF),
+        scrim = Color(0xFF000000),
+        surfaceBright = AppTokensV3.overlayDark,
+        surfaceDim = AppTokensV3.bgDark,
+        surfaceContainerLowest = AppTokensV3.surface1Dark,
+        surfaceContainerLow = AppTokensV3.surface1Dark,
+        surfaceContainer = AppTokensV3.surface2Dark,
+        surfaceContainerHigh = AppTokensV3.overlayDark,
+        surfaceContainerHighest = Color(0xFF303848),
+    )
+
+    val light: ColorScheme = lightColorScheme(
+        primary = AppTokensV3.accentLight,
+        onPrimary = AppTokensV3.onAccent,
+        primaryContainer = AppTokensV3.accentWashLight,
+        onPrimaryContainer = Color(0xFF1A4DE0),
+        inversePrimary = AppTokensV3.accentDark,
+        secondary = AppTokensV3.textSecondaryLight,
+        onSecondary = AppTokensV3.bgLight,
+        secondaryContainer = AppTokensV3.surface2Light,
+        onSecondaryContainer = AppTokensV3.textPrimaryLight,
+        tertiary = AppTokensV3.statusTarget,
+        onTertiary = AppTokensV3.onAccent,
+        tertiaryContainer = Color(0xFFE3F6F0),
+        onTertiaryContainer = Color(0xFF0A3D32),
+        background = AppTokensV3.bgLight,
+        onBackground = AppTokensV3.textPrimaryLight,
+        surface = AppTokensV3.bgLight,
+        onSurface = AppTokensV3.textPrimaryLight,
+        surfaceVariant = AppTokensV3.surface2Light,
+        onSurfaceVariant = AppTokensV3.textSecondaryLight,
+        surfaceTint = Color.Transparent,
+        inverseSurface = AppTokensV3.textPrimaryLight,
+        inverseOnSurface = AppTokensV3.bgLight,
+        error = AppTokensV3.statusHigh,
+        onError = AppTokensV3.onAccent,
+        errorContainer = Color(0xFFFFEBEE),
+        onErrorContainer = Color(0xFF5C1A1E),
+        outline = AppTokensV3.hairlineLight,
+        outlineVariant = Color(0x143C3C43),
+        scrim = Color(0xFF000000),
+        surfaceBright = AppTokensV3.surface1Light,
+        surfaceDim = AppTokensV3.surface2Light,
+        surfaceContainerLowest = AppTokensV3.overlayLight,
+        surfaceContainerLow = AppTokensV3.surface1Light,
+        surfaceContainer = AppTokensV3.surface1Light,
+        surfaceContainerHigh = AppTokensV3.surface2Light,
+        surfaceContainerHighest = Color(0xFFD8DCE4),
+    )
+
+    fun scheme(darkTheme: Boolean): ColorScheme = if (darkTheme) dark else light
+}
+
+// -----------------------------------------------------------------------------
+// Type — 44 / 34 / 28 / 22 / 17 / 15 / 13 / 11 (no CJK negative tracking)
+// -----------------------------------------------------------------------------
+
+private const val Tabular = "tnum, lnum"
+private val InterWeights = intArrayOf(100, 200, 300, 400, 500, 600, 700)
+
+private fun interV3(opsz: Float): FontFamily = try {
+    FontFamily(
+        InterWeights.map { w ->
+            Font(
+                R.font.inter_var,
+                weight = FontWeight(w),
+                variationSettings = FontVariation.Settings(
+                    FontVariation.weight(w),
+                    FontVariation.Setting("opsz", opsz),
+                ),
+            )
+        },
+    )
+} catch (th: Throwable) {
+    android.util.Log.w("DesignV3", "Inter fallback", th)
+    FontFamily(Font(R.font.inter_var))
+}
+
+private val InterDisplay = interV3(36f)
+private val InterText = interV3(18f)
+
+object TypographyV3 {
+    val hero: TextStyle = TextStyle(
+        fontFamily = InterDisplay,
+        fontWeight = FontWeight.Medium,
+        fontSize = 44.sp,
+        lineHeight = (44f * 1.08f).sp,
+        letterSpacing = (-0.6).sp,
+        fontFeatureSettings = Tabular,
+    )
+
+    val material: Typography = Typography(
+        displayLarge = hero,
+        displayMedium = TextStyle(
+            fontFamily = InterDisplay,
+            fontWeight = FontWeight.Bold,
+            fontSize = 34.sp,
+            lineHeight = (34f * 1.12f).sp,
+            letterSpacing = 0.sp,
+            fontFeatureSettings = Tabular,
+        ),
+        displaySmall = TextStyle(
+            fontFamily = InterDisplay,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 28.sp,
+            lineHeight = (28f * 1.14f).sp,
+            fontFeatureSettings = Tabular,
+        ),
+        headlineLarge = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 22.sp,
+            lineHeight = (22f * 1.27f).sp,
+        ),
+        headlineMedium = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 17.sp,
+            lineHeight = (17f * 1.29f).sp,
+        ),
+        headlineSmall = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 17.sp,
+            lineHeight = (17f * 1.29f).sp,
+        ),
+        titleLarge = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 17.sp,
+            lineHeight = (17f * 1.29f).sp,
+        ),
+        titleMedium = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 15.sp,
+            lineHeight = (15f * 1.33f).sp,
+        ),
+        titleSmall = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 13.sp,
+            lineHeight = (13f * 1.38f).sp,
+        ),
+        bodyLarge = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 17.sp,
+            lineHeight = (17f * 1.29f).sp,
+        ),
+        bodyMedium = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 15.sp,
+            lineHeight = (15f * 1.33f).sp,
+        ),
+        bodySmall = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 13.sp,
+            lineHeight = (13f * 1.38f).sp,
+        ),
+        labelLarge = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 15.sp,
+            lineHeight = (15f * 1.33f).sp,
+        ),
+        labelMedium = TextStyle(
+            fontFamily = InterText,
+            fontWeight = FontWeight.Medium,
+            fontSize = 13.sp,
+            lineHeight = (13f * 1.38f).sp,
+            fontFeatureSettings = Tabular,
+        ),
+        labelSmall = TextStyle(
+            fontFamily = InterText,
+            fontWeight = FontWeight.Medium,
+            fontSize = 11.sp,
+            lineHeight = 13.sp,
+            fontFeatureSettings = Tabular,
+        ),
+    )
+}
+
+// -----------------------------------------------------------------------------
+// Shapes / space / motion — only four radii
+// -----------------------------------------------------------------------------
+
+object ShapesV3 {
+    val control = 12.dp
+    val card = 20.dp
+    val sheet = 32.dp
+
+    val material: Shapes = Shapes(
+        extraSmall = RoundedCornerShape(control),
+        small = RoundedCornerShape(control),
+        medium = RoundedCornerShape(card),
+        large = RoundedCornerShape(card),
+        extraLarge = RoundedCornerShape(sheet),
+    )
+}
+
+object SpaceV3 {
+    val xs = 4.dp
+    val sm = 8.dp
+    val gutter = 20.dp
+    val section = 32.dp
+    val cardPad = 16.dp
+}
+
+object MotionV3 {
+    fun <T> spatial(): SpringSpec<T> =
+        spring(dampingRatio = 0.82f, stiffness = 340f)
+
+    fun <T> press(): SpringSpec<T> =
+        spring(dampingRatio = 0.86f, stiffness = 420f)
+
+    fun <T> playful(): SpringSpec<T> =
+        spring(dampingRatio = 0.78f, stiffness = 260f)
+
+    val digitCrossfadeMs = 400
+    val pressScale = 0.96f
+}
+
+object ElevationV3 {
+    val none: Dp = 0.dp
+}
+
+/**
+ * Fake glass for chrome (tab bar / top bar) — translucent fill + top hairline sheen.
+ * Not backdrop blur. Max one layer per chrome surface (P0 budget).
+ */
+fun Modifier.v3GlassChrome(
+    shape: Shape = RoundedCornerShape(0.dp),
+): Modifier = composed {
+    val dark = isAppInDarkTheme()
+    val fill = if (dark) Color(0x241C1C1E) else Color(0x24FFFFFF)
+    val fillSolid = if (dark) Color(0xE615181F) else Color(0xE6F9F9F9)
+    val sheen = if (dark) Color(0x33FFFFFF) else Color(0x66FFFFFF)
+    val rim = if (dark) AppTokensV3.hairlineDark else AppTokensV3.hairlineLight
+    this
+        .clip(shape)
+        .background(fillSolid, shape)
+        .drawWithContent {
+            drawContent()
+            // Three-stop wash ≈ soft frosted material (no API blur).
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0f to sheen,
+                        0.12f to fill,
+                        1f to Color.Transparent,
+                    ),
+                ),
+            )
+        }
+        .border(width = 0.5.dp, color = rim, shape = shape)
+}
+
+@Composable
+@ReadOnlyComposable
+fun isAppStyleV3(): Boolean = LocalAppStyle.current == AppStyle.V3
+
+/** Grouped-list cell fill (secondarySystemGroupedBackground analogue). */
+@Composable
+@ReadOnlyComposable
+fun v3GroupedCellColor(): Color =
+    if (isAppInDarkTheme()) AppTokensV3.surface1Dark else AppTokensV3.surface1Light
+
+/** Modal sheet / dialog fill — opaque enough to read, still “frosted”. */
+@Composable
+@ReadOnlyComposable
+fun v3SheetContainerColor(): Color =
+    if (isAppInDarkTheme()) Color(0xF215181F) else Color(0xF2FFFFFF)
+
+@Composable
+@ReadOnlyComposable
+fun v3SheetScrimColor(): Color = AppTokensV3.scrim
+
+/**
+ * Soft chart frost — top sheen + bottom fade over an already-drawn plot.
+ * Not backdrop blur; one draw pass, no new objects in the draw lambda beyond the brush.
+ */
+fun Modifier.v3ChartFrostOverlay(): Modifier = composed {
+    if (!isAppStyleV3()) return@composed this
+    val dark = isAppInDarkTheme()
+    val topSheen = if (dark) Color(0x22FFFFFF) else Color(0x33FFFFFF)
+    val bottomWash = if (dark) Color(0x660B0D11) else Color(0x33F6F7F9)
+    this.drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0f to topSheen,
+                    0.14f to Color.Transparent,
+                    0.82f to Color.Transparent,
+                    1f to bottomWash,
+                ),
+            ),
+        )
+    }
+}

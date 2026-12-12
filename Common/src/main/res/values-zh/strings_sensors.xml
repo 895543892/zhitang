@@ -101,6 +101,14 @@
 
     <string name="theme_title">主题</string>
 
+    <string name="app_style_title">外观风格</string>
+
+    <string name="app_style_v2">经典（V2）</string>
+
+    <string name="app_style_v3">玻璃（V3）</string>
+
+    <string name="app_style_desc">玻璃风格仍在试验，随时可切回。</string>
+
     <string name="threshold">阈值</string>
 
     <string name="trend_falling">血糖趋势下降了 %1$s%%。</string>

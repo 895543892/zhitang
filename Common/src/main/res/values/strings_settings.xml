@@ -7,6 +7,14 @@
 
     <string name="theme_dark">Dark</string>
 
+    <string name="app_style_title">Look</string>
+
+    <string name="app_style_v2">Classic (V2)</string>
+
+    <string name="app_style_v3">Glass (V3)</string>
+
+    <string name="app_style_desc">Glass is experimental. Switch back anytime.</string>
+
     <string name="advanced_title">Advanced</string>
 
     <string name="debug_logs">Debug logs</string>

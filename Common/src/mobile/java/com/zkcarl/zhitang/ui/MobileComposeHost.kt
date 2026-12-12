@@ -27,14 +27,27 @@ object MobileComposeHost : ComposeHost {
             val prefs = activity.getSharedPreferences(activity.packageName + "_preferences", Context.MODE_PRIVATE)
             val savedTheme = prefs.getString("theme_mode", "LIGHT") ?: "LIGHT"
             var themeMode by remember { mutableStateOf(ThemeMode.valueOf(savedTheme)) }
+            val savedStyle = prefs.getString("app_style", "V2") ?: "V2"
+            var appStyle by remember {
+                mutableStateOf(
+                    runCatching { com.zkcarl.zhitang.ui.theme.AppStyle.valueOf(savedStyle) }
+                        .getOrDefault(com.zkcarl.zhitang.ui.theme.AppStyle.V2)
+                        .let { if (it == com.zkcarl.zhitang.ui.theme.AppStyle.V1) com.zkcarl.zhitang.ui.theme.AppStyle.V2 else it },
+                )
+            }
 
-            ZhitangTheme(themeMode = themeMode) {
+            ZhitangTheme(themeMode = themeMode, appStyle = appStyle) {
                 MainApp(
                     themeMode = themeMode,
                     onThemeChanged = { newMode ->
                         themeMode = newMode
                         prefs.edit().putString("theme_mode", newMode.name).apply()
-                    }
+                    },
+                    appStyle = appStyle,
+                    onAppStyleChanged = { newStyle ->
+                        appStyle = newStyle
+                        prefs.edit().putString("app_style", newStyle.name).apply()
+                    },
                 )
             }
         }

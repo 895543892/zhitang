@@ -14,7 +14,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -25,17 +24,15 @@ import androidx.compose.ui.window.DialogWindowProvider
 import com.zkcarl.zhitang.ui.isAppInDarkTheme
 
 /**
- * iOS-style materials — ultraThinMaterial for tab bar / sheets / menus.
- * Blur when API ≥ 31; otherwise a frosted translucent fill.
+ * Atelier glass — floating overlays only (sheets, 落版, FAB menus).
+ * Tuned to [AppTokensV2] ink / stone so glass matches the rewritten Design V2.
  */
 object GlassTokens {
     data class Recipe(
         val fill: Color,
         val sheenTop: Color,
-        val sheenMid: Color,
         val sheenBottom: Color,
         val rim: Color,
-        val rimInner: Color,
         val blurRadiusPx: Int,
         val dimAmount: Float,
     )
@@ -45,26 +42,21 @@ object GlassTokens {
     fun recipe(dark: Boolean = isAppInDarkTheme()): Recipe =
         if (dark) {
             Recipe(
-                // systemChromeMaterial dark-ish
-                fill = Color(0xCC1C1C1E),
-                sheenTop = Color(0x22FFFFFF),
-                sheenMid = Color(0x00FFFFFF),
+                fill = AppTokensV2.glassDark,
+                sheenTop = Color(0x66FFFFFF),
                 sheenBottom = Color(0x00FFFFFF),
-                rim = Color(0x33545458),
-                rimInner = Color(0x14FFFFFF),
-                blurRadiusPx = 48,
-                dimAmount = 0.45f,
+                rim = Color(0x73FFFFFF),
+                blurRadiusPx = 42,
+                dimAmount = 0.48f,
             )
         } else {
             Recipe(
-                fill = Color(0xF2F9F9F9),
-                sheenTop = Color(0x66FFFFFF),
-                sheenMid = Color(0x00FFFFFF),
-                sheenBottom = Color(0x00FFFFFF),
-                rim = Color(0x293C3C43),
-                rimInner = Color(0x14FFFFFF),
-                blurRadiusPx = 56,
-                dimAmount = 0.28f,
+                fill = AppTokensV2.glassLight,
+                sheenTop = Color(0xB3FFFFFF),
+                sheenBottom = Color(0x22FFFFFF),
+                rim = Color(0xF2FFFFFF),
+                blurRadiusPx = 48,
+                dimAmount = 0.32f,
             )
         }
 }
@@ -83,25 +75,13 @@ fun Modifier.glassPanel(
                 brush = Brush.verticalGradient(
                     colorStops = arrayOf(
                         0f to tones.sheenTop,
-                        0.35f to tones.sheenMid,
-                        1f to tones.sheenBottom,
+                        0.38f to tones.sheenBottom,
+                        1f to Color.Transparent,
                     ),
                 ),
             )
         }
-        .border(width = 0.5.dp, color = tones.rim, shape = shape)
-}
-
-/**
- * Page field = systemGroupedBackground. Flat on purpose — iOS does not paint
- * decorative light pools behind grouped lists.
- */
-fun Modifier.atelierAtmosphere(
-    dark: Boolean? = null,
-): Modifier = composed {
-    val isDark = dark ?: isAppInDarkTheme()
-    val field = if (isDark) AppTokensV2.bgDark else AppTokensV2.bgLight
-    drawBehind { drawRect(field) }
+        .border(width = 1.dp, color = tones.rim, shape = shape)
 }
 
 @Composable
@@ -123,7 +103,7 @@ fun glassContainerColor(): Color = GlassTokens.recipe().fill
 @Composable
 @ReadOnlyComposable
 fun glassScrimColor(): Color =
-    if (isAppInDarkTheme()) Color(0x99000000) else Color(0x33000000)
+    if (isAppInDarkTheme()) AppTokensV2.scrimSheet else AppTokensV2.scrimSheetLight
 
 @Composable
 fun rememberDialogGlassBlur(enabled: Boolean = true) {

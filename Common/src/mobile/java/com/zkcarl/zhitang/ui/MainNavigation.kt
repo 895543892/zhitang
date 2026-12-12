@@ -26,7 +26,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarArrangement
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.ui.Alignment
@@ -84,9 +83,12 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.navigation.NavBackStackEntry
-import com.zkcarl.zhitang.ui.theme.atelierAtmosphere
-import com.zkcarl.zhitang.ui.theme.glassPanel
+import com.zkcarl.zhitang.ui.theme.AppStyle
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
+import com.zkcarl.zhitang.ui.util.PremiumTransitions
+import com.zkcarl.zhitang.ui.util.prefersReducedMotion
 import com.zkcarl.zhitang.InsulinPenManager
 import com.zkcarl.zhitang.RestrictedMode
 import com.zkcarl.zhitang.ui.restricted.LocalRequestFullMode
@@ -791,9 +793,8 @@ private val NavigationLabelGutter = 6.dp
 
 @Composable
 private fun TabSelectionMark(selected: Boolean) {
-    // iOS tabs use tint on the glyph — keep a quiet selected cue without a thick underline.
     val width by animateDpAsState(
-        targetValue = if (selected) 4.dp else 0.dp,
+        targetValue = if (selected) 14.dp else 0.dp,
         animationSpec = ExpressiveMotion.fastSpatial(),
         label = "TabSelectionWidth",
     )
@@ -845,7 +846,12 @@ internal fun AdaptiveNavigationLabel(text: String, fontSize: TextUnit) {
 }
 
 @Composable
-fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
+fun MainApp(
+    themeMode: ThemeMode,
+    onThemeChanged: (ThemeMode) -> Unit,
+    appStyle: AppStyle = AppStyle.V2,
+    onAppStyleChanged: (AppStyle) -> Unit = {},
+) {
     PackageMigrationNotice()
     val licenseContext = LocalContext.current
     LaunchedEffect(Unit) {
@@ -856,11 +862,21 @@ fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
     }
     // Readings and alarms stay available without a license; FeatureGate only
     // locks paid extras (Nightscout upload, floating window, advanced sharing).
-    MainAppContent(themeMode = themeMode, onThemeChanged = onThemeChanged)
+    MainAppContent(
+        themeMode = themeMode,
+        onThemeChanged = onThemeChanged,
+        appStyle = appStyle,
+        onAppStyleChanged = onAppStyleChanged,
+    )
 }
 
 @Composable
-private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
+private fun MainAppContent(
+    themeMode: ThemeMode,
+    onThemeChanged: (ThemeMode) -> Unit,
+    appStyle: AppStyle,
+    onAppStyleChanged: (AppStyle) -> Unit,
+) {
     val navController = rememberNavController()
     val dashboardViewModel: DashboardViewModel = viewModel()
 
@@ -1104,8 +1120,6 @@ private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> 
     UndoSnackbarEffect(undoSnackbarHostState)
 
     Scaffold(
-        modifier = Modifier.atelierAtmosphere(),
-        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0), // Child screens apply their own insets.
         snackbarHost = {
             androidx.compose.material3.SnackbarHost(
@@ -1121,23 +1135,33 @@ private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> 
         bottomBar = {
             if (!isLandscape) {
                 val navLabelSize = rememberNavigationLabelSize(navItems.map { it.label })
+                val v3Chrome = isAppStyleV3()
                 Box(
-                    Modifier.glassPanel(shape = RoundedCornerShape(0.dp)),
+                    modifier = if (v3Chrome) Modifier.v3GlassChrome() else Modifier,
                 ) {
                     ShortNavigationBar(
-                        modifier = Modifier.height(49.dp),
-                        arrangement = ShortNavigationBarArrangement.EqualWeight,
-                        containerColor = Color.Transparent,
+                        modifier = Modifier.height(56.dp),
+                        containerColor = if (v3Chrome) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
                     ) {
-                        // iOS tab: tinted glyph, no filled pill indicator.
-                        val tabColors = ShortNavigationBarItemDefaults.colors(
-                            selectedIndicatorColor = Color.Transparent,
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
-                            selectedTextColorStartIconPosition = MaterialTheme.colorScheme.primary,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        val tabColors = if (v3Chrome) {
+                            ShortNavigationBarItemDefaults.colors(
+                                selectedIndicatorColor = Color.Transparent,
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
+                                selectedTextColorStartIconPosition = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            ShortNavigationBarItemDefaults.colors(
+                                selectedIndicatorColor = MaterialTheme.colorScheme.primary,
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+                                selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         navItems.forEach { item ->
                             key(item.route) {
                                 val isSelected = item.route == selectedNavRoute
@@ -1193,10 +1217,10 @@ private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> 
                                 WideNavigationRailItem(
                                     railExpanded = false,
                                     colors = ShortNavigationBarItemDefaults.colors(
-                                        selectedIndicatorColor = Color.Transparent,
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
-                                        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.primary,
+                                        selectedIndicatorColor = MaterialTheme.colorScheme.primary,
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+                                        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                     ),
@@ -1235,6 +1259,17 @@ private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> 
                 LocalNavigationTapCatcher provides navigationTapCatcher,
                 LocalRequestFullMode provides requestFullMode,
             ) {
+                val reduceMotion = prefersReducedMotion()
+                val pageEnter = when {
+                    reduceMotion -> PremiumTransitions.pageMuted()
+                    isAppStyleV3() -> PremiumTransitions.pageEnterV3()
+                    else -> PremiumTransitions.pageFadeIn()
+                }
+                val pageExit = when {
+                    reduceMotion -> PremiumTransitions.pageMutedOut()
+                    isAppStyleV3() -> PremiumTransitions.pageExitV3()
+                    else -> PremiumTransitions.pageFadeOut()
+                }
                 NavHost(
                     navController = navController,
                     startDestination = "dashboard",
@@ -1242,18 +1277,19 @@ private fun MainAppContent(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> 
                         .weight(1f)
                         .padding(innerPadding)
                         .consumeWindowInsets(innerPadding),
-                    // Quiet page crossfade — short enough to feel responsive, soft enough
-                    // to avoid the stock 700ms Material theatre.
-                    enterTransition = { com.zkcarl.zhitang.ui.util.PremiumTransitions.pageFadeIn() },
-                    exitTransition = { com.zkcarl.zhitang.ui.util.PremiumTransitions.pageFadeOut() },
-                    popEnterTransition = { com.zkcarl.zhitang.ui.util.PremiumTransitions.pageFadeIn() },
-                    popExitTransition = { com.zkcarl.zhitang.ui.util.PremiumTransitions.pageFadeOut() }
+                    // Quiet page crossfade — V3 adds a 0.98 spring scale; reduced-motion mutes.
+                    enterTransition = { pageEnter },
+                    exitTransition = { pageExit },
+                    popEnterTransition = { pageEnter },
+                    popExitTransition = { pageExit },
                 ) {
                     appDestinations(
                         navController = navController,
                         dashboardViewModel = dashboardViewModel,
                         themeMode = themeMode,
                         onThemeChanged = onThemeChanged,
+                        appStyle = appStyle,
+                        onAppStyleChanged = onAppStyleChanged,
                         onTriggerCalibration = onTriggerCalibration,
                     )
                 }
@@ -1323,6 +1359,8 @@ private fun NavGraphBuilder.appDestinations(
     dashboardViewModel: DashboardViewModel,
     themeMode: ThemeMode,
     onThemeChanged: (ThemeMode) -> Unit,
+    appStyle: AppStyle,
+    onAppStyleChanged: (AppStyle) -> Unit,
     onTriggerCalibration: (CalibrationSheetState) -> Unit,
 ) {
     gatedComposable("dashboard") {
@@ -1355,7 +1393,16 @@ private fun NavGraphBuilder.appDestinations(
             onNavigateToReadiness = { navController.navigate(SettingsRoutes.CGM_READINESS) }
         )
     }
-    gatedComposable("settings") { ExpressiveSettingsScreen(navController, themeMode, onThemeChanged, dashboardViewModel) }
+    gatedComposable("settings") {
+        ExpressiveSettingsScreen(
+            navController = navController,
+            themeMode = themeMode,
+            onThemeChanged = onThemeChanged,
+            appStyle = appStyle,
+            onAppStyleChanged = onAppStyleChanged,
+            viewModel = dashboardViewModel,
+        )
+    }
     gatedComposable(SettingsRoutes.RESTRICTED_MODE) { RestrictedModeSettingsScreen(navController) }
     gatedComposable(SettingsRoutes.RESTRICTED_PIN) { RestrictedPinSetupScreen(navController) }
     gatedComposable(ShareFollowRoutes.NIGHTSCOUT) { NightscoutSettingsScreen(navController) }

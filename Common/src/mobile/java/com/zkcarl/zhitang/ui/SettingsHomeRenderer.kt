@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsNavSwitchItem
+import com.zkcarl.zhitang.ui.theme.AppSpace
+import com.zkcarl.zhitang.ui.theme.SpaceV3
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 
 /** Runtime wiring for a catalog row: subtitle, switch, and clicks. */
 internal sealed interface SettingsHomeBinding {
@@ -52,12 +55,18 @@ internal fun LazyListScope.settingsHomeSection(
     // MORE is a single destination row (data management); no section header above it.
     if (section != SettingsHomeSection.MORE) {
         item(key = "${section.name.lowercase()}_label") {
-            PaperSectionLabel(stringResource(SettingsHomeCatalog.sectionLabel(section)))
+            val topPad = if (isAppStyleV3()) SpaceV3.section else AppSpace.section
+            PaperSectionLabel(
+                stringResource(SettingsHomeCatalog.sectionLabel(section)),
+                topPadding = topPad,
+            )
         }
     }
     item(key = "${section.name.lowercase()}_group") {
         val defaultTint = sectionTone(section)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // V3 inset group: flush cells (0 gap). V2 keeps the 2dp Atelier seam.
+        val rowGap = if (isAppStyleV3()) 0.dp else 2.dp
+        Column(verticalArrangement = Arrangement.spacedBy(rowGap)) {
             specs.forEachIndexed { index, spec ->
                 val binding = bindings.getValue(spec.id)
                 val position = cardPosition(index, specs.size)
