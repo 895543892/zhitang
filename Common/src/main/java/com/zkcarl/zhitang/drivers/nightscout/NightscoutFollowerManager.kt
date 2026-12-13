@@ -535,6 +535,15 @@ class NightscoutFollowerManager(
                     noteProgress()
                     importRemoteTreatments()
                     refreshRemoteDeviceStatus()
+                    // Basal auto-follow rides the follower poll so a separate schedule is not needed.
+                    Applic.app?.let { ctx ->
+                        runCatching {
+                            com.zkcarl.zhitang.data.prediction.BasalProfileNightscoutAutoFollow
+                                .maybeSync(ctx)
+                        }.onFailure { error ->
+                            Log.w(TAG, "Basal auto-follow ignored: ${error.message}")
+                        }
+                    }
                 },
                 isCurrent = { isCurrent(generation) },
                 onEnrichFailure = { error -> Log.w(TAG, "Nightscout enrichment ignored: ${error.message}") },

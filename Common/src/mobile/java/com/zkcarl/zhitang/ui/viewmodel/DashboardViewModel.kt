@@ -792,6 +792,7 @@ class DashboardViewModel(
             UiRefreshBus.events.collect { event ->
                 when (event) {
                     UiRefreshBus.Event.DataChanged -> {
+                        reloadBasalProfileFromPrefs()
                         val now = SystemClock.elapsedRealtime()
                         val sinceLast = now - lastDataRefreshMs
                         val coalesceMs = dataRefreshCoalesceMs()
@@ -2172,6 +2173,17 @@ class DashboardViewModel(
         val imported = com.zkcarl.zhitang.data.prediction.BasalProfileImport.fromJsonText(raw) ?: return false
         persistBasalProfile(imported)
         return true
+    }
+
+    /** Reload basal blocks from prefs (e.g. after Nightscout auto-follow wrote them). */
+    fun reloadBasalProfileFromPrefs() {
+        val context = com.zkcarl.zhitang.Applic.app ?: return
+        val prefs = context.getSharedPreferences(
+            "com.zkcarl.zhitang_preferences",
+            android.content.Context.MODE_PRIVATE,
+        )
+        _basalProfile.value = BasalProfileStore.load(prefs)
+        _basalProfileSaved.value = BasalProfileStore.isSaved(prefs)
     }
 
     fun importBasalProfileFromNightscoutFollower(onResult: (Boolean) -> Unit) {

@@ -1271,6 +1271,10 @@
 
     <string name="basal_profile_import_nightscout_missing">请先配置 Nightscout 跟随端</string>
 
+    <string name="basal_profile_ns_auto_follow">自动跟随 Nightscout 基础率</string>
+
+    <string name="basal_profile_ns_auto_follow_desc">Nightscout 跟随端刷新时同步基础率剖面</string>
+
     <string name="predictive_model_profile_summary_single">全天使用一个配置</string>
 
     <string name="predictive_model_profile_summary_count">%1$d 个时段</string>

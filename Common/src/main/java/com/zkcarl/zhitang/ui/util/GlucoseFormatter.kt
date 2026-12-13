@@ -17,13 +17,24 @@ object GlucoseFormatter {
     const val MGDL_PER_MMOL = 18.0182f
 
     /**
+     * mmol/L decimal places (1 or 2). Defaults to 2; honour [SettingsRegistry.MMOL_DECIMALS].
+     */
+    fun mmolDecimals(): Int {
+        return runCatching {
+            com.zkcarl.zhitang.settings.SettingsRegistry.MMOL_DECIMALS
+                .readIntClamped(com.zkcarl.zhitang.Applic.app)
+        }.getOrDefault(com.zkcarl.zhitang.settings.DEFAULT_MMOL_DECIMALS)
+            .coerceIn(1, 2)
+    }
+
+    /**
      * Format a glucose value based on the unit type.
      * mg/dL -> No decimals (e.g. "100")
-     * mmol/L -> Two decimals (e.g. "5.55")
+     * mmol/L -> One or two decimals per [mmolDecimals] (e.g. "5.6" / "5.55")
      */
     fun format(value: Float, isMmol: Boolean): String {
         return if (isMmol) {
-            String.format(Locale.getDefault(), "%.2f", value)
+            String.format(Locale.getDefault(), "%.${mmolDecimals()}f", value)
         } else {
             String.format(Locale.getDefault(), "%.0f", value)
         }
@@ -59,7 +70,7 @@ object GlucoseFormatter {
     fun formatCsv(value: Float, unit: String): String {
         val isMmol = isMmol(unit)
         return if (isMmol) {
-            String.format(Locale.US, "%.2f", value)
+            String.format(Locale.US, "%.${mmolDecimals()}f", value)
         } else {
             String.format(Locale.US, "%.0f", value)
         }

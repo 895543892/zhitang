@@ -2215,9 +2215,14 @@ fun SensorCard(
 
 
     val v3Card = isAppStyleV3()
+    val resolvedContainer = if (v3Card) {
+        com.zkcarl.zhitang.ui.theme.v3GroupedCellColor()
+    } else {
+        containerColor
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(containerColor = resolvedContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(if (v3Card) ShapesV3.card else AppRadii.card),
         border = if (v3Card) null else com.zkcarl.zhitang.ui.components.paperEdgeBorder(),

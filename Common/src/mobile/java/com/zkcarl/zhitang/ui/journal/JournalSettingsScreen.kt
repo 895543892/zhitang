@@ -59,9 +59,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import com.zkcarl.zhitang.ui.components.AppBasicAlertDialog
+import com.zkcarl.zhitang.ui.components.AppDialogSurface
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -614,12 +615,8 @@ private fun InsulinChartStylePickerDialog(
     onSelect: (InsulinChartStyle) -> Unit,
     onDismiss: () -> Unit
 ) {
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
-        ) {
+    AppBasicAlertDialog(onDismissRequest = onDismiss) {
+        AppDialogSurface {
             Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
                 Text(
                     text = stringResource(R.string.journal_insulin_chart_title),

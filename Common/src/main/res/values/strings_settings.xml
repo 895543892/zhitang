@@ -365,6 +365,12 @@
 
     <string name="settings_unit_title">Glucose unit</string>
 
+    <string name="settings_mmol_decimals_title">mmol/L decimals</string>
+
+    <string name="settings_mmol_decimals_one">One decimal (5.6)</string>
+
+    <string name="settings_mmol_decimals_two">Two decimals (5.55)</string>
+
     <string name="settings_alerts_desc">Lows, highs, fast changes and signal loss</string>
 
     <string name="settings_alerts_off_desc">All alerts are off</string>

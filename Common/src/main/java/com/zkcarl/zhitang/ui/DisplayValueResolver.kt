@@ -17,18 +17,17 @@ data class DisplayValues(
 object DisplayValueResolver {
     private val SPEECH_SAFE_LOCALE = Locale.US
 
-    private fun format(value: Float, isMmol: Boolean): String {
-        return if (isMmol) {
-            String.format(Locale.getDefault(), "%.2f", value)
-        } else {
-            String.format(Locale.getDefault(), "%.0f", value)
-        }
-    }
+    private fun format(value: Float, isMmol: Boolean): String =
+        com.zkcarl.zhitang.ui.util.GlucoseFormatter.format(value, isMmol)
 
     @JvmStatic
     fun formatForSpeech(value: Float, isMmol: Boolean): String {
         return if (isMmol) {
-            String.format(SPEECH_SAFE_LOCALE, "%.2f", value)
+            String.format(
+                SPEECH_SAFE_LOCALE,
+                "%.${com.zkcarl.zhitang.ui.util.GlucoseFormatter.mmolDecimals()}f",
+                value,
+            )
         } else {
             String.format(SPEECH_SAFE_LOCALE, "%.0f", value)
         }

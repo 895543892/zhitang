@@ -185,10 +185,14 @@ fun ExpressiveSettingsScreen(
 
     // Dialog states (infrequent backup / danger dialogs live on DataManagementSettingsScreen)
     var showUnitDialog by remember { mutableStateOf(false) }
+    var showMmolDecimalsDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showAppStyleDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showSealGraceDialog by remember { mutableStateOf(false) }
+    var mmolDecimals by remember {
+        mutableIntStateOf(com.zkcarl.zhitang.ui.util.GlucoseFormatter.mmolDecimals())
+    }
 
     // Search. The query survives a trip into a result's screen, so Back lands on the
     // same results and the next one is a tap away.
@@ -368,6 +372,10 @@ fun ExpressiveSettingsScreen(
     val readinessSubtitle = stringResource(R.string.cgm_readiness_settings_desc)
     val dataManagementSubtitle = stringResource(R.string.settings_data_management_desc)
     val alertsErrorTint = MaterialTheme.colorScheme.error
+    val mmolDecimalsSubtitle = stringResource(
+        if (mmolDecimals == 1) R.string.settings_mmol_decimals_one
+        else R.string.settings_mmol_decimals_two
+    )
     val homeBindings = mapOf(
         "unit" to SettingsHomeBinding.Nav(subtitle = unit, onClick = { showUnitDialog = true }),
         "theme" to SettingsHomeBinding.Nav(
@@ -468,7 +476,16 @@ fun ExpressiveSettingsScreen(
         "sensor_connection" to SettingsHomeBinding.Nav(subtitle = sensorConnectionSubtitle, onClick = { navController.navigate(SettingsRoutes.SENSOR_CONNECTION) }),
         "readiness" to SettingsHomeBinding.Nav(subtitle = readinessSubtitle, onClick = { navController.navigate(SettingsRoutes.CGM_READINESS) }),
         "data_management" to SettingsHomeBinding.Nav(subtitle = dataManagementSubtitle, onClick = { navController.navigate(SettingsRoutes.DATA_MANAGEMENT) }),
-    )
+    ) + if (isMmol) {
+        mapOf(
+            "mmol_decimals" to SettingsHomeBinding.Nav(
+                subtitle = mmolDecimalsSubtitle,
+                onClick = { showMmolDecimalsDialog = true },
+            )
+        )
+    } else {
+        emptyMap()
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -596,6 +613,25 @@ fun ExpressiveSettingsScreen(
         showUnitDialog = false
         context.findActivity()?.hardRestart() 
     }, { showUnitDialog = false })
+    if (showMmolDecimalsDialog) {
+        MmolDecimalsPickerDialog(
+            current = mmolDecimals,
+            onSelect = { decimals ->
+                val prefs = context.getSharedPreferences(
+                    com.zkcarl.zhitang.settings.SettingsRegistry.FILE,
+                    android.content.Context.MODE_PRIVATE,
+                )
+                prefs.edit()
+                    .putInt(com.zkcarl.zhitang.settings.KEY_MMOL_DECIMALS, decimals.coerceIn(1, 2))
+                    .apply()
+                mmolDecimals = decimals.coerceIn(1, 2)
+                com.zkcarl.zhitang.WearPrefsSync.push()
+                showMmolDecimalsDialog = false
+                context.findActivity()?.hardRestart()
+            },
+            onDismiss = { showMmolDecimalsDialog = false },
+        )
+    }
     if (showThemeDialog) ThemePickerDialog(themeMode, { onThemeChanged(it); showThemeDialog = false }, { showThemeDialog = false })
     if (showAppStyleDialog) {
         AppStylePickerDialog(
@@ -644,12 +680,8 @@ private fun SealGraceDialog(currentHours: Int, onSave: (Int) -> Unit, onDismiss:
     var index by remember { mutableFloatStateOf(choices.indexOf(currentHours).coerceAtLeast(0).toFloat()) }
     val selectedHours = choices[index.roundToInt().coerceIn(0, choices.lastIndex)]
     val selectedDuration = pluralStringResource(R.plurals.duration_hours, selectedHours, selectedHours)
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
-        ) {
+    com.zkcarl.zhitang.ui.components.AppBasicAlertDialog(onDismissRequest = onDismiss) {
+        com.zkcarl.zhitang.ui.components.AppDialogSurface {
             Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
                 Text(
                     text = stringResource(R.string.freeze_displayed_values),
@@ -724,6 +756,24 @@ private fun UnitPickerDialog(isMmol: Boolean, onSelect: (Int) -> Unit, onDismiss
             stringResource(R.string.unit_mmol) to 1,
         ),
         selected = if (isMmol) 1 else 2,
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+    )
+}
+
+@Composable
+private fun MmolDecimalsPickerDialog(
+    current: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    SingleChoiceDialog(
+        title = stringResource(R.string.settings_mmol_decimals_title),
+        options = listOf(
+            stringResource(R.string.settings_mmol_decimals_one) to 1,
+            stringResource(R.string.settings_mmol_decimals_two) to 2,
+        ),
+        selected = current.coerceIn(1, 2),
         onSelect = onSelect,
         onDismiss = onDismiss,
     )

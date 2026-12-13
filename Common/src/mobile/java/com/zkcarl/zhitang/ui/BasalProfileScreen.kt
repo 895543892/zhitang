@@ -31,6 +31,7 @@ import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,10 +51,12 @@ import com.zkcarl.zhitang.data.journal.JournalBuiltInCurveProfile
 import com.zkcarl.zhitang.data.prediction.BasalPdCurve
 import com.zkcarl.zhitang.data.prediction.BasalProfile
 import com.zkcarl.zhitang.data.prediction.BasalProfileBlock
+import com.zkcarl.zhitang.data.prediction.BasalProfileNightscoutAutoFollow
 import com.zkcarl.zhitang.drivers.nightscout.NightscoutFollowerRegistry
 import com.zkcarl.zhitang.ui.components.AppScaffold
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
+import com.zkcarl.zhitang.ui.components.StyledSwitch
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.theme.AppRadii
@@ -112,6 +115,12 @@ fun BasalProfileScreen(
     } ?: BASAL_PD_OPTIONS.first { it.profile == JournalBuiltInCurveProfile.ASPART }
     val nsFollowerConfigured = remember {
         NightscoutFollowerRegistry.loadConfig(context).isUsable
+    }
+    var nsAutoFollow by remember {
+        mutableStateOf(BasalProfileNightscoutAutoFollow.isEnabled(context))
+    }
+    LaunchedEffect(Unit) {
+        viewModel.reloadBasalProfileFromPrefs()
     }
 
     AppScaffold(
@@ -261,6 +270,65 @@ fun BasalProfileScreen(
                         text = stringResource(R.string.basal_profile_import_nightscout),
                         modifier = Modifier.padding(start = 8.dp)
                     )
+                }
+            }
+
+            item(key = "ns_auto_follow") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(AppRadii.card),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.basal_profile_ns_auto_follow),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                text = stringResource(R.string.basal_profile_ns_auto_follow_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        StyledSwitch(
+                            checked = nsAutoFollow,
+                            onCheckedChange = { enabled ->
+                                if (enabled && !nsFollowerConfigured) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.basal_profile_import_nightscout_missing),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    return@StyledSwitch
+                                }
+                                BasalProfileNightscoutAutoFollow.setEnabled(context, enabled)
+                                nsAutoFollow = enabled
+                                if (enabled) {
+                                    nsImportBusy = true
+                                    viewModel.importBasalProfileFromNightscoutFollower { ok ->
+                                        nsImportBusy = false
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(
+                                                if (ok) R.string.basal_profile_import_ok
+                                                else R.string.basal_profile_import_failed
+                                            ),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            },
+                            enabled = !nsImportBusy,
+                        )
+                    }
                 }
             }
 

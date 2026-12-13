@@ -80,6 +80,17 @@ internal object SettingsHomeCatalog {
             searchable = false, // richer entry already in SettingsSearchIndex
         ),
         SettingsHomeRowSpec(
+            id = "mmol_decimals",
+            section = SettingsHomeSection.GENERAL,
+            title = R.string.settings_mmol_decimals_title,
+            icon = Symbols.Straighten,
+            tone = P,
+            action = SettingsSearchAction.UNIT,
+            restrictedGate = SettingsRestrictedGate.NONE,
+            searchTerms = listOf("mmol", "decimal", "小数"),
+            searchable = false,
+        ),
+        SettingsHomeRowSpec(
             id = "theme",
             section = SettingsHomeSection.GENERAL,
             title = R.string.theme_title,

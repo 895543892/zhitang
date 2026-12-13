@@ -131,11 +131,13 @@ fun Modifier.paperReveal(): Modifier = composed {
     }
     val t = progress.value
     // Spec: Sheet 0.94→1.0; keep V2's subtler 0.96 squeeze.
+    // Alpha rises with scale so the paper doesn't pop opaque mid-squeeze.
     val start = if (v3) 0.94f else 0.96f
     graphicsLayer {
         val s = start + (1f - start) * t
         scaleX = s
         scaleY = s
+        alpha = if (v3) (0.55f + 0.45f * t).coerceIn(0f, 1f) else 1f
         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
     }
 }

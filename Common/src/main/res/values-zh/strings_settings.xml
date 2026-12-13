@@ -21,6 +21,12 @@
 
     <string name="settings_unit_title">血糖单位</string>
 
+    <string name="settings_mmol_decimals_title">mmol/L 小数位</string>
+
+    <string name="settings_mmol_decimals_one">一位小数（5.6）</string>
+
+    <string name="settings_mmol_decimals_two">两位小数（5.55）</string>
+
     <string name="settings_alerts_desc">低血糖、高血糖、快速变化和信号丢失</string>
 
     <string name="settings_alerts_off_desc">所有提醒已关闭</string>

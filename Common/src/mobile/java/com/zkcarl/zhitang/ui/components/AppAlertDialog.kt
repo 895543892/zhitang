@@ -1,8 +1,14 @@
-package com.zkcarl.zhitang.ui.components
+﻿package com.zkcarl.zhitang.ui.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -56,4 +62,48 @@ fun AppAlertDialog(
         tonalElevation = tonalElevation ?: if (v3) 0.dp else AlertDialogDefaults.TonalElevation,
         properties = properties,
     )
+}
+
+/**
+ * Custom-content alert host with the same V3 frost as [AppAlertDialog].
+ * Prefer this over raw [BasicAlertDialog] so pickers stay visually aligned.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppBasicAlertDialog(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    properties: DialogProperties = DialogProperties(),
+    content: @Composable () -> Unit,
+) {
+    val v3 = isAppStyleV3()
+    BasicAlertDialog(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        properties = properties,
+    ) {
+        if (v3) rememberV3WindowBackdropBlur()
+        content()
+    }
+}
+
+/**
+ * Frosted dialog panel used inside [AppBasicAlertDialog] (and equivalent hosts).
+ * V3: translucent sheet fill + paper reveal. V2: elevated surface container.
+ */
+@Composable
+fun AppDialogSurface(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val v3 = isAppStyleV3()
+    Surface(
+        modifier = if (v3) modifier.paperReveal() else modifier,
+        shape = if (v3) RoundedCornerShape(ShapesV3.sheet) else MaterialTheme.shapes.extraLarge,
+        tonalElevation = if (v3) 0.dp else 6.dp,
+        color = if (v3) v3SheetContainerColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 0.dp,
+    ) {
+        Column(content = content)
+    }
 }

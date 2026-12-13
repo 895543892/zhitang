@@ -26,6 +26,8 @@ const val KEY_PREDICTION_ADAPTIVE = "dashboard_prediction_adaptive_enabled"
 const val KEY_BASAL_PROFILE = "dashboard_basal_profile_v1"
 const val KEY_BASAL_PD_CURVE = "dashboard_basal_pd_curve_v1"
 const val KEY_BASAL_PD_PROFILE_ID = "dashboard_basal_pd_profile_id"
+const val KEY_BASAL_NS_AUTO_FOLLOW = "dashboard_basal_ns_auto_follow"
+const val KEY_MMOL_DECIMALS = "glucose_mmol_decimals"
 const val KEY_SENSOR_SELECTION = "dashboard_multi_sensor_selection_order"
 const val KEY_SENSOR_COLORS = "sensor_color_overrides_argb"
 const val KEY_SENSOR_DISPLAY_NAMES = "sensor_display_names"
@@ -50,6 +52,8 @@ const val DEFAULT_PREDICTION_ADAPTIVE = false
 const val DEFAULT_BASAL_PROFILE = ""
 const val DEFAULT_BASAL_PD_CURVE = ""
 const val DEFAULT_BASAL_PD_PROFILE_ID = "aspart"
+const val DEFAULT_BASAL_NS_AUTO_FOLLOW = false
+const val DEFAULT_MMOL_DECIMALS = 2
 
 /** Where a setting belongs and who may write it. */
 enum class SettingScope { PHONE, WATCH, MIRRORED }
@@ -236,6 +240,16 @@ object SettingsRegistry {
         KEY_BASAL_PD_PROFILE_ID, SettingType.STRING, DEFAULT_BASAL_PD_PROFILE_ID,
         SettingScope.MIRRORED, SettingBackup.INCLUDED,
     )
+    /** Pull Nightscout /api/v1/profile into the basal blocks whenever the follower refreshes. */
+    val BASAL_NS_AUTO_FOLLOW = SettingDefinition(
+        KEY_BASAL_NS_AUTO_FOLLOW, SettingType.BOOL, DEFAULT_BASAL_NS_AUTO_FOLLOW,
+        SettingScope.PHONE, SettingBackup.INCLUDED,
+    )
+    /** mmol/L display decimals (1 or 2). Mirrored so Wear matches the phone readout. */
+    val MMOL_DECIMALS = SettingDefinition(
+        KEY_MMOL_DECIMALS, SettingType.INT, DEFAULT_MMOL_DECIMALS,
+        SettingScope.MIRRORED, SettingBackup.INCLUDED, minValue = 1f, maxValue = 2f,
+    )
     val SENSOR_SELECTION = SettingDefinition(
         KEY_SENSOR_SELECTION, SettingType.STRING, "",
         SettingScope.MIRRORED, SettingBackup.INCLUDED, effectiveString = ::effectiveSensorSelection,
@@ -274,6 +288,8 @@ object SettingsRegistry {
         BASAL_PROFILE,
         BASAL_PD_CURVE,
         BASAL_PD_PROFILE_ID,
+        BASAL_NS_AUTO_FOLLOW,
+        MMOL_DECIMALS,
         SENSOR_SELECTION,
         SENSOR_COLORS,
         SENSOR_DISPLAY_NAMES,

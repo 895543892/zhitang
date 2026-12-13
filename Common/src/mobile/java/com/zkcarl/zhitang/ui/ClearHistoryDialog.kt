@@ -12,12 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,16 +29,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.data.ClearScope
-import com.zkcarl.zhitang.ui.theme.ShapesV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
-import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
-import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
-import com.zkcarl.zhitang.ui.util.paperReveal
+import com.zkcarl.zhitang.ui.components.AppBasicAlertDialog
+import com.zkcarl.zhitang.ui.components.AppDialogSurface
 
 /**
  * Confirms "Clear history" and asks what it covers: readings, journal entries, or both.
  *
- * Built like the other pickers on this screen (radio rows in a [BasicAlertDialog]). Starts on
+ * Built like the other pickers on this screen (radio rows in an [AppBasicAlertDialog]). Starts on
  * readings, the narrowest of the three, so a quick confirm never takes the journal with it. The
  * line under the choices spells out what the chosen scope removes and what stays, since that is
  * what the confirmation is for.
@@ -62,16 +56,8 @@ internal fun ClearHistoryDialog(
         ClearScope.JOURNAL -> R.string.clear_history_scope_journal
         ClearScope.BOTH -> R.string.clear_history_scope_both
     }
-    val v3 = isAppStyleV3()
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        if (v3) rememberV3WindowBackdropBlur()
-        Surface(
-            modifier = if (v3) Modifier.paperReveal() else Modifier,
-            shape = if (v3) RoundedCornerShape(ShapesV3.sheet) else MaterialTheme.shapes.extraLarge,
-            tonalElevation = if (v3) 0.dp else 6.dp,
-            color = if (v3) v3SheetContainerColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 0.dp,
-        ) {
+    AppBasicAlertDialog(onDismissRequest = onDismiss) {
+        AppDialogSurface {
             Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
                 Text(
                     text = stringResource(R.string.clean_history_confirm),

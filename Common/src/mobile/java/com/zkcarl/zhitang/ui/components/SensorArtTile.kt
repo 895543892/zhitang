@@ -30,6 +30,7 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -793,12 +794,28 @@ internal fun SensorWizardHero(
     companion: HeroCompanion? = null,
 ) {
     val wide = !rememberAdaptiveWindowMetrics().isCompact
+    val v3Hero = com.zkcarl.zhitang.ui.theme.isAppStyleV3()
     AnimatedContent(
         targetState = compact,
         modifier = modifier.fillMaxWidth(),
         transitionSpec = {
-            (fadeIn(ExpressiveMotion.defaultEffects()) togetherWith fadeOut(ExpressiveMotion.fastEffects()))
-                .using(SizeTransform(clip = false) { _, _ -> ExpressiveMotion.defaultSpatial() })
+            val enterFade = if (v3Hero) {
+                fadeIn(animationSpec = androidx.compose.animation.core.tween(280))
+            } else {
+                fadeIn(ExpressiveMotion.defaultEffects())
+            }
+            val exitFade = if (v3Hero) {
+                fadeOut(animationSpec = androidx.compose.animation.core.tween(180))
+            } else {
+                fadeOut(ExpressiveMotion.fastEffects())
+            }
+            val sizeSpec = if (v3Hero) {
+                com.zkcarl.zhitang.ui.theme.MotionV3.spatial<IntSize>()
+            } else {
+                ExpressiveMotion.defaultSpatial<IntSize>()
+            }
+            (enterFade togetherWith exitFade)
+                .using(SizeTransform(clip = false) { _, _ -> sizeSpec })
         },
         contentAlignment = Alignment.TopCenter,
         label = "sensorHero",

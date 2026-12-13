@@ -128,11 +128,13 @@ fun StableModalBottomSheet(
 @Composable
 private fun V3SheetDragHandle() {
     val dark = isAppInDarkTheme()
-    val color = if (dark) AppTokensV3.hairlineDark else AppTokensV3.hairlineLight
+    // Slightly wider + softer than M3 default so the grab cue reads against glass.
+    val color = (if (dark) AppTokensV3.hairlineDark else AppTokensV3.hairlineLight)
+        .copy(alpha = 0.65f)
     Box(
         modifier = Modifier
-            .padding(vertical = 10.dp)
-            .width(36.dp)
+            .padding(vertical = 12.dp)
+            .width(40.dp)
             .height(4.dp)
             .background(color, RoundedCornerShape(2.dp)),
         contentAlignment = Alignment.Center,

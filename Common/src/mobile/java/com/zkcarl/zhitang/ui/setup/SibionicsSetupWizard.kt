@@ -929,67 +929,22 @@ fun SelectTypeStep(
             ) {
                 SibionicsType.entries.filter { it.setupVisible }.forEach { type ->
                     val isSelected = (type == selectedType)
-
-                    val containerColor by animateColorAsState(
-                        targetValue = if (isSelected)
-                            MaterialTheme.colorScheme.primaryContainer
-                        else
-                            MaterialTheme.colorScheme.surfaceContainerHigh,
-                        animationSpec = androidx.compose.animation.core.tween(250),
-                        label = "containerColor"
-                    )
-                
-                    val borderColor by animateColorAsState(
-                        targetValue = if (isSelected)
-                            MaterialTheme.colorScheme.primary
-                        else
-                            Color.Transparent,
-                        animationSpec = androidx.compose.animation.core.tween(250),
-                        label = "borderColor"
-                    )
-                    val checkAlpha by androidx.compose.animation.core.animateFloatAsState(
-                        targetValue = if (isSelected) 1f else 0f,
-                        animationSpec = androidx.compose.animation.core.tween(180),
-                        label = "checkAlpha"
-                    )
-                    val cardShape = RoundedCornerShape(if (compact) 16.dp else 20.dp)
-                
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
+                    WizardChoiceCard(
+                        selected = isSelected,
                         onClick = { onTypeSelected(type) },
-                        shape = cardShape,
-                        color = containerColor,
-                        border = androidx.compose.foundation.BorderStroke(2.dp, borderColor),
-                        tonalElevation = if (isSelected) 0.dp else 1.dp
+                        compact = compact,
+                        contentPadding = cardPadding,
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(cardPadding),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(type.displayNameRes),
-                                style = if (isSelected) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.titleMedium,
-                                color = if (isSelected)
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                else
-                                    MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f),
-                            )
-                        
-                            Box(
-                                modifier = Modifier.size(if (compact) 24.dp else 28.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Symbols.CheckFilled,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary.copy(alpha = checkAlpha),
-                                    modifier = Modifier.size(if (compact) 20.dp else 24.dp)
-                                )
-                            }
-                        }
+                        Text(
+                            text = stringResource(type.displayNameRes),
+                            style = if (isSelected) {
+                                MaterialTheme.typography.titleMediumEmphasized
+                            } else {
+                                MaterialTheme.typography.titleMedium
+                            },
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }

@@ -966,6 +966,10 @@
 
     <string name="basal_profile_import_nightscout_missing">Configure Nightscout follower first</string>
 
+    <string name="basal_profile_ns_auto_follow">Auto-follow Nightscout basal</string>
+
+    <string name="basal_profile_ns_auto_follow_desc">Update the basal profile whenever the Nightscout follower refreshes</string>
+
     <string name="predictive_model_profile_summary_single">One profile for the full day</string>
 
     <string name="predictive_model_profile_summary_count">%1$d time periods</string>

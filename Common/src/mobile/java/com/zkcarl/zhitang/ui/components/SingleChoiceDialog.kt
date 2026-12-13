@@ -10,15 +10,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,12 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.symbols.Symbols
-import com.zkcarl.zhitang.ui.theme.ShapesV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
-import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
-import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
-import com.zkcarl.zhitang.ui.util.paperReveal
 
 /** How the selected option is marked in [SingleChoiceDialog]. */
 internal enum class SingleChoiceMark { RADIO, CHECK }
@@ -55,17 +47,8 @@ internal fun <T> SingleChoiceDialog(
     scrollable: Boolean = false,
     selectedEquals: (T, T?) -> Boolean = { a, b -> a == b },
 ) {
-    val v3 = isAppStyleV3()
-    val shape = if (v3) RoundedCornerShape(ShapesV3.sheet) else MaterialTheme.shapes.extraLarge
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        if (v3) rememberV3WindowBackdropBlur()
-        Surface(
-            modifier = if (v3) Modifier.paperReveal() else Modifier,
-            shape = shape,
-            tonalElevation = if (v3) 0.dp else 6.dp,
-            color = if (v3) v3SheetContainerColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 0.dp,
-        ) {
+    AppBasicAlertDialog(onDismissRequest = onDismiss) {
+        AppDialogSurface {
             Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
                 Text(
                     text = title,

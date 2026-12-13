@@ -42,7 +42,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import com.zkcarl.zhitang.ui.components.AppAlertDialog
-import androidx.compose.material3.BasicAlertDialog
+import com.zkcarl.zhitang.ui.components.AppBasicAlertDialog
+import com.zkcarl.zhitang.ui.components.AppDialogSurface
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -358,12 +359,8 @@ private fun WatchForwardingPickerDialog(
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
-        ) {
+    AppBasicAlertDialog(onDismissRequest = onDismiss) {
+        AppDialogSurface {
             Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
                 Text(
                     text = title,
