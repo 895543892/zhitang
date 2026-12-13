@@ -23,12 +23,15 @@ import com.zkcarl.zhitang.data.journal.JournalEntryType
 import com.zkcarl.zhitang.data.journal.CloneJournalIdentity
 import com.zkcarl.zhitang.data.journal.JournalFoodEntity
 import com.zkcarl.zhitang.data.journal.JournalInsulinPreset
+import com.zkcarl.zhitang.data.journal.JournalEntry
 import com.zkcarl.zhitang.data.journal.JournalIobCalculator
 import com.zkcarl.zhitang.data.journal.JournalIobMath
 import com.zkcarl.zhitang.data.journal.JournalInsulinPresetEntity
 import com.zkcarl.zhitang.data.journal.JournalRepository
 import com.zkcarl.zhitang.data.journal.JournalTreatmentTransfer
 import com.zkcarl.zhitang.data.journal.isCloneJournalExportSource
+import com.zkcarl.zhitang.data.prediction.BasalIobMath
+import com.zkcarl.zhitang.data.prediction.BasalProfileStore
 import com.zkcarl.zhitang.data.prediction.PredictionModelProfileStore
 
 object OutboundApiJournalSnapshot : JournalSnapshotBridge {
@@ -165,33 +168,42 @@ object OutboundApiJournalSnapshot : JournalSnapshotBridge {
         if (!prefs.getBoolean(JOURNAL_ENABLED_KEY, true)) {
             return remote?.asArray()
         }
-        val dao = HistoryDatabase.getInstance(app).journalDao()
-        val presetsById = dao.getInsulinPresets().map { toPresetModel(it) }.associateBy { it.id }
+        val repository = JournalRepository()
+        val presetsById = repository.getInsulinPresetsSnapshot().associateBy { it.id }
         val maxPresetDurationMs = presetsById.values.maxOfOrNull { it.durationMinutes.coerceAtLeast(0) }
             ?.times(60_000L)
             ?: DEFAULT_ACTIVE_WINDOW_MS
-        val startMillis = (atMillis - maxOf(DEFAULT_ACTIVE_WINDOW_MS, maxPresetDurationMs) - 60_000L)
-            .coerceAtLeast(0L)
-        val entries = dao.getEntriesBetween(startMillis, atMillis).filter { entry ->
-            val source = JournalEntrySource.fromStorage(entry.source)
-            (allowCloneRemote || !source.isCloneSource()) &&
-                (allowNightscoutRemote || source != JournalEntrySource.NIGHTSCOUT)
+        val lookbackMs = maxOf(DEFAULT_ACTIVE_WINDOW_MS, maxPresetDurationMs, BasalIobMath.LOOKBACK_MS)
+        val startMillis = (atMillis - lookbackMs - 60_000L).coerceAtLeast(0L)
+        val entries = repository.getEntriesBetweenSnapshot(startMillis, atMillis).filter { entry ->
+            (allowCloneRemote || !entry.source.isCloneSource()) &&
+                (allowNightscoutRemote || entry.source != JournalEntrySource.NIGHTSCOUT)
         }
-        val hasInsulin = entries.any { it.entryType == JournalEntryType.INSULIN.storageValue }
-        val hasCarbs = entries.any { it.entryType == JournalEntryType.CARBS.storageValue }
-        if (!hasInsulin && !hasCarbs) {
+        val hasInsulin = entries.any { it.type == JournalEntryType.INSULIN }
+        val hasTempBasal = entries.any { it.type == JournalEntryType.TEMP_BASAL }
+        val hasCarbs = entries.any { it.type == JournalEntryType.CARBS }
+        val basalInput = JournalIobCalculator.BasalIobInput(
+            profile = BasalProfileStore.load(prefs),
+            profileConfigured = BasalProfileStore.isSaved(prefs),
+        )
+        // Profile alone does not create IOB (steady basal is already in glucose).
+        // Temp basal or bolus must be present for a local insulin signal.
+        val hasLocalInsulinSignal = hasInsulin || hasTempBasal
+        if (!hasLocalInsulinSignal && !hasCarbs) {
             return remote?.asArray()
         }
-        val doses = JournalIobCalculator.dosesFromEntities(entries, presetsById)
-        val insulin = JournalIobCalculator.compute(doses, atMillis)
+        val doses = JournalIobCalculator.dosesFromModels(entries, presetsById)
+        val insulin = JournalIobCalculator.computeTotal(doses, entries, atMillis, basalInput)
         // Insulin delivering / carbs absorbing within the next 30 minutes —
         // the "soon" quantities the notification risk warning projects with.
         val windowMillis = 30L * 60L * 1000L
-        val insulinAfterWindow = JournalIobCalculator.compute(doses, atMillis + windowMillis)
+        val insulinAfterWindow = JournalIobCalculator.computeTotal(
+            doses, entries, atMillis + windowMillis, basalInput
+        )
         val iobNextWindow = (insulin.iobUnits - insulinAfterWindow.iobUnits).coerceAtLeast(0f)
-        val cobNow = if (hasCarbs) activeCarbsGrams(entries, atMillis) else Float.NaN
+        val cobNow = if (hasCarbs) activeCarbsGramsFromModels(entries, atMillis) else Float.NaN
         val cobNextWindow = if (hasCarbs) {
-            (cobNow - activeCarbsGrams(entries, atMillis + windowMillis)).coerceAtLeast(0f)
+            (cobNow - activeCarbsGramsFromModels(entries, atMillis + windowMillis)).coerceAtLeast(0f)
         } else {
             Float.NaN
         }
@@ -205,14 +217,14 @@ object OutboundApiJournalSnapshot : JournalSnapshotBridge {
         // local. The 30-minute-window projections keep the local values in
         // either case; they only feed the notification risk tint and have no
         // remote counterpart.
-        val localIob = if (hasInsulin) insulin.iobUnits else Float.NaN
-        val localEiob = if (hasInsulin) insulin.eiobUnits else Float.NaN
+        val localIob = if (hasLocalInsulinSignal) insulin.iobUnits else Float.NaN
+        val localEiob = if (hasLocalInsulinSignal) insulin.eiobUnits else Float.NaN
         return floatArrayOf(
             remote?.iobUnits?.takeIf { it.isFinite() } ?: localIob,
             remote?.eiobUnits?.takeIf { it.isFinite() } ?: localEiob,
             remote?.cobGrams?.takeIf { it.isFinite() } ?: cobNow,
             remote?.iobNext30Units?.takeIf { it.isFinite() }
-                ?: if (hasInsulin) iobNextWindow else Float.NaN,
+                ?: if (hasLocalInsulinSignal) iobNextWindow else Float.NaN,
             remote?.cobNext30Grams?.takeIf { it.isFinite() }
                 ?: cobNextWindow,
         )
@@ -743,6 +755,19 @@ object OutboundApiJournalSnapshot : JournalSnapshotBridge {
         // it is time-dependent and this is where the phone's entries are.
         val carbs = entries.mapNotNull { entry ->
             if (JournalEntryType.fromStorage(entry.entryType) != JournalEntryType.CARBS) return@mapNotNull null
+            val grams = entry.amount?.takeIf { it.isFinite() && it > 0f } ?: return@mapNotNull null
+            CarbEntry(entry.timestamp, grams, entry.durationMinutes?.toFloat())
+        }
+        return JournalIobMath.activeCarbsGrams(carbs, atMillis) { timestampMillis ->
+            profile.parametersAt(timestampMillis).carbAbsorptionGramsPerHour
+        }
+    }
+
+    private fun activeCarbsGramsFromModels(entries: List<JournalEntry>, atMillis: Long): Float {
+        val prefs = Applic.app.getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE)
+        val profile = PredictionModelProfileStore.load(prefs)
+        val carbs = entries.mapNotNull { entry ->
+            if (entry.type != JournalEntryType.CARBS) return@mapNotNull null
             val grams = entry.amount?.takeIf { it.isFinite() && it > 0f } ?: return@mapNotNull null
             CarbEntry(entry.timestamp, grams, entry.durationMinutes?.toFloat())
         }

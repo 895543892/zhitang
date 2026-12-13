@@ -1,5 +1,7 @@
 package com.zkcarl.zhitang.data.journal
 
+import com.zkcarl.zhitang.data.prediction.BasalIobMath
+
 private const val STATUS_LINE_SOURCE_PREFIX = "aaps:statusline:tbr:"
 
 private fun isStatusLineRecord(sourceRecordId: String?): Boolean =
@@ -66,3 +68,14 @@ fun tempBasalEndsMillis(entries: List<JournalEntry>): Map<Long, Long> {
 
 private fun JournalEntry.ownEndMillis(): Long =
     timestamp + (durationMinutes ?: 0).coerceAtLeast(1) * 60_000L
+
+/** Absolute U/h segments for basal deviation IOB / prediction (status-line aware ends). */
+fun tempBasalRateSegments(entries: List<JournalEntry>): List<BasalIobMath.TempBasalSegment> {
+    val ends = tempBasalEndsMillis(entries)
+    return entries.mapNotNull { entry ->
+        if (entry.type != JournalEntryType.TEMP_BASAL) return@mapNotNull null
+        val end = ends[entry.id] ?: return@mapNotNull null
+        val rate = entry.amount?.takeIf { it.isFinite() && it >= 0f } ?: return@mapNotNull null
+        BasalIobMath.TempBasalSegment(entry.timestamp, end, rate)
+    }
+}

@@ -368,6 +368,8 @@ fun DashboardScreen(
     val predictionCarbRatioGramsPerUnit by viewModel.predictionCarbRatioGramsPerUnit.collectAsStateWithLifecycle()
     val predictionInsulinSensitivityMgDlPerUnit by viewModel.predictionInsulinSensitivityMgDlPerUnit.collectAsStateWithLifecycle()
     val predictionModelProfile by viewModel.predictionModelProfile.collectAsStateWithLifecycle()
+    val basalProfile by viewModel.basalProfile.collectAsStateWithLifecycle()
+    val basalProfileSaved by viewModel.basalProfileSaved.collectAsStateWithLifecycle()
     val predictionDoseTargetMgDl by viewModel.predictionDoseTargetMgDl.collectAsStateWithLifecycle()
     val predictionCarbAbsorptionGramsPerHour by viewModel.predictionCarbAbsorptionGramsPerHour.collectAsStateWithLifecycle()
     val predictionHorizonMinutes by viewModel.predictionHorizonMinutes.collectAsStateWithLifecycle()
@@ -491,11 +493,28 @@ fun DashboardScreen(
     val journalChartMarkers = remember(journalRowMarkers, tempBasalMarkers) {
         if (tempBasalMarkers.isEmpty()) journalRowMarkers else journalRowMarkers + tempBasalMarkers
     }
-    val localInsulinSummary = remember(journalEnabled, scopedJournalEntries, journalPresetsById, journalNow) {
-        if (!journalEnabled || scopedJournalEntries.isEmpty()) {
+    val basalIobInput = remember(basalProfile, basalProfileSaved) {
+        JournalIobCalculator.BasalIobInput(
+            profile = basalProfile,
+            profileConfigured = basalProfileSaved,
+        )
+    }
+    val localInsulinSummary = remember(
+        journalEnabled,
+        predictionJournalEntries,
+        journalPresetsById,
+        journalNow,
+        basalIobInput,
+    ) {
+        if (!journalEnabled || predictionJournalEntries.isEmpty()) {
             null
         } else {
-            JournalIobCalculator.buildActiveInsulinSummary(scopedJournalEntries, journalPresetsById, journalNow)
+            JournalIobCalculator.buildActiveInsulinSummary(
+                predictionJournalEntries,
+                journalPresetsById,
+                journalNow,
+                basalIobInput,
+            )
         }
     }
     // Clone and Nightscout resolve through one precedence policy shared with
@@ -532,8 +551,6 @@ fun DashboardScreen(
             true,
         )
     }
-    val basalProfile by viewModel.basalProfile.collectAsStateWithLifecycle()
-    val basalProfileSaved by viewModel.basalProfileSaved.collectAsStateWithLifecycle()
     val predictionSettings = remember(
         predictiveSimulationEnabled,
         predictionTrendMomentumEnabled,
@@ -1466,6 +1483,8 @@ fun DashboardScreen(
                                 compact = true,
                                 auxiliaryStrip = true,
                                 isMmol = isMmolUnit,
+                                iobEntries = predictionJournalEntries,
+                                basalIob = basalIobInput,
                                 hiddenChartTypes = journalDashboardHiddenTypes,
                                 onToggleChartType = { type ->
                                     viewModel.setJournalTypeShownOnDashboard(
@@ -1928,6 +1947,8 @@ fun DashboardScreen(
                                 compact = true,
                                 auxiliaryStrip = true,
                                 isMmol = isMmolUnit,
+                                iobEntries = predictionJournalEntries,
+                                basalIob = basalIobInput,
                                 hiddenChartTypes = journalDashboardHiddenTypes,
                                 onToggleChartType = { type ->
                                     viewModel.setJournalTypeShownOnDashboard(

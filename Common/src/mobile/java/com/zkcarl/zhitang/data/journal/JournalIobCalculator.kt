@@ -1,5 +1,9 @@
 package com.zkcarl.zhitang.data.journal
 
+import com.zkcarl.zhitang.data.prediction.BasalIobMath
+import com.zkcarl.zhitang.data.prediction.BasalProfile
+import java.util.TimeZone
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
@@ -18,6 +22,10 @@ import kotlin.math.roundToInt
  *    `sum(amount * remainingFraction(t) * activityLevel(t))`, i.e. how much of
  *    the remaining insulin is actively working right now. Zero until the
  *    action curve's onset, equals IOB at the activity peak, never exceeds IOB.
+ *
+ * When [BasalIobInput] is supplied, AAPS-style basal *deviation* IOB (temp basal
+ * vs scheduled profile, or absolute temp when no profile is saved) is added to
+ * both totals so dashboard, dose hints, and broadcasts match prediction.
  */
 object JournalIobCalculator {
 
@@ -31,6 +39,13 @@ object JournalIobCalculator {
     data class Result(
         val iobUnits: Float,
         val eiobUnits: Float
+    )
+
+    /** Optional basal deviation context for total (bolus + basal) IOB. */
+    data class BasalIobInput(
+        val profile: BasalProfile?,
+        val profileConfigured: Boolean,
+        val timeZone: TimeZone = TimeZone.getDefault(),
     )
 
     fun dosesFromEntities(
@@ -87,6 +102,39 @@ object JournalIobCalculator {
         return Result(result.iobUnits, result.eiobUnits)
     }
 
+    fun computeBasalDeviation(
+        entries: List<JournalEntry>,
+        atMillis: Long,
+        basal: BasalIobInput,
+        curvePoints: List<JournalCurvePoint> = builtInJournalCurve(JournalBuiltInCurveProfile.ASPART),
+    ): Result {
+        if (curvePoints.size < 2) return Result(0f, 0f)
+        val result = BasalIobMath.computeDeviationIob(
+            atMillis = atMillis,
+            profile = basal.profile,
+            profileConfigured = basal.profileConfigured,
+            segments = tempBasalRateSegments(entries),
+            curvePoints = curvePoints,
+            timeZone = basal.timeZone,
+        )
+        return Result(result.iobUnits, result.eiobUnits)
+    }
+
+    fun computeTotal(
+        doses: List<Dose>,
+        entries: List<JournalEntry>,
+        atMillis: Long,
+        basal: BasalIobInput?,
+    ): Result {
+        val bolus = compute(doses, atMillis)
+        if (basal == null) return bolus
+        val deviation = computeBasalDeviation(entries, atMillis, basal)
+        return Result(
+            iobUnits = bolus.iobUnits + deviation.iobUnits,
+            eiobUnits = bolus.eiobUnits + deviation.eiobUnits,
+        )
+    }
+
     fun remainingCurveFraction(
         points: List<JournalCurvePoint>,
         doseTimestampMillis: Long,
@@ -102,7 +150,8 @@ object JournalIobCalculator {
     fun buildActiveInsulinSummary(
         entries: List<JournalEntry>,
         presetsById: Map<Long, JournalInsulinPreset>,
-        atMillis: Long
+        atMillis: Long,
+        basal: BasalIobInput? = null,
     ): JournalActiveInsulinSummary? {
         val active = entries.mapNotNull { entry ->
             if (entry.type != JournalEntryType.INSULIN) return@mapNotNull null
@@ -121,20 +170,29 @@ object JournalIobCalculator {
             if (activity <= 0.01f && remaining <= 0.001f) return@mapNotNull null
             Triple(dose, activity, remaining)
         }
-        if (active.isEmpty()) return null
+        val basalResult = basal?.let { computeBasalDeviation(entries, atMillis, it) }
+        val basalIob = basalResult?.iobUnits ?: 0f
+        val basalEiob = basalResult?.eiobUnits ?: 0f
+        if (active.isEmpty() && abs(basalIob) < 0.005f && abs(basalEiob) < 0.005f) return null
 
         val totalUnits = active.sumOf { it.first.amountUnits.toDouble() }.toFloat()
         val weightedActivity = active.sumOf { (it.first.amountUnits * it.second).toDouble() }.toFloat()
+        val bolusIob = active.sumOf { (it.first.amountUnits * it.third).toDouble() }.toFloat()
+        val bolusEiob = active.sumOf { (it.first.amountUnits * it.third * it.second).toDouble() }.toFloat()
         return JournalActiveInsulinSummary(
             activeEntryCount = active.size,
             totalUnits = totalUnits,
-            weightedActivityPercent = ((weightedActivity / totalUnits) * 100f).roundToInt().coerceIn(0, 100),
+            weightedActivityPercent = if (totalUnits > 0.001f) {
+                ((weightedActivity / totalUnits) * 100f).roundToInt().coerceIn(0, 100)
+            } else {
+                0
+            },
             activeUntil = active.maxOfOrNull { activeDose ->
                 activeDose.first.timestampMillis +
                     ((activeDose.first.curvePoints.lastOrNull()?.minute ?: 0).coerceAtLeast(0) * 60_000L)
             },
-            iobUnits = active.sumOf { (it.first.amountUnits * it.third).toDouble() }.toFloat(),
-            eiobUnits = active.sumOf { (it.first.amountUnits * it.third * it.second).toDouble() }.toFloat()
+            iobUnits = bolusIob + basalIob,
+            eiobUnits = bolusEiob + basalEiob,
         )
     }
 }
