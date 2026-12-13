@@ -14,12 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.zkcarl.zhitang.ui.theme.AppElevation
-import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.SpaceV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 
 /** Quiet hairline — separates modules from the page without a hard Material outline. */
@@ -43,9 +40,8 @@ enum class PaperWeight {
 }
 
 /**
- * Paper module: surface step only — no card stroke (Design V2).
- * Hero/Trend use surface-1; Metric/Log stay flat on the same step.
- * V3: [ShapesV3.card], zero elevation, grouped cell fill (sensor health / quiet chips).
+ * Paper module: grouped cell fill, [ShapesV3.card], zero elevation.
+ * Hero/Trend/Metric/Log share the same glass-ready tray; weight only nudges padding.
  */
 @Composable
 fun PaperSurface(
@@ -56,35 +52,16 @@ fun PaperSurface(
     contentPadding: Dp? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val v3 = isAppStyleV3()
-    val resolvedShape = shape ?: weight.defaultShape(v3)
-    val resolvedElevation = elevation ?: if (v3) 0.dp else weight.defaultElevation()
-    val resolvedPad = contentPadding ?: weight.defaultPadding(v3)
-    val container = if (v3) v3GroupedCellColor() else MaterialTheme.colorScheme.surfaceContainerLow
+    val resolvedShape = shape ?: RoundedCornerShape(ShapesV3.card)
+    val resolvedElevation = elevation ?: 0.dp
+    val resolvedPad = contentPadding ?: SpaceV3.cardPad
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = resolvedShape,
-        colors = CardDefaults.cardColors(containerColor = container),
+        colors = CardDefaults.cardColors(containerColor = v3GroupedCellColor()),
         border = null,
         elevation = CardDefaults.cardElevation(defaultElevation = resolvedElevation),
     ) {
         Column(Modifier.padding(resolvedPad), content = content)
     }
-}
-
-private fun PaperWeight.defaultShape(v3: Boolean): Shape {
-    val radius = if (v3) ShapesV3.card else AppRadii.card
-    return RoundedCornerShape(radius)
-}
-
-private fun PaperWeight.defaultElevation(): Dp = when (this) {
-    PaperWeight.Hero -> AppElevation.hero
-    PaperWeight.Trend -> AppElevation.trend
-    PaperWeight.Metric -> AppElevation.metric
-    PaperWeight.Log -> AppElevation.log
-}
-
-private fun PaperWeight.defaultPadding(v3: Boolean): Dp = when (this) {
-    PaperWeight.Metric -> if (v3) SpaceV3.cardPad else AppSpace.metricPad
-    else -> if (v3) SpaceV3.cardPad else AppSpace.cardPad
 }

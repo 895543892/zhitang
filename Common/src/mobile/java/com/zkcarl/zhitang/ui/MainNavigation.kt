@@ -86,7 +86,6 @@ import androidx.navigation.NavBackStackEntry
 import com.zkcarl.zhitang.ui.theme.AppStyle
 import com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset
 import com.zkcarl.zhitang.ui.theme.ProvideChromeHaze
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.v3ChromeBlur
 import com.zkcarl.zhitang.ui.theme.v3ChromeSource
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
@@ -1153,146 +1152,37 @@ private fun MainAppContent(
     val undoSnackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
     UndoSnackbarEffect(undoSnackbarHostState)
 
-    val v3Chrome = isAppStyleV3()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val tabBarHeight = 56.dp
     // Collapsed M3 wide rail width — keep in sync with the overlay rail below.
     val chromeRailWidth = 80.dp
-    // V3: Tab overlays content so Haze can blur scroll-under pixels; lists read this inset.
-    val chromeBottomInset = if (v3Chrome && !isLandscape) tabBarHeight + navBarBottom else 0.dp
+    // Tab overlays content so Haze can blur scroll-under pixels; lists read this inset.
+    val chromeBottomInset = if (!isLandscape) tabBarHeight + navBarBottom else 0.dp
 
-    ProvideChromeHaze(enabled = v3Chrome, bottomInset = chromeBottomInset) {
+    ProvideChromeHaze(enabled = true, bottomInset = chromeBottomInset) {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0), // Child screens apply their own insets.
         snackbarHost = {
             androidx.compose.material3.SnackbarHost(
                 hostState = undoSnackbarHostState,
-                // Portrait: the bar below already clears the gesture area. Landscape has no bar.
+                // Portrait: overlay tab clears the gesture area. Landscape has no bar.
                 modifier = if (isLandscape) {
                     Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                } else if (v3Chrome) {
-                    Modifier.padding(bottom = chromeBottomInset)
                 } else {
-                    Modifier
+                    Modifier.padding(bottom = chromeBottomInset)
                 }
             )
         },
-        // V2 keeps Scaffold bottomBar. V3 draws an overlay bar so content scrolls underneath.
-        bottomBar = {
-            if (!isLandscape && !v3Chrome) {
-                val navLabelSize = rememberNavigationLabelSize(navItems.map { it.label })
-                Box {
-                    ShortNavigationBar(
-                        modifier = Modifier.height(tabBarHeight),
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
-                        val tabColors = ShortNavigationBarItemDefaults.colors(
-                            selectedIndicatorColor = MaterialTheme.colorScheme.primary,
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                            selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-                            selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        navItems.forEach { item ->
-                            key(item.route) {
-                                val isSelected = item.route == selectedNavRoute
-                                val interactionSource = remember { MutableInteractionSource() }
-                                val pressed by interactionSource.collectIsPressedAsState()
-                                ShortNavigationBarItem(
-                                    iconPosition = NavigationItemIconPosition.Top,
-                                    colors = tabColors,
-                                    icon = {
-                                        LockableTabIcon(locked = tabLocked(item.route)) {
-                                            TabIcon(
-                                                isSelected = isSelected,
-                                                selectedIcon = item.selectedIcon,
-                                                unselectedIcon = item.unselectedIcon,
-                                                description = item.label,
-                                                glyph = item.glyph,
-                                                pressed = pressed,
-                                                selectionKnown = selectionKnown,
-                                            )
-                                        }
-                                    },
-                                    label = {
-                                        FontScaleCap {
-                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                AdaptiveNavigationLabel(item.label, navLabelSize)
-                                                TabSelectionMark(selected = isSelected)
-                                            }
-                                        }
-                                    },
-                                    selected = isSelected,
-                                    onClick = { onNavItemClick(item.route) },
-                                    interactionSource = interactionSource,
-                                )
-                            }
-                        }
-                    }
-                    NavigationTapCatcherLayer(navigationTapCatcher)
-                }
-            }
-        }
+        // Overlay Tab/Rail below — Scaffold bottomBar stays empty so content scrolls underneath.
+        bottomBar = {},
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (v3Chrome) Modifier.v3ChromeSource() else Modifier)
+                .v3ChromeSource()
         ) {
-            if (isLandscape && !v3Chrome) {
-                // The collapsed wide rail, the expressive partner of the portrait ShortNavigationBar.
-                // Centred, for the thumb on a phone held sideways. V3 draws this as an overlay
-                // (see below) so Haze can sample page content beside the rail.
-                Box {
-                    WideNavigationRail(arrangement = Arrangement.Center) {
-                        navItems.forEach { item ->
-                            key(item.route) {
-                                val isSelected = item.route == selectedNavRoute
-                                val interactionSource = remember { MutableInteractionSource() }
-                                val pressed by interactionSource.collectIsPressedAsState()
-                                WideNavigationRailItem(
-                                    railExpanded = false,
-                                    colors = ShortNavigationBarItemDefaults.colors(
-                                        selectedIndicatorColor = MaterialTheme.colorScheme.primary,
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-                                        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    ),
-                                    icon = {
-                                        LockableTabIcon(locked = tabLocked(item.route)) {
-                                            TabIcon(
-                                                isSelected = isSelected,
-                                                selectedIcon = item.selectedIcon,
-                                                unselectedIcon = item.unselectedIcon,
-                                                description = item.label,
-                                                glyph = item.glyph,
-                                                pressed = pressed,
-                                                selectionKnown = selectionKnown
-                                            )
-                                        }
-                                    },
-                                    label = {
-                                        FontScaleCap {
-                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                Text(item.label)
-                                                TabSelectionMark(selected = isSelected)
-                                            }
-                                        }
-                                    },
-                                    selected = isSelected,
-                                    onClick = { onNavItemClick(item.route) },
-                                    interactionSource = interactionSource
-                                )
-                            }
-                        }
-                    }
-                    NavigationTapCatcherLayer(navigationTapCatcher)
-                }
-            } else if (isLandscape && v3Chrome) {
+            if (isLandscape) {
                 Spacer(modifier = Modifier.width(chromeRailWidth))
             }
             CompositionLocalProvider(
@@ -1300,28 +1190,24 @@ private fun MainAppContent(
                 LocalRequestFullMode provides requestFullMode,
             ) {
                 val reduceMotion = prefersReducedMotion()
-                val pageEnter = when {
-                    reduceMotion -> PremiumTransitions.pageMuted()
-                    isAppStyleV3() -> PremiumTransitions.pageEnterV3()
-                    else -> PremiumTransitions.pageFadeIn()
-                }
-                val pageExit = when {
-                    reduceMotion -> PremiumTransitions.pageMutedOut()
-                    isAppStyleV3() -> PremiumTransitions.pageExitV3()
-                    else -> PremiumTransitions.pageFadeOut()
-                }
-                // V3: no bottom pad — content paints under the overlay Tab for Haze.
-                val layoutDir = LocalLayoutDirection.current
-                val hostPadding = if (v3Chrome) {
-                    PaddingValues(
-                        start = innerPadding.calculateStartPadding(layoutDir),
-                        top = innerPadding.calculateTopPadding(),
-                        end = innerPadding.calculateEndPadding(layoutDir),
-                        bottom = 0.dp,
-                    )
+                val pageEnter = if (reduceMotion) {
+                    PremiumTransitions.pageMuted()
                 } else {
-                    innerPadding
+                    PremiumTransitions.pageEnterV3()
                 }
+                val pageExit = if (reduceMotion) {
+                    PremiumTransitions.pageMutedOut()
+                } else {
+                    PremiumTransitions.pageExitV3()
+                }
+                // No bottom pad — content paints under the overlay Tab for Haze.
+                val layoutDir = LocalLayoutDirection.current
+                val hostPadding = PaddingValues(
+                    start = innerPadding.calculateStartPadding(layoutDir),
+                    top = innerPadding.calculateTopPadding(),
+                    end = innerPadding.calculateEndPadding(layoutDir),
+                    bottom = 0.dp,
+                )
                 NavHost(
                     navController = navController,
                     startDestination = "dashboard",
@@ -1347,7 +1233,7 @@ private fun MainAppContent(
                 }
             }
         }
-        if (v3Chrome && !isLandscape) {
+        if (!isLandscape) {
             val navLabelSize = rememberNavigationLabelSize(navItems.map { it.label })
             Box(
                 modifier = Modifier
@@ -1407,7 +1293,7 @@ private fun MainAppContent(
                 NavigationTapCatcherLayer(navigationTapCatcher)
             }
         }
-        if (v3Chrome && isLandscape) {
+        if (isLandscape) {
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterStart)

@@ -4,12 +4,11 @@ package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
-import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.components.cardShape
 import com.zkcarl.zhitang.ui.components.AppAlertDialog
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.v3GlassChrome
+import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.AppTokens
 import androidx.compose.foundation.BorderStroke
@@ -566,7 +565,7 @@ private fun SensorLinkMark(state: SensorLinkState, rssi: Int?, accent: Color, mo
     // rather than the reading chip's, which is only a label.
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(AppRadii.card),
+        shape = RoundedCornerShape(ShapesV3.card),
         color = when {
             down -> MaterialTheme.colorScheme.errorContainer
             figure != null -> sensorQuietButtonContainer()
@@ -646,7 +645,7 @@ private fun SensorCurrentValueChip(
 ) {
     Surface(
         modifier = modifier.widthIn(max = 220.dp),
-        shape = RoundedCornerShape(AppRadii.card),
+        shape = RoundedCornerShape(ShapesV3.card),
         color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 1.dp
@@ -1382,7 +1381,7 @@ fun SensorCard(
                             viewModel.disableAiDexBiasCompensation(sensor.serial)
                         }
                     },
-                    shape = RoundedCornerShape(AppRadii.control),
+                    shape = RoundedCornerShape(ShapesV3.control),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1437,7 +1436,7 @@ fun SensorCard(
                         viewModel.resetAiDexSensor(sensor.serial, enableBiasCompensation = aiDexBiasChecked)
                         showAiDexClearDialog = false
                     },
-                    shape = RoundedCornerShape(AppRadii.control),
+                    shape = RoundedCornerShape(ShapesV3.control),
                     color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1556,10 +1555,9 @@ fun SensorCard(
                     Triple(2, R.string.sibionics_state_algorithm, R.string.sibionics_state_algorithm_desc),
                     Triple(8, R.string.sibionics_adaptive_v2, R.string.sibionics_adaptive_v2_desc),
                 )
-                val v3Algo = isAppStyleV3()
                 Column(
                     modifier = Modifier.selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(if (v3Algo) 0.dp else 2.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
                     algorithmOptions.forEachIndexed { index, (modelBase, titleRes, subtitleRes) ->
                         val selected = algorithmFeatures and 14 == modelBase
@@ -1571,13 +1569,13 @@ fun SensorCard(
                         }
                         val shape = cardShape(
                             position,
-                            radius = if (v3Algo) ShapesV3.card else 12.dp,
-                            flush = v3Algo,
+                            radius = ShapesV3.card,
+                            flush = true,
                         )
                         Surface(
                             shape = shape,
                             color = if (selected) MaterialTheme.colorScheme.secondaryContainer
-                                else MaterialTheme.colorScheme.surfaceContainer,
+                                else v3GroupedCellColor(),
                         ) {
                             Row(
                                 modifier = Modifier
@@ -2212,19 +2210,18 @@ fun SensorCard(
     }
 
 
-    val v3Card = isAppStyleV3()
-    val cardShape = RoundedCornerShape(if (v3Card) ShapesV3.card else AppRadii.card)
-    // V3: transparent fill + fake frost (same language as stats modules). V2: solid paper.
+    val cardShape = RoundedCornerShape(ShapesV3.card)
+    // Transparent fill + fake frost (same language as stats modules).
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (v3Card) Modifier.v3GlassChrome(cardShape) else Modifier),
+            .v3GlassChrome(cardShape),
         colors = CardDefaults.cardColors(
-            containerColor = if (v3Card) androidx.compose.ui.graphics.Color.Transparent else containerColor
+            containerColor = androidx.compose.ui.graphics.Color.Transparent
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = cardShape,
-        border = if (v3Card) null else com.zkcarl.zhitang.ui.components.paperEdgeBorder(),
+        border = null,
     ) {
         // The lifetime fill is not on the card itself: it lives in the name's pill
         // (restricted) or the wear bar above the dates (full card).
@@ -2239,8 +2236,8 @@ fun SensorCard(
                         .background(
                             sensorTint.copy(alpha = if (sensor.isActive) 1f else 0.4f),
                             RoundedCornerShape(
-                                topStart = if (v3Card) ShapesV3.card else AppRadii.card,
-                                bottomStart = if (v3Card) ShapesV3.card else AppRadii.card,
+                                topStart = ShapesV3.card,
+                                bottomStart = ShapesV3.card,
                             )
                         )
                 )
@@ -2542,7 +2539,7 @@ fun SensorCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 12.dp),
-                shape = RoundedCornerShape(AppRadii.control),
+                shape = RoundedCornerShape(ShapesV3.control),
                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f),
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
@@ -2655,7 +2652,7 @@ fun SensorCard(
             com.zkcarl.zhitang.ui.sensor.SensorLifecycleCard(
                 snapshot = lifecycleSnapshot,
                 modifier = Modifier.fillMaxWidth(),
-                // Let PaperSurface use ShapesV3.card / AppRadii; do not crush to 4.dp.
+                // Let PaperSurface use ShapesV3.card; do not crush to 4.dp.
                 shape = null,
             )
             val gapState = remember(
@@ -2699,7 +2696,7 @@ fun SensorCard(
                 shape = if (life != null) {
                     RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
                 } else {
-                    RoundedCornerShape(AppRadii.control)
+                    RoundedCornerShape(ShapesV3.control)
                 },
                 color = detailsColor,
             ) {
@@ -3143,7 +3140,7 @@ fun SensorCard(
                         onClick = {
                             if (sensor.isAidex) showAiDexAlgorithmSheet = true else showSibionicsCalSheet = true
                         },
-                        shape = RoundedCornerShape(AppRadii.control),
+                        shape = RoundedCornerShape(ShapesV3.control),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -3236,7 +3233,7 @@ fun SensorCard(
 
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                        shape = RoundedCornerShape(AppRadii.control),
+                        shape = RoundedCornerShape(ShapesV3.control),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         tonalElevation = 1.dp
                     ) {
@@ -3659,7 +3656,7 @@ fun SensorCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 12.dp),
-                        shape = RoundedCornerShape(AppRadii.control),
+                        shape = RoundedCornerShape(ShapesV3.control),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         tonalElevation = 1.dp
                     ) {

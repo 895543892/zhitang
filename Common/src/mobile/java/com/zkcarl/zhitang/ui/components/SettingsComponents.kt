@@ -35,11 +35,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.symbols.Symbols
-import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.SpaceV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 import com.zkcarl.zhitang.ui.util.prefersReducedMotion
 import com.zkcarl.zhitang.ui.util.softPress
@@ -120,7 +118,7 @@ fun ExpandableSettingsCard(
                             end = hPad,
                         ),
                         color = MaterialTheme.colorScheme.outlineVariant,
-                        thickness = if (isAppStyleV3()) 0.5.dp else AppSpace.stroke,
+                        thickness = 0.5.dp,
                     )
                     Column(
                         modifier = Modifier.padding(horizontal = hPad, vertical = AppSpace.row),
@@ -202,7 +200,7 @@ fun DisclosingSwitchCard(
                             end = hPad,
                         ),
                         color = MaterialTheme.colorScheme.outlineVariant,
-                        thickness = if (isAppStyleV3()) 0.5.dp else AppSpace.stroke,
+                        thickness = 0.5.dp,
                     )
                     Column(
                         modifier = Modifier.padding(horizontal = hPad, vertical = AppSpace.row),
@@ -254,7 +252,7 @@ enum class CardPosition {
 
 fun cardShape(
     position: CardPosition,
-    radius: Dp = AppRadii.card,
+    radius: Dp = ShapesV3.card,
     /** V3 inset groups: flush middle edges (0) instead of a 4dp micro-radius. */
     flush: Boolean = false,
 ): RoundedCornerShape {
@@ -276,7 +274,7 @@ fun cardShape(
 @Composable
 fun animatedCardShape(
     position: CardPosition,
-    radius: Dp = AppRadii.card,
+    radius: Dp = ShapesV3.card,
     flush: Boolean = false,
 ): RoundedCornerShape {
     val spec = spring<Dp>(
@@ -371,14 +369,13 @@ fun SettingsItem(
     subtitleStyle: TextStyle? = null,
     searchAnchor: String? = null,
 ) {
-    val v3 = isAppStyleV3()
     val shape = settingsListShape(position, animatePosition)
     val cellColor = settingsListCellColor()
     val hPad = settingsListHorizontalPad()
     val interactionSource = remember { MutableInteractionSource() }
     val haptic = LocalHapticFeedback.current
     val reduceMotion = prefersReducedMotion()
-    val pressMod = if (v3 && onClick != null && !reduceMotion) {
+    val pressMod = if (onClick != null && !reduceMotion) {
         Modifier.softPress(interactionSource = interactionSource)
     } else {
         Modifier
@@ -386,7 +383,7 @@ fun SettingsItem(
     Box(modifier = modifier.fillMaxWidth()) {
         Surface(
             onClick = {
-                if (v3) haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 onClick?.invoke()
             },
             enabled = onClick != null,
@@ -436,8 +433,8 @@ fun SettingsItem(
                 }
             }
         }
-        // V3 inset separator — past the icon tile, inset on both ends.
-        if (v3 && (position == CardPosition.TOP || position == CardPosition.MIDDLE)) {
+        // Inset separator — past the icon tile, inset on both ends.
+        if (position == CardPosition.TOP || position == CardPosition.MIDDLE) {
             val insetStart = if (icon != null) {
                 hPad + 40.dp + IconTileDefaults.Gap
             } else {
@@ -559,27 +556,17 @@ fun MasterSwitchCard(
     enabled: Boolean = true,
     @Suppress("UNUSED_PARAMETER") bordered: Boolean = false,
 ) {
-    val containerColor by animateColorAsState(
-        targetValue = if (checked) {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        },
-        label = "masterSwitchCardContainer"
-    )
-
-    val v3 = isAppStyleV3()
     val hPad = settingsListHorizontalPad()
-    val resolvedContainer = if (v3) {
-        if (checked) MaterialTheme.colorScheme.surfaceContainerHigh else settingsListCellColor()
+    val resolvedContainer = if (checked) {
+        MaterialTheme.colorScheme.surfaceContainerHigh
     } else {
-        containerColor
+        settingsListCellColor()
     }
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = resolvedContainer),
-        shape = RoundedCornerShape(if (v3) ShapesV3.card else AppRadii.card),
-        border = null, // Design V2: surface steps only
+        shape = RoundedCornerShape(ShapesV3.card),
+        border = null,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         AdaptiveTrailingRow(
@@ -658,7 +645,7 @@ fun SettingsControlsCard(
 
 // A control inside a [SettingsControlsCard] sits in the card's 16dp padding; its search
 // mark grows into half of it, so it frames the control without touching the card edge.
-private val SearchAnchorInCardShape = RoundedCornerShape(AppRadii.control)
+private val SearchAnchorInCardShape = RoundedCornerShape(ShapesV3.control)
 private val SearchAnchorInCardOutset = 8.dp
 
 /**

@@ -214,8 +214,6 @@ fun CalibrationBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { CompactSheetDragHandle() },
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
     ) {
         // Fix for Keyboard Gap:
         // When IME (Keyboard) is visible, we don't need navigationBarsPadding because the IME

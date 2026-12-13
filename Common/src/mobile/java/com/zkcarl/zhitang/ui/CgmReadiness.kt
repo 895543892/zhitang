@@ -2,9 +2,7 @@
 
 package com.zkcarl.zhitang.ui
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.ShapesV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
@@ -442,20 +440,15 @@ private fun CgmReadinessHero(
         else -> MaterialTheme.colorScheme.primary
     }
 
-    val v3 = isAppStyleV3()
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(if (v3) ShapesV3.card else AppRadii.card),
+        shape = RoundedCornerShape(ShapesV3.card),
         color = if (ready) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (v3) 0.72f else 0.56f)
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
         } else {
-            color.copy(alpha = if (v3) 0.10f else 0.12f)
+            color.copy(alpha = 0.10f)
         },
-        border = if (v3) {
-            BorderStroke(0.5.dp, color.copy(alpha = 0.18f))
-        } else {
-            BorderStroke(1.dp, color.copy(alpha = 0.24f))
-        },
+        border = BorderStroke(0.5.dp, color.copy(alpha = 0.18f)),
         shadowElevation = 0.dp,
         tonalElevation = 0.dp,
     ) {
@@ -556,23 +549,18 @@ private fun CgmReadinessSummaryCard(
         MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    val v3 = isAppStyleV3()
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(
-            if (v3) ShapesV3.card else AppRadii.control,
-        ),
+        shape = RoundedCornerShape(ShapesV3.card),
         color = if (elevated) {
             MaterialTheme.colorScheme.errorContainer
-        } else if (v3) {
-            v3GroupedCellColor()
         } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
+            v3GroupedCellColor()
         },
-        border = when {
-            elevated -> null
-            v3 -> BorderStroke(0.5.dp, primaryColor.copy(alpha = 0.16f))
-            else -> BorderStroke(1.dp, primaryColor.copy(alpha = 0.24f))
+        border = if (elevated) {
+            null
+        } else {
+            BorderStroke(0.5.dp, primaryColor.copy(alpha = 0.16f))
         },
         shadowElevation = 0.dp,
         tonalElevation = 0.dp,
@@ -651,15 +639,11 @@ private fun CgmReadinessDetailRow(
 ) {
     val color = item.status.statusColor()
     val shizukuItemId = readinessItemToShizukuFix(item.id)
-    val v3 = isAppStyleV3()
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(if (v3) ShapesV3.card else AppRadii.card),
-        color = if (v3) v3GroupedCellColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(
-            if (v3) 0.5.dp else 1.dp,
-            color.copy(alpha = if (v3) 0.14f else 0.18f),
-        ),
+        shape = RoundedCornerShape(ShapesV3.card),
+        color = v3GroupedCellColor(),
+        border = BorderStroke(0.5.dp, color.copy(alpha = 0.14f)),
         shadowElevation = 0.dp,
         tonalElevation = 0.dp,
     ) {

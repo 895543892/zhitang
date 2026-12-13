@@ -16,10 +16,8 @@ import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsNavSwitchItem
-import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.SpaceV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 
 /** Runtime wiring for a catalog row: subtitle, switch, and clicks. */
 internal sealed interface SettingsHomeBinding {
@@ -60,29 +58,22 @@ internal fun LazyListScope.settingsHomeSection(
     // MORE is a single destination row (data management); no section header above it.
     if (section != SettingsHomeSection.MORE) {
         item(key = "${section.name.lowercase()}_label") {
-            val topPad = if (isAppStyleV3()) SpaceV3.section else AppSpace.section
             PaperSectionLabel(
                 stringResource(SettingsHomeCatalog.sectionLabel(section)),
-                topPadding = topPad,
+                topPadding = SpaceV3.section,
             )
         }
     }
     item(key = "${section.name.lowercase()}_group") {
-        val v3 = isAppStyleV3()
         val defaultTint = sectionTone(section)
-        // V3 inset group: flush cells (0 gap). V2 keeps the 2dp Atelier seam.
-        val rowGap = if (v3) 0.dp else 2.dp
         // MORE has no section label — without top pad it kisses the previous group's
         // bottom radii and leaves grey "ear" crescents at the sides.
-        val topPad = when {
-            v3 && section == SettingsHomeSection.MORE -> SpaceV3.section
-            else -> 0.dp
-        }
+        val topPad = if (section == SettingsHomeSection.MORE) SpaceV3.section else 0.dp
         Column(
             modifier = Modifier
                 .padding(top = topPad)
-                .then(if (v3) Modifier.clip(RoundedCornerShape(ShapesV3.card)) else Modifier),
-            verticalArrangement = Arrangement.spacedBy(rowGap),
+                .clip(RoundedCornerShape(ShapesV3.card)),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             specs.forEachIndexed { index, spec ->
                 val binding = bindings.getValue(spec.id)

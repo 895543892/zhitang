@@ -2,9 +2,7 @@
 
 package com.zkcarl.zhitang.ui.stats
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.ShapesV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -76,30 +74,25 @@ import kotlin.math.roundToInt
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 /**
- * Stats module shape — V2: [AppRadii.card]; V3: [ShapesV3.card]. Size params kept for
- * call-site compatibility and ignored (historical).
+ * Stats module shape — [ShapesV3.card]. Size params kept for call-site compatibility
+ * and ignored (historical).
  */
 @Composable
-internal fun statsCardShape(large: Dp = AppRadii.card, small: Dp = AppRadii.card): Shape =
-    RoundedCornerShape(if (isAppStyleV3()) ShapesV3.card else AppRadii.card)
+internal fun statsCardShape(large: Dp = ShapesV3.card, small: Dp = ShapesV3.card): Shape =
+    RoundedCornerShape(ShapesV3.card)
 
-/** Module card fill — transparent under [v3GlassChrome]; V2 uses the caller's surface step. */
+/** Module card fill — transparent under [v3GlassChrome]. [v2] kept for call-site compat. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-internal fun statsModuleContainerColor(v2: Color): Color =
-    if (isAppStyleV3()) Color.Transparent else v2
+internal fun statsModuleContainerColor(v2: Color): Color = Color.Transparent
 
 @Composable
-internal fun Modifier.statsModuleGlass(shape: Shape): Modifier =
-    then(if (isAppStyleV3()) v3GlassChrome(shape) else Modifier)
+internal fun Modifier.statsModuleGlass(shape: Shape): Modifier = then(v3GlassChrome(shape))
 
-/** Pinned chips and quiet metric tiles — glass on V3, flat paper on V2. */
+/** Pinned chips and quiet metric tiles — glass chrome. [v2Color] kept for call-site compat. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-internal fun Modifier.statsQuietTile(shape: Shape, v2Color: Color): Modifier =
-    if (isAppStyleV3()) {
-        v3GlassChrome(shape)
-    } else {
-        clip(shape).background(v2Color, shape)
-    }
+internal fun Modifier.statsQuietTile(shape: Shape, v2Color: Color): Modifier = v3GlassChrome(shape)
 
 // ------------------------------------------------------------ risk index card
 
@@ -393,7 +386,7 @@ internal fun EpisodesCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(AppRadii.control))
+                        .clip(RoundedCornerShape(ShapesV3.control))
                         .clickable { showAll = !showAll }
                         .padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.Center,

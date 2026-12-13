@@ -2,7 +2,6 @@
 
 package com.zkcarl.zhitang.ui
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import androidx.compose.material3.ButtonDefaults
@@ -42,6 +41,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -60,7 +60,7 @@ import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
 import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.theme.ShapesV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.update.AppUpdateController
 import com.zkcarl.zhitang.update.AppUpdateUiState
 import com.zkcarl.zhitang.update.UpdateEligibility
@@ -195,9 +195,11 @@ fun AppUpdatesScreen(navController: NavController) {
             if (notes.isNotEmpty()) {
                 SectionLabel(stringResource(R.string.app_updates_notes_title))
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(if (isAppStyleV3()) ShapesV3.card else AppRadii.card),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .v3GlassChrome(RoundedCornerShape(ShapesV3.card)),
+                    shape = RoundedCornerShape(ShapesV3.card),
+                    color = Color.Transparent,
                 ) {
                     Text(
                         text = notes,

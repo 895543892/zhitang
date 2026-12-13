@@ -646,8 +646,6 @@ fun JournalEntrySheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { CompactSheetDragHandle() },
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
         adaptiveHeight = true,
     ) {
         // Inside the sheet, for its own window's keyboard inset.

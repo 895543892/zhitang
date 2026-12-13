@@ -17,10 +17,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.FontScaleCap
-import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset
 import com.zkcarl.zhitang.ui.theme.SpaceV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.util.rememberAdaptiveWindowMetrics
 
 /**
@@ -29,12 +27,12 @@ import com.zkcarl.zhitang.ui.util.rememberAdaptiveWindowMetrics
  * starting and ending in the same place.
  */
 object TabScreenDefaults {
-    /** Screen gutter — V2 [AppSpace.gutter]; V3 [SpaceV3.gutter]. */
+    /** Screen gutter — [SpaceV3.gutter]. */
     @Composable
-    fun gutter(): Dp = if (isAppStyleV3()) SpaceV3.gutter else AppSpace.gutter
+    fun gutter(): Dp = SpaceV3.gutter
 
-    /** @see gutter — static V2 value for non-composable call sites. */
-    val Gutter: Dp = AppSpace.gutter
+    /** @see gutter — static value for non-composable call sites. */
+    val Gutter: Dp = SpaceV3.gutter
 
     /** Clearance under the last item, so it can scroll clear of the screen edge. */
     val BottomPadding: Dp = 40.dp
@@ -72,7 +70,7 @@ fun TabScreenHeader(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val compact = rememberAdaptiveWindowMetrics().isCompact
-    val bottom = bottomSpacing ?: if (compact) AppSpace.gutter else AppSpace.section
+    val bottom = bottomSpacing ?: if (compact) SpaceV3.gutter else SpaceV3.section
     val gutter = TabScreenDefaults.gutter()
     Row(
         modifier = modifier

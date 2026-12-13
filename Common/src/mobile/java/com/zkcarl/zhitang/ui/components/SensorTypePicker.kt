@@ -77,7 +77,6 @@ fun SensorTypePicker(
     StableModalBottomSheet(
         onDismissRequest = onDismiss,
         dragHandle = { CompactSheetDragHandle() },
-        containerColor = MaterialTheme.colorScheme.surface
     ) {
         // Read in here: the sheet is a window of its own, whose dp can differ from the screen's.
         val sheetMaxHeight = rememberAdaptiveWindowMetrics().heightDp.dp * (if (compact) 0.82f else 0.88f)

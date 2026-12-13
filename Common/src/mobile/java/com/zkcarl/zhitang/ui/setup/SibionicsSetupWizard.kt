@@ -1,6 +1,7 @@
 package com.zkcarl.zhitang.ui.setup
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import com.zkcarl.zhitang.ui.components.SensorWizardHero
@@ -10,7 +11,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -819,7 +819,7 @@ fun ScanSensorStep(
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(if (compact) 12.dp else 16.dp))
+                            .clip(RoundedCornerShape(ShapesV3.control))
                             .clickable {
                                 selectedBleAddress = if (selected) null else item.address
                             },
@@ -1092,7 +1092,7 @@ fun ScanTransmitterStep(
                     leadingContent = { Icon(Symbols.Bluetooth, null) },
                     modifier = Modifier
                         .clickable { onDeviceFound(device) }
-                        .clip(RoundedCornerShape(AppRadii.control))
+                        .clip(RoundedCornerShape(ShapesV3.control))
                 )
             }
             item {
@@ -1116,9 +1116,8 @@ fun ScanTransmitterStep(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = if (compact) 12.dp else 16.dp)
-                    .clip(RoundedCornerShape(AppRadii.control))
+                    .v3GlassChrome(SetupCardShape)
                     .clickable { onResetChanged(!resetEnabled) }
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
                     .padding(if (compact) 12.dp else 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween

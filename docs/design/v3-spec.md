@@ -1,17 +1,17 @@
 # 知糖 Design V3 — 玻璃质感（plan of record）
 
-> 唯一事实源。改规格只改本文件；实现按分期推进。V2 Atelier 默认并行保留；V3 可大胆加码。
+> 唯一事实源。改规格只改本文件；实现按分期推进。自 **1.2.75** 起 V3 为唯一 Look；V2 Atelier 已退役。
 
 ## 目标
 
-iOS 级别的高级质感：真模糊滚动 chrome + 英雄区强对比 + 弹簧节奏；任何一屏不满意可整屏回退到 V2。
+iOS 级别的高级质感：真模糊滚动 chrome + 英雄区强对比 + 弹簧节奏。无 Look 回退开关——不满意改 V3 token / 组件，不并行维护第二套 UI。
 
 ## 挂载点
 
-- `enum class AppStyle { V1, V2, V3 }`（`DesignV2.kt`）
-- `LocalAppStyle` + `ZhitangTheme(appStyle=…)`
-- 默认 **`AppStyle.V2`**；设置里提供 V2 / V3 开关（prefs: `app_style`）
-- V2 token 语义值保持可回退；V3 用自有 token / Haze，不改写 V2 常量表
+- `enum class AppStyle { V1, V2, V3 }`（`DesignV2.kt`）仅保留迁移 / 编译兼容；运行时一律 V3
+- `LocalAppStyle` + `ZhitangTheme` 默认 **`AppStyle.V3`**；prefs `app_style` 启动时强制写入 V3
+- `isAppStyleV3()` 恒为 `true`；新代码勿再分支 V2
+- V3 用自有 token / Haze；`DesignV2` 解析器始终落到 V3 色板 / 形 / 字
 
 ## 硬约束
 
@@ -48,6 +48,7 @@ iOS 级别的高级质感：真模糊滚动 chrome + 英雄区强对比 + 弹簧
 2. **P4 高级感加码**（完成至 1.2.66）：Haze 滚动 chrome；内容延展至 Tab/TopBar 下方；英雄字重与边缘高光加强；图表霜化收束为顶底轻雾；进页/按压节奏加码。
 3. **P5 断层扫尾**（1.2.71）：统计 Tab 假霜；日志六格纸面玻璃；横屏 Rail Haze；次级设置分组统一；`AppAlertDialog` 窗级 blur。
 4. **P6**（1.2.72）：mmol 两位小数；Sheet 呈现弹簧 + V3 拖柄（AnchoredDraggable 速度曲线仍属框架）；Wear 暗色 token 对齐 V3。
+5. **P7**（1.2.75–76）：移除 V2 Look 与设置开关；向导 / 共享 sheet·dialog·handle 玻璃收口；折叠死 `isAppStyleV3` 分支；Sibionics 等残留实色卡对齐。
 
 ## 每轮工作法
 

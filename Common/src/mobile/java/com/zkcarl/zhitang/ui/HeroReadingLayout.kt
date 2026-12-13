@@ -32,9 +32,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
-import com.zkcarl.zhitang.ui.theme.MotionV2
 import com.zkcarl.zhitang.ui.theme.MotionV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.util.prefersReducedMotion
 
 @Composable
@@ -195,19 +193,15 @@ internal class HeroPairMeasurePolicy(
 @Composable
 private fun AnimatedHeroPrimaryText(value: String, style: TextStyle, color: Color) {
     val reduceMotion = prefersReducedMotion()
-    val v3 = isAppStyleV3()
     AnimatedContent(
         targetState = value,
         transitionSpec = {
             if (reduceMotion) {
                 fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-            } else if (v3) {
-                // V3: 400ms crossfade only — no scroll-count.
+            } else {
+                // 400ms crossfade only — no scroll-count.
                 val spec = tween<Float>(MotionV3.digitCrossfadeMs)
                 fadeIn(spec) togetherWith fadeOut(spec)
-            } else {
-                // Design V2: ~420ms digit fade — no vertical jump of the whole block.
-                fadeIn(MotionV2.heroDigit()) togetherWith fadeOut(MotionV2.heroDigit())
             }
         },
         label = "GlucoseHeroAnimation"

@@ -40,7 +40,6 @@ import androidx.compose.material3.Text
 import com.zkcarl.zhitang.ui.theme.AppElevation
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.ShapesV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.util.softPress
 import com.zkcarl.zhitang.ui.theme.displayLargeExpressive
@@ -121,7 +120,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import com.zkcarl.zhitang.R
-import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.Applic
 import com.zkcarl.zhitang.CurrentDisplaySource
@@ -200,15 +198,8 @@ fun DashboardCombinedHeader(
 ) {
     // Determine Colors based on logic
     // Glucose: primary tonal surface with a very light range tint when fresh data is out of range.
-    // V3: transparent fill — fake glass is drawn on the card modifier (portrait + landscape).
-    val v3 = isAppStyleV3()
-    val v3HeroGlass = v3
-    // V3 spotlight: punchier surface so the figure sits above the page field.
-    val glucoseBaseContainerColor = if (v3HeroGlass) {
-        Color.Transparent
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLowest
-    }
+    // Transparent fill — fake glass is drawn on the card modifier (portrait + landscape).
+    val glucoseBaseContainerColor = Color.Transparent
     val glucoseContentColor = MaterialTheme.colorScheme.onSurface
 
     // Sensor: Surface Variant (Tonal) vs Tertiary Container (Expiring)
@@ -224,10 +215,8 @@ fun DashboardCombinedHeader(
         com.zkcarl.zhitang.ui.theme.AppTokens.warnWash.let { wash ->
             if (com.zkcarl.zhitang.ui.isAppInDarkTheme()) com.zkcarl.zhitang.ui.theme.AppTokens.warnWashDark else wash
         }
-    } else if (v3HeroGlass) {
-        Color.Transparent
     } else {
-        MaterialTheme.colorScheme.surfaceContainerLowest
+        Color.Transparent
     }
     val sensorContentColor = if (isExpiring) {
         if (com.zkcarl.zhitang.ui.isAppInDarkTheme()) {
@@ -284,8 +273,8 @@ fun DashboardCombinedHeader(
     val adaptiveMetrics = rememberAdaptiveWindowMetrics()
     val isLandscape = adaptiveMetrics.isLandscape
     // Spotlight uses the same paper radius as other cards — oversized hero radius felt promotional.
-    // V3: card radius 20 (ShapesV3.card); glass chrome is applied on the hero/sensor modifiers.
-    val paperShape = RoundedCornerShape(if (v3) ShapesV3.card else AppRadii.card)
+    // Glass chrome is applied on the hero/sensor modifiers.
+    val paperShape = RoundedCornerShape(ShapesV3.card)
 
     // 1. Resolve Values using shared logic (with calibration if active)
     val refreshRevision by UiRefreshBus.revision.collectAsStateWithLifecycle(initialValue = 0L)
@@ -498,14 +487,8 @@ fun DashboardCombinedHeader(
                 onClick = onHeroClick,
                 onLongClick = onShareReading,
                 onAddSensorClick = onAddSensorClick,
-                modifier = cardModifier.then(
-                    if (v3HeroGlass) Modifier.v3GlassChrome(heroShape) else Modifier
-                ),
-                elevation = when {
-                    v3HeroGlass -> 0.dp
-                    spotlight -> AppElevation.heroFloating
-                    else -> AppElevation.hero
-                },
+                modifier = cardModifier.then(Modifier.v3GlassChrome(heroShape)),
+                elevation = 0.dp,
             )
         }
         val sensorPanel: @Composable (Modifier) -> Unit = { panelModifier ->
@@ -527,9 +510,7 @@ fun DashboardCombinedHeader(
                 shape = sensorShape,
                 onClick = onSensorCardClick,
                 onQuietWindowClick = onQuietWindowClick,
-                modifier = panelModifier.then(
-                    if (v3HeroGlass) Modifier.v3GlassChrome(sensorShape) else Modifier
-                ),
+                modifier = panelModifier.then(Modifier.v3GlassChrome(sensorShape)),
             )
         }
 
@@ -852,7 +833,7 @@ private fun DashboardHeroCard(
             val pressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             Card(
             modifier = modifier
-                .then(if (isAppStyleV3()) Modifier.softPress(interactionSource = pressSource) else Modifier)
+                .then(Modifier.softPress(interactionSource = pressSource))
                 .combinedClickable(
                     interactionSource = pressSource,
                     indication = null,
@@ -1983,33 +1964,15 @@ fun RecentReadingsCard(
         // This is a snapshot of recent history, including readings received
         // while hidden. Keep one stable subtree per reading: entrance wrappers
         // replayed missed rows and were removed on the very next recomposition.
-        val v3 = isAppStyleV3()
-        // V2: top card radius, 4dp bottom continuity. V3: uniform ShapesV3.card + fake glass.
-        val shape = if (v3) {
-            RoundedCornerShape(ShapesV3.card)
-        } else {
-            RoundedCornerShape(
-                topStart = AppRadii.card,
-                topEnd = AppRadii.card,
-                bottomStart = 4.dp,
-                bottomEnd = 4.dp,
-            )
-        }
+        // Uniform ShapesV3.card + fake glass.
+        val shape = RoundedCornerShape(ShapesV3.card)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (v3) Modifier.v3GlassChrome(shape) else Modifier),
-            colors = CardDefaults.cardColors(
-                containerColor = if (v3) {
-                    Color.Transparent
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLowest
-                },
-            ),
+                .v3GlassChrome(shape),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
             shape = shape,
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = if (v3) 0.dp else AppElevation.log,
-            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
             Column {
                 leadingRows?.invoke()
@@ -2239,7 +2202,7 @@ fun CalibrationsCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         ),
-        shape = RoundedCornerShape(AppRadii.card),
+        shape = RoundedCornerShape(ShapesV3.card),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column {
@@ -2701,7 +2664,7 @@ private fun DashboardClearOptionsBottomSheet(
             Spacer(modifier = Modifier.height(24.dp))
             
             if (disabledCount > 0) {
-                androidx.compose.material3.Surface(onClick = onClearDisabled, shape = RoundedCornerShape(AppRadii.control), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                androidx.compose.material3.Surface(onClick = onClearDisabled, shape = RoundedCornerShape(ShapesV3.control), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Symbols.CloseFilled, null, tint = MaterialTheme.colorScheme.secondary)
                         Spacer(modifier = Modifier.width(16.dp))
@@ -2714,7 +2677,7 @@ private fun DashboardClearOptionsBottomSheet(
                 Spacer(modifier = Modifier.height(8.dp))
             }
             
-            androidx.compose.material3.Surface(onClick = onClearAll, shape = RoundedCornerShape(AppRadii.control), color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f), modifier = Modifier.fillMaxWidth()) {
+            androidx.compose.material3.Surface(onClick = onClearAll, shape = RoundedCornerShape(ShapesV3.control), color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f), modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Symbols.DeleteFilled, null, tint = MaterialTheme.colorScheme.error)
                     Spacer(modifier = Modifier.width(16.dp))
@@ -2744,7 +2707,7 @@ internal fun QuietWindowHeaderChip(
     val context = androidx.compose.ui.platform.LocalContext.current
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(AppRadii.control))
+            .clip(RoundedCornerShape(ShapesV3.control))
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .clickable(onClick = onClick)
             .padding(horizontal = AppSpace.tile, vertical = 2.dp),

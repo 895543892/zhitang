@@ -35,6 +35,7 @@ import com.zkcarl.zhitang.DexcomBluetoothSlot
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.util.ConnectedButtonGroup
 import com.zkcarl.zhitang.ui.symbols.Symbols
+import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 
 private val dexcomSlots = listOf(
     DexcomBluetoothSlot.RECEIVER_OR_PUMP,
@@ -92,7 +93,7 @@ internal fun DexcomBluetoothSlotSelector(
             itemHeight = 48.dp,
             selectedContainerColor = MaterialTheme.colorScheme.primary,
             selectedContentColor = MaterialTheme.colorScheme.onPrimary,
-            unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unselectedContainerColor = v3GroupedCellColor(),
             unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
