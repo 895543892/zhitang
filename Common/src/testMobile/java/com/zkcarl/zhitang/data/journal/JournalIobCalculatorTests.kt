@@ -311,4 +311,74 @@ class JournalIobCalculatorTests {
         assertEquals(10f, summary.totalUnits, 0.001f)
         assertEquals(50, summary.weightedActivityPercent)
     }
+
+    @Test
+    fun summaryAddsAbsoluteTempBasalWhenProfileNotConfigured() {
+        val presets = mapOf(1L to trianglePreset())
+        val at = doseTime + minutes(30)
+        val temp = JournalEntry(
+            id = 9,
+            timestamp = doseTime,
+            sensorSerial = null,
+            type = JournalEntryType.TEMP_BASAL,
+            title = "TBR",
+            note = null,
+            amount = 2f,
+            glucoseValueMgDl = null,
+            durationMinutes = 60,
+            intensity = null,
+            insulinPresetId = null,
+            foodId = null,
+            proteinGrams = null,
+            fatGrams = null,
+            source = JournalEntrySource.AAPS,
+            sourceRecordId = null,
+            createdAt = doseTime,
+            updatedAt = doseTime,
+        )
+        val bolusOnly = JournalIobCalculator.buildActiveInsulinSummary(
+            listOf(model(10f)), presets, at
+        )!!
+        val withBasal = JournalIobCalculator.buildActiveInsulinSummary(
+            listOf(model(10f), temp),
+            presets,
+            at,
+            JournalIobCalculator.BasalIobInput(profile = null, profileConfigured = false),
+        )!!
+        assertTrue(withBasal.iobUnits > bolusOnly.iobUnits + 0.05f)
+    }
+
+    @Test
+    fun summaryBasalOnlyTempWithoutBolusIsNotNull() {
+        val at = doseTime + minutes(20)
+        val temp = JournalEntry(
+            id = 9,
+            timestamp = doseTime,
+            sensorSerial = null,
+            type = JournalEntryType.TEMP_BASAL,
+            title = "TBR",
+            note = null,
+            amount = 1.5f,
+            glucoseValueMgDl = null,
+            durationMinutes = 60,
+            intensity = null,
+            insulinPresetId = null,
+            foodId = null,
+            proteinGrams = null,
+            fatGrams = null,
+            source = JournalEntrySource.AAPS,
+            sourceRecordId = null,
+            createdAt = doseTime,
+            updatedAt = doseTime,
+        )
+        val summary = JournalIobCalculator.buildActiveInsulinSummary(
+            listOf(temp),
+            emptyMap(),
+            at,
+            JournalIobCalculator.BasalIobInput(profile = null, profileConfigured = false),
+        )
+        assertNotNull(summary)
+        assertTrue(summary!!.iobUnits > 0.05f)
+        assertEquals(0, summary.activeEntryCount)
+    }
 }

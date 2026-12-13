@@ -8,7 +8,7 @@ import com.zkcarl.zhitang.data.journal.JournalIntensity
 import com.zkcarl.zhitang.data.journal.JournalCurvePoint
 import com.zkcarl.zhitang.data.journal.builtInJournalCurve
 import com.zkcarl.zhitang.data.journal.JournalBuiltInCurveProfile
-import com.zkcarl.zhitang.data.journal.tempBasalEndsMillis
+import com.zkcarl.zhitang.data.journal.tempBasalRateSegments
 import com.zkcarl.zhitang.ui.GlucosePoint
 import com.zkcarl.zhitang.ui.util.GlucoseFormatter
 import java.util.TimeZone
@@ -71,7 +71,7 @@ fun buildGlucosePrediction(
     val relevantEntries = journalEntries.filter { entry ->
         entry.timestamp in windowStart..windowEnd
     }
-    val tempBasalSegments = tempBasalSegmentsForPrediction(relevantEntries)
+    val tempBasalSegments = tempBasalRateSegments(relevantEntries)
     val basalCurve = builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
 
     fun journalDeltaAt(timestamp: Long): Float {
@@ -125,18 +125,6 @@ fun buildGlucosePrediction(
         targetHigh = targetHigh,
         journalDeltaAt = ::journalDeltaAt
     )
-}
-
-internal fun tempBasalSegmentsForPrediction(
-    entries: List<JournalEntry>
-): List<BasalIobMath.TempBasalSegment> {
-    val ends = tempBasalEndsMillis(entries)
-    return entries.mapNotNull { entry ->
-        if (entry.type != JournalEntryType.TEMP_BASAL) return@mapNotNull null
-        val end = ends[entry.id] ?: return@mapNotNull null
-        val rate = entry.amount?.takeIf { it.isFinite() && it >= 0f } ?: return@mapNotNull null
-        BasalIobMath.TempBasalSegment(entry.timestamp, end, rate)
-    }
 }
 
 private fun JournalEntry.projectedDisplayDelta(

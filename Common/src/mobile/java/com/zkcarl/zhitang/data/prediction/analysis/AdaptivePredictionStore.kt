@@ -8,13 +8,18 @@ import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.data.HistoryRepository
 import com.zkcarl.zhitang.data.journal.CarbEntry
 import com.zkcarl.zhitang.data.journal.IobDose
+import com.zkcarl.zhitang.data.journal.JournalBuiltInCurveProfile
 import com.zkcarl.zhitang.data.journal.JournalEntryType
 import com.zkcarl.zhitang.data.journal.JournalIobCalculator
 import com.zkcarl.zhitang.data.journal.JournalRepository
+import com.zkcarl.zhitang.data.journal.builtInJournalCurve
+import com.zkcarl.zhitang.data.journal.tempBasalRateSegments
 import com.zkcarl.zhitang.data.prediction.AdaptiveForecastModel
 import com.zkcarl.zhitang.data.prediction.AdaptiveGlucoseForecast
 import com.zkcarl.zhitang.data.prediction.AdaptiveHistory
 import com.zkcarl.zhitang.data.prediction.AdaptiveTreatments
+import com.zkcarl.zhitang.data.prediction.BasalIobMath
+import com.zkcarl.zhitang.data.prediction.BasalProfileStore
 import com.zkcarl.zhitang.data.prediction.GlucosePredictionPoint
 import com.zkcarl.zhitang.data.prediction.PredictionModelProfileStore
 import com.zkcarl.zhitang.settings.SettingsRegistry
@@ -204,7 +209,7 @@ object AdaptivePredictionStore {
         } else {
             now - AdaptiveTreatments.LOOKBACK_MS
         }
-        val treatments = loadTreatments(journalStart, now, absorption)
+        val treatments = loadTreatments(context, journalStart, now, absorption)
         recent = sorted.filter { it.timestamp >= now - CACHE_SPAN_MS }.let { window ->
             RecentHistory(
                 loadedAt = now,
@@ -230,16 +235,36 @@ object AdaptivePredictionStore {
             .apply()
     }
 
-    private fun loadTreatments(startMs: Long, nowMs: Long, absorptionGramsPerHour: Float): AdaptiveTreatments {
+    private fun loadTreatments(
+        context: Context,
+        startMs: Long,
+        nowMs: Long,
+        absorptionGramsPerHour: Float,
+    ): AdaptiveTreatments {
         val entries = runCatching {
             runBlocking { JournalRepository().getEntriesBetweenSnapshot(startMs, nowMs) }
         }.onFailure { Log.stack(LOG_ID, "journal", it) }.getOrNull() ?: return AdaptiveTreatments.NONE
         val presets = runCatching {
             runBlocking { JournalRepository().getInsulinPresetsSnapshot() }
         }.getOrNull()?.associateBy { it.id } ?: emptyMap()
-        val doses = JournalIobCalculator.dosesFromModels(entries, presets).map {
+        val bolusDoses = JournalIobCalculator.dosesFromModels(entries, presets).map {
             IobDose(it.timestampMillis, it.amountUnits, it.curvePoints)
         }
+        val storePrefs = prefs(context)
+        val basalInput = JournalIobCalculator.BasalIobInput(
+            profile = BasalProfileStore.load(storePrefs),
+            profileConfigured = BasalProfileStore.isSaved(storePrefs),
+        )
+        val basalCurve = builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
+        val basalDoses = BasalIobMath.microboluses(
+            fromMillis = startMs,
+            toMillis = nowMs,
+            profile = basalInput.profile,
+            profileConfigured = basalInput.profileConfigured,
+            segments = tempBasalRateSegments(entries),
+            curvePoints = basalCurve,
+        )
+        val doses = bolusDoses + basalDoses
         val carbs = entries.mapNotNull { entry ->
             if (entry.type != JournalEntryType.CARBS) return@mapNotNull null
             val grams = entry.amount?.takeIf { it.isFinite() && it > 0f } ?: return@mapNotNull null

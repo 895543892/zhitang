@@ -150,6 +150,9 @@ fun JournalScreen(
     journalEntries: List<JournalEntry>,
     journalInsulinPresets: List<JournalInsulinPreset>,
     journalFoods: List<JournalFood>,
+    /** Journal rows plus temp basal for IOB; defaults to [journalEntries]. */
+    journalIobEntries: List<JournalEntry>? = null,
+    basalIob: JournalIobCalculator.BasalIobInput? = null,
     sensorId: String?,
     onPointClick: ((GlucosePoint) -> Unit)?,
     onJournalEntryClick: ((JournalEntry) -> Unit)?,
@@ -261,6 +264,8 @@ fun JournalScreen(
                     presetsById = presetsById,
                     showEiob = showEiob,
                     isMmol = GlucoseFormatter.isMmol(unit),
+                    iobEntries = journalIobEntries,
+                    basalIob = basalIob,
                     onAddType = { type ->
                         onAddJournalEntry(
                             journalQuickAddTimestamp(
@@ -623,6 +628,9 @@ internal fun JournalMetricsPanel(
     onAddType: ((JournalEntryType) -> Unit)? = null,
     onEntryClick: ((JournalEntry) -> Unit)? = null,
     glucoseHistory: List<GlucosePoint> = emptyList(),
+    /** Entries for IOB (include temp basal). Defaults to [entries]. */
+    iobEntries: List<JournalEntry>? = null,
+    basalIob: JournalIobCalculator.BasalIobInput? = null,
 ) {
     // Tick the clock so IOB/eIOB keep decaying while the screen stays open
     // (mirrors the dashboard's journalNow ticker).
@@ -641,8 +649,14 @@ internal fun JournalMetricsPanel(
     val todaysEntries = remember(entries, startOfDayMillis, nowMillis) {
         entries.filter { it.timestamp in startOfDayMillis..nowMillis }
     }
-    val localActiveInsulin = remember(entries, presetsById, nowMillis) {
-        JournalIobCalculator.buildActiveInsulinSummary(entries, presetsById, nowMillis)
+    val insulinEntries = iobEntries ?: entries
+    val localActiveInsulin = remember(insulinEntries, presetsById, nowMillis, basalIob) {
+        JournalIobCalculator.buildActiveInsulinSummary(
+            insulinEntries,
+            presetsById,
+            nowMillis,
+            basalIob,
+        )
     }
     // Mirrors the dashboard chip and every outbound surface. A received or
     // cleared Clone snapshot updates immediately; the ticker retires stale

@@ -419,6 +419,7 @@ private fun JournalRoute(
     val journalMealPhotoEnabled by dashboardViewModel.journalMealPhotoEnabled.collectAsStateWithLifecycle()
     val journalMealPhotoEndpointUrl by dashboardViewModel.journalMealPhotoEndpointUrl.collectAsStateWithLifecycle()
     val journalEntries by dashboardViewModel.journalEntries.collectAsStateWithLifecycle()
+    val journalTempBasals by dashboardViewModel.journalTempBasals.collectAsStateWithLifecycle()
     val journalInsulinPresets by dashboardViewModel.journalInsulinPresets.collectAsStateWithLifecycle()
     val journalFoods by dashboardViewModel.journalFoods.collectAsStateWithLifecycle()
     val journalEiobDisplayEnabled by dashboardViewModel.journalEiobDisplayEnabled.collectAsStateWithLifecycle()
@@ -428,11 +429,22 @@ private fun JournalRoute(
     val predictionCarbRatioGramsPerUnit by dashboardViewModel.predictionCarbRatioGramsPerUnit.collectAsStateWithLifecycle()
     val predictionInsulinSensitivityMgDlPerUnit by dashboardViewModel.predictionInsulinSensitivityMgDlPerUnit.collectAsStateWithLifecycle()
     val predictionModelProfile by dashboardViewModel.predictionModelProfile.collectAsStateWithLifecycle()
+    val basalProfile by dashboardViewModel.basalProfile.collectAsStateWithLifecycle()
+    val basalProfileSaved by dashboardViewModel.basalProfileSaved.collectAsStateWithLifecycle()
     val predictionDoseTargetMgDl by dashboardViewModel.predictionDoseTargetMgDl.collectAsStateWithLifecycle()
     val calibrations by com.zkcarl.zhitang.data.calibration.CalibrationManager.calibrations.collectAsStateWithLifecycle()
     var journalEditorRequest by remember { mutableStateOf<JournalEditorRequest?>(null) }
     var lastJournalType by rememberSaveable { mutableStateOf(JournalEntryType.INSULIN) }
     val journalGuard = com.zkcarl.zhitang.ui.restricted.rememberRestrictedJournalGuard()
+    val journalIobEntries = remember(journalEntries, journalTempBasals) {
+        if (journalTempBasals.isEmpty()) journalEntries else journalEntries + journalTempBasals
+    }
+    val basalIobInput = remember(basalProfile, basalProfileSaved) {
+        com.zkcarl.zhitang.data.journal.JournalIobCalculator.BasalIobInput(
+            profile = basalProfile,
+            profileConfigured = basalProfileSaved,
+        )
+    }
 
     fun openJournalEditor(
         timestamp: Long,
@@ -474,6 +486,8 @@ private fun JournalRoute(
         journalEntries = journalEntries,
         journalInsulinPresets = journalInsulinPresets,
         journalFoods = journalFoods,
+        journalIobEntries = journalIobEntries,
+        basalIob = basalIobInput,
         sensorId = sensorName,
         onPointClick = { point ->
             onTriggerCalibration(

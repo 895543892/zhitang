@@ -30,6 +30,8 @@ Steady-state (Toujeo, Tresiba, Awiqli, …) and incomplete-reference curves are 
 
 A saved **basal profile** (`BasalProfile` / `BasalProfileStore`) holds scheduled absolute U/h by time of day. Prediction and basal deviation IOB use **actual − scheduled** while a temp basal runs (suspend → negative excess). Without a saved profile, absolute temp basal U/h remains the whole excess (1.2.67 lite). Steady scheduled basal alone does not move the forecast — it is already in the glucose baseline.
 
+From **1.2.69**, the same basal deviation is folded into local IOB totals (`JournalIobCalculator` → dashboard metrics, dose hints, Minute/`/pebble` broadcast, Nightscout upload snapshot, adaptive treatment features), so the IOB number and the prediction curve share one excess model.
+
 TDD for 500/1800 estimation splits bolus journal insulin from basal: prefer profile daily total when configured, otherwise long-acting injections that do not participate in bolus IOB.
 
 “Source-backed” describes traceability, not personal accuracy. Interpolated or clamped dose models are additionally marked `approximated` on the dose snapshot.
