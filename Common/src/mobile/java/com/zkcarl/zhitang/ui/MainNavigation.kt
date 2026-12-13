@@ -1534,6 +1534,9 @@ private fun NavGraphBuilder.appDestinations(
     gatedComposable(SettingsRoutes.PREDICTIVE_MODEL_PROFILE) {
         PredictionModelProfileScreen(navController, dashboardViewModel)
     }
+    gatedComposable(SettingsRoutes.BASAL_PROFILE) {
+        BasalProfileScreen(navController, dashboardViewModel)
+    }
     gatedComposable(SettingsRoutes.PREDICTIVE_ANALYSIS) {
         PredictionAnalysisScreen(navController, dashboardViewModel)
     }

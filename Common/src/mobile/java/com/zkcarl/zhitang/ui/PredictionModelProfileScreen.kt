@@ -542,9 +542,25 @@ private fun EstimateConfirmDialog(
         } ?: context.getString(R.string.predictive_estimate_absorption_kept)
         "$range\n$ratio\n$sensitivity\n$absorption"
     }
+    val bolusTdd = remember(estimate.bolusTddUnits) {
+        java.text.NumberFormat.getNumberInstance().apply {
+            maximumFractionDigits = 1
+            isGroupingUsed = false
+        }.format(estimate.bolusTddUnits)
+    }
+    val basalTdd = remember(estimate.basalTddUnits) {
+        java.text.NumberFormat.getNumberInstance().apply {
+            maximumFractionDigits = 1
+            isGroupingUsed = false
+        }.format(estimate.basalTddUnits)
+    }
     val body = buildString {
         if (estimate.daysUsed > 0) {
             append(context.getString(R.string.predictive_estimate_summary, estimate.daysUsed, tdd))
+            if (estimate.basalTddUnits > 0.05f || estimate.bolusTddUnits + 0.05f < estimate.tddUnits) {
+                append(' ')
+                append(context.getString(R.string.predictive_estimate_tdd_split, bolusTdd, basalTdd))
+            }
         } else {
             append(context.getString(R.string.predictive_estimate_summary_glucose))
         }

@@ -25,10 +25,45 @@ class PredictionModelEstimatorTests {
         val ready = result as PredictionModelEstimator.Result.Ready
         assertEquals(5, ready.daysUsed)
         assertEquals(50f, ready.tddUnits, 0.05f)
+        assertEquals(50f, ready.bolusTddUnits, 0.05f)
+        assertEquals(0f, ready.basalTddUnits, 0.05f)
         assertEquals(10f, ready.blocks.single().carbRatioGramsPerUnit, 0f)
         assertEquals(36f, ready.blocks.single().insulinSensitivityMgDlPerUnit, 0f)
         assertEquals(0, ready.blocks.single().mealPairCount)
         assertEquals(null, ready.blocks.single().carbAbsorptionGramsPerHour)
+    }
+
+    @Test
+    fun basalProfileAddsToTddForRules() {
+        // 20 U bolus/day + 30 U basal profile → TDD 50 → ICR 10, ISF 36
+        val insulin = (0 until 5).map { insulin(it, 8, 20f) }
+        val ready = PredictionModelEstimator.estimate(
+            nowMillis = ts(5, 12),
+            insulin = insulin,
+            carbs = emptyList(),
+            current = profile,
+            timeZone = utc,
+            basalProfileDailyUnits = 30f
+        ) as PredictionModelEstimator.Result.Ready
+        assertEquals(50f, ready.tddUnits, 0.05f)
+        assertEquals(20f, ready.bolusTddUnits, 0.05f)
+        assertEquals(30f, ready.basalTddUnits, 0.05f)
+        assertEquals(10f, ready.blocks.single().carbRatioGramsPerUnit, 0f)
+        assertEquals(36f, ready.blocks.single().insulinSensitivityMgDlPerUnit, 0f)
+    }
+
+    @Test
+    fun longActingInjectionsCountAsBasalWhenNoProfile() {
+        val insulin = (0 until 5).flatMap { day ->
+            listOf(
+                insulin(day, 8, 20f, countsAsBolus = true),
+                insulin(day, 22, 30f, countsAsBolus = false)
+            )
+        }
+        val result = estimate(nowDay = 5, insulin = insulin) as PredictionModelEstimator.Result.Ready
+        assertEquals(50f, result.tddUnits, 0.05f)
+        assertEquals(20f, result.bolusTddUnits, 0.05f)
+        assertEquals(30f, result.basalTddUnits, 0.05f)
     }
 
     @Test
@@ -131,8 +166,8 @@ class PredictionModelEstimatorTests {
         timeZone = utc
     )
 
-    private fun insulin(day: Int, hour: Int, units: Float) =
-        PredictionModelEstimator.InsulinLog(ts(day, hour), units)
+    private fun insulin(day: Int, hour: Int, units: Float, countsAsBolus: Boolean = true) =
+        PredictionModelEstimator.InsulinLog(ts(day, hour), units, countsAsBolus)
 
     private fun carb(day: Int, hour: Int, grams: Float, durationMinutes: Int? = null) =
         PredictionModelEstimator.CarbLog(ts(day, hour), grams, durationMinutes)

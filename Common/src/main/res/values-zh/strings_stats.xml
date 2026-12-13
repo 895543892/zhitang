@@ -1231,6 +1231,22 @@
 
     <string name="predictive_model_tuning">模型配置</string>
 
+    <string name="basal_profile_title">基础率剖面</string>
+
+    <string name="basal_profile_summary_unsaved">未设置 — 临时基础率按绝对值处理</string>
+
+    <string name="basal_profile_summary_daily">每日计划 %1$s U</string>
+
+    <string name="basal_profile_explanation">按一天内时段设置泵基础率（U/h）。有临时基础率时，预测与基础率 IOB 使用相对该剖面的偏差。未保存剖面时，临时基础率的绝对 U/h 仍作为全部过量胰岛素处理。</string>
+
+    <string name="basal_profile_daily_total">全天合计：%1$s U</string>
+
+    <string name="basal_profile_unsaved_hint">调整任一速率即会保存。此前预测仍沿用原先的绝对临时基础率算法。</string>
+
+    <string name="basal_profile_rate">基础率</string>
+
+    <string name="basal_profile_rate_value">%1$s U/h</string>
+
     <string name="predictive_model_profile_summary_single">全天使用一个配置</string>
 
     <string name="predictive_model_profile_summary_count">%1$d 个时段</string>
@@ -1274,6 +1290,8 @@
     <string name="predictive_estimate_not_enough">近两周至少要有 3 天记录了胰岛素，才能估算。餐时和长效都会计入日剂量。如果同时有 CGM 以及胰岛素和碳水记录，也可以根据血糖实际变化来估算。</string>
 
     <string name="predictive_estimate_summary">近两周有 %1$d 天记录了胰岛素，日剂量中位数 %2$s U。</string>
+
+    <string name="predictive_estimate_tdd_split">大剂量 %1$s U + 基础率 %2$s U。</string>
 
     <string name="predictive_estimate_summary_glucose">根据胰岛素和碳水之后血糖的实际变化估算。</string>
 

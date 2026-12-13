@@ -8,13 +8,10 @@ import com.zkcarl.zhitang.data.journal.JournalIntensity
 import com.zkcarl.zhitang.data.journal.JournalCurvePoint
 import com.zkcarl.zhitang.data.journal.builtInJournalCurve
 import com.zkcarl.zhitang.data.journal.JournalBuiltInCurveProfile
+import com.zkcarl.zhitang.data.journal.tempBasalEndsMillis
 import com.zkcarl.zhitang.ui.GlucosePoint
 import com.zkcarl.zhitang.ui.util.GlucoseFormatter
 import java.util.TimeZone
-import kotlin.math.exp
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.sqrt
 
 // GlucosePredictionPoint / GlucosePredictionSeries[Kind] now live beside the
 // kernel in src/main so the watch can name them too.
@@ -38,6 +35,9 @@ data class PredictiveSimulationSettings(
     val adaptive: Boolean = false,
     /** When false, carb rise uses the single-phase linear absorption fallback. */
     val biphasicMealAssist: Boolean = true,
+    /** Scheduled basal U/h; null/unconfigured → temp basal treated as absolute excess. */
+    val basalProfile: BasalProfile? = null,
+    val basalProfileConfigured: Boolean = false,
 ) {
     fun modelParametersAt(timestamp: Long): PredictionModelParameters {
         return modelProfile?.parametersAt(timestamp, profileTimeZone)
@@ -66,29 +66,51 @@ fun buildGlucosePrediction(
 
     val isMmol = GlucoseFormatter.isMmol(unit)
     val horizonMinutes = settings.horizonMinutes.coerceIn(30, 360)
+    val windowStart = baselineTime - 36L * 60L * 60L * 1000L
+    val windowEnd = baselineTime + horizonMinutes * 60_000L
     val relevantEntries = journalEntries.filter { entry ->
-        entry.timestamp in (baselineTime - 36L * 60L * 60L * 1000L)..(baselineTime + horizonMinutes * 60_000L)
+        entry.timestamp in windowStart..windowEnd
     }
+    val tempBasalSegments = tempBasalSegmentsForPrediction(relevantEntries)
+    val basalCurve = builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
 
-    fun journalDeltaAt(timestamp: Long): Float = relevantEntries.sumOf { entry ->
-        val profile = settings.modelParametersAt(entry.timestamp)
-        entry.projectedDisplayDelta(
-            atMillis = timestamp,
+    fun journalDeltaAt(timestamp: Long): Float {
+        val entryDelta = relevantEntries.sumOf { entry ->
+            if (entry.type == JournalEntryType.TEMP_BASAL) return@sumOf 0.0
+            val profile = settings.modelParametersAt(entry.timestamp)
+            entry.projectedDisplayDelta(
+                atMillis = timestamp,
+                baselineMillis = baselineTime,
+                sensitivityDisplay = GlucoseFormatter.displayFromMgDl(
+                    profile.insulinSensitivityMgDlPerUnit,
+                    isMmol
+                ),
+                carbRatioGramsPerUnit = profile.carbRatioGramsPerUnit.coerceAtLeast(1f),
+                carbAbsorptionGramsPerHour = profile.carbAbsorptionGramsPerHour.coerceIn(
+                    PredictionModelProfile.CARB_ABSORPTION_MIN,
+                    PredictionModelProfile.CARB_ABSORPTION_MAX
+                ),
+                foodMacrosEnabled = settings.foodMacrosEnabled,
+                insulinPresetsById = insulinPresetsById,
+                biphasicMealAssist = settings.biphasicMealAssist,
+            ).toDouble()
+        }.toFloat()
+        val sensitivityAtBaseline = GlucoseFormatter.displayFromMgDl(
+            settings.modelParametersAt(baselineTime).insulinSensitivityMgDlPerUnit,
+            isMmol
+        )
+        val basalDelta = BasalIobMath.predictionDeltaDisplay(
             baselineMillis = baselineTime,
-            sensitivityDisplay = GlucoseFormatter.displayFromMgDl(
-                profile.insulinSensitivityMgDlPerUnit,
-                isMmol
-            ),
-            carbRatioGramsPerUnit = profile.carbRatioGramsPerUnit.coerceAtLeast(1f),
-            carbAbsorptionGramsPerHour = profile.carbAbsorptionGramsPerHour.coerceIn(
-                PredictionModelProfile.CARB_ABSORPTION_MIN,
-                PredictionModelProfile.CARB_ABSORPTION_MAX
-            ),
-            foodMacrosEnabled = settings.foodMacrosEnabled,
-            insulinPresetsById = insulinPresetsById,
-            biphasicMealAssist = settings.biphasicMealAssist,
-        ).toDouble()
-    }.toFloat()
+            atMillis = timestamp,
+            sensitivityDisplay = sensitivityAtBaseline,
+            profile = settings.basalProfile,
+            profileConfigured = settings.basalProfileConfigured,
+            segments = tempBasalSegments,
+            curvePoints = basalCurve,
+            timeZone = settings.profileTimeZone,
+        )
+        return entryDelta + basalDelta
+    }
 
     // The forward simulation is shared with the watch; only the treatment
     // model above is phone-specific, because only the phone holds the rich
@@ -103,6 +125,18 @@ fun buildGlucosePrediction(
         targetHigh = targetHigh,
         journalDeltaAt = ::journalDeltaAt
     )
+}
+
+internal fun tempBasalSegmentsForPrediction(
+    entries: List<JournalEntry>
+): List<BasalIobMath.TempBasalSegment> {
+    val ends = tempBasalEndsMillis(entries)
+    return entries.mapNotNull { entry ->
+        if (entry.type != JournalEntryType.TEMP_BASAL) return@mapNotNull null
+        val end = ends[entry.id] ?: return@mapNotNull null
+        val rate = entry.amount?.takeIf { it.isFinite() && it >= 0f } ?: return@mapNotNull null
+        BasalIobMath.TempBasalSegment(entry.timestamp, end, rate)
+    }
 }
 
 private fun JournalEntry.projectedDisplayDelta(
@@ -174,24 +208,9 @@ private fun JournalEntry.projectedDisplayDelta(
             -(units * sensitivityDisplay * (futureAction - baselineAction))
         }
         JournalEntryType.TEMP_BASAL -> {
-            // AAPS-lite without a basal profile: amount is absolute U/h. Units infused
-            // in the prediction window are treated as a mid-window micro-bolus on a
-            // rapid PD curve (same spirit as convolving basal rate into DIA IOB).
-            val rateUh = amount?.takeIf { it.isFinite() && it > 0f } ?: return 0f
-            val durationMin = (durationMinutes ?: return 0f).coerceAtLeast(1)
-            val segmentEnd = timestamp + durationMin * 60_000L
-            val overlapStart = max(baselineMillis, timestamp)
-            val overlapEnd = min(atMillis, segmentEnd)
-            if (overlapEnd <= overlapStart) return 0f
-            val hours = (overlapEnd - overlapStart) / 3_600_000f
-            val units = rateUh * hours
-            if (units <= 0f) return 0f
-            val mid = (overlapStart + overlapEnd) / 2L
-            val points = builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
-            if (points.size < 2) return 0f
-            val futureAction = cumulativeCurveFraction(points, mid, atMillis)
-            val baselineAction = cumulativeCurveFraction(points, mid, baselineMillis)
-            -(units * sensitivityDisplay * (futureAction - baselineAction))
+            // Handled once via BasalIobMath in buildGlucosePrediction (profile deviation
+            // or absolute temp when no basal profile is configured).
+            0f
         }
         JournalEntryType.ACTIVITY -> {
             val duration = (durationMinutes ?: 30).coerceIn(5, 240).toFloat()

@@ -24,7 +24,13 @@ Classic bolus IOB / eIOB / journal prediction only include a dose when **both** 
 1. User toggle `countsTowardIob`
 2. Evidence `supportsPerDoseCalculation` (`source_single_dose` or `unverified`)
 
-Steady-state (Toujeo, Tresiba, Awiqli, …) and incomplete-reference curves are **hard-excluded** from bolus IOB maths even if an older install left the toggle on — same idea as AAPS modelling basal via rates, not as a daily long-acting “bolus curve”. Temp basal absolute U/h contributes to prediction as mid-window micro-boluses on a rapid PD curve when no basal profile exists.
+Steady-state (Toujeo, Tresiba, Awiqli, …) and incomplete-reference curves are **hard-excluded** from bolus IOB maths even if an older install left the toggle on — same idea as AAPS modelling basal via rates, not as a daily long-acting “bolus curve”.
+
+## Basal profile and temp basal (1.2.68+)
+
+A saved **basal profile** (`BasalProfile` / `BasalProfileStore`) holds scheduled absolute U/h by time of day. Prediction and basal deviation IOB use **actual − scheduled** while a temp basal runs (suspend → negative excess). Without a saved profile, absolute temp basal U/h remains the whole excess (1.2.67 lite). Steady scheduled basal alone does not move the forecast — it is already in the glucose baseline.
+
+TDD for 500/1800 estimation splits bolus journal insulin from basal: prefer profile daily total when configured, otherwise long-acting injections that do not participate in bolus IOB.
 
 “Source-backed” describes traceability, not personal accuracy. Interpolated or clamped dose models are additionally marked `approximated` on the dose snapshot.
 
