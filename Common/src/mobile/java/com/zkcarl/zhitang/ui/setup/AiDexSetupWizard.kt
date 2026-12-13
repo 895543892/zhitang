@@ -1,6 +1,8 @@
 package com.zkcarl.zhitang.ui.setup
 
+import androidx.compose.ui.graphics.Color
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 
 import com.zkcarl.zhitang.ui.components.SensorWizardHero
 import com.zkcarl.zhitang.ui.components.rememberSensorHeroCompact
@@ -392,8 +394,11 @@ internal fun AiDexScanStep(
                     Card(
                         modifier = Modifier
                             .padding(horizontal = ui.horizontalPadding)
-                            .fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .fillMaxWidth()
+                            .v3GlassChrome(SetupCardShape),
+                        shape = SetupCardShape,
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             val messageRes = when {

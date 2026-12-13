@@ -1,6 +1,8 @@
 package com.zkcarl.zhitang.ui.setup
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -351,11 +353,13 @@ fun InlineQrScannerCard(
         }
     }
 
+    // Grouped fill, not glass chrome: the sheen would draw over the camera preview.
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(AppRadii.card),
-        tonalElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        shape = RoundedCornerShape(ShapesV3.card),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        color = v3GroupedCellColor(),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (hasPermission && scannerEnabled) {

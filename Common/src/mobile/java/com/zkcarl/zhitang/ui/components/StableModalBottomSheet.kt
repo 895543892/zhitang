@@ -34,14 +34,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppTokensV3
 import com.zkcarl.zhitang.ui.theme.ShapesV3
-import com.zkcarl.zhitang.ui.theme.glassContainerColor
-import com.zkcarl.zhitang.ui.theme.glassScrimColor
 import com.zkcarl.zhitang.ui.isAppInDarkTheme
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
-import com.zkcarl.zhitang.ui.theme.rememberDialogGlassBlur
 import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
 import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
 import com.zkcarl.zhitang.ui.theme.v3SheetScrimColor
@@ -87,20 +82,11 @@ fun StableModalBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val heightPolicy = remember(sheetState, contentKey) { StableSheetHeightPolicy() }
-    val v3 = isAppStyleV3()
-    val resolvedShape = shape ?: if (v3) {
-        RoundedCornerShape(topStart = ShapesV3.sheet, topEnd = ShapesV3.sheet)
-    } else {
-        RoundedCornerShape(topStart = AppRadii.sheet, topEnd = AppRadii.sheet)
-    }
-    val resolvedContainer = containerColor ?: if (v3) v3SheetContainerColor() else glassContainerColor()
-    val resolvedScrim = scrimColor ?: if (v3) v3SheetScrimColor() else glassScrimColor()
+    val resolvedShape = shape ?: RoundedCornerShape(topStart = ShapesV3.sheet, topEnd = ShapesV3.sheet)
+    val resolvedContainer = containerColor ?: v3SheetContainerColor()
+    val resolvedScrim = scrimColor ?: v3SheetScrimColor()
     // AnchoredDraggable velocity curve stays framework-owned; refine present + handle instead.
-    val resolvedHandle = dragHandle ?: if (v3) {
-        { V3SheetDragHandle() }
-    } else {
-        { BottomSheetDefaults.DragHandle() }
-    }
+    val resolvedHandle = dragHandle ?: { V3SheetDragHandle() }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -120,7 +106,7 @@ fun StableModalBottomSheet(
         properties = properties,
     ) {
         // Inside the sheet dialog window: system backdrop blur (API 31+), else translucent fill only.
-        if (v3) rememberV3WindowBackdropBlur() else rememberDialogGlassBlur()
+        rememberV3WindowBackdropBlur()
         content()
     }
 }

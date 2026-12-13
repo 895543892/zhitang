@@ -18,19 +18,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.theme.AppTokensV3
 import com.zkcarl.zhitang.ui.theme.ShapesV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 import com.zkcarl.zhitang.ui.isAppInDarkTheme
 
+/** Corner shared by setup content cards. */
+internal val SetupCardShape = RoundedCornerShape(ShapesV3.card)
+
 /**
  * Shared type / option card for setup wizards.
- * V3: grouped-cell fill, hairline rim, [ShapesV3.card]. V2: expressive primaryContainer.
+ * Grouped-cell fill, hairline rim, [ShapesV3.card].
  */
 @Composable
 fun WizardChoiceCard(
@@ -41,24 +42,19 @@ fun WizardChoiceCard(
     contentPadding: Dp = if (compact) 14.dp else 18.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val v3 = isAppStyleV3()
     val dark = isAppInDarkTheme()
     val containerColor by animateColorAsState(
         targetValue = when {
-            selected && v3 -> MaterialTheme.colorScheme.primary.copy(alpha = if (dark) 0.22f else 0.12f)
-            selected -> MaterialTheme.colorScheme.primaryContainer
-            v3 -> v3GroupedCellColor()
-            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            selected -> MaterialTheme.colorScheme.primary.copy(alpha = if (dark) 0.22f else 0.12f)
+            else -> v3GroupedCellColor()
         },
         animationSpec = tween(250),
         label = "wizardChoiceContainer",
     )
     val borderColor by animateColorAsState(
         targetValue = when {
-            selected && v3 -> MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-            selected -> MaterialTheme.colorScheme.primary
-            v3 -> if (dark) AppTokensV3.hairlineDark else AppTokensV3.hairlineLight
-            else -> Color.Transparent
+            selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+            else -> if (dark) AppTokensV3.hairlineDark else AppTokensV3.hairlineLight
         },
         animationSpec = tween(250),
         label = "wizardChoiceBorder",
@@ -68,16 +64,15 @@ fun WizardChoiceCard(
         animationSpec = tween(180),
         label = "wizardChoiceCheck",
     )
-    val shape = RoundedCornerShape(if (v3) ShapesV3.card else if (compact) 16.dp else 20.dp)
-    val stroke = if (v3) 0.5.dp else 2.dp
+    val shape = RoundedCornerShape(ShapesV3.card)
 
     Surface(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
         shape = shape,
         color = containerColor,
-        border = BorderStroke(stroke, borderColor),
-        tonalElevation = if (v3 || selected) 0.dp else 1.dp,
+        border = BorderStroke(0.5.dp, borderColor),
+        tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
         Row(

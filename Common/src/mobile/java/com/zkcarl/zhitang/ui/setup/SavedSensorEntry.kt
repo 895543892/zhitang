@@ -7,7 +7,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.components.CardPosition
-import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.components.settingsListCellColor
+import com.zkcarl.zhitang.ui.components.settingsListShape
 
 /**
  * One sensor in a saved/account list: the ID first (it is what the user matches against the
@@ -24,8 +25,10 @@ internal fun SavedSensorEntry(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = cardShape(position),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = settingsListShape(position),
+        color = settingsListCellColor(),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(

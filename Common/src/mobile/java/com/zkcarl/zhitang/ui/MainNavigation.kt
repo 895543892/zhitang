@@ -883,7 +883,7 @@ internal fun AdaptiveNavigationLabel(text: String, fontSize: TextUnit) {
 fun MainApp(
     themeMode: ThemeMode,
     onThemeChanged: (ThemeMode) -> Unit,
-    appStyle: AppStyle = AppStyle.V2,
+    appStyle: AppStyle = AppStyle.V3,
     onAppStyleChanged: (AppStyle) -> Unit = {},
 ) {
     PackageMigrationNotice()

@@ -10,7 +10,9 @@
 
 package com.zkcarl.zhitang.ui.setup
 
+import androidx.compose.ui.graphics.Color
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 
 import com.zkcarl.zhitang.ui.components.SensorWizardHero
 import com.zkcarl.zhitang.ui.components.rememberSensorHeroCompact
@@ -419,10 +421,10 @@ private fun AnytimeScanStep(
         }
         item {
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
+                modifier = Modifier.fillMaxWidth().v3GlassChrome(SetupCardShape),
+                shape = SetupCardShape,
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Spacer(Modifier.height(12.dp))
@@ -476,9 +478,11 @@ private fun AnytimeScanStep(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
+                    shape = SetupCardShape,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
@@ -555,10 +559,10 @@ private fun AnytimeCt5CredentialsCard(
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(SetupCardShape),
+        shape = SetupCardShape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

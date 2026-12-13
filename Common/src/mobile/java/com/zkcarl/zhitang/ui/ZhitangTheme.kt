@@ -49,7 +49,7 @@ enum class ThemeMode {
 @Composable
 fun ZhitangTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
-    appStyle: AppStyle = AppStyle.V2,
+    appStyle: AppStyle = AppStyle.V3,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {

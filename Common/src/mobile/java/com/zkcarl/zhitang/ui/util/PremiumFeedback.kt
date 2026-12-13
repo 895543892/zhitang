@@ -38,7 +38,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.GlassSurface
 import com.zkcarl.zhitang.ui.theme.MotionV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.rememberDialogGlassBlur
 import kotlinx.coroutines.delay
 
@@ -82,8 +81,8 @@ object PremiumTransitions {
 }
 
 /**
- * Soft press with a touch of overshoot on release — tactile paper.
- * V3 uses [MotionV3.pressScale] (0.96). Mute when [prefersReducedMotion].
+ * Soft press with a touch of overshoot on release.
+ * Scale is [MotionV3.pressScale]. Mute when [prefersReducedMotion].
  */
 fun Modifier.softPress(
     enabled: Boolean = true,
@@ -92,19 +91,12 @@ fun Modifier.softPress(
     if (!enabled || prefersReducedMotion()) return@composed this
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val v3 = isAppStyleV3()
     val scale = remember { Animatable(1f) }
-    LaunchedEffect(pressed, v3) {
+    LaunchedEffect(pressed) {
         if (pressed) {
-            scale.animateTo(
-                if (v3) MotionV3.pressScale else 0.97f,
-                if (v3) MotionV3.press() else ExpressiveMotion.fastSpatial(),
-            )
+            scale.animateTo(MotionV3.pressScale, MotionV3.press())
         } else {
-            scale.animateTo(
-                1f,
-                if (v3) MotionV3.playful() else ExpressiveMotion.playfulSpatial(),
-            )
+            scale.animateTo(1f, MotionV3.playful())
         }
     }
     graphicsLayer {
@@ -114,30 +106,25 @@ fun Modifier.softPress(
 }
 
 /**
- * First-composition paper squeeze: scale overshoots into place.
+ * First-composition paper squeeze: 0.94 → 1.0 via [MotionV3.sheetPresent].
  * Keep translation alone — Material sheets already slide; stacking both fights.
- * V3 sheet language: 0.94 → 1.0 via [MotionV3.sheetPresent]. Mute when reduced motion.
+ * Mute when reduced motion.
  */
 fun Modifier.paperReveal(): Modifier = composed {
     if (prefersReducedMotion()) return@composed this
-    val v3 = isAppStyleV3()
     val progress = remember { Animatable(0f) }
-    LaunchedEffect(v3) {
+    LaunchedEffect(Unit) {
         progress.snapTo(0f)
-        progress.animateTo(
-            1f,
-            if (v3) MotionV3.sheetPresent() else ExpressiveMotion.defaultSpatial(),
-        )
+        progress.animateTo(1f, MotionV3.sheetPresent())
     }
     val t = progress.value
-    // Spec: Sheet 0.94→1.0; keep V2's subtler 0.96 squeeze.
     // Alpha rises with scale so the paper doesn't pop opaque mid-squeeze.
-    val start = if (v3) 0.94f else 0.96f
+    val start = 0.94f
     graphicsLayer {
         val s = start + (1f - start) * t
         scaleX = s
         scaleY = s
-        alpha = if (v3) (0.55f + 0.45f * t).coerceIn(0f, 1f) else 1f
+        alpha = (0.55f + 0.45f * t).coerceIn(0f, 1f)
         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
     }
 }

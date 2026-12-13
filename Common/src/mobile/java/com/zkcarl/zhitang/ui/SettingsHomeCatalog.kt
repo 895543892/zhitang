@@ -102,18 +102,6 @@ internal object SettingsHomeCatalog {
             searchable = false,
         ),
         SettingsHomeRowSpec(
-            id = "look",
-            section = SettingsHomeSection.GENERAL,
-            title = R.string.app_style_title,
-            staticSubtitle = R.string.app_style_desc,
-            icon = Symbols.Palette,
-            tone = P,
-            action = SettingsSearchAction.APP_STYLE,
-            restrictedGate = SettingsRestrictedGate.ALWAYS,
-            searchKeywords = listOf(R.string.app_style_v2, R.string.app_style_v3),
-            searchable = false, // dialog action; hand-written search entry below
-        ),
-        SettingsHomeRowSpec(
             id = "language",
             section = SettingsHomeSection.GENERAL,
             title = R.string.languagename,

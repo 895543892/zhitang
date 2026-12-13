@@ -302,37 +302,32 @@ fun animatedCardShape(
     )
 }
 
-/** Shared list-row shape for SettingsItem siblings under the active AppStyle. */
+/** Shared list-row shape for SettingsItem siblings. */
 @Composable
 fun settingsListShape(
     position: CardPosition,
     animatePosition: Boolean = false,
 ): RoundedCornerShape {
-    val v3 = isAppStyleV3()
-    val radius = if (v3) ShapesV3.card else AppRadii.card
+    val radius = ShapesV3.card
     return if (animatePosition) {
-        animatedCardShape(position, radius = radius, flush = v3)
+        animatedCardShape(position, radius = radius, flush = true)
     } else {
-        cardShape(position, radius = radius, flush = v3)
+        cardShape(position, radius = radius, flush = true)
     }
 }
 
 @Composable
-fun settingsListCellColor() =
-    if (isAppStyleV3()) v3GroupedCellColor() else MaterialTheme.colorScheme.surfaceContainerLow
+fun settingsListCellColor() = v3GroupedCellColor()
 
 @Composable
-fun settingsListHorizontalPad(): Dp =
-    if (isAppStyleV3()) SpaceV3.cardPad else AppSpace.gutter
+fun settingsListHorizontalPad(): Dp = SpaceV3.cardPad
 
-/** Row-group seam: V3 flush inset groups; V2 keeps the 2dp Atelier gap. */
+/** Row-group seam: flush inset groups. */
 @Composable
-fun settingsRowGroupArrangement() =
-    Arrangement.spacedBy(if (isAppStyleV3()) 0.dp else 2.dp)
+fun settingsRowGroupArrangement() = Arrangement.spacedBy(0.dp)
 
 @Composable
-fun settingsRowGroupGap(): Dp =
-    if (isAppStyleV3()) 0.dp else 2.dp
+fun settingsRowGroupGap(): Dp = 0.dp
 
 @Composable
 fun SettingsItem(

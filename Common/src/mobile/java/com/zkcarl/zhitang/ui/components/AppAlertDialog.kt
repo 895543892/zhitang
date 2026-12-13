@@ -7,7 +7,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,14 +16,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.zkcarl.zhitang.ui.theme.ShapesV3
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
 import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
 import com.zkcarl.zhitang.ui.util.paperReveal
 
 /**
- * Material [AlertDialog] with V3 sheet frost (window backdrop blur + translucent fill)
- * when [isAppStyleV3]; otherwise identical to the platform dialog.
+ * Material [AlertDialog] with sheet frost: window backdrop blur and a translucent fill.
  */
 @Composable
 fun AppAlertDialog(
@@ -43,23 +40,21 @@ fun AppAlertDialog(
     tonalElevation: Dp? = null,
     properties: DialogProperties = DialogProperties(),
 ) {
-    val v3 = isAppStyleV3()
-    if (v3) rememberV3WindowBackdropBlur()
+    rememberV3WindowBackdropBlur()
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = confirmButton,
-        modifier = if (v3) modifier.paperReveal() else modifier,
+        modifier = modifier.paperReveal(),
         dismissButton = dismissButton,
         icon = icon,
         title = title,
         text = text,
-        shape = shape ?: if (v3) RoundedCornerShape(ShapesV3.sheet) else AlertDialogDefaults.shape,
-        containerColor = containerColor
-            ?: if (v3) v3SheetContainerColor() else AlertDialogDefaults.containerColor,
+        shape = shape ?: RoundedCornerShape(ShapesV3.sheet),
+        containerColor = containerColor ?: v3SheetContainerColor(),
         iconContentColor = iconContentColor,
         titleContentColor = titleContentColor,
         textContentColor = textContentColor,
-        tonalElevation = tonalElevation ?: if (v3) 0.dp else AlertDialogDefaults.TonalElevation,
+        tonalElevation = tonalElevation ?: 0.dp,
         properties = properties,
     )
 }
@@ -76,32 +71,30 @@ fun AppBasicAlertDialog(
     properties: DialogProperties = DialogProperties(),
     content: @Composable () -> Unit,
 ) {
-    val v3 = isAppStyleV3()
     BasicAlertDialog(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         properties = properties,
     ) {
-        if (v3) rememberV3WindowBackdropBlur()
+        rememberV3WindowBackdropBlur()
         content()
     }
 }
 
 /**
  * Frosted dialog panel used inside [AppBasicAlertDialog] (and equivalent hosts).
- * V3: translucent sheet fill + paper reveal. V2: elevated surface container.
+ * Translucent sheet fill plus a paper reveal.
  */
 @Composable
 fun AppDialogSurface(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val v3 = isAppStyleV3()
     Surface(
-        modifier = if (v3) modifier.paperReveal() else modifier,
-        shape = if (v3) RoundedCornerShape(ShapesV3.sheet) else MaterialTheme.shapes.extraLarge,
-        tonalElevation = if (v3) 0.dp else 6.dp,
-        color = if (v3) v3SheetContainerColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier.paperReveal(),
+        shape = RoundedCornerShape(ShapesV3.sheet),
+        tonalElevation = 0.dp,
+        color = v3SheetContainerColor(),
         shadowElevation = 0.dp,
     ) {
         Column(content = content)

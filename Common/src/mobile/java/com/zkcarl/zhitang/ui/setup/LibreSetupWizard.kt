@@ -1,7 +1,8 @@
 package com.zkcarl.zhitang.ui.setup
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
+import androidx.compose.ui.graphics.Color
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
 import com.zkcarl.zhitang.ui.components.SensorWizardHero
@@ -412,9 +413,9 @@ fun LibreSetupWizard(
 
                         if (isManualAccountId) {
                             Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(AppRadii.card),
+                                modifier = Modifier.fillMaxWidth().v3GlassChrome(SetupCardShape),
+                                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                                shape = SetupCardShape,
                                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 Column(
@@ -650,9 +651,9 @@ private fun LibreSetupAdvancedSection(
     )
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(AppRadii.card),
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(SetupCardShape),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = SetupCardShape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(

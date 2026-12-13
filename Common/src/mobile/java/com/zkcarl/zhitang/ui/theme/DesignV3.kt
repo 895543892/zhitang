@@ -35,7 +35,7 @@ import com.zkcarl.zhitang.ui.isAppInDarkTheme
 /**
  * Design V3 — glass feel (see docs/design/v3-spec.md).
  *
- * Parallel to V2; never mutates [AppTokensV2]. Selected via [AppStyle.V3].
+ * Sole app look as of 1.2.75+; [AppStyle.V2] is retired and no longer selectable.
  */
 
 // -----------------------------------------------------------------------------
@@ -404,7 +404,8 @@ fun Modifier.v3GlassChrome(
 
 @Composable
 @ReadOnlyComposable
-fun isAppStyleV3(): Boolean = LocalAppStyle.current == AppStyle.V3
+/** Always true — V2 UI has been removed; kept as a stable call site during cleanup. */
+fun isAppStyleV3(): Boolean = true
 
 /** Grouped-list cell fill (secondarySystemGroupedBackground analogue). */
 @Composable

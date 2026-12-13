@@ -117,12 +117,12 @@ import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.util.ConnectedButtonGroup
 import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 
-/** Status cards sit beside settings rows, so they take the 20dp radius the guide gives them. */
-private val OttaiCardShape = RoundedCornerShape(20.dp)
-
-/** The NFC wake card is the step a China/Syai setup starts with: a hero, so the large radius. */
-private val OttaiHeroShape = RoundedCornerShape(28.dp)
+/** Status and hero cards share the V3 card radius. A hero is the wider inset, not a one-off corner. */
+private val OttaiCardShape = RoundedCornerShape(ShapesV3.card)
+private val OttaiHeroShape = OttaiCardShape
 
 internal fun ottaiRowPosition(index: Int, count: Int): CardPosition = when {
     count <= 1 -> CardPosition.SINGLE
@@ -147,7 +147,7 @@ internal fun OttaiCard(
     iconContainerColor: Color = iconColor.copy(alpha = IconTileDefaults.ContainerAlpha),
     loading: Boolean = false,
     hero: Boolean = false,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    containerColor: Color = Color.Transparent,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     supportingColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     details: (@Composable ColumnScope.() -> Unit)? = null,
@@ -155,13 +155,16 @@ internal fun OttaiCard(
     // In place of the glyph: the card's one action when it acts on the title itself.
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    val shape = if (hero) OttaiHeroShape else OttaiCardShape
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = if (hero) OttaiHeroShape else OttaiCardShape,
+        modifier = modifier.fillMaxWidth().v3GlassChrome(shape),
+        shape = shape,
         color = containerColor,
         contentColor = contentColor,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
-        // The hero's wider inset keeps its text clear of the 28dp corners.
+        // The hero's wider inset keeps its text clear of the card corners.
         Column(modifier = Modifier.padding(if (hero) 24.dp else 16.dp)) {
             Row(verticalAlignment = if (trailing != null) Alignment.CenterVertically else Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -359,8 +362,10 @@ internal fun OttaiSensorCard(
     val getCredentials = hasSelection && !loading && state == OttaiMaterialState.MISSING && !signedIn
 
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = modifier.fillMaxWidth().v3GlassChrome(OttaiCardShape),
+        shape = OttaiCardShape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -549,8 +554,10 @@ internal fun OttaiAccountCard(
 ) {
     if (signedIn) {
         Card(
-            modifier = modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            modifier = modifier.fillMaxWidth().v3GlassChrome(OttaiCardShape),
+            shape = OttaiCardShape,
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
             AdaptiveTrailingRow(
                 modifier = Modifier.padding(16.dp),
@@ -653,8 +660,10 @@ internal fun OttaiAccountCard(
     }
 
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = modifier.fillMaxWidth().v3GlassChrome(OttaiCardShape),
+        shape = OttaiCardShape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(Modifier.padding(16.dp)) {
             if (message.isNotBlank()) {
@@ -1019,9 +1028,11 @@ internal fun OttaiQrStep(
             .padding(top = 8.dp, bottom = 32.dp),
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().v3GlassChrome(OttaiHeroShape),
             shape = OttaiHeroShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = Color.Transparent,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),

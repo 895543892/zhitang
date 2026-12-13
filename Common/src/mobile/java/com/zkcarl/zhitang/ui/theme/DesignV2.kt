@@ -37,12 +37,12 @@ import com.zkcarl.zhitang.R
  */
 
 /**
- * V1 retired → V2 tokens. V3 is a parallel glass layer ([DesignV3] / docs/design/v3-spec.md);
- * default remains [V2] — never overwrite V2 token values for V3 experiments.
+ * App look. Only [V3] is active; [V1]/[V2] remain for prefs migration / compile compatibility
+ * and resolve to V3 tokens via [DesignV2].
  */
 enum class AppStyle { V1, V2, V3 }
 
-val LocalAppStyle = staticCompositionLocalOf { AppStyle.V2 }
+val LocalAppStyle = staticCompositionLocalOf { AppStyle.V3 }
 
 val LocalAppStyleCurrent: AppStyle
     @Composable
@@ -351,24 +351,18 @@ object ChartV2 {
 }
 
 /**
- * Active theme resolver. V1 → V2 Atelier. V3 → [ColorSchemeV3] / [TypographyV3] / [ShapesV3].
+ * Active theme resolver. Always V3 glass — [style] is ignored (kept for call-site stability).
  */
 object DesignV2 {
-    fun colorScheme(darkTheme: Boolean, style: AppStyle = AppStyle.V2): ColorScheme =
-        when (style) {
-            AppStyle.V3 -> ColorSchemeV3.scheme(darkTheme)
-            AppStyle.V1, AppStyle.V2 -> ColorSchemeV2.scheme(darkTheme)
-        }
+    @Suppress("UNUSED_PARAMETER")
+    fun colorScheme(darkTheme: Boolean, style: AppStyle = AppStyle.V3): ColorScheme =
+        ColorSchemeV3.scheme(darkTheme)
 
-    fun typography(style: AppStyle = AppStyle.V2): Typography =
-        when (style) {
-            AppStyle.V3 -> TypographyV3.material
-            AppStyle.V1, AppStyle.V2 -> TypographyV2.material
-        }
+    @Suppress("UNUSED_PARAMETER")
+    fun typography(style: AppStyle = AppStyle.V3): Typography =
+        TypographyV3.material
 
-    fun shapes(style: AppStyle = AppStyle.V2): Shapes =
-        when (style) {
-            AppStyle.V3 -> ShapesV3.material
-            AppStyle.V1, AppStyle.V2 -> ShapesV2.material
-        }
+    @Suppress("UNUSED_PARAMETER")
+    fun shapes(style: AppStyle = AppStyle.V3): Shapes =
+        ShapesV3.material
 }

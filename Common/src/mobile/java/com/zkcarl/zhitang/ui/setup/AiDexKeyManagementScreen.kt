@@ -1,6 +1,8 @@
 package com.zkcarl.zhitang.ui.setup
 
+import androidx.compose.ui.graphics.Color
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 
 import androidx.compose.material3.ButtonDefaults
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -232,7 +234,12 @@ internal fun AiDexKeyManagementScreen(
             if (sensorChoices.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionLabel(stringResource(R.string.found_devices_title), topPadding = 0.dp)
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().v3GlassChrome(SetupCardShape),
+                        shape = SetupCardShape,
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    ) {
                         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 216.dp)) {
                             items(sensorChoices, key = { it.serial }) { sensor ->
                                 ListItem(
@@ -273,10 +280,10 @@ internal fun AiDexKeyManagementScreen(
             val useBloodControl = showBloodControl && bloodControlSelected
 
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                ),
+                modifier = Modifier.fillMaxWidth().v3GlassChrome(SetupCardShape),
+                shape = SetupCardShape,
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -430,10 +437,10 @@ internal fun AiDexKeyManagementScreen(
                 HorizontalDivider()
 
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ),
+                    modifier = Modifier.fillMaxWidth().v3GlassChrome(SetupCardShape),
+                    shape = SetupCardShape,
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),

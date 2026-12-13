@@ -32,6 +32,8 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
+import androidx.compose.ui.graphics.Color
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ColumnScope
@@ -1784,8 +1786,11 @@ private fun OttaiSearchStep(
             Card(
                 modifier = Modifier
                     .padding(horizontal = ui.horizontalPadding)
-                    .fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    .fillMaxWidth()
+                    .v3GlassChrome(SetupCardShape),
+                shape = SetupCardShape,
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     val messageRes = when {

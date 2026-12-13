@@ -46,6 +46,7 @@ import com.zkcarl.zhitang.ui.components.SensorArt
 import com.zkcarl.zhitang.ui.components.SensorType
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
 import com.zkcarl.zhitang.ui.theme.glassPanel
+import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
@@ -304,9 +305,11 @@ private fun SensorSetupStatusScreen(
         if (!sensorLabel.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(ui.spacerSmall))
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = v3GroupedCellColor(),
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                shape = CircleShape
+                shape = CircleShape,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
             ) {
                 Text(
                     text = sensorLabel,
