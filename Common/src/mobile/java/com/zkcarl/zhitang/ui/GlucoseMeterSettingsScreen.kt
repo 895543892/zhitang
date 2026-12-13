@@ -34,7 +34,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -240,7 +240,7 @@ fun GlucoseMeterSyncHost(
     }
 
     pendingForget?.let { meter ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pendingForget = null },
             title = { Text(stringResource(R.string.glucose_meter_forget_title)) },
             text = { Text(stringResource(R.string.glucose_meter_forget_desc, meter.name)) },
@@ -266,7 +266,7 @@ fun GlucoseMeterSyncHost(
     }
 
     pendingSatellite?.let { candidate ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pendingSatellite = null },
             title = { Text(stringResource(R.string.satellite_meter_title)) },
             text = {

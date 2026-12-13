@@ -249,7 +249,7 @@ internal fun FoodManagementToolbar(foods: List<JournalFood>, management: FoodLib
 @Composable
 internal fun FoodManagementDialogs(foods: List<JournalFood>, management: FoodLibraryManagement, actions: FoodLibraryActions) {
     val deleting = foods.filter { it.id in management.deletingIds }
-    if (deleting.isNotEmpty()) AlertDialog(
+    if (deleting.isNotEmpty()) AppAlertDialog(
         onDismissRequest = { management.deletingIds = emptySet() },
         title = { Text(stringResource(R.string.food_delete_title, deleting.size)) },
         text = { Text(stringResource(R.string.this_action_can_be_undone)) },

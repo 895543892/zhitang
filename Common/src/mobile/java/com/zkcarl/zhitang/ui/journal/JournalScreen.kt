@@ -264,6 +264,8 @@ fun JournalScreen(
                     presetsById = presetsById,
                     showEiob = showEiob,
                     isMmol = GlucoseFormatter.isMmol(unit),
+                    // V3: same paper/glass tiles as the home metrics strip.
+                    paperCards = true,
                     iobEntries = journalIobEntries,
                     basalIob = basalIob,
                     onAddType = { type ->
@@ -1346,8 +1348,8 @@ private fun JournalMetricCard(
     val wash = journalTypeWash(type)
     val cardView = LocalView.current
     val reduceMotion = prefersReducedMotion()
-    // Home auxiliary strip under V3: per-tile fake glass; tile order unchanged.
-    val v3QuietGlass = quiet && isAppStyleV3()
+    // V3 home strip / journal paper tiles: per-tile fake glass; tile order unchanged.
+    val v3QuietGlass = isAppStyleV3() && (quiet || !edged)
     val tileShape = RoundedCornerShape(if (v3QuietGlass) ShapesV3.card else AppRadii.card)
     val container = when {
         v3QuietGlass -> Color.Transparent

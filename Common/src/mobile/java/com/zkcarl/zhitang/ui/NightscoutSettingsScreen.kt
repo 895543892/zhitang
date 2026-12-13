@@ -31,7 +31,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -1093,7 +1093,7 @@ fun NightscoutSettingsScreen(
             NightscoutHelp.GENERAL -> R.string.nightscout_settings_title
             NightscoutHelp.POLLING -> R.string.nightscout_follow_interval_title
         })
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { help = null },
             title = { Text(title) },
             text = {

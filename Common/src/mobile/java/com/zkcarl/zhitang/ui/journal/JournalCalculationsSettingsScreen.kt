@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -246,7 +246,7 @@ fun JournalCalculationsSettingsScreen(
         val parsedWeight = bodyWeightText.replace(',', '.').toFloatOrNull()
         val validWeight = parsedWeight != null &&
             parsedWeight in JournalHumanProfile.MIN_BODY_WEIGHT_KG..JournalHumanProfile.MAX_BODY_WEIGHT_KG
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showBodyWeightDialog = false },
             title = { Text(stringResource(R.string.journal_body_weight_title)) },
             text = {

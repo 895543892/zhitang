@@ -25,7 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -547,7 +547,7 @@ internal fun RestrictedSensorDetails(
     }
 
     if (confirmDisconnect) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmDisconnect = false },
             title = { Text(stringResource(R.string.disconnect_sensor_title)) },
             text = { Text(stringResource(R.string.restricted_disconnect_desc)) },

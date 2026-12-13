@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.data.ClearScope
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
+import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
+import com.zkcarl.zhitang.ui.util.paperReveal
 
 /**
  * Confirms "Clear history" and asks what it covers: readings, journal entries, or both.
@@ -56,11 +62,15 @@ internal fun ClearHistoryDialog(
         ClearScope.JOURNAL -> R.string.clear_history_scope_journal
         ClearScope.BOTH -> R.string.clear_history_scope_both
     }
+    val v3 = isAppStyleV3()
     BasicAlertDialog(onDismissRequest = onDismiss) {
+        if (v3) rememberV3WindowBackdropBlur()
         Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
+            modifier = if (v3) Modifier.paperReveal() else Modifier,
+            shape = if (v3) RoundedCornerShape(ShapesV3.sheet) else MaterialTheme.shapes.extraLarge,
+            tonalElevation = if (v3) 0.dp else 6.dp,
+            color = if (v3) v3SheetContainerColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 0.dp,
         ) {
             Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
                 Text(

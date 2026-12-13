@@ -8,6 +8,7 @@ import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.activity.compose.BackHandler
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import android.content.Context
 import android.view.HapticFeedbackConstants
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -498,7 +499,7 @@ fun CalibrationListScreen(
             
             // Bulk Delete Confirmation Dialog
             if (showBulkDeleteConfirmation) {
-                AlertDialog(
+                AppAlertDialog(
                     onDismissRequest = { showBulkDeleteConfirmation = false },
                     title = { Text(stringResource(R.string.delete_calibrations_count, selectedIds.size)) },
                     text = { Text(stringResource(R.string.this_action_can_be_undone)) },

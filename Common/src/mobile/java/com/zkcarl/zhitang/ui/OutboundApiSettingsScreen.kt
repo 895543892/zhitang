@@ -32,7 +32,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -176,7 +176,7 @@ fun OutboundApiSettingsScreen(navController: NavController) {
     }
 
     pendingDelete?.let { destination ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pendingDelete = null },
             icon = { Icon(Symbols.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(stringResource(R.string.deletequestion)) },
@@ -320,7 +320,7 @@ private fun DestinationCard(
         var confirmTestSms by remember(destination.id) { mutableStateOf(false) }
         if (confirmTestSms) {
             val recipientCount = destination.smsPolicy.numbers().size
-            AlertDialog(
+            AppAlertDialog(
                 onDismissRequest = { confirmTestSms = false },
                 icon = { Icon(Symbols.SmsFilled, contentDescription = null) },
                 title = { Text(stringResource(R.string.sms_test_confirm_title)) },

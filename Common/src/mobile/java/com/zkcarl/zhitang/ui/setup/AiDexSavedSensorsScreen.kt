@@ -24,6 +24,7 @@ import com.zkcarl.zhitang.drivers.aidex.AiDexPairingMaterialFile
 import com.zkcarl.zhitang.drivers.aidex.AiDexProvisioningStore
 import com.zkcarl.zhitang.drivers.aidex.bloodcontrol.BloodControlAidex
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 
 internal fun loadAiDexSavedKeySensors(
     context: Context,
@@ -87,7 +88,7 @@ internal fun AiDexSavedSensorsScreen(
     }
 
     pendingDelete?.let { serial ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text(stringResource(R.string.ottai_delete_title)) },
             text = { Text(stringResource(R.string.aidex_delete_keys_message, serial)) },

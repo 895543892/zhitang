@@ -97,6 +97,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.platform.LocalLayoutDirection
 import com.zkcarl.zhitang.InsulinPenManager
@@ -1155,6 +1156,8 @@ private fun MainAppContent(
     val v3Chrome = isAppStyleV3()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val tabBarHeight = 56.dp
+    // Collapsed M3 wide rail width — keep in sync with the overlay rail below.
+    val chromeRailWidth = 80.dp
     // V3: Tab overlays content so Haze can blur scroll-under pixels; lists read this inset.
     val chromeBottomInset = if (v3Chrome && !isLandscape) tabBarHeight + navBarBottom else 0.dp
 
@@ -1238,9 +1241,10 @@ private fun MainAppContent(
                 .fillMaxSize()
                 .then(if (v3Chrome) Modifier.v3ChromeSource() else Modifier)
         ) {
-            if (isLandscape) {
+            if (isLandscape && !v3Chrome) {
                 // The collapsed wide rail, the expressive partner of the portrait ShortNavigationBar.
-                // Centred, for the thumb on a phone held sideways.
+                // Centred, for the thumb on a phone held sideways. V3 draws this as an overlay
+                // (see below) so Haze can sample page content beside the rail.
                 Box {
                     WideNavigationRail(arrangement = Arrangement.Center) {
                         navItems.forEach { item ->
@@ -1288,6 +1292,8 @@ private fun MainAppContent(
                     }
                     NavigationTapCatcherLayer(navigationTapCatcher)
                 }
+            } else if (isLandscape && v3Chrome) {
+                Spacer(modifier = Modifier.width(chromeRailWidth))
             }
             CompositionLocalProvider(
                 LocalNavigationTapCatcher provides navigationTapCatcher,
@@ -1387,6 +1393,68 @@ private fun MainAppContent(
                                     FontScaleCap {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             AdaptiveNavigationLabel(item.label, navLabelSize)
+                                            TabSelectionMark(selected = isSelected)
+                                        }
+                                    }
+                                },
+                                selected = isSelected,
+                                onClick = { onNavItemClick(item.route) },
+                                interactionSource = interactionSource,
+                            )
+                        }
+                    }
+                }
+                NavigationTapCatcherLayer(navigationTapCatcher)
+            }
+        }
+        if (v3Chrome && isLandscape) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .fillMaxHeight()
+                    .width(chromeRailWidth)
+                    .v3ChromeBlur(),
+            ) {
+                WideNavigationRail(
+                    arrangement = Arrangement.Center,
+                    // Transparent so the Haze chrome on the parent Box shows through.
+                    colors = androidx.compose.material3.WideNavigationRailDefaults.colors(
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                ) {
+                    navItems.forEach { item ->
+                        key(item.route) {
+                            val isSelected = item.route == selectedNavRoute
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val pressed by interactionSource.collectIsPressedAsState()
+                            WideNavigationRailItem(
+                                railExpanded = false,
+                                colors = ShortNavigationBarItemDefaults.colors(
+                                    selectedIndicatorColor = Color.Transparent,
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
+                                    selectedTextColorStartIconPosition = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                ),
+                                icon = {
+                                    LockableTabIcon(locked = tabLocked(item.route)) {
+                                        TabIcon(
+                                            isSelected = isSelected,
+                                            selectedIcon = item.selectedIcon,
+                                            unselectedIcon = item.unselectedIcon,
+                                            description = item.label,
+                                            glyph = item.glyph,
+                                            pressed = pressed,
+                                            selectionKnown = selectionKnown,
+                                        )
+                                    }
+                                },
+                                label = {
+                                    FontScaleCap {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(item.label)
                                             TabSelectionMark(selected = isSelected)
                                         }
                                     }

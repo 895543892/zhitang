@@ -252,6 +252,7 @@ internal fun GlycemicOverviewCard(
         )
     )
 
+    val shape = statsCardShape()
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -261,10 +262,11 @@ internal fun GlycemicOverviewCard(
                 interactionSource = remember { MutableInteractionSource() }
             ) {
                 onBandSelected(null)
-            },
-        shape = StatsCardShape,
+            }
+            .statsModuleGlass(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
         )
     ) {
         // A band with no time is left out: an empty row beside the bar's top segment read as

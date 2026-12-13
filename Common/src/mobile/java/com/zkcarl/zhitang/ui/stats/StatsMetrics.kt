@@ -2,6 +2,8 @@ package com.zkcarl.zhitang.ui.stats
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppSpace
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -143,12 +145,31 @@ internal fun ScoreTile(
     val expandable = !infoText.isNullOrBlank()
     val hasStatus = status.isNotBlank() || reserveStatus
     val hasMeta = meta.isNotBlank() || reserveMeta
-    val tileShape = RoundedCornerShape(AppRadii.card)
+    val v3 = isAppStyleV3()
+    val tileShape = statsCardShape()
     // Core metrics keep a soft wash; derived stats stay flat (no tinted paper).
     val tileColor = if (quietSurface) {
         MaterialTheme.colorScheme.surface
     } else {
         tone.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh)
+    }
+    val tileSurfaceModifier = when {
+        v3 && quietSurface -> Modifier.statsQuietTile(
+            tileShape,
+            MaterialTheme.colorScheme.surfaceContainerLow,
+        )
+        v3 -> Modifier
+            .graphicsLayer {
+                shape = tileShape
+                clip = true
+            }
+            .background(v3GroupedCellColor(), tileShape)
+        else -> Modifier
+            .graphicsLayer {
+                shape = tileShape
+                clip = true
+            }
+            .background(tileColor, tileShape)
     }
     val titleStyle = MaterialTheme.typography.titleSmall.copy(lineHeight = 16.sp)
     val statusStyle = MaterialTheme.typography.labelMedium.copy(lineHeight = 14.sp)
@@ -156,14 +177,7 @@ internal fun ScoreTile(
     Box(
         modifier = modifier
             .animateContentSize()
-            .graphicsLayer {
-                shape = tileShape
-                clip = true
-            }
-            .background(
-                color = tileColor,
-                shape = tileShape
-            )
+            .then(tileSurfaceModifier)
             .then(
                 if (expandable) Modifier.clickable(onClick = onToggleExpanded) else Modifier
             )
@@ -1144,15 +1158,15 @@ internal fun PinnedMetricChip(
     // The click has to be applied after the clip, not by the caller before it: a
     // `clickable` outside the chip's own shape draws a rectangular ripple, which is why
     // pressing the chip lit up square corners around a rounded card.
+    val chipShape = statsCardShape()
     Row(
         modifier = modifier
             .graphicsLayer {
                 scaleX = pressScale
                 scaleY = pressScale
             }
-            .clip(statsCardShape(12.dp * contentScale, 8.dp * contentScale))
             // Neutral paper chip; status tone stays on the value, not a green wash.
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .statsQuietTile(chipShape, MaterialTheme.colorScheme.surfaceContainerLow)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
@@ -1748,11 +1762,12 @@ private fun MetricSheetRow(
         },
         label = "metricSheetRow"
     )
+    val rowShape = statsCardShape()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(statsCardShape(20.dp, 12.dp))
-            .background(container)
+            .clip(rowShape)
+            .background(container, rowShape)
             .clickable(onClick = onClick)
             .padding(start = AppSpace.gutter, end = AppSpace.tile, top = AppSpace.tile, bottom = AppSpace.tile),
         verticalAlignment = Alignment.CenterVertically,
@@ -1820,14 +1835,14 @@ private fun PinnedWindowPill(
         animationSpec = ExpressiveMotion.fastSpatial(),
         label = "pinnedWindowPress"
     )
+    val pillShape = statsCardShape()
     Row(
         modifier = modifier
             .graphicsLayer {
                 scaleX = pressScale
                 scaleY = pressScale
             }
-            .clip(statsCardShape(12.dp * contentScale, 8.dp * contentScale))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .statsQuietTile(pillShape, MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,

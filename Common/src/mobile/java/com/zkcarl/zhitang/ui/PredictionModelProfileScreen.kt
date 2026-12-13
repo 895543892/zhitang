@@ -23,7 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -238,7 +238,7 @@ fun PredictionModelProfileScreen(
             )
         }
         PredictionModelEstimator.Result.NotEnoughInsulin -> {
-            AlertDialog(
+            AppAlertDialog(
                 onDismissRequest = { viewModel.dismissPredictionModelEstimate() },
                 title = { Text(stringResource(R.string.predictive_estimate_from_journal_title)) },
                 text = { Text(stringResource(R.string.predictive_estimate_not_enough)) },
@@ -257,7 +257,7 @@ fun PredictionModelProfileScreen(
     }
 
     pendingDeleteStart?.let { startMinute ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pendingDeleteStart = null },
             title = { Text(stringResource(R.string.predictive_delete_time_period_title)) },
             text = { Text(stringResource(R.string.predictive_delete_time_period_message)) },
@@ -449,7 +449,7 @@ private fun ProfileTimePickerDialog(
     val selectionAvailable = selectedMinute != 0 &&
         (selectedMinute == request.existingStartMinute || selectedMinute !in occupiedStarts)
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -571,7 +571,7 @@ private fun EstimateConfirmDialog(
         append("\n\n")
         append(context.getString(R.string.predictive_estimate_disclaimer))
     }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.predictive_estimate_from_journal_title)) },
         text = { Text(body) },

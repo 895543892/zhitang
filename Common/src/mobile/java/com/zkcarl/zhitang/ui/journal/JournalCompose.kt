@@ -64,7 +64,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
@@ -1134,7 +1134,7 @@ fun JournalEntrySheet(
             initialMinute = calendar.get(Calendar.MINUTE),
             is24Hour = android.text.format.DateFormat.is24HourFormat(context)
         )
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showTimePicker = false },
             title = { Text(text = stringResource(R.string.time)) },
             text = {

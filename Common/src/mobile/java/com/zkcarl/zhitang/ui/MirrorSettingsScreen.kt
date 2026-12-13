@@ -614,7 +614,7 @@ fun MirrorSettingsScreen(navController: NavController) {
     // ── Dialogs ──────────────────────────────────────────────────────────
 
     if (scannedQrPayload != null) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { scannedQrPayload = null },
             icon = { Icon(Symbols.LinkFilled, contentDescription = null) },
             title = { Text(stringResource(R.string.mirror_connect_device_title)) },
@@ -656,7 +656,7 @@ fun MirrorSettingsScreen(navController: NavController) {
     // Asks only when accepting would change the relay settings other Hybrid connections rely on.
     if (pendingNearby != null) {
         val device = pendingNearby!!
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pendingNearby = null },
             icon = { Icon(Symbols.WifiFilled, contentDescription = null) },
             title = { Text(stringResource(R.string.mirror_connect_nearby_title, device.name)) },
@@ -867,7 +867,7 @@ fun MirrorConnectionCard(
     val displayLabel = mirrorConnectionDisplayLabel(mirror.label)
 
     if (showDeleteConfirm) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             icon = { Icon(Symbols.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(stringResource(R.string.mirror_delete_connection_title)) },
@@ -1415,7 +1415,7 @@ fun MirrorEditSheet(pos: Int, sheetState: SheetState, onDismiss: () -> Unit) {
 
             // Role
             SectionLabel(stringResource(R.string.mirror_role), modifier = Modifier.padding(horizontal = 24.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(horizontal = 24.dp)) {
+            Column(verticalArrangement = settingsRowGroupArrangement(), modifier = Modifier.padding(horizontal = 24.dp)) {
                 SettingsSwitchItem(
                     title = stringResource(R.string.mirror_receive_data), subtitle = stringResource(R.string.mirror_receive_data_desc),
                     checked = isReceiving, onCheckedChange = { isReceiving = it },
