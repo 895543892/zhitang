@@ -1,6 +1,6 @@
 package com.zkcarl.zhitang.ui
 
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,7 +17,7 @@ fun PackageMigrationNotice() {
     val needsNotice = LegacyPackageMigrator.lastResult == LegacyPackageMigrator.Result.ProviderMissing
     var visible by rememberSaveable { mutableStateOf(needsNotice) }
     if (!visible) return
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = { visible = false },
         title = { Text(stringResource(R.string.package_migration_title)) },
         text = { Text(stringResource(R.string.package_migration_provider_missing)) },

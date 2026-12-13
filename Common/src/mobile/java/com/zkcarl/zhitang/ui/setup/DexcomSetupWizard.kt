@@ -3,6 +3,7 @@ package com.zkcarl.zhitang.ui.setup
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import com.zkcarl.zhitang.ui.components.SensorWizardHero
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import com.zkcarl.zhitang.ui.components.rememberSensorHeroCompact
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -153,7 +154,7 @@ private fun DexcomManualPairingDialog(
     var wearDays by remember { mutableIntStateOf(10) }
     val isValid = DexcomManualPairing.isValidPairingCode(pairingCode)
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.enter_code_manually)) },
         text = {

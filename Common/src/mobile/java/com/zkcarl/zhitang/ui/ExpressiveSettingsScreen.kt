@@ -852,7 +852,7 @@ internal fun ConfirmActionDialog(
     isDestructive: Boolean = false,
     confirmLabel: String? = null
 ) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(icon, null, tint = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary) },
         title = { Text(title) },

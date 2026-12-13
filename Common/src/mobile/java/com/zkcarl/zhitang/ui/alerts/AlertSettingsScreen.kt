@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.zkcarl.zhitang.ui.components.IconTile
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import com.zkcarl.zhitang.ui.components.IconTileDefaults
 import com.zkcarl.zhitang.Applic
 import com.zkcarl.zhitang.GlucoseRangeColors
@@ -1638,7 +1639,7 @@ private fun SameDirectionSuppressionDialog(
 ) {
     var minutes by remember { mutableStateOf(initialMinutes) }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Symbols.NotificationsPausedFilled, contentDescription = null) },
         title = { Text(stringResource(R.string.same_direction_suppression_title)) },
@@ -1684,7 +1685,7 @@ private fun PreemptiveSnoozeDialog(
     var snoozeHigh by remember { mutableStateOf(false) }
     var snoozeDuration by remember { mutableStateOf(30) }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Symbols.SnoozeFilled, contentDescription = null) },
         title = { Text(stringResource(R.string.preemptive_snooze)) },
@@ -2012,7 +2013,7 @@ private fun TimeChip(
     
     // Time picker dialog
     if (showTimePicker) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showTimePicker = false },
             title = { Text(stringResource(R.string.select_time_for_label, label)) },
             text = {

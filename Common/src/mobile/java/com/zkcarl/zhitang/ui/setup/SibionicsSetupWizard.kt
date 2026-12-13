@@ -4,6 +4,7 @@ import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 
 import com.zkcarl.zhitang.ui.components.SensorWizardHero
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import com.zkcarl.zhitang.ui.components.rememberSensorHeroCompact
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
@@ -195,7 +196,7 @@ fun ManualSensorEntryDialog(
     val serialValid = SibionicsRegistry.isManualSerialForVariant(serial, type.toManagedVariant())
     val serialTypeMismatch = serial.length in 10..20 && !serialValid
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.enter_sensor_codes)) },
         text = {
@@ -275,7 +276,7 @@ fun ManualTransmitterEntryDialog(
     var code by remember { mutableStateOf("") }
     val isValid = code.length in 8..12
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.enter_transmitter_code)) },
         text = {

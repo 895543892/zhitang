@@ -473,6 +473,8 @@ fun SensorScreen(
         return
     }
 
+    val tabGutter = TabScreenDefaults.gutter()
+
     // Use Box instead of Scaffold to avoid double padding from parent nav
     Box(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         if (sensors.isEmpty()) {
@@ -481,7 +483,7 @@ fun SensorScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = TabScreenDefaults.Gutter)
+                    .padding(horizontal = tabGutter)
                     .padding(bottom = TabScreenDefaults.BottomPadding)
             ) {
                 Spacer(modifier = Modifier.height(4.dp))
@@ -517,8 +519,8 @@ fun SensorScreen(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(AppSpace.cardGap),
                 contentPadding = PaddingValues(
-                    start = TabScreenDefaults.Gutter,
-                    end = TabScreenDefaults.Gutter,
+                    start = tabGutter,
+                    end = tabGutter,
                     top = 4.dp,
                     bottom = (if (canAddSensor) {
                         TabScreenDefaults.BottomPaddingWithFab

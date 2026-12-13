@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -195,7 +195,7 @@ internal fun OttaiFirmwareDialogContent(
         if (action == null) onLeave() else action = null
     }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = ::dismiss,
         properties = DialogProperties(dismissOnBackPress = !working, dismissOnClickOutside = !working),
         title = { Text(stringResource(selected?.label ?: R.string.ottai_ota_title)) },

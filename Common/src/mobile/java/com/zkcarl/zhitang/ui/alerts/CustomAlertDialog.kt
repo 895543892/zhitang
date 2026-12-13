@@ -13,10 +13,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.alerts.CustomAlertConfig
 import com.zkcarl.zhitang.alerts.CustomAlertType
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import java.util.UUID
 
 @Composable
@@ -48,7 +48,7 @@ fun CustomAlertDialog(
         return String.format("%02d:%02d", h, m)
     }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = if (initialConfig == null) stringResource(R.string.new_custom_alert) else stringResource(R.string.edit_alert)) },
         text = {

@@ -1,7 +1,6 @@
 package com.zkcarl.zhitang.ui.settings
 
 import android.content.Context
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,6 +27,7 @@ import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
 import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 private const val PREFS = "com.zkcarl.zhitang_preferences"
@@ -74,7 +74,7 @@ fun LabSwitchesScreen(onBack: () -> Unit) {
                 .fillMaxSize()
                 .padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = settingsRowGroupArrangement(),
         ) {
             item(key = "disclaimer") {
                 Text(

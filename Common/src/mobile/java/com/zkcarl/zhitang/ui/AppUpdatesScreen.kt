@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,6 +58,9 @@ import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.SectionLabel
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.update.AppUpdateController
 import com.zkcarl.zhitang.update.AppUpdateUiState
 import com.zkcarl.zhitang.update.UpdateEligibility
@@ -97,7 +100,7 @@ fun AppUpdatesScreen(navController: NavController) {
                 .verticalScroll(rememberScrollState().scrollsUnderTopBar())
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = settingsRowGroupArrangement()
         ) {
             if (!state.supported) {
                 Spacer(Modifier.height(8.dp))
@@ -193,7 +196,7 @@ fun AppUpdatesScreen(navController: NavController) {
                 SectionLabel(stringResource(R.string.app_updates_notes_title))
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(AppRadii.card),
+                    shape = RoundedCornerShape(if (isAppStyleV3()) ShapesV3.card else AppRadii.card),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
                     Text(
@@ -304,7 +307,7 @@ private fun UpdateSourceDialog(
     var text by remember(current) { mutableStateOf(current) }
     val valid = UpdateSource.isValid(text)
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.app_updates_source_title)) },
         text = {

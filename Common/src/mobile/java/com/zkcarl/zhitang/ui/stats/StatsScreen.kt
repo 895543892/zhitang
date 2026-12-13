@@ -1174,11 +1174,6 @@ private fun PdfVisualStylePicker(
         }
     }
 }
-/**
- * Every Statistics card: V2 card radius (16). One shape, so the cards read as a set.
- */
-internal val StatsCardShape = RoundedCornerShape(AppRadii.card)
-
 @Composable
 private fun HeaderBlock(
     onShareClick: () -> Unit
@@ -1204,10 +1199,12 @@ private fun LoadingCard() {
         label = "loadingAlpha"
     )
 
+    val shape = statsCardShape()
     Card(
-        shape = StatsCardShape,
+        modifier = Modifier.statsModuleGlass(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
         )
     ) {
         Column(
@@ -1233,10 +1230,12 @@ private fun LoadingCard() {
 
 @Composable
 private fun RangeLoadingCard() {
+    val shape = statsCardShape()
     Card(
-        shape = RoundedCornerShape(AppRadii.card),
+        modifier = Modifier.statsModuleGlass(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
         )
     ) {
         Column(
@@ -1271,10 +1270,12 @@ private fun RangeLoadingCard() {
 
 @Composable
 private fun EmptyStateCard(title: String, subtitle: String) {
+    val shape = statsCardShape()
     Card(
-        shape = StatsCardShape,
+        modifier = Modifier.statsModuleGlass(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
         )
     ) {
         Column(
@@ -1466,10 +1467,12 @@ private fun PatternsCard(
         } ?: contextLabel
     }
 
+    val shape = statsCardShape()
     Card(
-        shape = StatsCardShape,
+        modifier = Modifier.statsModuleGlass(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
         )
     ) {
         val chartHeight = 352.dp
@@ -2210,10 +2213,12 @@ private fun TemperatureOverviewCard(temperaturePoints: List<TemperaturePoint>) {
         Instant.ofEpochMilli(selected.timestamp).atZone(ZoneId.systemDefault()).format(formatter)
     }
 
+    val shape = statsCardShape()
     Card(
-        shape = StatsCardShape,
+        modifier = Modifier.statsModuleGlass(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+            containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainer)
         )
     ) {
         Column(
@@ -2516,10 +2521,12 @@ private fun PostMealReviewCard(
     var sheetMealAt by rememberSaveable { mutableStateOf<Long?>(null) }
     val sheetMeal = meals.firstOrNull { it.first.timestamp == sheetMealAt }
 
+    val shape = statsCardShape()
     Card(
-        shape = StatsCardShape,
+        modifier = Modifier.statsModuleGlass(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
         )
     ) {
         Column(
@@ -2811,10 +2818,12 @@ private fun InsightsCard(insights: List<StatsInsight>) {
         enter = fadeIn(animationSpec = tween(250)) + slideInVertically(initialOffsetY = { it / 4 }),
         exit = fadeOut(animationSpec = tween(180)) + slideOutVertically(targetOffsetY = { it / 5 })
     ) {
+        val shape = statsCardShape()
         Card(
-            shape = StatsCardShape,
+            modifier = Modifier.statsModuleGlass(shape),
+            shape = shape,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
             )
         ) {
             Column(

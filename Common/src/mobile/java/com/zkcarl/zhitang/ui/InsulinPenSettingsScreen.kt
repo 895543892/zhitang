@@ -28,7 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
@@ -278,7 +278,7 @@ fun InsulinPenSettingsScreen(navController: NavController) {
     }
 
     forgetTarget?.let { pen ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { forgetTarget = null },
             title = { Text(stringResource(R.string.insulin_pen_forget_confirm, pen.serial)) },
             text = { Text(stringResource(R.string.insulin_pen_forget_desc)) },
@@ -310,7 +310,7 @@ private fun DuplicateCleanupDialog(
     onConfirm: () -> Unit,
 ) {
     val timeFormat = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.insulin_pen_cleanup_confirm, duplicates.size)) },
         text = {

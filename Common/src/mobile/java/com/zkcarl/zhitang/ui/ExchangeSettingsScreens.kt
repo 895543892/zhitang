@@ -41,7 +41,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -1825,7 +1825,7 @@ fun WebServerSettingsScreen(navController: NavController) {
         }
     }
     if (showCertificateExport) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showCertificateExport = false },
             title = { Text(stringResource(R.string.webserver_cert_export)) },
             text = {
@@ -1870,7 +1870,7 @@ fun WebServerSettingsScreen(navController: NavController) {
         )
     }
     if (showCertificateImport) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showCertificateImport = false },
             title = { Text(stringResource(R.string.webserver_cert_import)) },
             text = {
@@ -1909,7 +1909,7 @@ fun WebServerSettingsScreen(navController: NavController) {
         )
     }
     if (showHelp) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showHelp = false },
             title = { Text(stringResource(R.string.webserver)) },
             text = {
@@ -1936,7 +1936,7 @@ private fun InAppHelpDialog(
     lines: List<String>,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

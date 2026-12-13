@@ -47,7 +47,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -840,7 +840,7 @@ fun OttaiSetupWizard(
 
     pendingCloudUnbind?.let { target ->
         val targetId = OttaiConstants.canonicalSensorId(target.mac)
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { if (!busy) pendingCloudUnbind = null },
             icon = {
                 Icon(
@@ -918,7 +918,7 @@ fun OttaiSetupWizard(
     }
 
     pendingDelete?.let { target ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pendingDelete = null },
             icon = {
                 Icon(

@@ -13,7 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -290,7 +290,7 @@ fun BasalProfileScreen(
     }
 
     if (showPdDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showPdDialog = false },
             title = { Text(stringResource(R.string.basal_profile_pd_curve_title)) },
             text = {
@@ -334,7 +334,7 @@ fun BasalProfileScreen(
     }
 
     if (showImportDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showImportDialog = false },
             title = { Text(stringResource(R.string.basal_profile_import_title)) },
             text = {
@@ -401,7 +401,7 @@ fun BasalProfileScreen(
     }
 
     pendingDeleteStart?.let { startMinute ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pendingDeleteStart = null },
             title = { Text(stringResource(R.string.predictive_delete_time_period_title)) },
             text = { Text(stringResource(R.string.predictive_delete_time_period_message)) },
@@ -502,7 +502,7 @@ private fun BasalTimePickerDialog(
         initialMinute = initialMinute,
         is24Hour = true
     )
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(

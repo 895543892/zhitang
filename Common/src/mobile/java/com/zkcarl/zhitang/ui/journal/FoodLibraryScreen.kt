@@ -94,7 +94,8 @@ import com.zkcarl.zhitang.ui.components.IconTileDefaults
 import com.zkcarl.zhitang.ui.components.SectionLabel
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
-import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.components.settingsListShape
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
 import com.zkcarl.zhitang.ui.symbols.Symbols
@@ -695,7 +696,7 @@ private fun FoodBrowseGroup(
 ) {
     Column {
         SectionLabel(text = title, topPadding = 12.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(verticalArrangement = settingsRowGroupArrangement()) {
             foods.forEachIndexed { index, food ->
                 FoodBrowseRow(
                     food = food,
@@ -719,7 +720,7 @@ private fun FoodBrowseRow(
     onToggle: () -> Unit,
     onSave: () -> Unit
 ) {
-    val shape = cardShape(position)
+    val shape = settingsListShape(position)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,

@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -280,7 +280,7 @@ fun RestrictedModeSettingsScreen(navController: NavController) {
     }
 
     if (showPinOptions) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showPinOptions = false },
             title = { Text(stringResource(R.string.restricted_pin_title)) },
             text = { Text(stringResource(R.string.restricted_pin_options_desc)) },

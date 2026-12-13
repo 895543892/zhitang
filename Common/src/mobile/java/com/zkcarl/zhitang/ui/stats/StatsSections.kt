@@ -3,6 +3,9 @@
 package com.zkcarl.zhitang.ui.stats
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -45,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,10 +76,30 @@ import kotlin.math.roundToInt
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 /**
- * Stats card shape — Design V2: only [AppRadii.card]. Params kept for call-site compatibility.
+ * Stats module shape — V2: [AppRadii.card]; V3: [ShapesV3.card]. Size params kept for
+ * call-site compatibility and ignored (historical).
  */
-internal fun statsCardShape(large: Dp = AppRadii.card, small: Dp = AppRadii.card) =
-    RoundedCornerShape(AppRadii.card)
+@Composable
+internal fun statsCardShape(large: Dp = AppRadii.card, small: Dp = AppRadii.card): Shape =
+    RoundedCornerShape(if (isAppStyleV3()) ShapesV3.card else AppRadii.card)
+
+/** Module card fill — transparent under [v3GlassChrome]; V2 uses the caller's surface step. */
+@Composable
+internal fun statsModuleContainerColor(v2: Color): Color =
+    if (isAppStyleV3()) Color.Transparent else v2
+
+@Composable
+internal fun Modifier.statsModuleGlass(shape: Shape): Modifier =
+    then(if (isAppStyleV3()) v3GlassChrome(shape) else Modifier)
+
+/** Pinned chips and quiet metric tiles — glass on V3, flat paper on V2. */
+@Composable
+internal fun Modifier.statsQuietTile(shape: Shape, v2Color: Color): Modifier =
+    if (isAppStyleV3()) {
+        v3GlassChrome(shape)
+    } else {
+        clip(shape).background(v2Color, shape)
+    }
 
 // ------------------------------------------------------------ risk index card
 
@@ -91,13 +115,15 @@ internal fun RiskIndexCard(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val shape = statsCardShape()
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize(),
-        shape = StatsCardShape,
+            .animateContentSize()
+            .statsModuleGlass(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
         )
     ) {
         Column(
@@ -316,13 +342,15 @@ internal fun EpisodesCard(
     modifier: Modifier = Modifier
 ) {
     var showAll by remember { mutableStateOf(false) }
+    val shape = statsCardShape()
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize(),
-        shape = StatsCardShape,
+            .animateContentSize()
+            .statsModuleGlass(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
         )
     ) {
         Column(
@@ -567,11 +595,14 @@ internal fun DayByDayCard(
         activeRange?.let { Instant.ofEpochMilli(it.endMillis).atZone(zone).toLocalDate() }
             ?: days.lastOrNull()?.date
     }
+    val shape = statsCardShape()
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = StatsCardShape,
+        modifier = modifier
+            .fillMaxWidth()
+            .statsModuleGlass(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = statsModuleContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
         )
     ) {
         Column(

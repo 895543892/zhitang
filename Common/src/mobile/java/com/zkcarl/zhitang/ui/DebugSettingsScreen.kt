@@ -1,6 +1,8 @@
 package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -622,7 +624,7 @@ private fun LogConsole(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(AppRadii.card))
+            .clip(RoundedCornerShape(if (isAppStyleV3()) ShapesV3.card else AppRadii.card))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
     ) {
         when {

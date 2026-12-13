@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.CloneIceNetworkConfig
 import com.zkcarl.zhitang.R
+import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.components.settingsRowGroupGap
 import com.zkcarl.zhitang.ui.components.*
 import com.zkcarl.zhitang.ui.components.AppTopBar
@@ -177,27 +178,28 @@ internal fun HybridSettingsContent(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             SectionLabel(stringResource(R.string.clone_connection_options), topPadding = 8.dp)
-            SettingsSwitchItem(
-                title = stringResource(R.string.clone_local_short),
-                searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_local_short),
-                subtitle = stringResource(R.string.clone_local_short_desc),
-                icon = Symbols.LanFilled,
-                iconTint = accent,
-                checked = draft.useLocalDiscovery,
-                onCheckedChange = { onDraftChange(draft.copy(useLocalDiscovery = it)) },
-                position = CardPosition.TOP,
-            )
-            Spacer(Modifier.height(settingsRowGroupGap()))
-            SettingsSwitchItem(
-                title = stringResource(R.string.clone_prefer_ipv4),
-                searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_prefer_ipv4),
-                subtitle = stringResource(R.string.clone_prefer_ipv4_summary),
-                icon = Symbols.SettingsEthernetFilled,
-                iconTint = accent,
-                checked = draft.preferIPv4,
-                onCheckedChange = { onDraftChange(draft.copy(preferIPv4 = it)) },
-                position = CardPosition.BOTTOM,
-            )
+            Column(verticalArrangement = settingsRowGroupArrangement()) {
+                SettingsSwitchItem(
+                    title = stringResource(R.string.clone_local_short),
+                    searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_local_short),
+                    subtitle = stringResource(R.string.clone_local_short_desc),
+                    icon = Symbols.LanFilled,
+                    iconTint = accent,
+                    checked = draft.useLocalDiscovery,
+                    onCheckedChange = { onDraftChange(draft.copy(useLocalDiscovery = it)) },
+                    position = CardPosition.TOP,
+                )
+                SettingsSwitchItem(
+                    title = stringResource(R.string.clone_prefer_ipv4),
+                    searchAnchor = SettingsSearchAnchors.forRow(R.string.clone_prefer_ipv4),
+                    subtitle = stringResource(R.string.clone_prefer_ipv4_summary),
+                    icon = Symbols.SettingsEthernetFilled,
+                    iconTint = accent,
+                    checked = draft.preferIPv4,
+                    onCheckedChange = { onDraftChange(draft.copy(preferIPv4 = it)) },
+                    position = CardPosition.BOTTOM,
+                )
+            }
 
             Spacer(Modifier.height(12.dp))
             ExpandableSettingsCard(
@@ -266,7 +268,7 @@ internal fun HybridSettingsContent(
         }
     }
     if (showHelp) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showHelp = false },
             icon = { Icon(Symbols.HubFilled, null) },
             title = { Text(stringResource(R.string.clone_network_title)) },

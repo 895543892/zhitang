@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.FontScaleCap
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset
+import com.zkcarl.zhitang.ui.theme.SpaceV3
+import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.util.rememberAdaptiveWindowMetrics
 
 /**
@@ -27,7 +29,11 @@ import com.zkcarl.zhitang.ui.util.rememberAdaptiveWindowMetrics
  * starting and ending in the same place.
  */
 object TabScreenDefaults {
-    /** Screen gutter — [com.zkcarl.zhitang.ui.theme.AppSpace.gutter]. */
+    /** Screen gutter — V2 [AppSpace.gutter]; V3 [SpaceV3.gutter]. */
+    @Composable
+    fun gutter(): Dp = if (isAppStyleV3()) SpaceV3.gutter else AppSpace.gutter
+
+    /** @see gutter — static V2 value for non-composable call sites. */
     val Gutter: Dp = AppSpace.gutter
 
     /** Clearance under the last item, so it can scroll clear of the screen edge. */
@@ -37,18 +43,21 @@ object TabScreenDefaults {
     val BottomPaddingWithFab: Dp = 112.dp
 
     @Composable
-    fun contentPadding(hasFab: Boolean = false) = PaddingValues(
-        start = Gutter,
-        end = Gutter,
-        top = Gutter,
-        bottom = (if (hasFab) BottomPaddingWithFab else BottomPadding) + LocalMainChromeBottomInset.current,
-    )
+    fun contentPadding(hasFab: Boolean = false): PaddingValues {
+        val gutter = gutter()
+        return PaddingValues(
+            start = gutter,
+            end = gutter,
+            top = gutter,
+            bottom = (if (hasFab) BottomPaddingWithFab else BottomPadding) + LocalMainChromeBottomInset.current,
+        )
+    }
 }
 
 /**
  * The large title at the top of a tab, with optional trailing actions (Statistics' share).
  *
- * The title sits [TabScreenDefaults.Gutter] inside the gutter — on the text inset of a card's
+ * The title sits [TabScreenDefaults.gutter] inside the gutter — on the text inset of a card's
  * content rather than on the card's edge, which is where all three tabs have always put it.
  * Compact windows step down from `displaySmall` to `headlineMedium` so the title does not eat
  * a short screen. Type this large gains nothing from the largest text sizes and a long word
@@ -64,10 +73,11 @@ fun TabScreenHeader(
 ) {
     val compact = rememberAdaptiveWindowMetrics().isCompact
     val bottom = bottomSpacing ?: if (compact) AppSpace.gutter else AppSpace.section
+    val gutter = TabScreenDefaults.gutter()
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = TabScreenDefaults.Gutter, bottom = bottom),
+            .padding(start = gutter, bottom = bottom),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val titleModifier = Modifier.weight(1f)

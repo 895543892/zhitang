@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -1023,7 +1023,7 @@ fun ScheduledBackupSettingsSheet(
             initialMinute = config.minute,
             is24Hour = android.text.format.DateFormat.is24HourFormat(context)
         )
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showTimePicker = false },
             confirmButton = {
                 Button(
@@ -1045,7 +1045,7 @@ fun ScheduledBackupSettingsSheet(
     }
 
     backupTestMessage?.let { (success, message) ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { backupTestMessage = null },
             confirmButton = {
                 Button(onClick = { backupTestMessage = null }, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.ContentPadding) {

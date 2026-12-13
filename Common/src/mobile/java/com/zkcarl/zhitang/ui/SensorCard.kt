@@ -6,6 +6,7 @@ import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.AppSpace
@@ -888,7 +889,7 @@ fun SensorCard(
     // bond/keys preserved, prefs not cleaned, sensor reappeared. terminateSensor calls
     // forgetVendor() + removeAiDexFromPrefs() + finishSensor() + sensorEnded() = full cleanup.
     if (showAnytimeCredentialBackupDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showAnytimeCredentialBackupDialog = false },
             title = { Text(stringResource(R.string.anytime_credentials_backup)) },
             text = { Text(stringResource(R.string.anytime_credentials_backup_warning)) },
@@ -926,7 +927,7 @@ fun SensorCard(
     }
 
     if (showAnytimeHistoryDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showAnytimeHistoryDialog = false },
             title = { Text(stringResource(R.string.streamhistory)) },
             text = { Text(stringResource(R.string.anytime_history_fetch_warning)) },
@@ -950,7 +951,7 @@ fun SensorCard(
 
     if (showTerminateDialog) {
         if (sensor.isAidex) {
-            AlertDialog(
+            AppAlertDialog(
                 onDismissRequest = {
                     showTerminateDialog = false
                     unbindAiDexChecked = sensor.isVendorPaired
@@ -1018,7 +1019,7 @@ fun SensorCard(
             )
         } else {
             // Legacy sensors: destructive terminate
-            AlertDialog(
+            AppAlertDialog(
                 onDismissRequest = {
                     showTerminateDialog = false
                     removeHistoryChecked = false
@@ -1100,7 +1101,7 @@ fun SensorCard(
     }
 
     if (showReconnectDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = {
                 showReconnectDialog = false
                 wipeDataChecked = false
@@ -1159,7 +1160,7 @@ fun SensorCard(
     // that wipes vendor keys, disconnects, and removes from list.
     if (showForgetDialog) {
         if (sensor.isAidex) {
-            AlertDialog(
+            AppAlertDialog(
                 onDismissRequest = { showForgetDialog = false },
                 title = { Text(stringResource(R.string.disconnect_sensor_title)) },
                 text = { Text(stringResource(R.string.remove_sensor_desc)) },
@@ -1176,7 +1177,7 @@ fun SensorCard(
                 }
             )
         } else {
-            AlertDialog(
+            AppAlertDialog(
                 onDismissRequest = { showForgetDialog = false },
                 title = { Text(stringResource(R.string.forget_sensor_title)) },
                 text = { Text(stringResource(R.string.forget_sensor_desc)) },
@@ -1207,7 +1208,7 @@ fun SensorCard(
     }
 
     if (showResetDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = {
                 Text(
@@ -1250,7 +1251,7 @@ fun SensorCard(
     }
 
     if (showAnytimeClearCalibrationDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showAnytimeClearCalibrationDialog = false },
             title = { Text(stringResource(R.string.clear_calibrations_title)) },
             confirmButton = {
@@ -1273,7 +1274,7 @@ fun SensorCard(
     // inside the Sibionics Calibration bottom sheet as a destructive action card.
 
     if (showUnifiedResetDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { 
                 showUnifiedResetDialog = false
                 keepAutoCalChecked = false 
@@ -1322,7 +1323,7 @@ fun SensorCard(
     }
 
     if (showWipeDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showWipeDialog = false },
             title = { Text(stringResource(R.string.wipe_sensor_data_title)) },
             text = { Text(stringResource(R.string.wipe_sensor_data_desc)) },
@@ -1760,7 +1761,7 @@ fun SensorCard(
     }
 
     if (showSensorCalibrateDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = {
                 showSensorCalibrateDialog = false
                 calibrationInputText = ""
@@ -2018,7 +2019,7 @@ fun SensorCard(
     }
 
     if (showAiDexKeyBackupDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showAiDexKeyBackupDialog = false },
             title = { Text(stringResource(R.string.aidex_pairing_key_backup)) },
             text = { Text(stringResource(R.string.aidex_pairing_key_backup_warning)) },
@@ -2068,7 +2069,7 @@ fun SensorCard(
     }
 
     if (showAiDexKeyDeleteConfirm) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showAiDexKeyDeleteConfirm = false },
             title = { Text(stringResource(R.string.aidex_pairing_key_delete)) },
             text = { Text(stringResource(R.string.aidex_pairing_key_delete_confirm)) },
@@ -2099,7 +2100,7 @@ fun SensorCard(
     }
 
     if (showAiDexUnpairDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showAiDexUnpairDialog = false },
             title = { Text(stringResource(R.string.unpair_sensor_title)) },
             text = { Text(stringResource(R.string.unpair_sensor_desc)) },

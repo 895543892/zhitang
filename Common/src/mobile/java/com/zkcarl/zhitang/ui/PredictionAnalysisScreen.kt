@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -128,7 +128,7 @@ fun PredictionAnalysisScreen(navController: NavController, dashboardViewModel: D
     }
 
     if (confirmClear) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmClear = false },
             icon = { Icon(Symbols.DeleteForeverFilled, null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(stringResource(R.string.prediction_analysis_clear_title)) },

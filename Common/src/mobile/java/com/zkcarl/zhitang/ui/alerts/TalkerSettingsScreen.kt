@@ -49,7 +49,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.AlertDialog
+import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
@@ -802,7 +802,7 @@ private fun ScheduleTimePickerDialog(
     onConfirm: (hour: Int, minute: Int) -> Unit
 ) {
     val state = rememberTimePickerState(initialHour = initialHour, initialMinute = initialMinute)
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = { onConfirm(state.hour, state.minute) }, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) {
