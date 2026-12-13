@@ -597,7 +597,7 @@ class AODOverlayService : AccessibilityService(), SensorEventListener {
         } else if (dataState.isFresh && overlayChartPoints.isNotEmpty()) {
             val p = overlayChartPoints[overlayChartPoints.size - 1]
             glvalue = p.value
-            valStr = if (isMmol) String.format(Locale.getDefault(), "%.1f", glvalue)
+            valStr = if (isMmol) String.format(Locale.getDefault(), "%.2f", glvalue)
             else String.format(Locale.getDefault(), "%.0f", glvalue)
         }
 

@@ -323,6 +323,10 @@ object MotionV3 {
     fun <T> spatial(): SpringSpec<T> =
         spring(dampingRatio = 0.82f, stiffness = 340f)
 
+    /** Sheet / dialog present — slightly softer than page spatial (spec 0.78–0.86). */
+    fun <T> sheetPresent(): SpringSpec<T> =
+        spring(dampingRatio = 0.80f, stiffness = 300f)
+
     fun <T> press(): SpringSpec<T> =
         spring(dampingRatio = 0.86f, stiffness = 420f)
 

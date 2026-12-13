@@ -4616,7 +4616,7 @@ fun InteractiveGlucoseChart(
                     }.format(java.util.Date(cal.timestamp))
                 }
                 val calValueStr = remember(cal.userValue, unit, calibrationLabelLocale) {
-                    String.format(calibrationLabelLocale, if (unit.contains("mmol", true)) "%.1f" else "%.0f", cal.userValue)
+                    String.format(calibrationLabelLocale, if (unit.contains("mmol", true)) "%.2f" else "%.0f", cal.userValue)
                 }
                 val calibrationTimestampTextLayout = remember(
                     calTimeStr,

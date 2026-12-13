@@ -2170,9 +2170,9 @@ private fun getAlertIconAndColor(type: AlertType, isDark: Boolean, scheme: Color
 
 private fun formatThreshold(value: Float, isMmol: Boolean): String {
     return if (isMmol) {
-        String.format("%.1f", value)
+        String.format(java.util.Locale.getDefault(), "%.2f", value)
     } else {
-        String.format("%.0f", value)
+        String.format(java.util.Locale.getDefault(), "%.0f", value)
     }
 }
 

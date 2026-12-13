@@ -830,7 +830,11 @@ class DashboardViewModel(
                 }
                 if (point != null) {
                     val valueToDisplay = if (viewMode.value == 1 || viewMode.value == 3) point.rawValue else point.value
-                    _currentGlucose.value = if (valueToDisplay < 30) String.format("%.1f", valueToDisplay) else valueToDisplay.toInt().toString()
+                    _currentGlucose.value = if (valueToDisplay < 30) {
+                        String.format(java.util.Locale.getDefault(), "%.2f", valueToDisplay)
+                    } else {
+                        valueToDisplay.toInt().toString()
+                    }
                     _currentRate.value = point.rate ?: 0f
                     // Don't append to _glucoseHistory here — the Room Flow in
                     // startHistoryCollectionForMode() handles it. Appending here caused

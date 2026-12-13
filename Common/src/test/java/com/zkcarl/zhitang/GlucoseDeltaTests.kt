@@ -87,18 +87,18 @@ class GlucoseDeltaTests {
     }
 
     @Test
-    fun formatsMmolWithOneDecimal() {
+    fun formatsMmolWithTwoDecimals() {
         withLocale(Locale.US) {
-            assertEquals("−0.1", GlucoseDelta.format(-0.1f, true))
-            assertEquals("+0.2", GlucoseDelta.format(0.15f, true))
+            assertEquals("−0.10", GlucoseDelta.format(-0.1f, true))
+            assertEquals("+0.15", GlucoseDelta.format(0.15f, true))
         }
     }
 
     @Test
     fun formatsDecimalSeparatorForLocale() {
         withLocale(Locale.forLanguageTag("ru-RU")) {
-            assertEquals("−0,1", GlucoseDelta.format(-0.1f, true))
-            assertEquals("+0,2", GlucoseDelta.format(0.15f, true))
+            assertEquals("−0,10", GlucoseDelta.format(-0.1f, true))
+            assertEquals("+0,15", GlucoseDelta.format(0.15f, true))
         }
     }
 

@@ -379,7 +379,7 @@ private fun formatRangeSummary(lowValue: Float, highValue: Float, isMmol: Boolea
 
 private fun formatRangeValue(value: Float, isMmol: Boolean): String {
     return if (isMmol) {
-        String.format(Locale.getDefault(), "%.1f", value)
+        String.format(Locale.getDefault(), "%.2f", value)
     } else {
         value.roundToInt().toString()
     }

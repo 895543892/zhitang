@@ -2190,7 +2190,7 @@ fun CalibrationsCard(
     
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val dateFormatter = androidx.compose.runtime.remember { java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()) }
-    val format = if (isMmol) "%.1f" else "%.0f"
+    val format = if (isMmol) "%.2f" else "%.0f"
     
     // Pending delete for undo
     var pendingDelete by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<com.zkcarl.zhitang.data.calibration.CalibrationEntity?>(null) }

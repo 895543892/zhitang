@@ -1325,7 +1325,7 @@ internal fun thresholdUnitLabel(): String =
 
 internal fun formatThreshold(mgdl: Int): String =
     if (Applic.unit == 1) {
-        String.format(Locale.US, "%.1f", mgdl / MGDL_PER_MMOLL)
+        String.format(Locale.US, "%.2f", mgdl / MGDL_PER_MMOLL)
     } else {
         mgdl.coerceAtLeast(1).toString()
     }

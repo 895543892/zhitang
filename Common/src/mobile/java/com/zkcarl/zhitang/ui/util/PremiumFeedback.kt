@@ -116,7 +116,7 @@ fun Modifier.softPress(
 /**
  * First-composition paper squeeze: scale overshoots into place.
  * Keep translation alone — Material sheets already slide; stacking both fights.
- * V3 sheet language: 0.94 → 1.0 via [MotionV3.spatial]. Mute when reduced motion.
+ * V3 sheet language: 0.94 → 1.0 via [MotionV3.sheetPresent]. Mute when reduced motion.
  */
 fun Modifier.paperReveal(): Modifier = composed {
     if (prefersReducedMotion()) return@composed this
@@ -126,11 +126,12 @@ fun Modifier.paperReveal(): Modifier = composed {
         progress.snapTo(0f)
         progress.animateTo(
             1f,
-            if (v3) MotionV3.spatial() else ExpressiveMotion.defaultSpatial(),
+            if (v3) MotionV3.sheetPresent() else ExpressiveMotion.defaultSpatial(),
         )
     }
     val t = progress.value
-    val start = if (v3) 0.92f else 0.96f
+    // Spec: Sheet 0.94→1.0; keep V2's subtler 0.96 squeeze.
+    val start = if (v3) 0.94f else 0.96f
     graphicsLayer {
         val s = start + (1f - start) * t
         scaleX = s
