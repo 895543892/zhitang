@@ -942,6 +942,30 @@
 
     <string name="basal_profile_rate_value">%1$s U/h</string>
 
+    <string name="basal_profile_import">Import profile JSON</string>
+
+    <string name="basal_profile_import_title">Import basal profile</string>
+
+    <string name="basal_profile_import_explanation">Paste an AAPS or Nightscout profile JSON (the document with a basal array, or the /api/v1/profile store). Existing rates are replaced.</string>
+
+    <string name="basal_profile_import_label">Profile JSON</string>
+
+    <string name="basal_profile_import_apply">Import</string>
+
+    <string name="basal_profile_import_ok">Basal profile imported</string>
+
+    <string name="basal_profile_import_failed">Could not parse that JSON as a basal profile</string>
+
+    <string name="basal_profile_pd_curve">Basal microbolus curve: %1$s</string>
+
+    <string name="basal_profile_pd_curve_title">Basal microbolus DIA curve</string>
+
+    <string name="basal_profile_pd_curve_explanation">Used for temp-basal / profile deviation IOB and prediction. Mirrored to the watch.</string>
+
+    <string name="basal_profile_import_nightscout">Import from Nightscout follower</string>
+
+    <string name="basal_profile_import_nightscout_missing">Configure Nightscout follower first</string>
+
     <string name="predictive_model_profile_summary_single">One profile for the full day</string>
 
     <string name="predictive_model_profile_summary_count">%1$d time periods</string>

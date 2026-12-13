@@ -1,6 +1,7 @@
 package com.zkcarl.zhitang.data.journal
 
 import com.zkcarl.zhitang.data.prediction.BasalIobMath
+import com.zkcarl.zhitang.data.prediction.BasalPdCurve
 import com.zkcarl.zhitang.data.prediction.BasalProfile
 import java.util.TimeZone
 import kotlin.math.abs
@@ -46,6 +47,8 @@ object JournalIobCalculator {
         val profile: BasalProfile?,
         val profileConfigured: Boolean,
         val timeZone: TimeZone = TimeZone.getDefault(),
+        /** Rapid PD curve for basal microboluses; null → aspart-class built-in. */
+        val curvePoints: List<JournalCurvePoint>? = null,
     )
 
     fun dosesFromEntities(
@@ -106,7 +109,8 @@ object JournalIobCalculator {
         entries: List<JournalEntry>,
         atMillis: Long,
         basal: BasalIobInput,
-        curvePoints: List<JournalCurvePoint> = builtInJournalCurve(JournalBuiltInCurveProfile.ASPART),
+        curvePoints: List<JournalCurvePoint>,
+        lookbackMs: Long = BasalIobMath.LOOKBACK_MS,
     ): Result {
         if (curvePoints.size < 2) return Result(0f, 0f)
         val result = BasalIobMath.computeDeviationIob(
@@ -116,6 +120,7 @@ object JournalIobCalculator {
             segments = tempBasalRateSegments(entries),
             curvePoints = curvePoints,
             timeZone = basal.timeZone,
+            lookbackMs = lookbackMs,
         )
         return Result(result.iobUnits, result.eiobUnits)
     }
@@ -125,10 +130,17 @@ object JournalIobCalculator {
         entries: List<JournalEntry>,
         atMillis: Long,
         basal: BasalIobInput?,
+        basalCurve: List<JournalCurvePoint>? = null,
+        basalLookbackMs: Long = BasalIobMath.LOOKBACK_MS,
     ): Result {
         val bolus = compute(doses, atMillis)
         if (basal == null) return bolus
-        val deviation = computeBasalDeviation(entries, atMillis, basal)
+        val curve = basalCurve
+            ?: basal.curvePoints?.takeIf { it.size >= 2 }
+            ?: builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
+        if (curve.size < 2) return bolus
+        val lookback = if (basalCurve != null) basalLookbackMs else BasalPdCurve.lookbackMs(curve)
+        val deviation = computeBasalDeviation(entries, atMillis, basal, curve, lookback)
         return Result(
             iobUnits = bolus.iobUnits + deviation.iobUnits,
             eiobUnits = bolus.eiobUnits + deviation.eiobUnits,
@@ -170,7 +182,21 @@ object JournalIobCalculator {
             if (activity <= 0.01f && remaining <= 0.001f) return@mapNotNull null
             Triple(dose, activity, remaining)
         }
-        val basalResult = basal?.let { computeBasalDeviation(entries, atMillis, it) }
+        val basalCurve = basal?.let {
+            it.curvePoints?.takeIf { points -> points.size >= 2 }
+                ?: builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
+        }
+        val basalResult = if (basal != null && basalCurve != null && basalCurve.size >= 2) {
+            computeBasalDeviation(
+                entries,
+                atMillis,
+                basal,
+                basalCurve,
+                BasalPdCurve.lookbackMs(basalCurve),
+            )
+        } else {
+            null
+        }
         val basalIob = basalResult?.iobUnits ?: 0f
         val basalEiob = basalResult?.eiobUnits ?: 0f
         if (active.isEmpty() && abs(basalIob) < 0.005f && abs(basalEiob) < 0.005f) return null

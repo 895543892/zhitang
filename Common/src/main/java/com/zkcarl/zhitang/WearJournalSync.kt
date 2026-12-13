@@ -24,7 +24,9 @@ import java.nio.charset.StandardCharsets
  *              [appended, optional] u16 identityCount,
  *              identityCount × { u8 len, len × utf8 },
  *              [appended, optional, only after a complete identity block]
- *              u16 absorptionCount, absorptionCount × u16 absorptionMinutes (0 = absent)
+ *              u16 absorptionCount, absorptionCount × u16 absorptionMinutes (0 = absent),
+ *              [appended, optional, only after a complete absorption block]
+ *              u16 durationCount, durationCount × u16 durationMinutes (0 = absent; temp basal)
  *
  *     command: u8 version, u8 command, i64 timestampMs, i64 id, u8 type,
  *              f32 amount, i64 presetId
@@ -65,6 +67,8 @@ object WearJournalSync {
     const val TYPE_FINGERSTICK = 2
     const val TYPE_ACTIVITY = 3
     const val TYPE_NOTE = 4
+    /** Absolute temp basal U/h; [Entry.durationMinutes] is required for IOB/prediction. */
+    const val TYPE_TEMP_BASAL = 5
 
     /**
      * Most entries the phone serves in one payload (newest first, any type). A payload at this
@@ -100,6 +104,11 @@ object WearJournalSync {
          * when absent: not a carb entry, a phone that predates the field, or a pending watch entry.
          */
         val absorptionMinutes: Int? = null,
+        /**
+         * Duration in minutes for activity / temp basal. Null when absent (older phone,
+         * or not that type). Temp basal needs this for basal-deviation IOB.
+         */
+        val durationMinutes: Int? = null,
         /** True while the entry is only on the watch, waiting to be confirmed by a serve. */
         val pending: Boolean = false,
     ) {
@@ -110,6 +119,7 @@ object WearJournalSync {
                 amount == other.amount && title == other.title && presetId == other.presetId &&
                 entryIdentity == other.entryIdentity && pending == other.pending &&
                 absorptionMinutes == other.absorptionMinutes &&
+                durationMinutes == other.durationMinutes &&
                 curveMinutes.contentEquals(other.curveMinutes) &&
                 curveActivity.contentEquals(other.curveActivity)
         }
@@ -656,10 +666,16 @@ object WearJournalSync {
         // was read to its end; after a block this build stopped reading early the position is
         // somewhere inside it, and guessing would turn identity bytes into minutes.
         val absorption = if (identityBlock.complete) readAbsorptionMinutes(buffer, entries.size) else emptyList()
+        val durations = if (identityBlock.complete && absorption.size == entries.size) {
+            readDurationMinutes(buffer, entries.size)
+        } else {
+            emptyList()
+        }
         val withIdentity = entries.mapIndexed { index, entry ->
             entry.copy(
                 entryIdentity = identities.getOrElse(index) { "" },
                 absorptionMinutes = absorption.getOrNull(index)?.takeIf { it > 0 },
+                durationMinutes = durations.getOrNull(index)?.takeIf { it > 0 },
             )
         }
         return Journal(
@@ -713,6 +729,10 @@ object WearJournalSync {
         }
         return minutes
     }
+
+    /** Same shape as absorption: one u16 per served entry, 0 = absent. */
+    private fun readDurationMinutes(buffer: ByteBuffer, entryCount: Int): List<Int> =
+        readAbsorptionMinutes(buffer, entryCount)
 
     /** Decodes a watch command; phone side. Returns null when malformed. */
     internal fun decodeCommand(data: ByteArray): Command? {

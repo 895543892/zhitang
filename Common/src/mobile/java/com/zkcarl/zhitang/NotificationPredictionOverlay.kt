@@ -112,6 +112,7 @@ object NotificationPredictionOverlay : NotificationPredictionBridge {
                 modelProfile = PredictionModelProfileStore.load(prefs),
                 basalProfile = com.zkcarl.zhitang.data.prediction.BasalProfileStore.load(prefs),
                 basalProfileConfigured = com.zkcarl.zhitang.data.prediction.BasalProfileStore.isSaved(prefs),
+                basalPdCurve = com.zkcarl.zhitang.data.prediction.BasalPdCurve.load(prefs),
                 adaptive = com.zkcarl.zhitang.settings.SettingsRegistry.PREDICTION_ADAPTIVE.readBool(prefs)
             )
         )

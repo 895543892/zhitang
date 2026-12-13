@@ -318,12 +318,18 @@ class WearJournalSyncCodecTests {
         assertTrue(journal.entries.all { it.entryIdentity == "" })
     }
 
-    /** One entry, no presets, with the appended identity block when [identities] is given. */
+    /**
+     * Two entries (carbs @ 4321, insulin @ 9999), no presets.
+     * [durations] historically meant the absorption appendix; [entryDurations] is the
+     * later temp-basal / activity duration appendix.
+     */
     private fun journalPayload(
         identities: List<String>? = null,
         identityCountOverride: Int? = null,
         durations: List<Int>? = null,
         durationCountOverride: Int? = null,
+        entryDurations: List<Int>? = null,
+        entryDurationCountOverride: Int? = null,
         dropLastBytes: Int = 0,
     ): ByteArray {
         val tail = identities?.map { it.toByteArray(Charsets.UTF_8) }
@@ -331,7 +337,8 @@ class WearJournalSyncCodecTests {
         // curve count 1 + points
         val perEntry = 8 + 8 + 1 + 4 + 1 + 0 + 8 + 1
         val size = 1 + 1 + 2 + perEntry * 2 + 2 + (if (tail != null) 2 + tail.sumOf { 1 + it.size } else 0) +
-            (if (durations != null) 2 + durations.size * 2 else 0)
+            (if (durations != null) 2 + durations.size * 2 else 0) +
+            (if (entryDurations != null) 2 + entryDurations.size * 2 else 0)
         val full = ByteBuffer.allocate(size)
             .put(WearJournalSync.VERSION.toByte())
             .put(1)
@@ -362,6 +369,10 @@ class WearJournalSyncCodecTests {
                 if (durations != null) {
                     putShort((durationCountOverride ?: durations.size).toShort())
                     durations.forEach { putShort(it.toShort()) }
+                }
+                if (entryDurations != null) {
+                    putShort((entryDurationCountOverride ?: entryDurations.size).toShort())
+                    entryDurations.forEach { putShort(it.toShort()) }
                 }
             }
             .array()
@@ -428,5 +439,27 @@ class WearJournalSyncCodecTests {
         )
         assertEquals(2, journal.entries.size)
         assertTrue(journal.entries.all { it.absorptionMinutes == null })
+    }
+
+    @Test
+    fun aTempBasalEntryCarriesItsDurationMinutes() {
+        val journal = WearJournalSync.decode(
+            journalPayload(
+                identities = listOf("", ""),
+                durations = listOf(90, 0),
+                entryDurations = listOf(0, 45),
+            ),
+        )
+        assertEquals(90, absorptionAt(journal, 4_321L))
+        assertNull(journal.entries.first { it.timestampMs == 4_321L }.durationMinutes)
+        assertEquals(45, journal.entries.first { it.timestampMs == 9_999L }.durationMinutes)
+    }
+
+    @Test
+    fun aPayloadWithoutTheDurationAppendixLeavesDurationNull() {
+        val journal = WearJournalSync.decode(
+            journalPayload(identities = listOf("", ""), durations = listOf(90, 0)),
+        )
+        assertTrue(journal.entries.all { it.durationMinutes == null })
     }
 }

@@ -19,6 +19,7 @@ import com.zkcarl.zhitang.data.prediction.AdaptiveGlucoseForecast
 import com.zkcarl.zhitang.data.prediction.AdaptiveHistory
 import com.zkcarl.zhitang.data.prediction.AdaptiveTreatments
 import com.zkcarl.zhitang.data.prediction.BasalIobMath
+import com.zkcarl.zhitang.data.prediction.BasalPdCurve
 import com.zkcarl.zhitang.data.prediction.BasalProfileStore
 import com.zkcarl.zhitang.data.prediction.GlucosePredictionPoint
 import com.zkcarl.zhitang.data.prediction.PredictionModelProfileStore
@@ -255,7 +256,8 @@ object AdaptivePredictionStore {
             profile = BasalProfileStore.load(storePrefs),
             profileConfigured = BasalProfileStore.isSaved(storePrefs),
         )
-        val basalCurve = builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
+        val basalCurve = BasalPdCurve.load(storePrefs).takeIf { it.size >= 2 }
+            ?: builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
         val basalDoses = BasalIobMath.microboluses(
             fromMillis = startMs,
             toMillis = nowMs,

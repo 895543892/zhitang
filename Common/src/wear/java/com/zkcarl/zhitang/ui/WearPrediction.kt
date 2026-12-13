@@ -6,6 +6,9 @@ import com.zkcarl.zhitang.GlucosePoint
 import com.zkcarl.zhitang.GlucoseRangeColors
 import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.WearJournalSync
+import com.zkcarl.zhitang.data.journal.WearBasalJournal
+import com.zkcarl.zhitang.data.prediction.BasalIobMath
+import com.zkcarl.zhitang.data.prediction.BasalPdCurve
 import com.zkcarl.zhitang.data.prediction.GlucosePredictionKernel
 import com.zkcarl.zhitang.data.prediction.GlucosePredictionPoint
 import com.zkcarl.zhitang.data.prediction.GlucoseTreatmentCurves
@@ -28,7 +31,7 @@ object WearPrediction {
 
     private const val STEP_MINUTES = 5
 
-    /** Treatments older than this cannot still be acting. */
+    /** Treatments older than this cannot still be acting (bolus / carbs). */
     private const val TREATMENT_LOOKBACK_MS = 12L * 60L * 60L * 1000L
 
     private fun prefs(): android.content.SharedPreferences? =
@@ -73,12 +76,20 @@ object WearPrediction {
         if (lane.size < 2) return emptyList()
         val baselineTime = lane.last().timestamp
         val journal = runCatching { WearJournalSync.cached() }.getOrNull()
+        val basalLookback = BasalPdCurve.lookbackMs(WearBasalJournal.pdCurve(preferences))
+        val lookback = maxOf(TREATMENT_LOOKBACK_MS, basalLookback)
         val treatments = journal
             ?.takeIf { it.enabled }
             ?.entries
-            ?.filter { it.timestampMs in (baselineTime - TREATMENT_LOOKBACK_MS)..(baselineTime + horizon * 60_000L) }
+            ?.filter { it.timestampMs in (baselineTime - lookback)..(baselineTime + horizon * 60_000L) }
             .orEmpty()
         val presetsById = journal?.presets.orEmpty().associateBy { it.id }
+        val basalSegments = journal?.takeIf { it.enabled }
+            ?.let { WearBasalJournal.tempBasalSegments(it) }
+            .orEmpty()
+        val basalCurve = WearBasalJournal.pdCurve(preferences)
+        val basalConfigured = WearBasalJournal.profileConfigured(preferences)
+        val basalProfile = WearBasalJournal.profile(preferences)
 
         fun journalDeltaAt(timestamp: Long): Float {
             var delta = 0f
@@ -121,7 +132,20 @@ object WearPrediction {
                         )
                         delta -= amount * sensitivityDisplay * (future - atBaseline)
                     }
+                    WearJournalSync.TYPE_TEMP_BASAL -> Unit // handled via BasalIobMath below
                 }
+            }
+            if (basalCurve.size >= 2) {
+                delta += BasalIobMath.predictionDeltaDisplay(
+                    baselineMillis = baselineTime,
+                    atMillis = timestamp,
+                    sensitivityDisplay = sensitivityDisplay,
+                    profile = basalProfile,
+                    profileConfigured = basalConfigured,
+                    segments = basalSegments,
+                    curvePoints = basalCurve,
+                    lookbackMs = basalLookback,
+                )
             }
             return delta
         }

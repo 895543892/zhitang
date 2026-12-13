@@ -31,6 +31,7 @@ import com.zkcarl.zhitang.data.journal.JournalRepository
 import com.zkcarl.zhitang.data.journal.JournalTreatmentTransfer
 import com.zkcarl.zhitang.data.journal.isCloneJournalExportSource
 import com.zkcarl.zhitang.data.prediction.BasalIobMath
+import com.zkcarl.zhitang.data.prediction.BasalPdCurve
 import com.zkcarl.zhitang.data.prediction.BasalProfileStore
 import com.zkcarl.zhitang.data.prediction.PredictionModelProfileStore
 
@@ -173,7 +174,11 @@ object OutboundApiJournalSnapshot : JournalSnapshotBridge {
         val maxPresetDurationMs = presetsById.values.maxOfOrNull { it.durationMinutes.coerceAtLeast(0) }
             ?.times(60_000L)
             ?: DEFAULT_ACTIVE_WINDOW_MS
-        val lookbackMs = maxOf(DEFAULT_ACTIVE_WINDOW_MS, maxPresetDurationMs, BasalIobMath.LOOKBACK_MS)
+        val lookbackMs = maxOf(
+            DEFAULT_ACTIVE_WINDOW_MS,
+            maxPresetDurationMs,
+            BasalPdCurve.lookbackMs(BasalPdCurve.load(prefs)),
+        )
         val startMillis = (atMillis - lookbackMs - 60_000L).coerceAtLeast(0L)
         val entries = repository.getEntriesBetweenSnapshot(startMillis, atMillis).filter { entry ->
             (allowCloneRemote || !entry.source.isCloneSource()) &&
@@ -182,9 +187,11 @@ object OutboundApiJournalSnapshot : JournalSnapshotBridge {
         val hasInsulin = entries.any { it.type == JournalEntryType.INSULIN }
         val hasTempBasal = entries.any { it.type == JournalEntryType.TEMP_BASAL }
         val hasCarbs = entries.any { it.type == JournalEntryType.CARBS }
+        val basalCurve = BasalPdCurve.load(prefs)
         val basalInput = JournalIobCalculator.BasalIobInput(
             profile = BasalProfileStore.load(prefs),
             profileConfigured = BasalProfileStore.isSaved(prefs),
+            curvePoints = basalCurve,
         )
         // Profile alone does not create IOB (steady basal is already in glucose).
         // Temp basal or bolus must be present for a local insulin signal.

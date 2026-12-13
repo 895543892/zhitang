@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.data.journal
 
+import android.content.SharedPreferences
 import java.util.Locale
 import com.zkcarl.zhitang.WearJournalSync
 
@@ -36,13 +37,14 @@ data class WearJournalIobDisplay(
             journal: WearJournalSync.Journal,
             atMillis: Long,
             locale: Locale = Locale.getDefault(),
+            preferences: SharedPreferences? = null,
         ): WearJournalIobDisplay {
             // A full served list may be missing an older, still-active dose or meal: show nothing
             // rather than a silently low total.
             if (WearJournalIob.isPossiblyTruncated(journal, atMillis)) {
                 return WearJournalIobDisplay(iob = null, eiob = null, cob = null)
             }
-            val insulin = WearJournalIob.compute(journal, atMillis)
+            val insulin = WearJournalIob.computeTotal(journal, atMillis, preferences)
             return WearJournalIobDisplay(
                 iob = format(insulin.iobUnits, locale),
                 eiob = format(insulin.eiobUnits, locale),

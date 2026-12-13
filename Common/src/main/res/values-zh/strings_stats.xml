@@ -1247,6 +1247,30 @@
 
     <string name="basal_profile_rate_value">%1$s U/h</string>
 
+    <string name="basal_profile_import">导入剖面 JSON</string>
+
+    <string name="basal_profile_import_title">导入基础率剖面</string>
+
+    <string name="basal_profile_import_explanation">粘贴 AAPS 或 Nightscout 的 profile JSON（含 basal 数组，或 /api/v1/profile 的 store）。将替换当前速率。</string>
+
+    <string name="basal_profile_import_label">剖面 JSON</string>
+
+    <string name="basal_profile_import_apply">导入</string>
+
+    <string name="basal_profile_import_ok">已导入基础率剖面</string>
+
+    <string name="basal_profile_import_failed">无法将该 JSON 解析为基础率剖面</string>
+
+    <string name="basal_profile_pd_curve">基础率微剂量曲线：%1$s</string>
+
+    <string name="basal_profile_pd_curve_title">基础率微剂量 DIA 曲线</string>
+
+    <string name="basal_profile_pd_curve_explanation">用于临时基础率/剖面偏差 IOB 与预测，并同步到手表。</string>
+
+    <string name="basal_profile_import_nightscout">从 Nightscout 跟随端导入</string>
+
+    <string name="basal_profile_import_nightscout_missing">请先配置 Nightscout 跟随端</string>
+
     <string name="predictive_model_profile_summary_single">全天使用一个配置</string>
 
     <string name="predictive_model_profile_summary_count">%1$d 个时段</string>

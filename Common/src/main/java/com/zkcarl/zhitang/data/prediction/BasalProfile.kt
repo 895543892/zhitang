@@ -172,7 +172,7 @@ data class BasalProfile private constructor(
 }
 
 object BasalProfileStore {
-    const val PROFILE_KEY = "dashboard_basal_profile_v1"
+    const val PROFILE_KEY = com.zkcarl.zhitang.settings.KEY_BASAL_PROFILE
 
     @JvmStatic
     fun load(preferences: SharedPreferences): BasalProfile {
