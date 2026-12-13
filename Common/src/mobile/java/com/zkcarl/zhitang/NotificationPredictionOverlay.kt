@@ -110,6 +110,8 @@ object NotificationPredictionOverlay : NotificationPredictionBridge {
                     com.zkcarl.zhitang.settings.SettingsRegistry.PREDICTION_CARB_ABSORPTION.readFloatClamped(prefs),
                 foodMacrosEnabled = prefs.getBoolean(JOURNAL_KEY, true) && prefs.getBoolean(FOOD_MACROS_KEY, false),
                 modelProfile = PredictionModelProfileStore.load(prefs),
+                basalProfile = com.zkcarl.zhitang.data.prediction.BasalProfileStore.load(prefs),
+                basalProfileConfigured = com.zkcarl.zhitang.data.prediction.BasalProfileStore.isSaved(prefs),
                 adaptive = com.zkcarl.zhitang.settings.SettingsRegistry.PREDICTION_ADAPTIVE.readBool(prefs)
             )
         )

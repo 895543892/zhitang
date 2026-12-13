@@ -926,6 +926,22 @@
 
     <string name="predictive_model_tuning">Model profile</string>
 
+    <string name="basal_profile_title">Basal profile</string>
+
+    <string name="basal_profile_summary_unsaved">Not set — temp basal treated as absolute</string>
+
+    <string name="basal_profile_summary_daily">%1$s U/day scheduled</string>
+
+    <string name="basal_profile_explanation">Scheduled basal rates by time of day. Prediction and basal IOB use the difference from this profile when a temp basal runs. Without a saved profile, temp basal absolute U/h is treated as the whole excess.</string>
+
+    <string name="basal_profile_daily_total">Daily total: %1$s U</string>
+
+    <string name="basal_profile_unsaved_hint">Edit a rate to save. Until then, forecasts keep the previous absolute temp-basal behaviour.</string>
+
+    <string name="basal_profile_rate">Basal rate</string>
+
+    <string name="basal_profile_rate_value">%1$s U/h</string>
+
     <string name="predictive_model_profile_summary_single">One profile for the full day</string>
 
     <string name="predictive_model_profile_summary_count">%1$d time periods</string>
@@ -969,6 +985,8 @@
     <string name="predictive_estimate_not_enough">Log insulin on at least 3 days in the last 2 weeks, then try again. Basal and bolus both count. If you also have CGM plus insulin and carbs, the app can estimate from how glucose actually moved.</string>
 
     <string name="predictive_estimate_summary">Median daily insulin over %1$d days: %2$s U.</string>
+
+    <string name="predictive_estimate_tdd_split">Bolus %1$s U + basal %2$s U.</string>
 
     <string name="predictive_estimate_summary_glucose">Estimated from how glucose moved after your insulin and carbs.</string>
 

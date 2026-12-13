@@ -25,7 +25,12 @@ object PredictionModelEstimator {
     const val MIN_TDD_UNITS = 4.0
     const val MAX_TDD_UNITS = 200.0
 
-    data class InsulinLog(val timestampMillis: Long, val units: Float)
+    data class InsulinLog(
+        val timestampMillis: Long,
+        val units: Float,
+        /** Bolus / meal insulin for TDD bolus half and meal pairing. */
+        val countsAsBolus: Boolean = true
+    )
     data class CarbLog(
         val timestampMillis: Long,
         val grams: Float,
@@ -51,7 +56,9 @@ object PredictionModelEstimator {
             val tddUnits: Float,
             val daysUsed: Int,
             val mealPairs: Int,
-            val blocks: List<SuggestedBlock>
+            val blocks: List<SuggestedBlock>,
+            val bolusTddUnits: Float = tddUnits,
+            val basalTddUnits: Float = 0f
         ) : Result()
 
         data object NotEnoughInsulin : Result()
@@ -62,21 +69,54 @@ object PredictionModelEstimator {
         insulin: List<InsulinLog>,
         carbs: List<CarbLog>,
         current: PredictionModelProfile,
-        timeZone: TimeZone = TimeZone.getDefault()
+        timeZone: TimeZone = TimeZone.getDefault(),
+        /**
+         * Scheduled basal U/day from [BasalProfile]. When > 0, preferred over
+         * long-acting journal injections for the basal half of TDD (avoids
+         * double-counting pump basal + Tresiba logs).
+         */
+        basalProfileDailyUnits: Float = 0f
     ): Result {
         val windowStart = nowMillis - LOOKBACK_DAYS * 24L * 60L * 60L * 1000L
         val recentInsulin = insulin.filter {
             it.timestampMillis in windowStart..nowMillis && it.units.isFinite() && it.units > 0f
         }
+        val recentBolus = recentInsulin.filter { it.countsAsBolus }
+        val recentBasalInjections = recentInsulin.filter { !it.countsAsBolus }
         val recentCarbs = carbs.filter {
             it.timestampMillis in windowStart..nowMillis && it.grams.isFinite() && it.grams > 0f
         }
-        val dailyTotals = recentInsulin
+        val bolusByDay = recentBolus
             .groupBy { dayKey(it.timestampMillis, timeZone) }
-            .map { (_, day) -> day.sumOf { it.units.toDouble() } }
-            .filter { it >= MIN_TDD_UNITS / 4.0 }
+            .mapValues { (_, day) -> day.sumOf { it.units.toDouble() } }
+        val basalInjectionByDay = recentBasalInjections
+            .groupBy { dayKey(it.timestampMillis, timeZone) }
+            .mapValues { (_, day) -> day.sumOf { it.units.toDouble() } }
+        val profileBasal = basalProfileDailyUnits
+            .takeIf { it.isFinite() && it > 0f }
+            ?.toDouble()
+        val dayKeys = (bolusByDay.keys + basalInjectionByDay.keys).toSortedSet()
+        // Prefer days that have bolus; if only basal injections exist, still count them.
+        val seedKeys = if (bolusByDay.isNotEmpty()) bolusByDay.keys else dayKeys
+        val dailyTotals = seedKeys.map { key ->
+            val bolus = bolusByDay[key] ?: 0.0
+            val basal = profileBasal ?: (basalInjectionByDay[key] ?: 0.0)
+            bolus + basal
+        }.filter { it >= MIN_TDD_UNITS / 4.0 }
         if (dailyTotals.size < MIN_DAYS_WITH_INSULIN) return Result.NotEnoughInsulin
         val tdd = median(dailyTotals).coerceIn(MIN_TDD_UNITS, MAX_TDD_UNITS)
+        val bolusDaily = bolusByDay.values.filter { it >= 0.0 }
+        val bolusTdd = if (bolusDaily.isNotEmpty()) {
+            median(bolusDaily).coerceIn(0.0, MAX_TDD_UNITS)
+        } else {
+            0.0
+        }
+        val basalTdd = when {
+            profileBasal != null -> profileBasal.coerceIn(0.0, MAX_TDD_UNITS)
+            basalInjectionByDay.isNotEmpty() ->
+                median(basalInjectionByDay.values.toList()).coerceIn(0.0, MAX_TDD_UNITS)
+            else -> (tdd - bolusTdd).coerceAtLeast(0.0)
+        }
         val ruleIcr = roundToStep(
             (RULE_500 / tdd).toFloat(),
             PredictionModelProfile.CARB_RATIO_STEP
@@ -88,7 +128,7 @@ object PredictionModelEstimator {
             PredictionModelProfile.INSULIN_SENSITIVITY_MIN,
             PredictionModelProfile.INSULIN_SENSITIVITY_MAX
         )
-        val pairs = pairMeals(recentCarbs, recentInsulin)
+        val pairs = pairMeals(recentCarbs, recentBolus)
         val dayIcr = if (pairs.size >= MIN_MEAL_PAIRS) {
             roundToStep(median(pairs.map { it.gramsPerUnit }).toFloat(), PredictionModelProfile.CARB_RATIO_STEP)
                 .coerceIn(PredictionModelProfile.CARB_RATIO_MIN, PredictionModelProfile.CARB_RATIO_MAX)
@@ -125,7 +165,9 @@ object PredictionModelEstimator {
             tddUnits = roundToStep(tdd.toFloat(), 0.1f),
             daysUsed = dailyTotals.size,
             mealPairs = pairs.size,
-            blocks = blocks
+            blocks = blocks,
+            bolusTddUnits = roundToStep(bolusTdd.toFloat(), 0.1f),
+            basalTddUnits = roundToStep(basalTdd.toFloat(), 0.1f)
         )
     }
 

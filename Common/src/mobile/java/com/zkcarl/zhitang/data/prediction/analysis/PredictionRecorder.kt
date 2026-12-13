@@ -14,6 +14,7 @@ import com.zkcarl.zhitang.data.journal.JournalEntry
 import com.zkcarl.zhitang.data.journal.JournalInsulinPreset
 import com.zkcarl.zhitang.data.journal.JournalRepository
 import com.zkcarl.zhitang.data.prediction.AdaptiveGlucoseForecast
+import com.zkcarl.zhitang.data.prediction.BasalProfileStore
 import com.zkcarl.zhitang.data.prediction.GlucosePredictionSeries
 import com.zkcarl.zhitang.data.prediction.GlucosePredictionSeriesKind
 import com.zkcarl.zhitang.data.prediction.PredictionModelProfileStore
@@ -124,6 +125,8 @@ object PredictionRecorder : PredictionAnalysisBridge {
             carbAbsorptionGramsPerHour = SettingsRegistry.PREDICTION_CARB_ABSORPTION.readFloatClamped(prefs),
             foodMacrosEnabled = journalEnabled && prefs.getBoolean(FOOD_MACROS_KEY, false),
             modelProfile = PredictionModelProfileStore.load(prefs),
+            basalProfile = BasalProfileStore.load(prefs),
+            basalProfileConfigured = BasalProfileStore.isSaved(prefs),
         )
         val consumer = buildSmoothedConsumerHistory(
             points = history,

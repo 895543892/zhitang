@@ -59,6 +59,8 @@ fun PredictiveSimulationSettingsScreen(
     val notificationChartPredictionEnabled by viewModel.predictiveSimulationNotificationChartEnabled.collectAsStateWithLifecycle()
     val trendMomentumEnabled by viewModel.predictionTrendMomentumEnabled.collectAsStateWithLifecycle()
     val modelProfile by viewModel.predictionModelProfile.collectAsStateWithLifecycle()
+    val basalProfile by viewModel.basalProfile.collectAsStateWithLifecycle()
+    val basalProfileSaved by viewModel.basalProfileSaved.collectAsStateWithLifecycle()
     val horizonMinutes by viewModel.predictionHorizonMinutes.collectAsStateWithLifecycle()
     val analysisEnabled by viewModel.predictionAnalysisEnabled.collectAsStateWithLifecycle()
     val adaptiveEnabled by viewModel.predictionAdaptiveEnabled.collectAsStateWithLifecycle()
@@ -165,6 +167,24 @@ fun PredictiveSimulationSettingsScreen(
                             navController.navigate(SettingsRoutes.PREDICTIVE_MODEL_PROFILE)
                         },
                         icon = Symbols.ScheduleFilled,
+                        iconTint = MaterialTheme.colorScheme.secondary
+                    )
+                }
+                item(key = "basal") {
+                    SettingsItem(
+                        title = stringResource(R.string.basal_profile_title),
+                        subtitle = if (!basalProfileSaved) {
+                            stringResource(R.string.basal_profile_summary_unsaved)
+                        } else {
+                            stringResource(
+                                R.string.basal_profile_summary_daily,
+                                String.format(java.util.Locale.US, "%.2f", basalProfile.dailyTotalUnits())
+                            )
+                        },
+                        onClick = {
+                            navController.navigate(SettingsRoutes.BASAL_PROFILE)
+                        },
+                        icon = Symbols.Vaccines,
                         iconTint = MaterialTheme.colorScheme.secondary
                     )
                 }

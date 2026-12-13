@@ -37,6 +37,7 @@ internal object SettingsRoutes {
     const val DATA_SMOOTHING = "settings/data-smoothing"
     const val PREDICTIVE_SIMULATION = "settings/predictive-simulation"
     const val PREDICTIVE_MODEL_PROFILE = "settings/predictive-simulation/model-profile"
+    const val BASAL_PROFILE = "settings/predictive-simulation/basal-profile"
     const val PREDICTIVE_ANALYSIS = "settings/predictive-simulation/analysis"
     const val PREDICTIVE_FORECASTS = "settings/predictive-simulation/analysis/forecasts"
     const val NOTIFICATION_DISPLAY = "settings/notification-display"

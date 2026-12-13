@@ -48,7 +48,10 @@ import com.zkcarl.zhitang.data.journal.CarbEntry
 import com.zkcarl.zhitang.data.journal.IobDose
 import com.zkcarl.zhitang.data.journal.JournalHumanProfile
 import com.zkcarl.zhitang.data.journal.JournalIobCalculator
+import com.zkcarl.zhitang.data.journal.JournalDosePresetPolicy
 import com.zkcarl.zhitang.data.prediction.AdaptiveHistory
+import com.zkcarl.zhitang.data.prediction.BasalProfile
+import com.zkcarl.zhitang.data.prediction.BasalProfileStore
 import com.zkcarl.zhitang.data.prediction.DoseTarget
 import com.zkcarl.zhitang.data.prediction.PredictionCoefficientFitter
 import com.zkcarl.zhitang.data.prediction.PredictionModelEstimator
@@ -563,6 +566,12 @@ class DashboardViewModel(
     )
     val predictionModelProfile = _predictionModelProfile.asStateFlow()
 
+    private val _basalProfile = MutableStateFlow(BasalProfile.zero())
+    val basalProfile = _basalProfile.asStateFlow()
+
+    private val _basalProfileSaved = MutableStateFlow(false)
+    val basalProfileSaved = _basalProfileSaved.asStateFlow()
+
     private val _predictionCarbAbsorptionGramsPerHour = MutableStateFlow(PREDICTION_CARB_ABSORPTION_DEFAULT)
     val predictionCarbAbsorptionGramsPerHour = _predictionCarbAbsorptionGramsPerHour.asStateFlow()
 
@@ -936,6 +945,8 @@ class DashboardViewModel(
             _predictionModelProfile.value.blocks.first().insulinSensitivityMgDlPerUnit
         _predictionCarbAbsorptionGramsPerHour.value =
             _predictionModelProfile.value.blocks.first().carbAbsorptionGramsPerHour
+        _basalProfile.value = BasalProfileStore.load(prefs)
+        _basalProfileSaved.value = BasalProfileStore.isSaved(prefs)
         _predictionHorizonMinutes.value =
             com.zkcarl.zhitang.settings.SettingsRegistry.PREDICTION_HORIZON.readIntClamped(prefs)
         _predictionDoseTargetMgDl.value = prefs
@@ -2118,11 +2129,47 @@ class DashboardViewModel(
         refreshNotificationPredictionSurfaces(context)
     }
 
+    fun addBasalProfileBlock(startMinuteOfDay: Int) {
+        persistBasalProfile(_basalProfile.value.addBlock(startMinuteOfDay))
+    }
+
+    fun removeBasalProfileBlock(startMinuteOfDay: Int) {
+        persistBasalProfile(_basalProfile.value.removeBlock(startMinuteOfDay))
+    }
+
+    fun moveBasalProfileBlock(oldStartMinuteOfDay: Int, newStartMinuteOfDay: Int) {
+        persistBasalProfile(
+            _basalProfile.value.moveBlock(oldStartMinuteOfDay, newStartMinuteOfDay)
+        )
+    }
+
+    fun updateBasalProfileBlock(startMinuteOfDay: Int, unitsPerHour: Float) {
+        persistBasalProfile(
+            _basalProfile.value.updateBlock(startMinuteOfDay, unitsPerHour)
+        )
+    }
+
+    private fun persistBasalProfile(profile: BasalProfile) {
+        if (profile == _basalProfile.value && _basalProfileSaved.value) return
+        val context = com.zkcarl.zhitang.Applic.app
+        val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", android.content.Context.MODE_PRIVATE)
+        BasalProfileStore.save(prefs, profile)
+        _basalProfile.value = profile
+        _basalProfileSaved.value = true
+        refreshNotificationPredictionSurfaces(context)
+    }
+
     fun estimatePredictionModelFromJournal() {
         viewModelScope.launch {
             val now = System.currentTimeMillis()
             val start = now - PredictionModelEstimator.LOOKBACK_DAYS * 24L * 60L * 60L * 1000L
             val current = _predictionModelProfile.value
+            val basalConfigured = _basalProfileSaved.value
+            val basalDaily = if (basalConfigured) {
+                _basalProfile.value.dailyTotalUnits()
+            } else {
+                0f
+            }
             val (entries, presets, points) = withContext(Dispatchers.IO) {
                 Triple(
                     journalRepository.getEntriesBetweenSnapshot(start, now),
@@ -2133,7 +2180,9 @@ class DashboardViewModel(
             val insulin = entries.mapNotNull { entry ->
                 if (entry.type != JournalEntryType.INSULIN) return@mapNotNull null
                 val units = entry.amount?.takeIf { it.isFinite() && it > 0f } ?: return@mapNotNull null
-                PredictionModelEstimator.InsulinLog(entry.timestamp, units)
+                val preset = entry.insulinPresetId?.let(presets::get)
+                val countsAsBolus = preset == null || JournalDosePresetPolicy.participatesInBolusIob(preset)
+                PredictionModelEstimator.InsulinLog(entry.timestamp, units, countsAsBolus)
             }
             val carbs = entries.mapNotNull { entry ->
                 if (entry.type != JournalEntryType.CARBS) return@mapNotNull null
@@ -2145,7 +2194,8 @@ class DashboardViewModel(
                     nowMillis = now,
                     insulin = insulin,
                     carbs = carbs,
-                    current = current
+                    current = current,
+                    basalProfileDailyUnits = basalDaily
                 )
                 val sorted = points.filter { it.timestamp in 1..now }.sortedBy { it.timestamp }
                 val history = AdaptiveHistory.of(

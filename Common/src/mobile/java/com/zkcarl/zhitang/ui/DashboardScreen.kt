@@ -450,6 +450,12 @@ fun DashboardScreen(
     val scopedJournalEntries = remember(journalEnabled, journalEntries) {
         if (!journalEnabled) emptyList() else journalEntries
     }
+    // Prediction needs temp basals (partitioned out of journal rows for the chart icicles).
+    val predictionJournalEntries = remember(journalEnabled, scopedJournalEntries, journalTempBasals) {
+        if (!journalEnabled) emptyList()
+        else if (journalTempBasals.isEmpty()) scopedJournalEntries
+        else scopedJournalEntries + journalTempBasals
+    }
     // What the main screen draws: the types the journal settings leave shown, plus the AAPS
     // temp basal icicles. Hiding is visual only — IOB, COB, the prediction and the dose
     // hints below keep reading scopedJournalEntries, so a hidden bolus still counts.
@@ -526,6 +532,8 @@ fun DashboardScreen(
             true,
         )
     }
+    val basalProfile by viewModel.basalProfile.collectAsStateWithLifecycle()
+    val basalProfileSaved by viewModel.basalProfileSaved.collectAsStateWithLifecycle()
     val predictionSettings = remember(
         predictiveSimulationEnabled,
         predictionTrendMomentumEnabled,
@@ -538,6 +546,8 @@ fun DashboardScreen(
         journalFoodMacrosEnabled,
         predictionAdaptiveEnabled,
         biphasicMealAssistState,
+        basalProfile,
+        basalProfileSaved,
     ) {
         PredictiveSimulationSettings(
             enabled = predictiveSimulationEnabled,
@@ -550,6 +560,8 @@ fun DashboardScreen(
             modelProfile = predictionModelProfile,
             adaptive = predictionAdaptiveEnabled,
             biphasicMealAssist = biphasicMealAssistState,
+            basalProfile = basalProfile,
+            basalProfileConfigured = basalProfileSaved,
         )
     }
     val consumerHistory = remember(
@@ -657,7 +669,7 @@ fun DashboardScreen(
         viewMode,
         calibrationRevision,
         predictionHideInitial,
-        scopedJournalEntries,
+        predictionJournalEntries,
         journalPresetsById,
         unit,
         targetLow,
@@ -670,7 +682,7 @@ fun DashboardScreen(
         } else {
             buildPredictionSeriesForChart(
                 points = consumerHistory,
-                journalEntries = if (journalEnabled) scopedJournalEntries else emptyList(),
+                journalEntries = predictionJournalEntries,
                 insulinPresetsById = journalPresetsById,
                 unit = unit,
                 targetLow = targetLow,
@@ -694,7 +706,7 @@ fun DashboardScreen(
         predictionSettings,
         calibrationRevision,
         predictionHideInitial,
-        scopedJournalEntries,
+        predictionJournalEntries,
         journalPresetsById,
         unit,
         targetLow,
@@ -723,7 +735,7 @@ fun DashboardScreen(
             }.associate { peer ->
                 peer.sensorId to buildPredictionSeriesForChart(
                     points = peer.points,
-                    journalEntries = if (journalEnabled) scopedJournalEntries else emptyList(),
+                    journalEntries = predictionJournalEntries,
                     insulinPresetsById = journalPresetsById,
                     unit = unit,
                     targetLow = targetLow,
