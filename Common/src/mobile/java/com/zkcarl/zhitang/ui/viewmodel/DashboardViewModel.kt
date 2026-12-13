@@ -2154,9 +2154,47 @@ class DashboardViewModel(
         val context = com.zkcarl.zhitang.Applic.app
         val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", android.content.Context.MODE_PRIVATE)
         BasalProfileStore.save(prefs, profile)
+        viewModelScope.launch(Dispatchers.IO) {
+            val presets = runCatching { journalRepository.getInsulinPresetsSnapshot() }.getOrDefault(emptyList())
+            com.zkcarl.zhitang.data.prediction.BasalPdCurveResolver.persistResolved(prefs, presets)
+            com.zkcarl.zhitang.WearPrefsSync.push()
+        }
         _basalProfile.value = profile
         _basalProfileSaved.value = true
         refreshNotificationPredictionSurfaces(context)
+    }
+
+    fun importBasalProfileFromJson(raw: String): Boolean {
+        val imported = com.zkcarl.zhitang.data.prediction.BasalProfileImport.fromJsonText(raw) ?: return false
+        persistBasalProfile(imported)
+        return true
+    }
+
+    fun importBasalProfileFromNightscoutFollower(onResult: (Boolean) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val ok = runCatching {
+                val context = com.zkcarl.zhitang.Applic.app
+                val json = com.zkcarl.zhitang.drivers.nightscout.NightscoutBasalProfileClient
+                    .fetchProfileJson(context)
+                    ?: return@runCatching false
+                importBasalProfileFromJson(json)
+            }.getOrDefault(false)
+            withContext(Dispatchers.Main) { onResult(ok) }
+        }
+    }
+
+    fun setBasalPdProfileId(profileId: String) {
+        val context = com.zkcarl.zhitang.Applic.app
+        val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", android.content.Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString(com.zkcarl.zhitang.data.prediction.BasalPdCurve.PROFILE_ID_KEY, profileId)
+            .apply()
+        viewModelScope.launch(Dispatchers.IO) {
+            val presets = runCatching { journalRepository.getInsulinPresetsSnapshot() }.getOrDefault(emptyList())
+            com.zkcarl.zhitang.data.prediction.BasalPdCurveResolver.persistResolved(prefs, presets)
+            com.zkcarl.zhitang.WearPrefsSync.push()
+            refreshNotificationPredictionSurfaces(context)
+        }
     }
 
     fun estimatePredictionModelFromJournal() {

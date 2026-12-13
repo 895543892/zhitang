@@ -439,10 +439,19 @@ private fun JournalRoute(
     val journalIobEntries = remember(journalEntries, journalTempBasals) {
         if (journalTempBasals.isEmpty()) journalEntries else journalEntries + journalTempBasals
     }
-    val basalIobInput = remember(basalProfile, basalProfileSaved) {
+    val journalRouteContext = LocalContext.current
+    val basalPdCurve = remember(basalProfileSaved) {
+        val prefs = journalRouteContext.getSharedPreferences(
+            com.zkcarl.zhitang.settings.SettingsRegistry.FILE,
+            android.content.Context.MODE_PRIVATE,
+        )
+        com.zkcarl.zhitang.data.prediction.BasalPdCurve.load(prefs)
+    }
+    val basalIobInput = remember(basalProfile, basalProfileSaved, basalPdCurve) {
         com.zkcarl.zhitang.data.journal.JournalIobCalculator.BasalIobInput(
             profile = basalProfile,
             profileConfigured = basalProfileSaved,
+            curvePoints = basalPdCurve,
         )
     }
 

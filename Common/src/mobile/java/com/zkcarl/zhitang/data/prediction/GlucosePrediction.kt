@@ -38,6 +38,8 @@ data class PredictiveSimulationSettings(
     /** Scheduled basal U/h; null/unconfigured → temp basal treated as absolute excess. */
     val basalProfile: BasalProfile? = null,
     val basalProfileConfigured: Boolean = false,
+    /** Rapid PD curve for basal microboluses; null → aspart built-in. */
+    val basalPdCurve: List<com.zkcarl.zhitang.data.journal.JournalCurvePoint>? = null,
 ) {
     fun modelParametersAt(timestamp: Long): PredictionModelParameters {
         return modelProfile?.parametersAt(timestamp, profileTimeZone)
@@ -72,7 +74,9 @@ fun buildGlucosePrediction(
         entry.timestamp in windowStart..windowEnd
     }
     val tempBasalSegments = tempBasalRateSegments(relevantEntries)
-    val basalCurve = builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
+    val basalCurve = settings.basalPdCurve?.takeIf { it.size >= 2 }
+        ?: builtInJournalCurve(JournalBuiltInCurveProfile.ASPART)
+    val basalLookbackMs = BasalPdCurve.lookbackMs(basalCurve)
 
     fun journalDeltaAt(timestamp: Long): Float {
         val entryDelta = relevantEntries.sumOf { entry ->
@@ -108,6 +112,7 @@ fun buildGlucosePrediction(
             segments = tempBasalSegments,
             curvePoints = basalCurve,
             timeZone = settings.profileTimeZone,
+            lookbackMs = basalLookbackMs,
         )
         return entryDelta + basalDelta
     }

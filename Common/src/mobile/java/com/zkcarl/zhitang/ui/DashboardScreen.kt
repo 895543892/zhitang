@@ -493,10 +493,15 @@ fun DashboardScreen(
     val journalChartMarkers = remember(journalRowMarkers, tempBasalMarkers) {
         if (tempBasalMarkers.isEmpty()) journalRowMarkers else journalRowMarkers + tempBasalMarkers
     }
-    val basalIobInput = remember(basalProfile, basalProfileSaved) {
+    val basalPdCurve = remember(basalProfileSaved, predictionCalibrationRefresh) {
+        val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", android.content.Context.MODE_PRIVATE)
+        com.zkcarl.zhitang.data.prediction.BasalPdCurve.load(prefs)
+    }
+    val basalIobInput = remember(basalProfile, basalProfileSaved, basalPdCurve) {
         JournalIobCalculator.BasalIobInput(
             profile = basalProfile,
             profileConfigured = basalProfileSaved,
+            curvePoints = basalPdCurve,
         )
     }
     val localInsulinSummary = remember(
@@ -565,6 +570,7 @@ fun DashboardScreen(
         biphasicMealAssistState,
         basalProfile,
         basalProfileSaved,
+        basalPdCurve,
     ) {
         PredictiveSimulationSettings(
             enabled = predictiveSimulationEnabled,
@@ -579,6 +585,7 @@ fun DashboardScreen(
             biphasicMealAssist = biphasicMealAssistState,
             basalProfile = basalProfile,
             basalProfileConfigured = basalProfileSaved,
+            basalPdCurve = basalPdCurve,
         )
     }
     val consumerHistory = remember(

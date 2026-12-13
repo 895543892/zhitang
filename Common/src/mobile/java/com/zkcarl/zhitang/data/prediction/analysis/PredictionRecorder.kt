@@ -14,6 +14,7 @@ import com.zkcarl.zhitang.data.journal.JournalEntry
 import com.zkcarl.zhitang.data.journal.JournalInsulinPreset
 import com.zkcarl.zhitang.data.journal.JournalRepository
 import com.zkcarl.zhitang.data.prediction.AdaptiveGlucoseForecast
+import com.zkcarl.zhitang.data.prediction.BasalPdCurve
 import com.zkcarl.zhitang.data.prediction.BasalProfileStore
 import com.zkcarl.zhitang.data.prediction.GlucosePredictionSeries
 import com.zkcarl.zhitang.data.prediction.GlucosePredictionSeriesKind
@@ -127,6 +128,7 @@ object PredictionRecorder : PredictionAnalysisBridge {
             modelProfile = PredictionModelProfileStore.load(prefs),
             basalProfile = BasalProfileStore.load(prefs),
             basalProfileConfigured = BasalProfileStore.isSaved(prefs),
+            basalPdCurve = BasalPdCurve.load(prefs),
         )
         val consumer = buildSmoothedConsumerHistory(
             points = history,

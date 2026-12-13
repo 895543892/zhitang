@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.data.journal
 
+import android.content.SharedPreferences
 import com.zkcarl.zhitang.WearJournalSync
 
 /**
@@ -82,6 +83,24 @@ object WearJournalIob {
     /** IOB and eIOB in units at [atMillis], from the shared maths the phone uses. */
     fun compute(journal: WearJournalSync.Journal, atMillis: Long): IobResult =
         JournalIobMath.compute(dosesFromWire(journal), atMillis)
+
+    /**
+     * Bolus IOB plus AAPS-style basal deviation when [preferences] carries a mirrored
+     * basal profile / PD curve (1.2.70+). Without prefs, same as [compute].
+     */
+    fun computeTotal(
+        journal: WearJournalSync.Journal,
+        atMillis: Long,
+        preferences: SharedPreferences? = null,
+    ): IobResult {
+        val bolus = compute(journal, atMillis)
+        if (preferences == null) return bolus
+        val basal = WearBasalJournal.deviationIob(journal, preferences, atMillis)
+        return IobResult(
+            iobUnits = bolus.iobUnits + basal.iobUnits,
+            eiobUnits = bolus.eiobUnits + basal.eiobUnits,
+        )
+    }
 
     /**
      * Active carbs in grams at [atMillis], or `null` when COB cannot be stated: some carb entry the

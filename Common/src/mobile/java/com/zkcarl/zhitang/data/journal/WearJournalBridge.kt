@@ -51,7 +51,6 @@ object WearJournalBridge : JournalBridge {
                     val repository = JournalRepository()
                     val entries = repository
                         .getEntriesBetweenSnapshot(fromMs, System.currentTimeMillis())
-                        .filterNot { it.type == JournalEntryType.TEMP_BASAL }
                         .sortedByDescending { it.timestamp }
                         .take(MAX_ENTRIES)
                     val presets = repository.getInsulinPresetsSnapshot()
@@ -122,6 +121,7 @@ object WearJournalBridge : JournalBridge {
         WearJournalSync.TYPE_CARBS -> JournalEntryType.CARBS
         WearJournalSync.TYPE_FINGERSTICK -> JournalEntryType.FINGERSTICK
         WearJournalSync.TYPE_ACTIVITY -> JournalEntryType.ACTIVITY
+        WearJournalSync.TYPE_TEMP_BASAL -> JournalEntryType.TEMP_BASAL
         else -> JournalEntryType.NOTE
     }
 
@@ -130,8 +130,8 @@ object WearJournalBridge : JournalBridge {
         JournalEntryType.CARBS -> WearJournalSync.TYPE_CARBS
         JournalEntryType.FINGERSTICK -> WearJournalSync.TYPE_FINGERSTICK
         JournalEntryType.ACTIVITY -> WearJournalSync.TYPE_ACTIVITY
-        // Not shown on the watch; filtered out before encoding anyway.
-        JournalEntryType.TEMP_BASAL, JournalEntryType.NOTE -> WearJournalSync.TYPE_NOTE
+        JournalEntryType.TEMP_BASAL -> WearJournalSync.TYPE_TEMP_BASAL
+        JournalEntryType.NOTE -> WearJournalSync.TYPE_NOTE
     }
 
     private fun titleFor(type: JournalEntryType, amount: Float): String {
@@ -230,13 +230,15 @@ object WearJournalBridge : JournalBridge {
         // Appended after the identities, read only by a build that knows it: the minutes the phone's
         // own COB absorbs each carb entry over, so the watch needs no rate of its own.
         val absorption = encodedEntries.map { absorptionMinutesFor(it.entry, carbAbsorptionGramsPerHourAt) }
+        val durations = encodedEntries.map { durationMinutesFor(it.entry) }
         val size = 1 + 1 + 2 +
             encodedEntries.sumOf { 8 + 8 + 1 + 4 + 1 + it.title.size + 8 + 1 + it.curve.size * 6 } +
             2 + encodedPresets.sumOf {
                 8 + 4 + 1 + it.second.size + 1 + curvePointsOf(it.first).size * 6
             } +
             2 + identities.sumOf { 1 + it.size } +
-            2 + absorption.size * 2
+            2 + absorption.size * 2 +
+            2 + durations.size * 2
         val buffer = ByteBuffer.allocate(size)
         buffer.put(WearJournalSync.VERSION.toByte())
         buffer.put(1)
@@ -276,7 +278,17 @@ object WearJournalBridge : JournalBridge {
         }
         buffer.putShort(absorption.size.toShort())
         absorption.forEach { buffer.putShort(it.toShort()) }
+        buffer.putShort(durations.size.toShort())
+        durations.forEach { buffer.putShort(it.toShort()) }
         return buffer.array()
+    }
+
+    /** Minutes for activity / temp basal; 0 = absent on the wire. */
+    internal fun durationMinutesFor(entry: JournalEntry): Int {
+        if (entry.type != JournalEntryType.TEMP_BASAL && entry.type != JournalEntryType.ACTIVITY) {
+            return 0
+        }
+        return entry.durationMinutes?.coerceIn(1, MAX_ABSORPTION_MINUTES) ?: 0
     }
 
     /**

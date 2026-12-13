@@ -85,8 +85,14 @@ fun JournalScreen(
         }
     }
     val nowMs = remember(tick) { System.currentTimeMillis() }
-    val activity = remember(journal, tick) {
-        WearJournalIobDisplay.of(journal, nowMs)
+    val prefs = remember {
+        com.zkcarl.zhitang.Applic.app?.getSharedPreferences(
+            com.zkcarl.zhitang.settings.SettingsRegistry.FILE,
+            android.content.Context.MODE_PRIVATE,
+        )
+    }
+    val activity = remember(journal, tick, prefs) {
+        WearJournalIobDisplay.of(journal, nowMs, preferences = prefs)
     }
     val journalPossiblyTruncated = remember(journal, tick) {
         WearJournalIob.isPossiblyTruncated(journal, nowMs)

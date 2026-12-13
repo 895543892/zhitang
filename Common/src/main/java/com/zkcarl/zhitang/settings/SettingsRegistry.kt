@@ -23,6 +23,9 @@ const val KEY_PREDICTION_CARB_ABSORPTION = "dashboard_prediction_carb_absorption
 const val KEY_PREDICTION_HORIZON = "dashboard_prediction_horizon_minutes"
 const val KEY_PREDICTION_ANALYSIS = "dashboard_prediction_analysis_enabled"
 const val KEY_PREDICTION_ADAPTIVE = "dashboard_prediction_adaptive_enabled"
+const val KEY_BASAL_PROFILE = "dashboard_basal_profile_v1"
+const val KEY_BASAL_PD_CURVE = "dashboard_basal_pd_curve_v1"
+const val KEY_BASAL_PD_PROFILE_ID = "dashboard_basal_pd_profile_id"
 const val KEY_SENSOR_SELECTION = "dashboard_multi_sensor_selection_order"
 const val KEY_SENSOR_COLORS = "sensor_color_overrides_argb"
 const val KEY_SENSOR_DISPLAY_NAMES = "sensor_display_names"
@@ -44,6 +47,9 @@ const val DEFAULT_PREDICTION_CARB_ABSORPTION_G_PER_H = 35f
 const val DEFAULT_PREDICTION_HORIZON_MINUTES = 120
 const val DEFAULT_PREDICTION_ANALYSIS = false
 const val DEFAULT_PREDICTION_ADAPTIVE = false
+const val DEFAULT_BASAL_PROFILE = ""
+const val DEFAULT_BASAL_PD_CURVE = ""
+const val DEFAULT_BASAL_PD_PROFILE_ID = "aspart"
 
 /** Where a setting belongs and who may write it. */
 enum class SettingScope { PHONE, WATCH, MIRRORED }
@@ -216,6 +222,20 @@ object SettingsRegistry {
         KEY_PREDICTION_ADAPTIVE, SettingType.BOOL, DEFAULT_PREDICTION_ADAPTIVE,
         SettingScope.PHONE, SettingBackup.INCLUDED,
     )
+    /** Encoded basal U/h blocks; empty means not configured on the phone. */
+    val BASAL_PROFILE = SettingDefinition(
+        KEY_BASAL_PROFILE, SettingType.STRING, DEFAULT_BASAL_PROFILE,
+        SettingScope.MIRRORED, SettingBackup.INCLUDED,
+    )
+    /** Thinned rapid PD curve used for basal microboluses (phone-resolved). */
+    val BASAL_PD_CURVE = SettingDefinition(
+        KEY_BASAL_PD_CURVE, SettingType.STRING, DEFAULT_BASAL_PD_CURVE,
+        SettingScope.MIRRORED, SettingBackup.INCLUDED,
+    )
+    val BASAL_PD_PROFILE_ID = SettingDefinition(
+        KEY_BASAL_PD_PROFILE_ID, SettingType.STRING, DEFAULT_BASAL_PD_PROFILE_ID,
+        SettingScope.MIRRORED, SettingBackup.INCLUDED,
+    )
     val SENSOR_SELECTION = SettingDefinition(
         KEY_SENSOR_SELECTION, SettingType.STRING, "",
         SettingScope.MIRRORED, SettingBackup.INCLUDED, effectiveString = ::effectiveSensorSelection,
@@ -251,6 +271,9 @@ object SettingsRegistry {
         PREDICTION_HORIZON,
         PREDICTION_ANALYSIS,
         PREDICTION_ADAPTIVE,
+        BASAL_PROFILE,
+        BASAL_PD_CURVE,
+        BASAL_PD_PROFILE_ID,
         SENSOR_SELECTION,
         SENSOR_COLORS,
         SENSOR_DISPLAY_NAMES,
