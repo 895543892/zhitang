@@ -89,15 +89,7 @@ fun AlertsScreen() {
                     secondaryLabel = thresholdMgdl?.let { threshold ->
                         {
                             Text(
-                                if (isMmol) {
-                                    String.format(
-                                        java.util.Locale.getDefault(),
-                                        "%.2f",
-                                        GlucoseFormatter.mgToMmol(threshold),
-                                    )
-                                } else {
-                                    threshold.roundToInt().toString()
-                                }
+                                GlucoseFormatter.formatFromMgDl(threshold, isMmol)
                             )
                         }
                     },

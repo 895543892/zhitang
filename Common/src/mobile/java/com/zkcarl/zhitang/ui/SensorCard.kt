@@ -9,6 +9,7 @@ import com.zkcarl.zhitang.ui.components.cardShape
 import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.AppTokens
 import androidx.compose.foundation.BorderStroke
@@ -1353,7 +1354,6 @@ fun SensorCard(
         StableModalBottomSheet(
             onDismissRequest = { showAiDexClearDialog = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             Column(
                 modifier = Modifier
@@ -1846,7 +1846,6 @@ fun SensorCard(
         StableModalBottomSheet(
             onDismissRequest = { showMqRestoreSheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             val savedAccountState = remember(showMqRestoreSheet) {
                 com.zkcarl.zhitang.drivers.mq.MQRegistry.loadAccountState(context)
@@ -1931,7 +1930,6 @@ fun SensorCard(
                 mqCalibrationInputText = ""
             },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             val isMmol = com.zkcarl.zhitang.ui.util.GlucoseFormatter.isMmolApp()
             val unitLabel = if (isMmol) "mmol/L" else "mg/dL"
@@ -2215,16 +2213,17 @@ fun SensorCard(
 
 
     val v3Card = isAppStyleV3()
-    val resolvedContainer = if (v3Card) {
-        com.zkcarl.zhitang.ui.theme.v3GroupedCellColor()
-    } else {
-        containerColor
-    }
+    val cardShape = RoundedCornerShape(if (v3Card) ShapesV3.card else AppRadii.card)
+    // V3: transparent fill + fake frost (same language as stats modules). V2: solid paper.
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = resolvedContainer),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (v3Card) Modifier.v3GlassChrome(cardShape) else Modifier),
+        colors = CardDefaults.cardColors(
+            containerColor = if (v3Card) androidx.compose.ui.graphics.Color.Transparent else containerColor
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        shape = RoundedCornerShape(if (v3Card) ShapesV3.card else AppRadii.card),
+        shape = cardShape,
         border = if (v3Card) null else com.zkcarl.zhitang.ui.components.paperEdgeBorder(),
     ) {
         // The lifetime fill is not on the card itself: it lives in the name's pill
@@ -2656,7 +2655,8 @@ fun SensorCard(
             com.zkcarl.zhitang.ui.sensor.SensorLifecycleCard(
                 snapshot = lifecycleSnapshot,
                 modifier = Modifier.fillMaxWidth(),
-                shape = if (isAppStyleV3()) RoundedCornerShape(4.dp) else null,
+                // Let PaperSurface use ShapesV3.card / AppRadii; do not crush to 4.dp.
+                shape = null,
             )
             val gapState = remember(
                 sensor.historyGapCapability,

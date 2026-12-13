@@ -2168,13 +2168,8 @@ private fun getAlertIconAndColor(type: AlertType, isDark: Boolean, scheme: Color
     }
 }
 
-private fun formatThreshold(value: Float, isMmol: Boolean): String {
-    return if (isMmol) {
-        String.format(java.util.Locale.getDefault(), "%.2f", value)
-    } else {
-        String.format(java.util.Locale.getDefault(), "%.0f", value)
-    }
-}
+private fun formatThreshold(value: Float, isMmol: Boolean): String =
+    com.zkcarl.zhitang.ui.util.GlucoseFormatter.format(value, isMmol)
 
 private fun getThresholdRange(type: AlertType, isMmol: Boolean): ClosedFloatingPointRange<Float> {
     return when (type) {

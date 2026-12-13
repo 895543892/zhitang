@@ -64,13 +64,17 @@ object GlucoseFormatter {
         return format(displayFromMgDl(valueMgDl, isMmol), isMmol)
     }
 
+    /** Pattern for [String.format] when the value is already in mmol/L. */
+    fun mmolFormatPattern(): String = "%.${mmolDecimals()}f"
+
     /**
-     * Format for CSV (Always US Locale / Dot separator)
+     * Format for CSV / outbound exchange (Always US Locale / Dot separator).
+     * mmol stays two decimals so exchange formats do not follow the display preference.
      */
     fun formatCsv(value: Float, unit: String): String {
         val isMmol = isMmol(unit)
         return if (isMmol) {
-            String.format(Locale.US, "%.${mmolDecimals()}f", value)
+            String.format(Locale.US, "%.2f", value)
         } else {
             String.format(Locale.US, "%.0f", value)
         }

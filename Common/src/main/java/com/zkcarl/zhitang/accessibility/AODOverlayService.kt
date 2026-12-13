@@ -597,8 +597,7 @@ class AODOverlayService : AccessibilityService(), SensorEventListener {
         } else if (dataState.isFresh && overlayChartPoints.isNotEmpty()) {
             val p = overlayChartPoints[overlayChartPoints.size - 1]
             glvalue = p.value
-            valStr = if (isMmol) String.format(Locale.getDefault(), "%.2f", glvalue)
-            else String.format(Locale.getDefault(), "%.0f", glvalue)
+            valStr = com.zkcarl.zhitang.ui.util.GlucoseFormatter.format(glvalue, isMmol)
         }
 
         // The chart keeps every reading; the arrow ends at the one shown.

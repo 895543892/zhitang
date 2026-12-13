@@ -377,13 +377,8 @@ private fun formatRangeSummary(lowValue: Float, highValue: Float, isMmol: Boolea
     return "${formatRangeValue(lowValue, isMmol)}-${formatRangeValue(highValue, isMmol)}"
 }
 
-private fun formatRangeValue(value: Float, isMmol: Boolean): String {
-    return if (isMmol) {
-        String.format(Locale.getDefault(), "%.2f", value)
-    } else {
-        value.roundToInt().toString()
-    }
-}
+private fun formatRangeValue(value: Float, isMmol: Boolean): String =
+    com.zkcarl.zhitang.ui.util.GlucoseFormatter.format(value, isMmol)
 
 private fun clampLowerRangeValue(
     value: Float,

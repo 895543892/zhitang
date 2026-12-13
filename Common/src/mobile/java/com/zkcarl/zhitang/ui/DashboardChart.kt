@@ -4616,7 +4616,13 @@ fun InteractiveGlucoseChart(
                     }.format(java.util.Date(cal.timestamp))
                 }
                 val calValueStr = remember(cal.userValue, unit, calibrationLabelLocale) {
-                    String.format(calibrationLabelLocale, if (unit.contains("mmol", true)) "%.2f" else "%.0f", cal.userValue)
+                    val isMmolCal = unit.contains("mmol", true)
+                    val pattern = if (isMmolCal) {
+                        com.zkcarl.zhitang.ui.util.GlucoseFormatter.mmolFormatPattern()
+                    } else {
+                        "%.0f"
+                    }
+                    String.format(calibrationLabelLocale, pattern, cal.userValue)
                 }
                 val calibrationTimestampTextLayout = remember(
                     calTimeStr,

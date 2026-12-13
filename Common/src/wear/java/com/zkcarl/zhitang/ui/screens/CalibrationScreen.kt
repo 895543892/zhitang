@@ -83,7 +83,7 @@ fun CalibrationEntryScreen(
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     fun format(v: Float) =
-        if (isMmol) String.format(java.util.Locale.getDefault(), "%.2f", v) else v.roundToInt().toString()
+        com.zkcarl.zhitang.ui.util.GlucoseFormatter.format(v, isMmol)
 
     ScreenScaffold(timeText = { TimeText() }) {
         Column(
