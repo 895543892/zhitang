@@ -91,8 +91,8 @@ fun AlertsScreen() {
                             Text(
                                 if (isMmol) {
                                     String.format(
-                                        java.util.Locale.US,
-                                        "%.1f",
+                                        java.util.Locale.getDefault(),
+                                        "%.2f",
                                         GlucoseFormatter.mgToMmol(threshold),
                                     )
                                 } else {

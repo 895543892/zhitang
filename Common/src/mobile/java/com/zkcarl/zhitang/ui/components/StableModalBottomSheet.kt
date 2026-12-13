@@ -3,12 +3,17 @@ package com.zkcarl.zhitang.ui.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
@@ -21,6 +26,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
@@ -29,9 +35,11 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.AppTokensV3
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.glassContainerColor
 import com.zkcarl.zhitang.ui.theme.glassScrimColor
+import com.zkcarl.zhitang.ui.isAppInDarkTheme
 import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.rememberDialogGlassBlur
 import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
@@ -71,7 +79,7 @@ fun StableModalBottomSheet(
     contentColor: Color = contentColorFor(MaterialTheme.colorScheme.surface),
     tonalElevation: Dp = 0.dp,
     scrimColor: Color? = null,
-    dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
+    dragHandle: @Composable (() -> Unit)? = null,
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
     properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
     contentKey: Any? = Unit,
@@ -87,6 +95,12 @@ fun StableModalBottomSheet(
     }
     val resolvedContainer = containerColor ?: if (v3) v3SheetContainerColor() else glassContainerColor()
     val resolvedScrim = scrimColor ?: if (v3) v3SheetScrimColor() else glassScrimColor()
+    // AnchoredDraggable velocity curve stays framework-owned; refine present + handle instead.
+    val resolvedHandle = dragHandle ?: if (v3) {
+        { V3SheetDragHandle() }
+    } else {
+        { BottomSheetDefaults.DragHandle() }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -101,7 +115,7 @@ fun StableModalBottomSheet(
         contentColor = contentColor,
         tonalElevation = tonalElevation,
         scrimColor = resolvedScrim,
-        dragHandle = dragHandle,
+        dragHandle = resolvedHandle,
         contentWindowInsets = contentWindowInsets,
         properties = properties,
     ) {
@@ -109,6 +123,20 @@ fun StableModalBottomSheet(
         if (v3) rememberV3WindowBackdropBlur() else rememberDialogGlassBlur()
         content()
     }
+}
+
+@Composable
+private fun V3SheetDragHandle() {
+    val dark = isAppInDarkTheme()
+    val color = if (dark) AppTokensV3.hairlineDark else AppTokensV3.hairlineLight
+    Box(
+        modifier = Modifier
+            .padding(vertical = 10.dp)
+            .width(36.dp)
+            .height(4.dp)
+            .background(color, RoundedCornerShape(2.dp)),
+        contentAlignment = Alignment.Center,
+    ) {}
 }
 
 internal class StableSheetHeightPolicy {

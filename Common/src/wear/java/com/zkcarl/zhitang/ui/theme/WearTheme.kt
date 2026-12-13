@@ -35,28 +35,45 @@ private val WearUiSans = FontFamily(
     Font(R.font.noto_sans_sc_regular, weight = FontWeight.SemiBold),
 )
 
-// Phone-derived dark indigo system. Glucose state colors remain data colors and
-// are never substituted with theme accents.
+/**
+ * Wear Design V3 dark tokens — aligned with phone [AppTokensV3] dark (docs/design/v3-spec.md).
+ * Watch is always dark; glucose status colors stay data colors, not theme accents.
+ */
+private object WearTokensV3 {
+    val bg = Color(0xFF0B0D11)
+    val surface1 = Color(0xFF15181F)
+    val surface2 = Color(0xFF1C212B)
+    val overlay = Color(0xFF262C38)
+    val textPrimary = Color(0xFFF4F6FA)
+    val textSecondary = Color(0xFFA8B0C0)
+    val accent = Color(0xFF7EB0FF)
+    val onAccent = Color(0xFF0B0D11)
+    val accentWash = Color(0xFF152238)
+    val secondary = Color(0xFFA8B0C0)
+    val error = Color(0xFFFF7A7E)
+    val onError = Color(0xFF690005)
+}
+
 private val WearColors = ColorScheme().copy(
-    primary = Color(0xFF90CAF9),
-    onPrimary = Color(0xFF002F4F),
-    primaryContainer = Color(0xFF174F70),
-    onPrimaryContainer = Color(0xFFCBE6FF),
-    secondary = Color(0xFF81D4FA),
-    onSecondary = Color(0xFF003547),
-    secondaryContainer = Color(0xFF164D60),
-    onSecondaryContainer = Color(0xFFC4EAFF),
-    tertiary = Color(0xFFCE93D8),
-    onTertiary = Color(0xFF45204D),
-    background = Color(0xFF121212),
-    onBackground = Color.White,
-    onSurface = Color.White,
-    onSurfaceVariant = Color(0xFFC7C7C7),
-    surfaceContainer = Color(0xFF1E1E1E),
-    surfaceContainerLow = Color(0xFF181818),
-    surfaceContainerHigh = Color(0xFF292929),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
+    primary = WearTokensV3.accent,
+    onPrimary = WearTokensV3.onAccent,
+    primaryContainer = WearTokensV3.accentWash,
+    onPrimaryContainer = WearTokensV3.textPrimary,
+    secondary = WearTokensV3.secondary,
+    onSecondary = WearTokensV3.bg,
+    secondaryContainer = WearTokensV3.surface2,
+    onSecondaryContainer = WearTokensV3.textPrimary,
+    tertiary = WearTokensV3.accent,
+    onTertiary = WearTokensV3.onAccent,
+    background = WearTokensV3.bg,
+    onBackground = WearTokensV3.textPrimary,
+    onSurface = WearTokensV3.textPrimary,
+    onSurfaceVariant = WearTokensV3.textSecondary,
+    surfaceContainer = WearTokensV3.surface2,
+    surfaceContainerLow = WearTokensV3.surface1,
+    surfaceContainerHigh = WearTokensV3.overlay,
+    error = WearTokensV3.error,
+    onError = WearTokensV3.onError,
 )
 
 private fun wearTypography(): Typography {

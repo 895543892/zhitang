@@ -1305,7 +1305,7 @@ private fun CalibrationItemContent(
     isSelectionMode: Boolean,
     isSelected: Boolean
 ) {
-    val sFmt = if (isMmol) "%.1f" else "%.0f"
+    val sFmt = if (isMmol) "%.2f" else "%.0f"
     val showOnlyCalibrated = isCalibrationEnabled && hideInitialWhenCalibrated
     
     // Determine primary and secondary values based on mode

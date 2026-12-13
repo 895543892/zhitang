@@ -19,11 +19,11 @@ object GlucoseFormatter {
     /**
      * Format a glucose value based on the unit type.
      * mg/dL -> No decimals (e.g. "100")
-     * mmol/L -> One decimal (e.g. "5.5")
+     * mmol/L -> Two decimals (e.g. "5.55")
      */
     fun format(value: Float, isMmol: Boolean): String {
         return if (isMmol) {
-            String.format(Locale.getDefault(), "%.1f", value)
+            String.format(Locale.getDefault(), "%.2f", value)
         } else {
             String.format(Locale.getDefault(), "%.0f", value)
         }
@@ -59,7 +59,7 @@ object GlucoseFormatter {
     fun formatCsv(value: Float, unit: String): String {
         val isMmol = isMmol(unit)
         return if (isMmol) {
-            String.format(Locale.US, "%.1f", value)
+            String.format(Locale.US, "%.2f", value)
         } else {
             String.format(Locale.US, "%.0f", value)
         }

@@ -32,7 +32,7 @@ import com.zkcarl.zhitang.GlucosePoint
 import com.zkcarl.zhitang.R
 
 internal fun formatWearGlucose(value: Float, isMmol: Boolean): String =
-    if (isMmol) String.format(Locale.getDefault(), "%.1f", value) else String.format(Locale.getDefault(), "%.0f", value)
+    if (isMmol) String.format(Locale.getDefault(), "%.2f", value) else String.format(Locale.getDefault(), "%.0f", value)
 
 /** Band colour for chart traces, following the palette the phone mirrors over. */
 internal fun rangeColor(value: Float, isMmol: Boolean, neutral: Color): Color =
