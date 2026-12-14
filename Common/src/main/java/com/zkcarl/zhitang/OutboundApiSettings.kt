@@ -6,6 +6,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 import java.util.UUID
+import com.zkcarl.zhitang.Log
+import com.zkcarl.zhitang.security.KeystoreStringCipher
 import com.zkcarl.zhitang.sms.SmsPolicy
 
 @Keep
@@ -25,6 +27,8 @@ object OutboundApiSettings {
     private const val LEGACY_PROVIDER_VK = "vk"
 
     private const val PREFS = "outbound_api"
+    private const val TOKEN_KEYSTORE_ALIAS = "zhitang_outbound_api_token"
+    private const val TOKEN_CIPHER_PREFIX = "ks1:"
     private const val KEY_DESTINATIONS_JSON = "destinations_json"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_PROVIDER = "provider"
@@ -545,7 +549,7 @@ object OutboundApiSettings {
                         .put("name", destination.name)
                         .put("preset", destination.normalizedPreset())
                         .put("url", destination.url)
-                        .put("token", destination.token)
+                        .put("token", encryptTokenForStorage(destination.token))
                         .put("chatId", destination.chatId)
                         .put("apiVersion", destination.apiVersion)
                         .put("headers", destination.headers)
@@ -599,7 +603,7 @@ object OutboundApiSettings {
                 name = item.optString("name", defaultName(preset)),
                 preset = preset,
                 url = item.optString("url", defaultUrl(preset)),
-                token = item.optString("token", ""),
+                token = decryptTokenFromStorage(item.optString("token", "")),
                 chatId = item.optString("chatId", ""),
                 apiVersion = item.optString("apiVersion", DEFAULT_VK_API_VERSION)
                     .ifBlank { DEFAULT_VK_API_VERSION },
@@ -689,6 +693,24 @@ object OutboundApiSettings {
             out[key] = obj.optInt(key, 0)
         }
         return out
+    }
+
+    private fun encryptTokenForStorage(token: String): String {
+        val plain = token.trim()
+        if (plain.isEmpty() || plain.startsWith(TOKEN_CIPHER_PREFIX)) return plain
+        val encrypted = KeystoreStringCipher.encrypt(TOKEN_KEYSTORE_ALIAS, plain) ?: return plain
+        return TOKEN_CIPHER_PREFIX + encrypted
+    }
+
+    private fun decryptTokenFromStorage(stored: String): String {
+        val value = stored.trim()
+        if (value.isEmpty() || !value.startsWith(TOKEN_CIPHER_PREFIX)) return value
+        val payload = value.removePrefix(TOKEN_CIPHER_PREFIX)
+        return KeystoreStringCipher.decrypt(TOKEN_KEYSTORE_ALIAS, payload)
+            ?: run {
+                Log.w("OutboundApiSettings", "Failed to decrypt outbound token; keeping cipher text out of use")
+                ""
+            }
     }
 
     private fun prefs(context: Context) =

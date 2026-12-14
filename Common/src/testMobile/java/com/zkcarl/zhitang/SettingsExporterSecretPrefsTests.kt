@@ -27,6 +27,7 @@ class SettingsExporterSecretPrefsTests {
     fun vendorCredentialPreferencesAreNeverExported() {
         assertTrue(SettingsExporter.isSecretPreferenceFile("ican_cloud"))
         assertTrue(SettingsExporter.isSecretPreferenceFile("dexcom_share"))
+        assertTrue(SettingsExporter.isSecretPreferenceFile("outbound_api"))
         assertTrue(SettingsExporter.isSecretPreferenceFile("zhitang_license"))
         assertTrue(SettingsExporter.isSecretPreferenceFile(com.zkcarl.zhitang.RestrictedMode.PREFS_NAME))
         assertFalse(SettingsExporter.isSecretPreferenceFile("com.zkcarl.zhitang_preferences"))

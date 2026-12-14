@@ -84,9 +84,10 @@ internal fun rememberStatsViewModel(): StatsViewModel {
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class StatsViewModel : ViewModel() {
+class StatsViewModel(
+    private val historyRepository: HistoryRepository = HistoryRepository(),
+) : ViewModel() {
     private val tag = "StatsViewModel"
-    private val historyRepository = HistoryRepository()
 
     private data class StatsDisplayHistoryCacheKey(
         val historySignature: StatsHistorySignature,

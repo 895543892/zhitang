@@ -35,6 +35,7 @@ object SettingsExporter {
     internal val SECRET_PREFERENCE_FILES = setOf(
         "ican_cloud",
         "dexcom_share",
+        "outbound_api",
         "zhitang_license",
         com.zkcarl.zhitang.RestrictedMode.PREFS_NAME,
     )
