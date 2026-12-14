@@ -1,6 +1,7 @@
 package com.zkcarl.zhitang.ui
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.v3FloatingGlass
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -23,7 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -85,23 +86,23 @@ fun VoiceReadingsChartPill(
     val title = stringResource(R.string.voice_readings)
     val summary = if (status.on) VoiceReadings.summary(context, status) else null
     val showLabel = summary != null && !compact
-    val container by animateColorAsState(
-        if (status.on) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
-        label = "voicePillContainer"
+    val wash by animateColorAsState(
+        if (status.on) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+        else Color.Transparent,
+        label = "voicePillWash"
     )
     val content by animateColorAsState(
         if (status.on) MaterialTheme.colorScheme.onPrimaryContainer
         else MaterialTheme.colorScheme.onSurfaceVariant,
         label = "voicePillContent"
     )
-    val shape = RoundedCornerShape(AppRadii.card)
+    val shape = RoundedCornerShape(ShapesV3.card)
     Row(
         modifier = modifier
             .height(VoiceReadingsPillHeight)
             .widthIn(min = 40.dp)
-            .clip(shape)
-            .background(container, shape)
+            .v3FloatingGlass(shape)
+            .background(wash, shape)
             .toggleable(
                 value = status.on,
                 role = Role.Switch,

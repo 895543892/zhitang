@@ -31,6 +31,7 @@ import com.zkcarl.zhitang.ui.components.IconButtonTooltip
 import com.zkcarl.zhitang.ui.components.SectionLabel
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.symbols.Symbols
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 
 /**
  * The search field under the Settings title. It filters in place: the tab's groups give way
@@ -45,10 +46,13 @@ internal fun SettingsSearchField(
 ) {
     val focusManager = LocalFocusManager.current
     val clearLabel = stringResource(R.string.settings_search_clear)
+    val shape = SearchBarDefaults.inputFieldShape
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = SearchBarDefaults.inputFieldShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier
+            .fillMaxWidth()
+            .v3GlassChrome(shape),
+        shape = shape,
+        color = Color.Transparent,
     ) {
         SearchBarDefaults.InputField(
             query = query,

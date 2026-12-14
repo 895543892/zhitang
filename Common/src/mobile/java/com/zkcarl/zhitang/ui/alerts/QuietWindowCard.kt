@@ -16,7 +16,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -159,11 +158,11 @@ fun QuietWindowCard(
             AnimatedVisibility(visible = expanded) {
                 // Blocks pad themselves, as in CommonAlertSettings, so the Advanced
                 // row can span the card and still put its text on the same edge.
+                // No solid tray — same open expand body as alert advanced rows.
                 val inset = Modifier.padding(horizontal = 16.dp)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         .padding(top = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {

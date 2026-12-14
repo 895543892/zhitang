@@ -4,6 +4,7 @@ package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 
 import com.zkcarl.zhitang.ui.components.AdaptiveButtonRow
 import androidx.compose.material3.ButtonDefaults
@@ -39,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -333,7 +335,7 @@ private fun AccountStatusCard(
         else -> StatusVisuals(
             icon = Symbols.Error,
             summaryRes = R.string.mq_account_status_missing,
-            container = MaterialTheme.colorScheme.surfaceContainerHigh,
+            container = Color.Transparent,
             content = MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -353,9 +355,15 @@ private fun AccountStatusCard(
         )
     }.joinToString(" · ")
 
+    val shape = RoundedCornerShape(ShapesV3.card)
+    val missingGlass = !hasAuthToken && !hasCredentials
     Card(
-        shape = RoundedCornerShape(ShapesV3.card),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (missingGlass) Modifier.v3GlassChrome(shape) else Modifier),
+        shape = shape,
         colors = CardDefaults.cardColors(containerColor = visuals.container),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),

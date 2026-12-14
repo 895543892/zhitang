@@ -50,6 +50,8 @@ iOS 级别的高级质感：真模糊滚动 chrome + 英雄区强对比 + 弹簧
 4. **P6**（1.2.72）：mmol 两位小数；Sheet 呈现弹簧 + V3 拖柄（AnchoredDraggable 速度曲线仍属框架）；Wear 暗色 token 对齐 V3。
 5. **P7**（1.2.75–77）：移除 V2 Look；向导 / sheet·dialog·handle 玻璃收口；云同步·告警·日志菜单霜化；折叠死 `isAppStyleV3` 分支。
 6. **P8**（1.2.78）：次级设置详情卡（出站 API、基础率、Talker、交换、计算参数等）与残留实色托盘对齐；统计分数格保持分组底色（密网格不铺满假霜）。
+7. **P9**（1.2.79–80）：MasterSwitch / QuietWindow 洗色；图表浮岛与日志类型色；首页 strip 留白；负 padding 闪退热修（改 offset）。
+8. **P10**（1.2.81）：QuietWindow 展开区内衬、设置搜索框、胰岛素预设行、图表 Voice/日期 pill、预测 AnalysisCard、MQ 缺失态与浮玻璃/分组单元格对齐。
 
 ## 每轮工作法
 

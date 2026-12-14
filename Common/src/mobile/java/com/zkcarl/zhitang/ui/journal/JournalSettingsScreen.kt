@@ -146,6 +146,7 @@ import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
 import com.zkcarl.zhitang.ui.components.StyledSwitch
 import com.zkcarl.zhitang.ui.components.StableModalBottomSheet
 import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.components.settingsListCellColor
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -797,15 +798,14 @@ private fun JournalPresetRow(
         Color(preset.accentColor)
     }
 
+    val shape = cardShape(position)
+    val cell = settingsListCellColor()
     Surface(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
-        color = if (isDisabled) {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        },
-        shape = cardShape(position)
+        color = if (isDisabled) cell.copy(alpha = 0.72f) else cell,
+        shape = shape,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Row(
             modifier = Modifier

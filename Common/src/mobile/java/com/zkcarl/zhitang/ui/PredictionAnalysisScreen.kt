@@ -4,6 +4,7 @@ package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 
 import android.text.format.Formatter
 import androidx.compose.foundation.Canvas
@@ -244,9 +245,12 @@ internal fun PredictionAnalysisContent(
 @Composable
 private fun AnalysisCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .v3GlassChrome(AnalysisCardShape),
         shape = AnalysisCardShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }

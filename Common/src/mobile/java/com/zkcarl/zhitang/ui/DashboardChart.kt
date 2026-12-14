@@ -4747,12 +4747,12 @@ fun InteractiveGlucoseChart(
                         end = headerDateEndInset
                     )
             ) {
+                val headerDateShape = RoundedCornerShape(ShapesV3.control)
                 Box(
                     modifier = Modifier
                         .height(32.dp)
                         .onSizeChanged { headerDateWidthPx = it.width }
-                        .clip(RoundedCornerShape(AppRadii.control))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .v3FloatingGlass(headerDateShape)
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
