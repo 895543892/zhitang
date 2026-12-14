@@ -21,6 +21,10 @@ class AapsJournalReceiver : BroadcastReceiver() {
             )
             return
         }
+        // Exported receiver: insulin/carbs payloads must come from a trusted AAPS package.
+        if (!com.zkcarl.zhitang.data.journal.AapsSenderAllowlist.isTrustedSender(this, context)) {
+            return
+        }
 
         val pendingResult = goAsync()
         importScope.launch {

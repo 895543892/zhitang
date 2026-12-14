@@ -46,6 +46,8 @@ import com.zkcarl.zhitang.SensorBluetooth
 import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.UiRefreshBus
 import com.zkcarl.zhitang.drivers.ManagedSensorUiFamily
+import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeReceiver
+import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeScheduler
 
 internal data class OttaiCurrentReadingDecision(
     val previousDisplayedHighWaterMs: Long,
@@ -1535,10 +1537,28 @@ class OttaiBleManager(
         }
     }
 
+    @Volatile private var scheduledReconnectToken = 0L
+
+    private val reconnectWakeHandler = BleReconnectWakeReceiver.Handler { driverId, serial, address, token ->
+        if (driverId != BleReconnectWakeReceiver.DRIVER_OTTAI) return@Handler
+        val mySerial = SerialNumber?.trim().orEmpty()
+        val myAddress = mActiveDeviceAddress?.trim().orEmpty()
+        val serialMatch = serial.isNotEmpty() && mySerial.equals(serial, ignoreCase = true)
+        val addressMatch = !address.isNullOrBlank() && myAddress.equals(address, ignoreCase = true)
+        if (!serialMatch && !addressMatch) return@Handler
+        handleReconnectWake(token)
+    }
+
     private val reconnectRunnable = Runnable {
         if (stop) return@Runnable
+        cancelReconnectWakeLocked()
         connectDevice(0)
     }
+
+    init {
+        BleReconnectWakeReceiver.register(reconnectWakeHandler)
+    }
+
     private fun requiresNfcActivationWake(): Boolean =
         OttaiConstants.requiresNfcActivationWake(OttaiRegistry.loadApiBase(Applic.app))
 
@@ -1567,9 +1587,44 @@ class OttaiBleManager(
 
     private fun scheduleReconnect(reason: String, delay: Long = RECONNECT_DELAY_MS) {
         if (stop) return
-        Log.i(TAG, "reconnect: $reason")
+        Log.i(TAG, "reconnect: $reason (delay=${delay}ms)")
+        scheduledReconnectToken += 1L
+        val token = scheduledReconnectToken
         handler.removeCallbacks(reconnectRunnable)
         handler.postDelayed(reconnectRunnable, delay)
+        // Doze can drop Handler delays; Exact alarm backs up long waits (shared policy).
+        val serial = SerialNumber?.trim().orEmpty()
+        val address = mActiveDeviceAddress
+        if (serial.isNotEmpty() || !address.isNullOrBlank()) {
+            BleReconnectWakeScheduler.schedule(
+                driverId = BleReconnectWakeReceiver.DRIVER_OTTAI,
+                serial = serial,
+                address = address,
+                token = token,
+                delayMs = delay,
+            )
+        }
+    }
+
+    private fun cancelReconnectWakeLocked() {
+        val serial = SerialNumber?.trim().orEmpty()
+        BleReconnectWakeScheduler.cancel(
+            BleReconnectWakeReceiver.DRIVER_OTTAI,
+            serial,
+            mActiveDeviceAddress,
+        )
+    }
+
+    private fun handleReconnectWake(token: Long) {
+        if (token != scheduledReconnectToken) return
+        if (stop) return
+        handler.post {
+            if (token != scheduledReconnectToken || stop) return@post
+            handler.removeCallbacks(reconnectRunnable)
+            cancelReconnectWakeLocked()
+            Log.d(TAG, "reconnect wake fired for $SerialNumber")
+            connectDevice(0)
+        }
     }
 
     private fun lossOfSignalText(): String = appString(R.string.lossofsignal, "Loss of signal")
@@ -1806,6 +1861,9 @@ class OttaiBleManager(
             // Permanent shutdown: free() sets stop=true before calling close(), so
             // quit the HandlerThread here — otherwise it outlives the sensor object.
             // Transient close() calls (stop=false) keep the thread alive for reconnect.
+            scheduledReconnectToken += 1L
+            cancelReconnectWakeLocked()
+            BleReconnectWakeReceiver.unregister(reconnectWakeHandler)
             handler.removeCallbacksAndMessages(null)
             runCatching { handlerThread.quitSafely() }
         }

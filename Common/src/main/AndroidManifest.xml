@@ -185,6 +185,10 @@
             android:enabled="true"
             android:exported="false" />
         <receiver
+            android:name=".drivers.reconnect.BleReconnectWakeReceiver"
+            android:enabled="true"
+            android:exported="false" />
+        <receiver
             android:name=".drivers.nightscout.NightscoutFollowerPollReceiver"
             android:enabled="true"
             android:exported="false" />
