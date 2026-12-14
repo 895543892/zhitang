@@ -2,7 +2,6 @@ package com.zkcarl.zhitang.ui.stats
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppSpace
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
@@ -145,31 +144,19 @@ internal fun ScoreTile(
     val expandable = !infoText.isNullOrBlank()
     val hasStatus = status.isNotBlank() || reserveStatus
     val hasMeta = meta.isNotBlank() || reserveMeta
-    val v3 = isAppStyleV3()
     val tileShape = statsCardShape()
-    // Core metrics keep a soft wash; derived stats stay flat (no tinted paper).
-    val tileColor = if (quietSurface) {
-        MaterialTheme.colorScheme.surface
-    } else {
-        tone.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh)
-    }
-    val tileSurfaceModifier = when {
-        v3 && quietSurface -> Modifier.statsQuietTile(
+    val tileSurfaceModifier = if (quietSurface) {
+        Modifier.statsQuietTile(
             tileShape,
             MaterialTheme.colorScheme.surfaceContainerLow,
         )
-        v3 -> Modifier
+    } else {
+        Modifier
             .graphicsLayer {
                 shape = tileShape
                 clip = true
             }
             .background(v3GroupedCellColor(), tileShape)
-        else -> Modifier
-            .graphicsLayer {
-                shape = tileShape
-                clip = true
-            }
-            .background(tileColor, tileShape)
     }
     val titleStyle = MaterialTheme.typography.titleSmall.copy(lineHeight = 16.sp)
     val statusStyle = MaterialTheme.typography.labelMedium.copy(lineHeight = 14.sp)

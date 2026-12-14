@@ -2,6 +2,7 @@ package com.zkcarl.zhitang.ui.components
 
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -31,7 +32,7 @@ fun ExpandableEditorCard(
     onDelete: () -> Unit,
     leadingContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    containerColor: Color = Color.Transparent,
     expandedAlpha: Float = 1f,
     enabled: Boolean = true,
     deleting: Boolean = false,
@@ -39,7 +40,12 @@ fun ExpandableEditorCard(
     headerControls: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(modifier = modifier.fillMaxWidth(), shape = cardShape(CardPosition.SINGLE), color = containerColor) {
+    val shape = cardShape(CardPosition.SINGLE)
+    Surface(
+        modifier = modifier.fillMaxWidth().v3GlassChrome(shape),
+        shape = shape,
+        color = containerColor,
+    ) {
         Column {
             Row(
                 modifier = Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onToggleExpanded)

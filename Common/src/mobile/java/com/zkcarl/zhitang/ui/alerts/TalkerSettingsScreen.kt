@@ -90,7 +90,8 @@ import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
-import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.components.settingsListCellColor
+import com.zkcarl.zhitang.ui.components.settingsListShape
 import com.zkcarl.zhitang.ui.components.SliderHeader
 import com.zkcarl.zhitang.ui.components.SliderHeaderGap
 import com.zkcarl.zhitang.ui.util.findActivity
@@ -671,10 +672,11 @@ private fun NumericInputCard(
     onValueChange: (String) -> Unit,
     onDone: () -> Unit
 ) {
+    val shape = settingsListShape(position)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = cardShape(position),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        shape = shape,
+        color = settingsListCellColor()
     ) {
         Row(
             modifier = Modifier
@@ -716,10 +718,11 @@ private fun SliderCard(
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit
 ) {
+    val shape = settingsListShape(position)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = cardShape(position),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        shape = shape,
+        color = settingsListCellColor()
     ) {
         Column(
             modifier = Modifier

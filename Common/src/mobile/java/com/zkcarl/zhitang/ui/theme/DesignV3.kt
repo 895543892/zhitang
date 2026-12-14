@@ -439,7 +439,6 @@ fun v3SheetScrimColor(): Color = AppTokensV3.scrim
  * Not backdrop blur; one draw pass, no new objects in the draw lambda beyond the brush.
  */
 fun Modifier.v3ChartFrostOverlay(): Modifier = composed {
-    if (!isAppStyleV3()) return@composed this
     val dark = isAppInDarkTheme()
     // Tighter bands — keep the plot middle clean; frost only kisses the edges.
     val topSheen = if (dark) Color(0x18FFFFFF) else Color(0x22FFFFFF)

@@ -841,11 +841,12 @@ private fun CalibrationAlgorithmCard(
         label = "algorithmChevronRotation"
     )
     val cardAlpha = if (isCalibrationEnabled) 1f else 0.62f
+    val shape = RoundedCornerShape(ShapesV3.card)
     val containerColor by animateColorAsState(
         targetValue = if (isCalibrationEnabled) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.44f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
+            Color.Transparent
         },
         label = "algorithmContainer"
     )
@@ -853,8 +854,9 @@ private fun CalibrationAlgorithmCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer { alpha = cardAlpha },
-        shape = RoundedCornerShape(AppRadii.control),
+            .graphicsLayer { alpha = cardAlpha }
+            .v3GlassChrome(shape),
+        shape = shape,
         color = containerColor
     ) {
         Column {
@@ -1033,10 +1035,11 @@ private fun CalibrationDiagnosticsPanel(
         return value?.let { String.format(Locale.getDefault(), "%.3f", it) } ?: "-"
     }
 
+    val shape = RoundedCornerShape(ShapesV3.card)
     Surface(
-        shape = RoundedCornerShape(AppRadii.control),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth()
+        shape = shape,
+        color = Color.Transparent,
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(shape)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
@@ -1249,7 +1252,7 @@ private fun SwipeableCalibrationRow(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(AppRadii.control))
+                    .clip(RoundedCornerShape(ShapesV3.card))
                     .background(color)
                     .padding(horizontal = 24.dp),
                 contentAlignment = alignment
@@ -1314,14 +1317,15 @@ private fun CalibrationItemContent(
     // Disabled state: reduce opacity
     val cardAlpha = if (cal.isEnabled) 1f else 0.6f
     
+    val shape = RoundedCornerShape(ShapesV3.card)
     Surface(
-        shape = RoundedCornerShape(AppRadii.control),
+        shape = shape,
         color = when {
             isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
             !cal.isEnabled -> MaterialTheme.colorScheme.surfaceDim
-            else -> MaterialTheme.colorScheme.surfaceContainer
+            else -> Color.Transparent
         },
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(shape)
     ) {
         Row(
             modifier = Modifier
@@ -1599,17 +1603,18 @@ private fun CalibrationTransferAction(
     } else {
         MaterialTheme.colorScheme.primary
     }
+    val shape = RoundedCornerShape(ShapesV3.card)
     val containerColor = if (isDestructive) {
         MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.32f)
     } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
+        Color.Transparent
     }
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(AppRadii.control),
+        shape = shape,
         color = containerColor,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(shape)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -1677,11 +1682,12 @@ private fun ClearOptionsBottomSheet(
             
             // Clear Disabled Only
             if (disabledCount > 0) {
+                val clearShape = RoundedCornerShape(ShapesV3.card)
                 Surface(
                     onClick = onClearDisabled,
-                    shape = RoundedCornerShape(AppRadii.control),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = clearShape,
+                    color = Color.Transparent,
+                    modifier = Modifier.fillMaxWidth().v3GlassChrome(clearShape)
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
@@ -1710,11 +1716,12 @@ private fun ClearOptionsBottomSheet(
             }
             
             // Clear All
+            val clearAllShape = RoundedCornerShape(ShapesV3.card)
             Surface(
                 onClick = onClearAll,
-                shape = RoundedCornerShape(AppRadii.control),
+                shape = clearAllShape,
                 color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().v3GlassChrome(clearAllShape)
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),

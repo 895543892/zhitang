@@ -3,7 +3,9 @@
 package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
 import androidx.compose.material3.TimePickerDefaults
@@ -310,10 +312,11 @@ private fun DoseTargetCard(
         }
     }
 
+    val shape = RoundedCornerShape(ShapesV3.card)
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(AppRadii.control),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(shape),
+        shape = shape,
+        color = Color.Transparent
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             PredictiveSimulationParameterRow(
@@ -357,10 +360,11 @@ private fun PredictionModelBlockCard(
     }
     val sensitivityRange = if (isMmol) 0.6f..10f else 10f..180f
 
+    val shape = RoundedCornerShape(ShapesV3.card)
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(AppRadii.control),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(shape),
+        shape = shape,
+        color = Color.Transparent
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(

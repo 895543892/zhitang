@@ -94,6 +94,7 @@ import com.zkcarl.zhitang.ui.components.IconTileDefaults
 import com.zkcarl.zhitang.ui.components.SectionLabel
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
+import com.zkcarl.zhitang.ui.components.settingsListCellColor
 import com.zkcarl.zhitang.ui.components.settingsListShape
 import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
@@ -723,7 +724,7 @@ private fun FoodBrowseRow(
     val shape = settingsListShape(position)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = settingsListCellColor(),
         shape = shape
     ) {
         Column(modifier = Modifier.animateContentSize(ExpressiveMotion.defaultSpatial())) {

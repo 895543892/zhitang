@@ -3,7 +3,10 @@
 package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
+import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 
 import androidx.compose.material3.ButtonDefaults
 import android.view.HapticFeedbackConstants
@@ -793,8 +796,9 @@ fun JournalTimelineRow(
     val rowMinHeight = 58.dp
     val timeSlotWidth = 58.dp
     val valueSlotWidth = 112.dp
+    val single = totalCount <= 1
     val shape = when {
-        totalCount <= 1 -> RoundedCornerShape(AppRadii.card)
+        single -> RoundedCornerShape(ShapesV3.card)
         index == 0 -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
         index == totalCount - 1 -> RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
         else -> RectangleShape
@@ -803,6 +807,7 @@ fun JournalTimelineRow(
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (single) Modifier.v3GlassChrome(shape) else Modifier)
             .then(
                 if (onAddJournalEntry != null) {
                     Modifier.clickable {
@@ -814,7 +819,7 @@ fun JournalTimelineRow(
                 }
             ),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = if (single) Color.Transparent else v3GroupedCellColor(),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {

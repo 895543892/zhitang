@@ -3,7 +3,9 @@
 package com.zkcarl.zhitang.ui.journal
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
 import androidx.compose.animation.core.animateDpAsState
@@ -1392,11 +1394,12 @@ private fun JournalCompactSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     icon: ImageVector
 ) {
+    val shape = RoundedCornerShape(ShapesV3.card)
     Surface(
         onClick = { onCheckedChange(!checked) },
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(AppRadii.card)
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(shape),
+        color = Color.Transparent,
+        shape = shape
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

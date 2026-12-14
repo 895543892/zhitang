@@ -97,6 +97,7 @@ import com.zkcarl.zhitang.ui.components.StableModalBottomSheet
 import com.zkcarl.zhitang.ui.components.StyledSwitch
 import com.zkcarl.zhitang.ui.components.cardShape
 import com.zkcarl.zhitang.ui.theme.v3GlassChrome
+import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 @Composable
@@ -299,16 +300,11 @@ private fun DestinationCard(
     onChangePreset: (String) -> Unit,
     onSendTest: () -> Unit
 ) {
-    val container = if (destination.enabled) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
     ExpandableEditorCard(
         title = destination.resolvedName(), subtitle = stringResource(presetTitle(destination.normalizedPreset())),
         expanded = expanded, onToggleExpanded = onToggleExpanded, onDelete = onDelete,
         leadingContent = { DestinationIcon(destination.normalizedPreset(), destination.enabled) },
-        containerColor = container, expandedAlpha = if (destination.enabled) 1f else 0.68f,
+        expandedAlpha = if (destination.enabled) 1f else 0.68f,
         headerControls = { StyledSwitch(checked = destination.enabled, onCheckedChange = onEnabledChange) },
     ) {
         DestinationEditor(
@@ -572,7 +568,7 @@ private fun DeliverySection(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = cardShape(CardPosition.SINGLE, radius = 16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = v3GroupedCellColor()
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -605,7 +601,7 @@ private fun PresetSummaryRow(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = cardShape(CardPosition.SINGLE, radius = 10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = v3GroupedCellColor()
     ) {
         AdaptiveTrailingRow(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -767,7 +763,7 @@ private fun BubbleRefreshSection(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = cardShape(CardPosition.SINGLE, radius = 18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = v3GroupedCellColor()
     ) {
         Column(
             modifier = Modifier
@@ -909,9 +905,11 @@ internal fun NumberStepper(
             .heightIn(min = 72.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         trailingContent = {
+            val stepperShape = cardShape(CardPosition.SINGLE, radius = 24.dp)
             Surface(
-                shape = cardShape(CardPosition.SINGLE, radius = 24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHighest
+                modifier = Modifier.v3GlassChrome(stepperShape),
+                shape = stepperShape,
+                color = Color.Transparent
             ) {
                 Row(
                     modifier = Modifier.heightIn(min = 48.dp),
@@ -974,7 +972,7 @@ private fun TriggerModeRow(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = cardShape(CardPosition.SINGLE, radius = 12.dp),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else v3GroupedCellColor()
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(
@@ -1195,7 +1193,7 @@ private fun PresetSheetRow(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = cardShape(CardPosition.SINGLE, radius = 12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        color = v3GroupedCellColor()
     ) {
         Row(
             modifier = Modifier.padding(16.dp),

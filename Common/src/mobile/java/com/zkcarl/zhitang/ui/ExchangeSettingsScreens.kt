@@ -4,6 +4,7 @@ package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
 import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
@@ -60,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -104,6 +106,8 @@ import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
 import com.zkcarl.zhitang.ui.components.StyledSwitch
 import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.components.settingsListCellColor
+import com.zkcarl.zhitang.ui.components.settingsListShape
 import androidx.compose.foundation.text.KeyboardActions
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
@@ -1525,8 +1529,8 @@ fun WebServerSettingsScreen(navController: NavController) {
                     AnimatedVisibility(visible = sslExpanded) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = cardShape(CardPosition.MIDDLE),
-                            color = MaterialTheme.colorScheme.surfaceContainer
+                            shape = settingsListShape(CardPosition.MIDDLE),
+                            color = settingsListCellColor()
                         ) {
                             Column(
                                 modifier = Modifier
@@ -1693,8 +1697,8 @@ fun WebServerSettingsScreen(navController: NavController) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .alpha(if (childEnabled) 1f else 0.6f),
-                        shape = cardShape(CardPosition.BOTTOM),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        shape = settingsListShape(CardPosition.BOTTOM),
+                        color = settingsListCellColor()
                     ) {
                         Row(
                             modifier = Modifier
@@ -1750,12 +1754,14 @@ fun WebServerSettingsScreen(navController: NavController) {
             }
 
             item("web_url_card") {
+                val urlShape = cardShape(CardPosition.SINGLE)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .alpha(childAlpha),
-                    shape = cardShape(CardPosition.SINGLE),
-                    color = MaterialTheme.colorScheme.surfaceContainer
+                        .alpha(childAlpha)
+                        .v3GlassChrome(urlShape),
+                    shape = urlShape,
+                    color = Color.Transparent
                 ) {
                     Column(
                         modifier = Modifier

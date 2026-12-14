@@ -57,7 +57,8 @@ import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.SectionLabel
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
-import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.components.settingsListCellColor
+import com.zkcarl.zhitang.ui.components.settingsListShape
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
 import kotlin.math.roundToInt
 import com.zkcarl.zhitang.ui.symbols.Symbols
@@ -327,15 +328,16 @@ private fun DoseTargetSettingsCard(
             DoseTarget.MIN_MGDL..DoseTarget.MAX_MGDL
         }
     }
+    val shape = settingsListShape(CardPosition.MIDDLE)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .settingsSearchAnchor(
                 SettingsSearchAnchors.forRow(R.string.predictive_dose_target),
-                cardShape(CardPosition.MIDDLE)
+                shape
             ),
-        shape = cardShape(CardPosition.MIDDLE),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        shape = shape,
+        color = settingsListCellColor()
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             PredictiveSimulationParameterRow(
@@ -366,15 +368,16 @@ private fun DoseHintHorizonItem(
     enabled: Boolean,
     onHorizonChange: (Float) -> Unit
 ) {
+    val shape = settingsListShape(CardPosition.BOTTOM)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .settingsSearchAnchor(
                 SettingsSearchAnchors.forRow(R.string.state_dose_hint_horizon),
-                cardShape(CardPosition.BOTTOM)
+                shape
             ),
-        shape = cardShape(CardPosition.BOTTOM),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        shape = shape,
+        color = settingsListCellColor()
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             PredictiveSimulationParameterRow(

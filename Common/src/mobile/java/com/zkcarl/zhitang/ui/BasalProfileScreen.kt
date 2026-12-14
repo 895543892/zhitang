@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -60,7 +61,9 @@ import com.zkcarl.zhitang.ui.components.StyledSwitch
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
 import java.util.Locale
@@ -274,10 +277,11 @@ fun BasalProfileScreen(
             }
 
             item(key = "ns_auto_follow") {
+                val followShape = RoundedCornerShape(ShapesV3.card)
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(AppRadii.card),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth().v3GlassChrome(followShape),
+                    shape = followShape,
+                    color = Color.Transparent,
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp,
                 ) {
@@ -508,10 +512,11 @@ private fun BasalBlockCard(
     onDelete: () -> Unit,
     onRateChange: (Float) -> Unit
 ) {
+    val shape = RoundedCornerShape(ShapesV3.card)
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(AppRadii.control),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(shape),
+        shape = shape,
+        color = Color.Transparent
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(

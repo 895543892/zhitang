@@ -4,6 +4,9 @@ package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
+import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 
 import com.zkcarl.zhitang.ui.components.AdaptiveTrailingRow
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
@@ -203,9 +206,11 @@ fun ApiSourceSettingsScreen(navController: NavController) {
             item("api_source_card") {
                 SectionLabel(stringResource(R.string.api_source_title), topPadding = 0.dp)
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .v3GlassChrome(cardShape(CardPosition.SINGLE)),
                     shape = cardShape(CardPosition.SINGLE),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    color = Color.Transparent,
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -430,8 +435,8 @@ private fun SourcePresetRow(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = cardShape(CardPosition.SINGLE, radius = 10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        shape = cardShape(CardPosition.SINGLE, radius = ShapesV3.control),
+        color = v3GroupedCellColor(),
     ) {
         AdaptiveTrailingRow(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -484,9 +489,10 @@ private fun SourcePresetPickerSheet(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .v3GlassChrome(cardShape(CardPosition.SINGLE, radius = ShapesV3.card))
                         .clickable { onPreset(preset.id) },
-                    shape = cardShape(CardPosition.SINGLE, radius = 12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    shape = cardShape(CardPosition.SINGLE, radius = ShapesV3.card),
+                    color = Color.Transparent,
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
