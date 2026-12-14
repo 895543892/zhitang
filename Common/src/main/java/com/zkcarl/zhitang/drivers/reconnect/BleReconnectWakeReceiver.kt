@@ -49,6 +49,7 @@ class BleReconnectWakeReceiver : BroadcastReceiver() {
         const val DRIVER_SIBIONICS = "sibionics"
         const val DRIVER_MEDTRUM = "medtrum"
         const val DRIVER_MQ = "mq"
+        const val DRIVER_ICANHEALTH = "icanhealth"
 
         private val handlers = CopyOnWriteArrayList<Handler>()
 

@@ -10,8 +10,6 @@
 package com.zkcarl.zhitang.drivers.icanhealth
 
 import android.annotation.SuppressLint
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothGatt
@@ -22,7 +20,6 @@ import android.bluetooth.BluetoothGattService
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.le.ScanResult
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -51,6 +48,8 @@ import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.UiRefreshBus
 import com.zkcarl.zhitang.drivers.ManagedSensorUiFamily
+import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeReceiver
+import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeScheduler
 
 @SuppressLint("MissingPermission")
 class ICanHealthBleManager(
@@ -73,7 +72,6 @@ class ICanHealthBleManager(
         private const val MTU_REQUEST_TIMEOUT_MS = 12_000L
         private const val TARGET_MTU = 517
         private const val MIN_VENDOR_HISTORY_MTU = 247
-        private const val RECONNECT_ALARM_MIN_DELAY_MS = 10_000L
         private const val AUTHENTICATED_RECONNECT_DELAY_MS = 2_000L
         private const val FIRST_VALUE_BRUTE_RECONNECT_DELAY_MS = 8_000L
         private const val NEXT_READING_WAKE_EARLY_WINDOW_MS = 15_000L
@@ -351,7 +349,18 @@ class ICanHealthBleManager(
     @Volatile
     private var uiStatusKind = UiStatusKind.NONE
 
+    private val reconnectWakeHandler = BleReconnectWakeReceiver.Handler { driverId, serial, address, token ->
+        if (driverId != BleReconnectWakeReceiver.DRIVER_ICANHEALTH) return@Handler
+        val mySerial = SerialNumber.trim()
+        val myAddress = mActiveDeviceAddress?.trim().orEmpty()
+        val serialMatch = serial.isNotEmpty() && mySerial.equals(serial, ignoreCase = true)
+        val addressMatch = !address.isNullOrBlank() && myAddress.equals(address, ignoreCase = true)
+        if (!serialMatch && !addressMatch) return@Handler
+        handleReconnectAlarm(token)
+    }
+
     init {
+        BleReconnectWakeReceiver.register(reconnectWakeHandler)
         loadPersistedCoveredEdge(force = true)
     }
 
@@ -1370,6 +1379,8 @@ class ICanHealthBleManager(
     }
 
     override fun close() {
+        cancelScheduledReconnect()
+        BleReconnectWakeReceiver.unregister(reconnectWakeHandler)
         hasAuthenticatedReconnectHint = false
         resetConnectionAttemptState()
         clearGattTransportState()
@@ -5270,57 +5281,12 @@ class ICanHealthBleManager(
         }
     }
 
-    private fun reconnectAlarmPendingIntent(flags: Int, token: Long = scheduledReconnectToken, triggerAtMs: Long = scheduledReconnectAtMs): PendingIntent? {
-        val appContext = Applic.app ?: return null
-        val serial = SerialNumber.takeIf { it.isNotBlank() } ?: return null
-        val address = mActiveDeviceAddress?.takeIf { it.isNotBlank() }
-        val intent = Intent(appContext, ICanHealthReconnectReceiver::class.java).apply {
-            action = ICanHealthReconnectReceiver.ACTION_ICAN_RECONNECT
-            putExtra(ICanHealthReconnectReceiver.EXTRA_SERIAL, serial)
-            putExtra(ICanHealthReconnectReceiver.EXTRA_TOKEN, token)
-            putExtra(ICanHealthReconnectReceiver.EXTRA_TRIGGER_AT_MS, triggerAtMs)
-            if (address != null) {
-                putExtra(ICanHealthReconnectReceiver.EXTRA_ADDRESS, address)
-            }
-        }
-        return PendingIntent.getBroadcast(
-            appContext,
-            serial.hashCode(),
-            intent,
-            flags or PendingIntent.FLAG_IMMUTABLE
+    private fun cancelReconnectWakeLocked() {
+        BleReconnectWakeScheduler.cancel(
+            BleReconnectWakeReceiver.DRIVER_ICANHEALTH,
+            SerialNumber.trim(),
+            mActiveDeviceAddress,
         )
-    }
-
-    private fun scheduleReconnectAlarm(delayMs: Long, token: Long, triggerAtMs: Long): Boolean {
-        cancelReconnectAlarm()
-        if (delayMs < RECONNECT_ALARM_MIN_DELAY_MS || stop) {
-            return false
-        }
-        val appContext = Applic.app ?: return false
-        val alarmManager = appContext.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
-        try {
-            val pendingIntent = reconnectAlarmPendingIntent(PendingIntent.FLAG_UPDATE_CURRENT, token, triggerAtMs) ?: return false
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pendingIntent)
-            } else {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerAtMs, pendingIntent)
-            }
-            Log.d(TAG, "Scheduled reconnect wake alarm in ${delayMs}ms for $SerialNumber")
-            return true
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to schedule reconnect alarm: ${e.message}")
-            return false
-        }
-    }
-
-    private fun cancelReconnectAlarm() {
-        val appContext = Applic.app ?: return
-        val alarmManager = appContext.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        try {
-            val pendingIntent = reconnectAlarmPendingIntent(PendingIntent.FLAG_NO_CREATE) ?: return
-            alarmManager.cancel(pendingIntent)
-        } catch (_: Throwable) {
-        }
     }
 
     @Synchronized
@@ -5329,7 +5295,7 @@ class ICanHealthBleManager(
         scheduledReconnectRunnable?.let { handler.removeCallbacks(it) }
         scheduledReconnectRunnable = null
         scheduledReconnectAtMs = 0L
-        cancelReconnectAlarm()
+        cancelReconnectWakeLocked()
     }
 
     @Synchronized
@@ -5342,14 +5308,26 @@ class ICanHealthBleManager(
         val token = scheduledReconnectToken
         scheduledReconnectAtMs = triggerAtMs
         Log.i(TAG, "${plan.reason} (delay=${plan.delayMs}ms)")
-        if (plan.exactAlarm && scheduleReconnectAlarm(plan.delayMs, token, triggerAtMs)) {
-            return
-        }
         val runnable = Runnable {
             handleScheduledReconnect(token, "handler")
         }
         scheduledReconnectRunnable = runnable
         handler.postDelayed(runnable, plan.delayMs)
+        // Doze can drop Handler delays; Exact alarm backs up long waits (shared policy).
+        // Previously exactAlarm was always false, so the private AlarmManager path never ran —
+        // including the 15-minute ended-status probe.
+        val serial = SerialNumber.trim()
+        val address = mActiveDeviceAddress
+        if (serial.isNotEmpty() || !address.isNullOrBlank()) {
+            BleReconnectWakeScheduler.schedule(
+                driverId = BleReconnectWakeReceiver.DRIVER_ICANHEALTH,
+                serial = serial,
+                address = address,
+                token = token,
+                delayMs = plan.delayMs,
+                triggerAtMs = triggerAtMs,
+            )
+        }
     }
 
     private fun handleScheduledReconnect(token: Long, source: String) {
@@ -5360,7 +5338,7 @@ class ICanHealthBleManager(
             scheduledReconnectRunnable?.let { handler.removeCallbacks(it) }
             scheduledReconnectRunnable = null
             scheduledReconnectAtMs = 0L
-            cancelReconnectAlarm()
+            cancelReconnectWakeLocked()
         }
         if (stop || phase != Phase.IDLE || mBluetoothGatt != null) {
             return
