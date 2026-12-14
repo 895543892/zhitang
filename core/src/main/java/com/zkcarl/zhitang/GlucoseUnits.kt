@@ -7,7 +7,8 @@ package com.zkcarl.zhitang
  * formatter must not drift from the alarm math.
  */
 object GlucoseUnits {
-    const val MGDL_PER_MMOL = 18.0182f
+    /** Same ÷18 as UI [GlucoseFormatter] / Applic.mgdLmult / native CONV18. */
+    const val MGDL_PER_MMOL = 18.0f
 
     @JvmStatic
     fun toMgdl(value: Float, isMmol: Boolean): Float =

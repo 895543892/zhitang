@@ -40,7 +40,7 @@ class ApiGlucoseSourceManager(
         private const val TAG = "ApiGlucoseSource"
         private const val SENSOR_GEN = 0
         private const val RETRY_INTERVAL_MS = 30_000L
-        private const val MGDL_PER_MMOLL = 18.0182f
+        private val MGDL_PER_MMOLL = com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_PER_MMOL
         private const val MIN_REASONABLE_TIMESTAMP_MS = 946_684_800_000L
         private const val MAX_FUTURE_TIMESTAMP_DRIFT_MS = 10L * 60L * 1000L
     }

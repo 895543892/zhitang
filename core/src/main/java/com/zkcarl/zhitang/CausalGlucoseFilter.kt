@@ -139,7 +139,7 @@ object CausalGlucoseFilter {
     /**
      * [estimateAt] for every point of an ascending series, in the series' own unit.
      *
-     * [mgdlPerUnit] converts the lane to mg/dL for the filter (18.0182 for mmol/L, 1 for mg/dL)
+     * [mgdlPerUnit] converts the lane to mg/dL for the filter (18 for mmol/L, 1 for mg/dL)
      * and back. An invalid point keeps its original value, as [GlucoseSmoothing.smoothLane] does.
      * [sameSource] ends one filtered stretch and starts a new one: state is not carried across a
      * change of sensor, so an imported stretch cannot pull the selected sensor's estimate.

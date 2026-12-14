@@ -52,7 +52,7 @@ class NightscoutFollowerManager(
         private const val PROBE_INTERVAL_MS = 59_000L
         private const val DEVICE_STATUS_COUNT = 5
         private const val REFRESH_ERROR_LOG_INTERVAL_MS = 5L * 60_000L
-        private const val MMOL_TO_MGDL = 18.0182f
+        private val MMOL_TO_MGDL = com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_PER_MMOL
     }
 
     private enum class Phase {

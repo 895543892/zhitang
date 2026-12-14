@@ -679,6 +679,25 @@ object CurrentDisplaySource {
         sensorId: String?
     ): DisplayValues {
         val isRawMode = isRawPrimary(viewMode)
+        // Prefer the frozen display value the history row uses, so the hero and
+        // the list cannot diverge after a calibration or view-mode change.
+        val sealed = point.sealedDisplayValue
+        val sealedMode = point.sealedDisplayViewMode
+        val sealedMatchesLane = sealedMode < 0 ||
+            sealedMode == viewMode ||
+            isRawMode == isRawPrimary(sealedMode)
+        if (sealed.isFinite() && sealed > 0.1f && sealedMatchesLane) {
+            return DisplayValueResolver.resolve(
+                autoValue = point.value,
+                rawValue = point.rawValue,
+                viewMode = viewMode,
+                isMmol = isMmol,
+                unitLabel = "",
+                calibratedValue = sealed,
+                hideInitialWhenCalibrated = shouldHideInitialWhenCalibrated(),
+                calibratedIsRecorded = true,
+            )
+        }
         val calibratedValue = if (shouldApplyDisplayCalibration(isRawMode, sensorId)) {
             val baseValue = if (isRawMode) point.rawValue else point.value
             if (baseValue.isFinite() && baseValue > 0.1f) {

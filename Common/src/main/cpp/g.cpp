@@ -1572,7 +1572,7 @@ static void syncListStarttime(SensorGlucoseData *hist, uint32_t start) {
 static int compactRawMgdl(jfloat rawGlucose) {
   if (rawGlucose <= 0.0f)
     return 0;
-  constexpr float mgdlToMmol = 1.0f / 18.0182f;
+  constexpr float mgdlToMmol = 1.0f / static_cast<float>(convfactordL);
   return (int)roundf(rawGlucose * mgdlToMmol * 10.0f);
 }
 
@@ -2347,7 +2347,7 @@ static bool rawOnlyPollValid(const ScanData &item, uint16_t rawVal,
 static void appendPollHistory(const SensorGlucoseData *hist, jlong starttime,
                               HistorySamples &samples) {
   auto polls = hist->getPolldata();
-  static const double convfactordL = 18.0182;
+  // Use settings.hpp CONV18 (18.0), not a forked 18.0182 — UI history ÷18.
   // Libre 1/2: the Raw lane is the sensor's history at the poll's own minute.
   // rawpolls holds only the uncompensated NFC trend minutes (saveScanTrend),
   // which are neither the stream nor the history and stay out of both lanes.

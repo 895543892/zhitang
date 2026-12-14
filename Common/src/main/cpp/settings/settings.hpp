@@ -973,12 +973,12 @@ public:
     LOGGER("setunit(%d)\n", unit);
     if ((data()->unit = unit) == 1) {
       convertmult = convertmultmmol;
-      gformat = "%.1f";
-      gludecimal = 1;
+      gformat = "%.2f";
+      gludecimal = 2;
     } else {
       convertmult = convertmultmg;
-      gformat = "%.0f";
-      gludecimal = 0;
+      gformat = "%.1f";
+      gludecimal = 1;
     }
   }
   bool availableAlarm() const { return data()->hasavailablealarm(); }
@@ -1207,7 +1207,7 @@ inline constexpr const char *getunitstring(int unit) {
   return unit == 1 ? "mmol/L" : "mg/dL";
 }
 inline constexpr const char *getunitformat(int unit) {
-  return unit == 1 ? "%.1f" : "%.0f";
+  return unit == 1 ? "%.2f" : "%.1f";
 }
 
 #ifdef NDK_DEBUG

@@ -230,7 +230,7 @@ class AiDexAdaptiveV2(val normalization: AiDexNormalization = AiDexNormalization
     }
 
     companion object {
-        const val MGDL_PER_MMOL = 18.0182f
+        const val MGDL_PER_MMOL = com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_PER_MMOL
         private const val MAGIC = 0x4149_5632
         private const val VERSION = 4
         private const val MAX_SNAPSHOT_BYTES = 64 * 1024

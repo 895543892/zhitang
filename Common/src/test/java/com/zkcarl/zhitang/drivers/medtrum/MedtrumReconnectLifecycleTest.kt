@@ -210,7 +210,7 @@ class MedtrumReconnectLifecycleTest {
 
         val mmol = MedtrumBleManager.liveLane(144f, unit = 1)
         assertFalse(mmol.isResolved)
-        assertEquals(144f / 18.0182f, mmol.stockAuto, 0.001f)
+        assertEquals(144f / 18f, mmol.stockAuto, 0.001f)
     }
 
     @Test

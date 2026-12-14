@@ -138,8 +138,8 @@ object ICanHealthConstants {
     /** Default warmup duration in minutes */
     const val DEFAULT_WARMUP_MINUTES = 120
 
-    /** mmol/L to mg/dL conversion factor (exact) */
-    const val MMOL_TO_MGDL: Float = 18.0182f
+    /** mmol/L to mg/dL — same ÷18 as [com.zkcarl.zhitang.ui.util.GlucoseFormatter]. */
+    const val MMOL_TO_MGDL: Float = 18.0f
     const val MIN_VALID_GLUCOSE_MGDL = 10f
     // Keep iCan aligned with the native stream validator (<552 mg/dL). Values
     // above the normal display maximum still render as HI instead of no data.

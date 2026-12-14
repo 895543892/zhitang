@@ -259,10 +259,10 @@ class AnytimeBleManager(
         private const val SENSOR_AGE_COUNTER_TO_MS = 1_000L
 
         /** Values exposed through AnytimeCurrentSnapshot are mmol/L, while native history uses mg/dL. */
-        private const val MGDL_TO_MMOLL = 1f / 18f
+        private const val MGDL_TO_MMOLL = com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_TO_MMOL
 
-        /** Precise mg/dL-per-mmol/L factor used for what the user sees and calibrates against. */
-        private const val MGDL_PER_MMOLL_DISPLAY = 18.0182f
+        /** Same ÷18 factor as live snapshot / history — do not fork a 18.0182 display path. */
+        private const val MGDL_PER_MMOLL_DISPLAY = com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_PER_MMOL
 
         private const val CT5_END_CYCLE_DISCONNECT_DELAY_MS = 750L
         private const val CT5_END_CYCLE_RESTART_DELAY_MS = 15_000L

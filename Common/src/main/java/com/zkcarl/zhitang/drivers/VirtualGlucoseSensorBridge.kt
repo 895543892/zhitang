@@ -25,7 +25,7 @@ import com.zkcarl.zhitang.UiRefreshBus
  */
 object VirtualGlucoseSensorBridge {
     private const val TAG = "VirtualGlucose"
-    private const val MMOL_TO_MGDL = 18.0182f
+    private val MMOL_TO_MGDL = com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_PER_MMOL
     private const val MIN_REASONABLE_TIMESTAMP_MS = 946_684_800_000L
     private const val MAX_FUTURE_TIMESTAMP_DRIFT_MS = 10L * 60L * 1000L
     private val mirrorLock = Any()

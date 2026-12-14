@@ -1346,7 +1346,7 @@ internal fun parseThreshold(raw: String, fallbackMgdl: Int): Int? {
 internal fun String.filterThresholdInput(): String =
     filter { it.isDigit() || it == '.' || it == ',' }
 
-private const val MGDL_PER_MMOLL = 18.0182f
+private val MGDL_PER_MMOLL = com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_PER_MMOL
 
 private val templateTokens = listOf(
     "{value}",
