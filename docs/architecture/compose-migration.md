@@ -12,10 +12,10 @@
 | --- | --- | --- |
 | 主页 Dashboard | Compose 为主 | 旧 View 残留确认无引用 |
 | 历史浏览 | Compose | 同左 |
-| 设置 ExpressiveSettings | Compose | 旧 PreferenceFragment 无入口 |
-| 传感器卡片 / 向导 | 混用 | 原生桥接稳定且无双写 |
+| 设置 ExpressiveSettings | Compose | 旧 PreferenceFragment 已无；JNI `openSettingsPanel` 在 Compose 激活时走 `PendingNavigation`→`settings`（1.2.95） |
+| 传感器卡片 / 向导 | 混用 | `bluediag`/`MirrorSensors` 仍双轨；JNI 指血仪列表已改 Compose `settings/glucose-meters` |
 | 校准列表 / BottomSheet | Compose | — |
 | 浮动血糖 Overlay | 系统窗 + Compose | — |
-| 旧 XML 布局残留 | 审计中 | 无 `setContentView` 引用后删除 |
+| 旧 XML 布局残留 | 7 个 mobile layout 均有引用 | 已删无用 `Menus.java.bak`；无孤立 settings/dashboard XML |
 
-本清单只记账；屏幕迁移另开任务，不与驱动/安全改动同发。
+下一步（更大）：TalkBack/`Menus.show` 在 Compose 下收敛；`bluediag` 归并 `SensorScreen` 后删 `bluesensor.xml`。

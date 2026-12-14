@@ -283,9 +283,17 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
 
     @Keep
     public static void openSettingsPanel() {
-        if (thisone != null) {
-            thisone.runOnUiThread(() -> com.zkcarl.zhitang.settings.Settings.set(thisone));
+        if (thisone == null) {
+            return;
         }
+        thisone.runOnUiThread(() -> {
+            // Compose owns settings; do not stack the legacy Settings overlay on top.
+            if (composeUIActive) {
+                com.zkcarl.zhitang.ui.PendingNavigation.request("settings");
+                return;
+            }
+            com.zkcarl.zhitang.settings.Settings.set(thisone);
+        });
     }
 
     /**
@@ -303,10 +311,17 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
 
     @Keep
     public static void openSensorListPanel() {
-        if (thisone != null) {
-            thisone.runOnUiThread(() -> {
-                com.zkcarl.zhitang.LegacyScreensAccess.get().openMeterList(thisone, null); });
+        if (thisone == null) {
+            return;
         }
+        thisone.runOnUiThread(() -> {
+            // Compose owns glucose-meter settings; keep the legacy meter list for View-only builds.
+            if (composeUIActive) {
+                com.zkcarl.zhitang.ui.PendingNavigation.request("settings/glucose-meters");
+                return;
+            }
+            com.zkcarl.zhitang.LegacyScreensAccess.get().openMeterList(thisone, null);
+        });
     }
 
     @Keep

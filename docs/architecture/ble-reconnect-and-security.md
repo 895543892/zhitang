@@ -17,5 +17,5 @@
 
 - AdaptiveV2 LagEstimator **实现**合并：语义与二进制格式不兼容，已共享 `AdaptiveV2LagEstimatorApi`
 - BuildConfig 厂商 secret（`ICAN_CLOUD_*` / `AIDEX_CN_APP_SECRET`）：注入后仍在 APK 字符串中可见；发行优先用加密 prefs，BuildConfig 仅作可选兜底且默认空
-- Compose 屏幕迁移：见 `compose-migration.md`，与驱动/安全发版解耦
+- Compose 大块收敛（Menus/TalkBack/`bluediag`）：见 `compose-migration.md`；JNI 设置/指血仪入口已改 PendingNavigation（1.2.95）
 - kover：软门槛已抬；CI 仍 `continue-on-error` 直至基线稳定后改硬失败
