@@ -1940,12 +1940,12 @@ fun DashboardScreen(
                 if (journalEnabled) {
                     item(key = "home-metrics") {
                         // Pull toward the pinned strip: LazyColumn spacedBy is section-sized.
+                        // Use offset — Modifier.padding rejects negative values and crashes.
+                        val metricsPull = dashboardItemSpacing - (AppSpace.tile + 4.dp)
                         Box(
-                            Modifier.padding(
-                                start = contentHorizontalPadding,
-                                end = contentHorizontalPadding,
-                                top = -(dashboardItemSpacing - (AppSpace.tile + 4.dp)),
-                            )
+                            Modifier
+                                .padding(horizontal = contentHorizontalPadding)
+                                .offset(y = -metricsPull)
                         ) {
                             JournalMetricsPanel(
                                 entries = scopedJournalEntries,
