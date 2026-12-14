@@ -12,7 +12,7 @@
 | `applicationId` | `com.zkcarl.zhitang` |
 | Java / JNI 包 | `com.zkcarl.zhitang` |
 | Gradle 工程名 | `Zhitang` |
-| APK | `知糖-<version>.apk` |
+| APK | `zhitang-<version>.apk` |
 
 独立产品：不与 Juggluco / xDrip+ 的私有广播协议互通。实时分享请用知糖广播或 Nightscout。
 
@@ -50,7 +50,7 @@ scripts/gen-dev-keystore.sh
 
 签名口令与厂商云密钥通过 `local.properties`（已 gitignore）或 CI secrets / `-P` 注入，不要写进 `build.gradle`。
 
-产物：`Common/build/outputs/apk/mobile/release/知糖-<version>.apk`
+产物：`Common/build/outputs/apk/mobile/release/zhitang-<version>.apk`
 
 ## 本地 API（Web 服务）
 

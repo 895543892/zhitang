@@ -47,10 +47,10 @@ ext {
     // Bump the app version here only. Wear releases use appVersionCode + 1000000
     // so Play accepts both APKs in one release (distinct versionCodes per form
     // factor). Scheme originates on the wearos branch — keep the two in step.
-    appVersionCode = 1127
+    appVersionCode = 1128
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2.97'
+    appVersionName = '1.2.98'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'
@@ -450,8 +450,9 @@ android {
 }
 
 // APK filenames. The default is "Common-mobile-release.apk" -- module name first,
-// no version. Produce 知糖-<version>[-wear][-<build type>].apk instead, e.g.
-// 知糖-1.0.apk / 知糖-1.0-dub.apk.
+// no version. Produce zhitang-<version>[-wear][-<build type>].apk instead, e.g.
+// zhitang-1.0.apk / zhitang-1.0-dub.apk. (ASCII prefix: GitHub release uploads
+// from some Windows shells strip non-ASCII names.)
 androidComponents {
     onVariants(selector().all()) { variant ->
         def buildTypeTag = [release: '', releasedub: 'dub', releasedub2: 'dub2', debug: 'debug']
@@ -463,7 +464,7 @@ androidComponents {
             suffix = suffix ? "${suffix}-bridge" : '-bridge'
         }
         variant.outputs.each { output ->
-            output.outputFileName.set("知糖-${appVersionName}${suffix}.apk")
+            output.outputFileName.set("zhitang-${appVersionName}${suffix}.apk")
         }
     }
 }

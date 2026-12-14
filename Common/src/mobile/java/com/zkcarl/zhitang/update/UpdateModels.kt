@@ -194,10 +194,10 @@ object AppVersion {
 
 /**
  * Maps this build's applicationId onto the release-asset naming scheme produced by
- * `Common/build.gradle` (`知糖-<version>[-wear][-<build type>].apk`).
+ * `Common/build.gradle` (`zhitang-<version>[-wear][-<build type>].apk`).
  *
- * GitHub uploads from some Windows shells strip the Chinese product prefix, so releases also
- * ship ASCII names (`zhitang-<version>…apk`). Both prefixes identify the same artifact family.
+ * Older releases used a Chinese product prefix (`知糖-…`); both prefixes identify the same
+ * artifact family. New builds ship the ASCII name so GitHub asset uploads stay intact.
  *
  * Offering the wrong artifact is not a cosmetic bug: a `-dub` APK carries a different
  * applicationId and would install as a *second* app rather than an update, and a `-wear` APK

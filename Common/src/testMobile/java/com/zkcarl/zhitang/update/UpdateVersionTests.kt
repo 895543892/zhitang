@@ -120,7 +120,16 @@ class UpdateVersionTests {
 
     @Test
     fun `foreign filenames are ignored`() {
-        val assets = listOf("Zhitang-1.1.0.apk", "知糖-1.1.0-Alpha.zip", "notes.txt")
+        val assets = listOf("OtherApp-1.1.0.apk", "知糖-1.1.0-Alpha.zip", "notes.txt")
         assertNull(UpdateArtifacts.selectAssetName(assets, "com.zkcarl.zhitang.ng"))
+    }
+
+    @Test
+    fun `capitalized Zhitang prefix matches the phone apk`() {
+        val assets = listOf("Zhitang-1.2.98.apk", "Zhitang-1.2.98-wear.apk")
+        assertEquals(
+            "Zhitang-1.2.98.apk",
+            UpdateArtifacts.selectAssetName(assets, "com.zkcarl.zhitang"),
+        )
     }
 }
