@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.components.IconTile
+import com.zkcarl.zhitang.ui.components.IconTileDefaults
 import com.zkcarl.zhitang.BuildConfig
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.alerts.AlertConfig
@@ -92,11 +93,10 @@ fun GlobalAlertSettingsCard(
         },
         label = "masterAlertContainer"
     )
-    val iconContainerColor = if (isMasterEnabled) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHighest
-    }
+    val iconContainerColor = IconTileDefaults.toggleContainerColor(
+        MaterialTheme.colorScheme.primary,
+        isMasterEnabled,
+    )
     val iconTint = if (isMasterEnabled) {
         MaterialTheme.colorScheme.primary
     } else {

@@ -595,11 +595,7 @@ fun MasterSwitchCard(
                 IconTile(
                     icon = icon,
                     tint = if (checked) iconTint else MaterialTheme.colorScheme.onSurfaceVariant,
-                    containerColor = if (checked) {
-                        iconTint.copy(alpha = IconTileDefaults.ContainerAlpha)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHighest
-                    },
+                    containerColor = IconTileDefaults.toggleContainerColor(iconTint, checked),
                 )
 
                 Spacer(modifier = Modifier.width(IconTileDefaults.Gap))

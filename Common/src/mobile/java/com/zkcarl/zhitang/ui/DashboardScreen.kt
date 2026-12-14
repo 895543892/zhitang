@@ -1408,7 +1408,10 @@ fun DashboardScreen(
             ) {
                 // Left Pane: Status + Info + History (Scrollable)
                 LazyColumn(
-                    modifier = Modifier.weight(0.25f).fillMaxHeight(),
+                    modifier = Modifier
+                        .weight(0.25f)
+                        .fillMaxHeight()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
                     verticalArrangement = Arrangement.spacedBy(AppSpace.row),
                     contentPadding = PaddingValues(top = AppSpace.gutter, bottom = AppSpace.gutter)
                 ) {
@@ -1534,6 +1537,7 @@ fun DashboardScreen(
                         item(key = "pinned-stats") {
                             FontScaleCap {
                                 com.zkcarl.zhitang.ui.stats.PinnedStatsStrip(
+                                    modifier = Modifier.padding(top = AppSpace.tile + 4.dp),
                                     rows = 2,
                                     windowState = pinnedStatsWindow
                                 )
@@ -1609,7 +1613,7 @@ fun DashboardScreen(
                         // The scaffold only consumes the top inset, so the bottom one has
                         // to be taken here or the strip sits under the gesture bar.
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                        .padding(top = 8.dp, bottom = 8.dp)
+                        .padding(top = AppSpace.gutter, bottom = AppSpace.gutter)
                 ) {
                         Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                                     DashboardChartPane(
@@ -1808,6 +1812,16 @@ fun DashboardScreen(
                         DashboardAppUpdateBanner(
                             modifier = Modifier.padding(horizontal = contentHorizontalPadding),
                             onOpenAppUpdates = onNavigateToAppUpdates
+                        )
+                    }
+                }
+
+                if (stateDoseHintProfileNoticeDue) {
+                    item(key = "state-dose-hint-banner") {
+                        StateDoseHintProfileBanner(
+                            modifier = Modifier.padding(horizontal = contentHorizontalPadding),
+                            onAcknowledge = { viewModel.acknowledgeStateDoseHintProfileNotice() },
+                            onOpenModelProfile = onNavigateToPredictionModelProfile
                         )
                     }
                 }
