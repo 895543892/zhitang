@@ -16,27 +16,22 @@ object GlucoseFormatter {
      */
     const val MGDL_PER_MMOL = 18.0182f
 
-    /**
-     * mmol/L decimal places (1 or 2). Defaults to 2; honour [SettingsRegistry.MMOL_DECIMALS].
-     */
-    fun mmolDecimals(): Int {
-        return runCatching {
-            com.zkcarl.zhitang.settings.SettingsRegistry.MMOL_DECIMALS
-                .readIntClamped(com.zkcarl.zhitang.Applic.app)
-        }.getOrDefault(com.zkcarl.zhitang.settings.DEFAULT_MMOL_DECIMALS)
-            .coerceIn(1, 2)
-    }
+    /** mmol/L always shows two decimals (e.g. 5.55). Kept as a function for call-site stability. */
+    fun mmolDecimals(): Int = 2
+
+    /** mg/dL always shows one decimal (e.g. 100.0). */
+    fun mgdlDecimals(): Int = 1
 
     /**
      * Format a glucose value based on the unit type.
-     * mg/dL -> No decimals (e.g. "100")
-     * mmol/L -> One or two decimals per [mmolDecimals] (e.g. "5.6" / "5.55")
+     * mmol/L → two decimals (5.55)
+     * mg/dL → one decimal (100.0)
      */
     fun format(value: Float, isMmol: Boolean): String {
         return if (isMmol) {
-            String.format(Locale.getDefault(), "%.${mmolDecimals()}f", value)
+            String.format(Locale.getDefault(), "%.2f", value)
         } else {
-            String.format(Locale.getDefault(), "%.0f", value)
+            String.format(Locale.getDefault(), "%.1f", value)
         }
     }
 
@@ -65,18 +60,21 @@ object GlucoseFormatter {
     }
 
     /** Pattern for [String.format] when the value is already in mmol/L. */
-    fun mmolFormatPattern(): String = "%.${mmolDecimals()}f"
+    fun mmolFormatPattern(): String = "%.2f"
+
+    /** Pattern for [String.format] when the value is already in mg/dL. */
+    fun mgdlFormatPattern(): String = "%.1f"
 
     /**
      * Format for CSV / outbound exchange (Always US Locale / Dot separator).
-     * mmol stays two decimals so exchange formats do not follow the display preference.
+     * Matches on-screen precision: mmol two decimals, mg/dL one.
      */
     fun formatCsv(value: Float, unit: String): String {
         val isMmol = isMmol(unit)
         return if (isMmol) {
             String.format(Locale.US, "%.2f", value)
         } else {
-            String.format(Locale.US, "%.0f", value)
+            String.format(Locale.US, "%.1f", value)
         }
     }
 

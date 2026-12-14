@@ -127,12 +127,13 @@ public class Notify {
     // public static int unit=0;
     static void mkunitstr(Context cont, int unit) {
         Applic.unit = unit;
-        pureglucoseformat = unit == 1 ? "%.1f" : "%.0f";
+        // One rule with the unit: mmol/L → two decimals, mg/dL → one.
+        pureglucoseformat = unit == 1 ? "%.2f" : "%.1f";
         if (isWearable) {
             glucoseformat = pureglucoseformat;
         } else {
             unitlabel = unit == 1 ? cont.getString(R.string.mmolL) : cont.getString(R.string.mgdL);
-            glucoseformat = unit == 1 ? "%.1f " + unitlabel : "%.0f " + unitlabel;
+            glucoseformat = pureglucoseformat + " " + unitlabel;
         }
 
     }

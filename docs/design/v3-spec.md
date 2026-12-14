@@ -47,7 +47,7 @@ iOS 级别的高级质感：真模糊滚动 chrome + 英雄区强对比 + 弹簧
 1. **P0–P3**（完成至 1.2.65）：骨架、设置 inset、动效主路径、仪表盘假玻璃、Sheet 窗级 blur。
 2. **P4 高级感加码**（完成至 1.2.66）：Haze 滚动 chrome；内容延展至 Tab/TopBar 下方；英雄字重与边缘高光加强；图表霜化收束为顶底轻雾；进页/按压节奏加码。
 3. **P5 断层扫尾**（1.2.71）：统计 Tab 假霜；日志六格纸面玻璃；横屏 Rail Haze；次级设置分组统一；`AppAlertDialog` 窗级 blur。
-4. **P6**（1.2.72）：mmol 两位小数；Sheet 呈现弹簧 + V3 拖柄（AnchoredDraggable 速度曲线仍属框架）；Wear 暗色 token 对齐 V3。
+4. **P6**（1.2.72 / 1.2.83）：血糖单位合一条规则——mmol/L 两位小数、mg/dL 一位小数；Sheet 呈现弹簧 + V3 拖柄；Wear 暗色 token 对齐 V3。
 5. **P7**（1.2.75–77）：移除 V2 Look；向导 / sheet·dialog·handle 玻璃收口；云同步·告警·日志菜单霜化；折叠死 `isAppStyleV3` 分支。
 6. **P8**（1.2.78）：次级设置详情卡（出站 API、基础率、Talker、交换、计算参数等）与残留实色托盘对齐；统计分数格保持分组底色（密网格不铺满假霜）。
 7. **P9**（1.2.79–80）：MasterSwitch / QuietWindow 洗色；图表浮岛与日志类型色；首页 strip 留白；负 padding 闪退热修（改 offset）。

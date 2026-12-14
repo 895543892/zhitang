@@ -25,7 +25,7 @@ object DisplayValueResolver {
         return if (isMmol) {
             String.format(
                 SPEECH_SAFE_LOCALE,
-                "%.${com.zkcarl.zhitang.ui.util.GlucoseFormatter.mmolDecimals()}f",
+                "%.2f",
                 value,
             )
         } else {

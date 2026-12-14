@@ -187,13 +187,9 @@ fun ExpressiveSettingsScreen(
 
     // Dialog states (infrequent backup / danger dialogs live on DataManagementSettingsScreen)
     var showUnitDialog by remember { mutableStateOf(false) }
-    var showMmolDecimalsDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showSealGraceDialog by remember { mutableStateOf(false) }
-    var mmolDecimals by remember {
-        mutableIntStateOf(com.zkcarl.zhitang.ui.util.GlucoseFormatter.mmolDecimals())
-    }
 
     // Search. The query survives a trip into a result's screen, so Back lands on the
     // same results and the next one is a tap away.
@@ -368,12 +364,11 @@ fun ExpressiveSettingsScreen(
     val readinessSubtitle = stringResource(R.string.cgm_readiness_settings_desc)
     val dataManagementSubtitle = stringResource(R.string.settings_data_management_desc)
     val alertsErrorTint = MaterialTheme.colorScheme.error
-    val mmolDecimalsSubtitle = stringResource(
-        if (mmolDecimals == 1) R.string.settings_mmol_decimals_one
-        else R.string.settings_mmol_decimals_two
+    val unitSubtitle = stringResource(
+        if (isMmol) R.string.settings_unit_mmol_option else R.string.settings_unit_mgdl_option
     )
     val homeBindings = mapOf(
-        "unit" to SettingsHomeBinding.Nav(subtitle = unit, onClick = { showUnitDialog = true }),
+        "unit" to SettingsHomeBinding.Nav(subtitle = unitSubtitle, onClick = { showUnitDialog = true }),
         "theme" to SettingsHomeBinding.Nav(
             subtitle = themeLabel,
             iconOverride = if (themeMode == ThemeMode.LIGHT) Symbols.LightMode else Symbols.DarkMode,
@@ -468,16 +463,7 @@ fun ExpressiveSettingsScreen(
         "sensor_connection" to SettingsHomeBinding.Nav(subtitle = sensorConnectionSubtitle, onClick = { navController.navigate(SettingsRoutes.SENSOR_CONNECTION) }),
         "readiness" to SettingsHomeBinding.Nav(subtitle = readinessSubtitle, onClick = { navController.navigate(SettingsRoutes.CGM_READINESS) }),
         "data_management" to SettingsHomeBinding.Nav(subtitle = dataManagementSubtitle, onClick = { navController.navigate(SettingsRoutes.DATA_MANAGEMENT) }),
-    ) + if (isMmol) {
-        mapOf(
-            "mmol_decimals" to SettingsHomeBinding.Nav(
-                subtitle = mmolDecimalsSubtitle,
-                onClick = { showMmolDecimalsDialog = true },
-            )
-        )
-    } else {
-        emptyMap()
-    }
+    )
 
     LazyColumn(
         modifier = Modifier
@@ -603,25 +589,6 @@ fun ExpressiveSettingsScreen(
         showUnitDialog = false
         context.findActivity()?.hardRestart() 
     }, { showUnitDialog = false })
-    if (showMmolDecimalsDialog) {
-        MmolDecimalsPickerDialog(
-            current = mmolDecimals,
-            onSelect = { decimals ->
-                val prefs = context.getSharedPreferences(
-                    com.zkcarl.zhitang.settings.SettingsRegistry.FILE,
-                    android.content.Context.MODE_PRIVATE,
-                )
-                prefs.edit()
-                    .putInt(com.zkcarl.zhitang.settings.KEY_MMOL_DECIMALS, decimals.coerceIn(1, 2))
-                    .apply()
-                mmolDecimals = decimals.coerceIn(1, 2)
-                com.zkcarl.zhitang.WearPrefsSync.push()
-                showMmolDecimalsDialog = false
-                context.findActivity()?.hardRestart()
-            },
-            onDismiss = { showMmolDecimalsDialog = false },
-        )
-    }
     if (showThemeDialog) ThemePickerDialog(themeMode, { onThemeChanged(it); showThemeDialog = false }, { showThemeDialog = false })
     if (showLanguageDialog) LanguagePickerDialog { showLanguageDialog = false }
 }
@@ -732,28 +699,10 @@ private fun UnitPickerDialog(isMmol: Boolean, onSelect: (Int) -> Unit, onDismiss
     SingleChoiceDialog(
         title = stringResource(R.string.select_unit),
         options = listOf(
-            stringResource(R.string.unit_mg) to 2,
-            stringResource(R.string.unit_mmol) to 1,
+            stringResource(R.string.settings_unit_mgdl_option) to 2,
+            stringResource(R.string.settings_unit_mmol_option) to 1,
         ),
         selected = if (isMmol) 1 else 2,
-        onSelect = onSelect,
-        onDismiss = onDismiss,
-    )
-}
-
-@Composable
-private fun MmolDecimalsPickerDialog(
-    current: Int,
-    onSelect: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    SingleChoiceDialog(
-        title = stringResource(R.string.settings_mmol_decimals_title),
-        options = listOf(
-            stringResource(R.string.settings_mmol_decimals_one) to 1,
-            stringResource(R.string.settings_mmol_decimals_two) to 2,
-        ),
-        selected = current.coerceIn(1, 2),
         onSelect = onSelect,
         onDismiss = onDismiss,
     )

@@ -245,7 +245,10 @@ object SettingsRegistry {
         KEY_BASAL_NS_AUTO_FOLLOW, SettingType.BOOL, DEFAULT_BASAL_NS_AUTO_FOLLOW,
         SettingScope.PHONE, SettingBackup.INCLUDED,
     )
-    /** mmol/L display decimals (1 or 2). Mirrored so Wear matches the phone readout. */
+    /**
+     * Legacy mirrored key (was 1-or-2 mmol decimals). Display precision is now fixed by unit
+     * (mmol → 2, mg/dL → 1); kept so old backups / Wear sync still round-trip.
+     */
     val MMOL_DECIMALS = SettingDefinition(
         KEY_MMOL_DECIMALS, SettingType.INT, DEFAULT_MMOL_DECIMALS,
         SettingScope.MIRRORED, SettingBackup.INCLUDED, minValue = 1f, maxValue = 2f,
