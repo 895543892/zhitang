@@ -60,6 +60,7 @@ import com.zkcarl.zhitang.ui.components.MasterSwitchCard
 import com.zkcarl.zhitang.ui.components.SectionLabel
 import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
 import com.zkcarl.zhitang.ui.components.StyledSwitch
+import com.zkcarl.zhitang.ui.components.settingsListCellColor
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
@@ -198,11 +199,7 @@ internal fun DataSmoothingSettingsContent(
 
                             Surface(
                                 shape = RoundedCornerShape(ShapesV3.control),
-                                color = if (isEnabled) {
-                                    MaterialTheme.colorScheme.surfaceContainerHighest
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
-                                }
+                                color = settingsListCellColor(),
                             ) {
                                 Text(
                                     text = selectedLabel,

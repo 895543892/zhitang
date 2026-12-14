@@ -645,7 +645,7 @@ private fun SealGraceDialog(currentHours: Int, onSave: (Int) -> Unit, onDismiss:
                 Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                     Surface(
                         shape = RoundedCornerShape(AppRadii.control),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                        color = settingsListCellColor(),
                     ) {
                         Text(
                             text = stringResource(R.string.freeze_displayed_values_after, selectedDuration),

@@ -27,15 +27,15 @@ object AppRadii {
 }
 
 /**
- * Spacing — only four steps (Design V2): 4 / 8 / 20 / 32.
+ * Spacing — four steps (Design V3): 4 / 8 / 20 / 32.
  * Legacy property names alias onto those four so call sites stay mechanical.
  * [stroke] is a hairline width, not a spacing step.
  */
 object AppSpace {
-    val xs = SpaceV2.xs
-    val sm = SpaceV2.sm
-    val gutter = SpaceV2.gutter
-    val section = SpaceV2.section
+    val xs = SpaceV3.xs
+    val sm = SpaceV3.sm
+    val gutter = SpaceV3.gutter
+    val section = SpaceV3.section
 
     val grid = sm
     /** Page left/right inset. */
@@ -45,7 +45,7 @@ object AppSpace {
     /** Inline gap between elements in a row. */
     val row = sm
     val cardGap = gutter
-    val cardPad = gutter
+    val cardPad = SpaceV3.cardPad
     val metricPad = sm
     val sectionGap = section
     val stroke = 1.dp

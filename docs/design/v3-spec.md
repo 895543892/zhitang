@@ -52,6 +52,7 @@ iOS 级别的高级质感：真模糊滚动 chrome + 英雄区强对比 + 弹簧
 6. **P8**（1.2.78）：次级设置详情卡（出站 API、基础率、Talker、交换、计算参数等）与残留实色托盘对齐；统计分数格保持分组底色（密网格不铺满假霜）。
 7. **P9**（1.2.79–80）：MasterSwitch / QuietWindow 洗色；图表浮岛与日志类型色；首页 strip 留白；负 padding 闪退热修（改 offset）。
 8. **P10**（1.2.81）：QuietWindow 展开区内衬、设置搜索框、胰岛素预设行、图表 Voice/日期 pill、预测 AnalysisCard、MQ 缺失态与浮玻璃/分组单元格对齐。
+9. **P11**（1.2.82–85）：首页间距/底 inset/单位小数合一；横屏对齐与剂量横幅；`AppSpace` 切 SpaceV3；设置 badge/预测 inspector 玻璃收口；删死 `ExpressiveToggleCard`。
 
 ## 每轮工作法
 
