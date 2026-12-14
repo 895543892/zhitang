@@ -52,6 +52,17 @@ scripts/gen-dev-keystore.sh
 
 产物：`Common/build/outputs/apk/mobile/release/zhitang-<version>.apk`
 
+### 发布 GitHub Release（手机包）
+
+本仓库近期正式包走本地签名 + `gh release create`（与 1.2.x 历史一致）。自动化 `Release` workflow 需要 `production-signing` 环境：签名四件套、`DISTRIBUTION_LICENSE_APPROVED=true`，以及 `CLONE_TURN_SERVERS_JSON`（详见 `docs/distribution.md`）。缺 TURN 时 workflow 仍会失败；此时用本地已签名 APK 发布即可：
+
+```bat
+gh release create 1.2.99 ^
+  Common\build\outputs\apk\mobile\release\zhitang-1.2.99.apk ^
+  --title 1.2.99 ^
+  --notes "手机正式包"
+```
+
 ## 本地 API（Web 服务）
 
 设置中的 **知糖本地 API** 在本机提供 Pebble 风格血糖 HTTP 端点，供手表、小组件或自有客户端拉取读数；**不是** xDrip+ 或通用 Nightscout 互通。

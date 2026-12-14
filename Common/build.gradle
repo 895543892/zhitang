@@ -387,7 +387,10 @@ android {
         // Baseline absorbs the inherited backlog; new issues still fail the build.
         abortOnError = true
         baseline = file('lint-baseline.xml')
-        checkReleaseBuilds = true
+        // lintVital* currently crashes the AGP LintDriver (Kotlin UAST / AsyncExecutionService
+        // IllegalStateException) on assemble*Release. Keep ordinary :lint* in CI; skip the
+        // vital gate until the toolchain is upgraded/fixed.
+        checkReleaseBuilds = false
     }
     testOptions {
         unitTests {

@@ -127,8 +127,21 @@ jobs:
           JUGGLUCO_TURN_POOL: ${{ secrets.CLONE_TURN_POOL_JSON }}
           JUGGLUCO_TWILIO_ACCOUNT: ${{ secrets.CLONE_TWILIO_ACCOUNT_JSON }}
         run: |
-          test "$LICENSE_APPROVED" = true || { echo 'Approve JNI redistribution in production-signing'; exit 1; }
-          test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" || { echo 'Complete production-signing environment secrets'; exit 1; }
+          missing=()
+          test "$LICENSE_APPROVED" = true || missing+=('var DISTRIBUTION_LICENSE_APPROVED=true')
+          test -n "$KEYSTORE" || missing+=('secret ANDROID_KEYSTORE_BASE64')
+          test -n "$STORE_PASSWORD" || missing+=('secret ANDROID_STORE_PASSWORD')
+          test -n "$KEY_ALIAS" || missing+=('secret ANDROID_KEY_ALIAS')
+          test -n "$KEY_PASSWORD" || missing+=('secret ANDROID_KEY_PASSWORD')
+          if test -z "$JUGGLUCO_TURN_POOL" && test -z "$JUGGLUCO_TURN_SERVERS"; then
+            missing+=('secret CLONE_TURN_SERVERS_JSON (or CLONE_TURN_POOL_JSON)')
+          fi
+          if ((${#missing[@]})); then
+            echo 'production-signing environment is incomplete. Configure these in'
+            echo 'Settings → Environments → production-signing (see docs/distribution.md):'
+            printf '  - %s\n' "${missing[@]}"
+            exit 1
+          fi
           python3 -c 'import sys; sys.path.insert(0, "control/scripts/dist"); import turn; turn.load()'
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
         with:
