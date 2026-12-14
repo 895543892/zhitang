@@ -182,7 +182,6 @@ class MedtrumBleManager(
     private val serialLong: Long = serial.toLongOrNull() ?: 0L
 
     /** elapsedRealtime of the last CGM record. Reading timestamps stay on the wall clock. */
-    @Volatile private var lastCgmAtMs: Long = 0L
     @Volatile private var lastCgmElapsedAtMs: Long = 0L
 
     /** The CCCD we are still waiting on; AUTH is sent once both have landed. */
@@ -263,7 +262,7 @@ class MedtrumBleManager(
         Phase.SUBSCRIBING -> "Subscribing"
         Phase.AUTH -> "Authenticating"
         Phase.SYNCING -> "Syncing time"
-        Phase.STREAMING -> if (lastCgmAtMs > 0L) "Connected" else "Waiting for data"
+        Phase.STREAMING -> if (lastCgmElapsedAtMs > 0L) "Connected" else "Waiting for data"
         Phase.ERROR -> "Error"
     }
 
@@ -412,7 +411,6 @@ class MedtrumBleManager(
 
     private val watchdogRunnable = Runnable {
         if (stop || phase != Phase.STREAMING) return@Runnable
-        if (lastCgmElapsedAtMs <= 0L) return@Runnable
         val elapsed = SystemClock.elapsedRealtime() - lastCgmElapsedAtMs
         if (elapsed < WATCHDOG_MS) {
             armWatchdog()
@@ -975,7 +973,6 @@ class MedtrumBleManager(
             return
         }
         // Any record is liveness, including warm-up ones where glucose is null.
-        lastCgmAtMs = System.currentTimeMillis()
         lastCgmElapsedAtMs = SystemClock.elapsedRealtime()
         if (phase != Phase.STREAMING) {
             phase = Phase.STREAMING

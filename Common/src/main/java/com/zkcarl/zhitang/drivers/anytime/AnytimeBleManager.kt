@@ -884,13 +884,6 @@ class AnytimeBleManager(
      */
     private fun lastSensorDataAtMs(): Long = maxOf(lastGlucoseAtMs, lastLiveFrameAtMs)
 
-    /**
-     * ElapsedRealtime of last inbound sensor evidence (live frame / CT5 data RX).
-     * Kept separate from wall-clock [lastGlucoseAtMs]/[lastLiveFrameAtMs] (timeline/charcha)
-     * and from [lastProtocolFrameAtMs] (outbound write timeout arming).
-     */
-    @Volatile private var lastSensorActivityElapsedMs: Long = 0L
-
     private fun noteSensorActivityForWatchdog() {
         lastSensorActivityElapsedMs = SystemClock.elapsedRealtime()
     }
