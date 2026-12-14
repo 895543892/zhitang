@@ -31,9 +31,9 @@ class CurrentDisplaySourceTests {
             )
 
             requireNotNull(snapshot)
-            assertEquals("3,4", snapshot.primaryStr)
-            assertEquals("1,2", snapshot.secondaryStr)
-            assertEquals("3.4", snapshot.speechPrimaryStr)
+            assertEquals("3,40", snapshot.primaryStr)
+            assertEquals("1,20", snapshot.secondaryStr)
+            assertEquals("3.40", snapshot.speechPrimaryStr)
         } finally {
             Locale.setDefault(originalLocale)
         }
@@ -423,7 +423,7 @@ class CurrentDisplaySourceTests {
     fun reconnectBridgeCalibratesOnceBeforeAndAfterHistoryArrivesInBothUnits() {
         val timestamp = 1_790_686_749_000L
         for (isMmol in listOf(false, true)) {
-            val divisor = if (isMmol) 18.0182f else 1f
+            val divisor = if (isMmol) com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_PER_MMOL else 1f
             withOffsetCalibration(-44f / divisor) {
                 val reading = LiveReadingLanes.stock(208f / divisor, Float.NaN)
                 val current = incoming(reading, timestamp)

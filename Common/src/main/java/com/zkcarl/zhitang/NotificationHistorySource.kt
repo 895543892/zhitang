@@ -5,7 +5,6 @@ import java.util.TreeMap
 
 object NotificationHistorySource {
     private const val TAG = "NotifyHistory"
-    private const val MGDL_PER_MMOL = 18.0182f
 
     @JvmStatic
     fun resolveSensorSerial(preferredSerial: String? = null): String? {
@@ -99,8 +98,8 @@ object NotificationHistorySource {
             if (value <= 0f && rawValue <= 0f) continue
 
             if (isMmol) {
-                value /= MGDL_PER_MMOL
-                rawValue /= MGDL_PER_MMOL
+                value = com.zkcarl.zhitang.ui.util.GlucoseFormatter.mgToMmol(value)
+                rawValue = com.zkcarl.zhitang.ui.util.GlucoseFormatter.mgToMmol(rawValue)
             }
 
             val candidate = GlucosePoint(timestamp, value, rawValue)

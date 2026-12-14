@@ -5,16 +5,18 @@ import com.zkcarl.zhitang.ui.GlucosePoint
 
 object GlucoseFormatter {
 
-    const val MGDL_TO_MMOL = 0.0555f
-
     /**
-     * mg/dL ↔ mmol/L exact factor — used as the multiplier when going from
-     * mmol/L to mg/dL (the inverse direction of [MGDL_TO_MMOL]).
+     * Canonical mg/dL ↔ mmol/L factor — same as [com.zkcarl.zhitang.Applic.mgdLmult]
+     * and native CONV18 (÷18). Keep one factor so home live values and history
+     * rows round to the same two-decimal string.
      *
-     * Note: this is intentionally not `1 / MGDL_TO_MMOL` — both factors are
-     * pinned to their decimal forms so existing rounded outputs stay stable.
+     * Do not use 0.0555 (≈1/18.018): at 108 / 109.8 / 111.6 mg/dL it prints
+     * 5.99 / 6.09 / 6.19 while ÷18 prints 6.00 / 6.10 / 6.20.
      */
-    const val MGDL_PER_MMOL = 18.0182f
+    const val MGDL_PER_MMOL = 18.0f
+
+    /** Inverse of [MGDL_PER_MMOL] (`1/18`). Kept for call sites that multiply. */
+    const val MGDL_TO_MMOL = 1f / MGDL_PER_MMOL
 
     /** mmol/L always shows two decimals (e.g. 5.55). Kept as a function for call-site stability. */
     fun mmolDecimals(): Int = 2
@@ -35,15 +37,11 @@ object GlucoseFormatter {
         }
     }
 
-    /**
-     * Convert mg/dL to mmol/L
-     */
-    fun mgToMmol(mgDl: Float): Float = mgDl * MGDL_TO_MMOL
+    /** Convert mg/dL to mmol/L (÷18). */
+    fun mgToMmol(mgDl: Float): Float = mgDl / MGDL_PER_MMOL
 
-    /**
-     * Convert mmol/L to mg/dL
-     */
-    fun mmolToMg(mmol: Float): Float = mmol / MGDL_TO_MMOL
+    /** Convert mmol/L to mg/dL (×18). */
+    fun mmolToMg(mmol: Float): Float = mmol * MGDL_PER_MMOL
 
     /**
      * Convert an internal mg/dL value to the currently displayed unit value.

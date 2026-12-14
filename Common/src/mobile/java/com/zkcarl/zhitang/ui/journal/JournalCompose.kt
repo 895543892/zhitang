@@ -3709,12 +3709,7 @@ internal fun journalMarkerAmountText(type: JournalEntryType, amount: Float): Str
 
 private fun formatGlucoseForEditor(glucoseMgDl: Float, unit: String): String {
     val isMmol = GlucoseFormatter.isMmol(unit)
-    val value = GlucoseFormatter.displayFromMgDl(glucoseMgDl, isMmol)
-    return if (isMmol) {
-        DecimalFormat("0.#", DecimalFormatSymbols(Locale.getDefault())).format(value)
-    } else {
-        formatFloatForEditor(value)
-    }
+    return GlucoseFormatter.formatFromMgDl(glucoseMgDl, isMmol)
 }
 
 private fun parseGlucoseToMgDl(value: String, unit: String): Float? {

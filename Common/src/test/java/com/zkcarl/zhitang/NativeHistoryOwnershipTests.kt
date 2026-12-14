@@ -145,7 +145,7 @@ class NativeHistoryOwnershipTests {
             assertEquals(117f, raw.rawValue, 0f)
             assertEquals(listOf(managed, legacy), NativeHistoryNames.historyReads)
             val mmol = NotificationHistorySource.getDisplayHistory(0L, true, id).single()
-            assertEquals(123f / 18.0182f, mmol.value, 0.0001f)
+            assertEquals(123f / 18f, mmol.value, 0.0001f)
         }
     }
 

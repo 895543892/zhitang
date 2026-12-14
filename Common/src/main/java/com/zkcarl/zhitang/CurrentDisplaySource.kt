@@ -8,7 +8,7 @@ object CurrentDisplaySource {
     private const val DEFAULT_HISTORY_WINDOW_MS = DisplayTrendSource.TREND_WINDOW_MS
     private const val LIVE_CONTEXT_WINDOW_MS = 2 * 60 * 1000L
     private const val MATCH_WINDOW_MS = 60 * 1000L
-    private const val MGDL_PER_MMOLL = 18.0182f
+    private val MGDL_PER_MMOLL = com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_PER_MMOL
 
     internal data class SmoothingMode(
         val smoothAllData: Boolean,
