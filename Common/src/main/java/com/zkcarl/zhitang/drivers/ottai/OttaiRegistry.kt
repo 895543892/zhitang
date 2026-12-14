@@ -24,6 +24,7 @@ import com.zkcarl.zhitang.SensorBluetooth
 import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.drivers.ManagedSensorUiSignals
+import com.zkcarl.zhitang.security.SecurePreferenceStrings
 
 /**
  * Ottai's older responses use epoch milliseconds, while the CN V3 bind response echoes the
@@ -43,6 +44,8 @@ object OttaiRegistry {
     }
     private const val TAG = OttaiConstants.TAG
     private const val PREFS_NAME = "com.zkcarl.zhitang_preferences"
+    private const val ALIAS_ACCESS_TOKEN = "zhitang_ottai_access_token"
+    private const val ALIAS_GLUCOSE_SECRET = "zhitang_ottai_glucose_secret"
     private const val PREF_DRAFT_SENSORS_KEY = "ottai_draft_sensors"
     private const val PREF_V3_BOOTSTRAP_PENDING_PREFIX = "ottai_v3_bootstrap_pending_"
     private const val CN_COMMON_DEVICE_ID_LENGTH = 32
@@ -91,15 +94,15 @@ object OttaiRegistry {
     // ---- account ----
 
     @JvmStatic fun loadAccessToken(c: Context): String =
-        prefs(c).getString(OttaiConstants.PREF_ACCESS_TOKEN, null).orEmpty()
+        SecurePreferenceStrings.get(prefs(c), OttaiConstants.PREF_ACCESS_TOKEN, ALIAS_ACCESS_TOKEN)
     @JvmStatic fun saveAccessToken(c: Context, v: String?) {
-        prefs(c).edit().putString(OttaiConstants.PREF_ACCESS_TOKEN, v).apply()
+        SecurePreferenceStrings.put(prefs(c), OttaiConstants.PREF_ACCESS_TOKEN, ALIAS_ACCESS_TOKEN, v)
     }
 
     @JvmStatic fun loadGlucoseSecretKey(c: Context): String =
-        prefs(c).getString(OttaiConstants.PREF_GLUCOSE_SECRET, null).orEmpty()
+        SecurePreferenceStrings.get(prefs(c), OttaiConstants.PREF_GLUCOSE_SECRET, ALIAS_GLUCOSE_SECRET)
     @JvmStatic fun saveGlucoseSecretKey(c: Context, v: String?) {
-        prefs(c).edit().putString(OttaiConstants.PREF_GLUCOSE_SECRET, v).apply()
+        SecurePreferenceStrings.put(prefs(c), OttaiConstants.PREF_GLUCOSE_SECRET, ALIAS_GLUCOSE_SECRET, v)
     }
 
     @JvmStatic fun loadUserId(c: Context): String =
@@ -161,12 +164,13 @@ object OttaiRegistry {
     )
 
     internal fun cloudSession(ctx: Context): CloudSession {
-        val values = prefs(ctx).all
+        val p = prefs(ctx)
+        val values = p.all
         return CloudSession(
             normalizeApiBase(values[OttaiConstants.PREF_API_BASE] as? String),
             parseSessionProfile(values[OttaiConstants.PREF_SESSION_PROFILE] as? String),
             (values[OttaiConstants.PREF_USER_ID] as? String).orEmpty(),
-            (values[OttaiConstants.PREF_ACCESS_TOKEN] as? String).orEmpty(),
+            SecurePreferenceStrings.get(p, OttaiConstants.PREF_ACCESS_TOKEN, ALIAS_ACCESS_TOKEN),
         )
     }
 
@@ -176,13 +180,19 @@ object OttaiRegistry {
         profile: SessionProfile?,
         login: OttaiCloudClient.LoginResult?,
     ) {
-        prefs(ctx).edit()
+        val p = prefs(ctx)
+        p.edit()
             .putString(OttaiConstants.PREF_API_BASE, apiBase)
             .putString(OttaiConstants.PREF_SESSION_PROFILE, profile?.name)
-            .putString(OttaiConstants.PREF_ACCESS_TOKEN, login?.accessToken)
-            .putString(OttaiConstants.PREF_GLUCOSE_SECRET, login?.glucoseSecretKey)
             .putString(OttaiConstants.PREF_USER_ID, login?.userId)
             .apply()
+        SecurePreferenceStrings.put(p, OttaiConstants.PREF_ACCESS_TOKEN, ALIAS_ACCESS_TOKEN, login?.accessToken)
+        SecurePreferenceStrings.put(
+            p,
+            OttaiConstants.PREF_GLUCOSE_SECRET,
+            ALIAS_GLUCOSE_SECRET,
+            login?.glucoseSecretKey,
+        )
     }
 
     /** Device version the CN V3 validate call accepted for [sensorId]; bindV3 must repeat it. */

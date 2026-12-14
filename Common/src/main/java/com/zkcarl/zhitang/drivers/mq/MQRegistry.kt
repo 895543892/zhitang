@@ -15,10 +15,13 @@ import com.zkcarl.zhitang.SensorBluetooth
 import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.drivers.ManagedSensorUiSignals
+import com.zkcarl.zhitang.security.SecurePreferenceStrings
 
 object MQRegistry {
     private const val TAG = MQConstants.TAG
     private const val PREFS_NAME = "com.zkcarl.zhitang_preferences"
+    private const val ALIAS_AUTH_TOKEN = "zhitang_mq_auth_token"
+    private const val ALIAS_AUTH_PASSWORD = "zhitang_mq_auth_password"
 
     enum class SensorRecordMode {
         LOCAL,
@@ -607,13 +610,20 @@ object MQRegistry {
 
     @JvmStatic
     fun loadAuthToken(context: Context): String? =
-        prefs(context).getString(MQConstants.PREF_AUTH_TOKEN_KEY, null)
+        SecurePreferenceStrings.getOrNull(
+            prefs(context),
+            MQConstants.PREF_AUTH_TOKEN_KEY,
+            ALIAS_AUTH_TOKEN,
+        )
 
     @JvmStatic
     fun saveAuthToken(context: Context, token: String?) {
-        editBlocking(context) {
-            putString(MQConstants.PREF_AUTH_TOKEN_KEY, token?.trim()?.takeIf { it.isNotEmpty() })
-        }
+        SecurePreferenceStrings.put(
+            prefs(context),
+            MQConstants.PREF_AUTH_TOKEN_KEY,
+            ALIAS_AUTH_TOKEN,
+            token,
+        )
     }
 
     @JvmStatic
@@ -629,21 +639,33 @@ object MQRegistry {
 
     @JvmStatic
     fun loadAuthPassword(context: Context): String? =
-        prefs(context).getString(MQConstants.PREF_AUTH_PASSWORD_KEY, null)
+        SecurePreferenceStrings.getOrNull(
+            prefs(context),
+            MQConstants.PREF_AUTH_PASSWORD_KEY,
+            ALIAS_AUTH_PASSWORD,
+        )
 
     @JvmStatic
     fun saveAuthPassword(context: Context, password: String?) {
-        editBlocking(context) {
-            putString(MQConstants.PREF_AUTH_PASSWORD_KEY, password?.takeIf { !it.isNullOrBlank() })
-        }
+        SecurePreferenceStrings.put(
+            prefs(context),
+            MQConstants.PREF_AUTH_PASSWORD_KEY,
+            ALIAS_AUTH_PASSWORD,
+            password,
+        )
     }
 
     @JvmStatic
     fun saveAuthCredentials(context: Context, phone: String?, password: String?) {
         editBlocking(context) {
             putString(MQConstants.PREF_AUTH_PHONE_KEY, phone?.trim()?.takeIf { it.isNotEmpty() })
-            putString(MQConstants.PREF_AUTH_PASSWORD_KEY, password?.takeIf { !it.isNullOrBlank() })
         }
+        SecurePreferenceStrings.put(
+            prefs(context),
+            MQConstants.PREF_AUTH_PASSWORD_KEY,
+            ALIAS_AUTH_PASSWORD,
+            password,
+        )
     }
 
     @JvmStatic
@@ -693,13 +715,22 @@ object MQRegistry {
             normalizedPhone != loadAuthPhone(context) ||
                 normalizedPassword != loadAuthPassword(context) ||
                 normalizedApiBaseUrl != loadApiBaseUrl(context)
+        val p = prefs(context)
         editBlocking(context) {
             putString(MQConstants.PREF_AUTH_PHONE_KEY, normalizedPhone)
-            putString(MQConstants.PREF_AUTH_PASSWORD_KEY, normalizedPassword)
             putString(MQConstants.PREF_API_BASE_URL_KEY, normalizedApiBaseUrl)
             if (tokenIsStale) {
                 remove(MQConstants.PREF_AUTH_TOKEN_KEY)
             }
+        }
+        SecurePreferenceStrings.put(
+            p,
+            MQConstants.PREF_AUTH_PASSWORD_KEY,
+            ALIAS_AUTH_PASSWORD,
+            normalizedPassword,
+        )
+        if (tokenIsStale) {
+            SecurePreferenceStrings.put(p, MQConstants.PREF_AUTH_TOKEN_KEY, ALIAS_AUTH_TOKEN, null)
         }
     }
 

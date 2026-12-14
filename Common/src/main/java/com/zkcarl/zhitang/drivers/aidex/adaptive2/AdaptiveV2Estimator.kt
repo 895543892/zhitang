@@ -52,7 +52,7 @@ internal class AdaptiveV2Estimator {
     private val mixed = Array(AdaptiveV2Mode.COUNT) { AdaptiveV2Gaussian() }
     private val modeProbability = FloatArray(AdaptiveV2Mode.COUNT)
 
-    private val telemetryModel = AdaptiveV2TelemetryModel()
+    private val telemetryModel = AdaptiveV2TelemetryModel(missingTemperatureQuality = 1f)
     private val noiseModel = AdaptiveV2NoiseModel()
     private val lagEstimator = AdaptiveV2LagEstimator()
 
