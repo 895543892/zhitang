@@ -1,7 +1,9 @@
 package com.zkcarl.zhitang.ui.calibration
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.theme.paperFilterChipShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
@@ -32,7 +34,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -615,27 +616,19 @@ private fun MasterCalibrationCard(
         targetValue = if (expanded) 180f else 0f,
         label = "masterCalibrationChevron"
     )
+    val shape = RoundedCornerShape(ShapesV3.card)
     val containerColor by animateColorAsState(
         targetValue = if (isEnabled) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.74f)
-        else MaterialTheme.colorScheme.surfaceContainerLow,
+        else Color.Transparent,
         label = "calibrationMasterContainer"
     )
-    val expandedContainerColor = if (isEnabled) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
 
     Card(
         modifier = Modifier
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .v3GlassChrome(shape),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = RoundedCornerShape(AppRadii.control),
-        border = BorderStroke(
-            1.dp,
-            if (isEnabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
-            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-        ),
+        shape = shape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column {
@@ -691,7 +684,7 @@ private fun MasterCalibrationCard(
             ) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = expandedContainerColor
+                    color = Color.Transparent
                 ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     val rowDividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.22f)

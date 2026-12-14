@@ -18,7 +18,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -67,6 +66,7 @@ import com.zkcarl.zhitang.ui.components.SliderHeader
 import com.zkcarl.zhitang.ui.components.SliderHeaderGap
 import com.zkcarl.zhitang.ui.components.SliderHeaderStyle
 import com.zkcarl.zhitang.ui.components.CardPosition as SettingsItemPosition
+import com.zkcarl.zhitang.ui.components.settingsListCellColor
 import com.zkcarl.zhitang.ui.components.settingsListShape
 import com.zkcarl.zhitang.ui.components.settingsRowGroupArrangement
 import com.zkcarl.zhitang.ui.ThemeMode
@@ -717,7 +717,7 @@ fun CustomAlertCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = alertListShape(position),
-        color = if (alert.enabled) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
+        color = settingsListCellColor()
     ) {
         Column {
             // Main row (always visible)
@@ -779,7 +779,6 @@ fun CustomAlertCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         .padding(top = 16.dp)
                 ) {
                     // Map to AlertConfig for shared UI component
@@ -1063,7 +1062,7 @@ private fun AlertCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = alertListShape(position),
-        color = if (config.enabled) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
+        color = settingsListCellColor()
     ) {
         Column {
             // Main row (always visible) - minimum 72dp touch target
@@ -1186,7 +1185,6 @@ internal fun AlertSettingsExpanded(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .padding(top = 16.dp)
     ) {
         CommonAlertSettings(

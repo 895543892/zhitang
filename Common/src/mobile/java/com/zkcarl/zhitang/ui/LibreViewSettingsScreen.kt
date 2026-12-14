@@ -1,7 +1,8 @@
 package com.zkcarl.zhitang.ui
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
@@ -41,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -228,9 +230,12 @@ fun LibreViewSettingsScreen(navController: NavController) {
             )
 
             if (isManualAccountId) {
+                val accountShape = RoundedCornerShape(ShapesV3.card)
                 Card(
-                    shape = RoundedCornerShape(AppRadii.card),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                    modifier = Modifier.fillMaxWidth().v3GlassChrome(accountShape),
+                    shape = accountShape,
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 ) {
                     Column(
                         modifier = Modifier
@@ -495,9 +500,12 @@ private fun LibreViewStatusCard(
     accountId: Long,
     statusText: String
 ) {
+    val shape = RoundedCornerShape(ShapesV3.card)
     Card(
-        shape = RoundedCornerShape(AppRadii.card),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(shape),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(
             modifier = Modifier

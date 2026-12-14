@@ -1,8 +1,6 @@
 package com.zkcarl.zhitang.ui.journal
 
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
-import com.zkcarl.zhitang.ui.theme.glassPanel
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
 import com.zkcarl.zhitang.ui.theme.v3FloatingGlass
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
@@ -52,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -237,7 +234,7 @@ fun JournalFloatingActionMenu(
         }
     ) {
         // Popup window — blur the live chart behind the glass pills when OEM allows.
-        if (isAppStyleV3() && open) rememberV3WindowBackdropBlur()
+        if (open) rememberV3WindowBackdropBlur()
         var popupOnScreen by remember { mutableStateOf<Offset?>(null) }
         BoxWithConstraints(
             modifier = Modifier
@@ -433,22 +430,16 @@ private fun ChartMenuItem(
     modifier: Modifier,
     onClick: () -> Unit
 ) {
-    val v3 = isAppStyleV3()
     Button(
         onClick = onClick,
         modifier = modifier
             .heightIn(min = FabMenuItemHeight)
-            .then(if (v3) Modifier.v3FloatingGlass(shape = shape) else Modifier.glassPanel(shape = shape)),
+            .v3FloatingGlass(shape = shape),
         interactionSource = interactionSource,
         shapes = paperButtonShapes(shape = shape),
         colors = ButtonDefaults.buttonColors(
-            // V3: transparent so floating glass rim/sheen carries the surface.
-            // V2: translucent type wash under Atelier glassPanel.
-            containerColor = if (v3) {
-                Color.Transparent
-            } else {
-                journalTypeSelectedContainerColor(actionType).copy(alpha = 0.55f)
-            },
+            // Transparent so floating glass rim/sheen carries the surface.
+            containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         contentPadding = PaddingValues(horizontal = 16.dp)
@@ -628,7 +619,8 @@ fun BoxScope.JournalExpandableFab(
                         modifier = Modifier.size(20.dp)
                     )
                 },
-                containerColor = fatColor.copy(alpha = 0.28f).compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh),
+                modifier = Modifier.v3FloatingGlass(shape = FabMenuItemShape),
+                containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onSurface
             )
         }
@@ -650,16 +642,8 @@ private fun FloatingActionButtonMenuScope.JournalFabMenuItems(
     val view = LocalView.current
     val stateLayerColor = MaterialTheme.colorScheme.onSurface
     val stateLayerSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val v3 = isAppStyleV3()
     actionTypes.forEachIndexed { index, actionType ->
         val stateLayer by animateFloatAsState(if (actionType == hoveredType) 1f else 0f, stateLayerSpec)
-        val solidContainerColor = if (v3) {
-            MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
-        } else {
-            journalTypeColor(actionType)
-                .copy(alpha = 0.28f)
-                .compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh)
-        }
         FloatingActionButtonMenuItem(
             onClick = {
                 view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -694,8 +678,9 @@ private fun FloatingActionButtonMenuScope.JournalFabMenuItems(
                         color = stateLayerColor.copy(alpha = PressedStateLayerAlpha * stateLayer),
                         cornerRadius = CornerRadius(size.height / 2)
                     )
-                },
-            containerColor = solidContainerColor,
+                }
+                .v3FloatingGlass(shape = FabMenuItemShape),
+            containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface
         )
     }
@@ -705,6 +690,7 @@ private fun FloatingActionButtonMenuScope.JournalFabMenuItems(
 // large actions; the journal lists five. The height clamps through the item's modifier, but
 // the padding is fixed inside, so the icon and the label reach 8dp into it (16dp a side).
 private val FabMenuItemHeight = 44.dp
+private val FabMenuItemShape = RoundedCornerShape(percent = 50)
 private val FabMenuItemPaddingTrim = 8.dp
 private val FabMenuItemExtraGap = 2.dp
 private const val PressedStateLayerAlpha = 0.1f

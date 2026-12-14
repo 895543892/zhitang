@@ -1,7 +1,8 @@
 package com.zkcarl.zhitang.ui.alerts
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -10,7 +11,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -83,11 +83,12 @@ fun GlobalAlertSettingsCard(
         targetValue = if (isExpanded) 180f else 0f,
         label = "masterAlertChevron"
     )
+    val shape = RoundedCornerShape(ShapesV3.card)
     val containerColor by animateColorAsState(
         targetValue = if (isMasterEnabled) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.74f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+            Color.Transparent
         },
         label = "masterAlertContainer"
     )
@@ -101,26 +102,13 @@ fun GlobalAlertSettingsCard(
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
-    val expandedContainerColor = if (isMasterEnabled) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 16.dp),
+            .padding(bottom = 16.dp)
+            .v3GlassChrome(shape),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = RoundedCornerShape(AppRadii.card),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isMasterEnabled) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
-            } else {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-            }
-        ),
+        shape = shape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column {
@@ -182,7 +170,7 @@ fun GlobalAlertSettingsCard(
             ) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = expandedContainerColor
+                    color = Color.Transparent
                 ) {
                     Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.22f))

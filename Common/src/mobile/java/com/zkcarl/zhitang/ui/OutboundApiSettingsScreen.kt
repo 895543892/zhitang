@@ -96,6 +96,7 @@ import com.zkcarl.zhitang.ui.components.SectionLabel
 import com.zkcarl.zhitang.ui.components.StableModalBottomSheet
 import com.zkcarl.zhitang.ui.components.StyledSwitch
 import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 @Composable
@@ -269,10 +270,11 @@ fun OutboundApiSettingsScreen(navController: NavController) {
 
 @Composable
 private fun EmptyDestinationsCard() {
+    val shape = cardShape(CardPosition.SINGLE)
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = cardShape(CardPosition.SINGLE),
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(shape),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = shape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Text(

@@ -2,8 +2,9 @@
 
 package com.zkcarl.zhitang.ui.restricted
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.theme.paperFilterChipShapes
 
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import com.zkcarl.zhitang.ui.components.AppAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -311,10 +313,12 @@ fun RestrictedModeSettingsScreen(navController: NavController) {
 /** Where the session stands: full mode until the app leaves the screen, or until Lock now. */
 @Composable
 private fun FullModeCard(onLock: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(ShapesV3.card)
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(AppRadii.control),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = modifier.fillMaxWidth().v3GlassChrome(shape),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(

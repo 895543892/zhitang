@@ -4,6 +4,9 @@ package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
+import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
+import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
+import com.zkcarl.zhitang.ui.util.paperReveal
 
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
 import androidx.compose.material3.IconButtonDefaults
@@ -27,6 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,6 +54,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -983,8 +988,14 @@ fun HistoryBrowseScreen(
             dateRangePickerState.selectedStartDateMillis != null &&
                 dateRangePickerState.selectedEndDateMillis != null
 
+        val dialogColors = DatePickerDefaults.colors(
+            containerColor = v3SheetContainerColor(),
+        )
         DatePickerDialog(
             onDismissRequest = { showDateRangePicker = false },
+            modifier = Modifier.paperReveal(),
+            tonalElevation = 0.dp,
+            colors = dialogColors,
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1013,6 +1024,7 @@ fun HistoryBrowseScreen(
                 }
             }
         ) {
+            rememberV3WindowBackdropBlur()
             DateRangePicker(
                 state = dateRangePickerState,
                 modifier = Modifier.height(448.dp),
@@ -1020,7 +1032,9 @@ fun HistoryBrowseScreen(
                 headline = {
                     StatsDateRangePickerHeadline(dateRangePickerState)
                 },
-                showModeToggle = true
+                showModeToggle = true,
+                // Clear so the dialog frost is not painted twice.
+                colors = dialogColors.copy(containerColor = Color.Transparent),
             )
         }
     }

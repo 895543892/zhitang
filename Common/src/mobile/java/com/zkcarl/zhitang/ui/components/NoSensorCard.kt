@@ -1,7 +1,8 @@
 package com.zkcarl.zhitang.ui.components
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.util.prefersReducedMotion
 
 import androidx.compose.animation.AnimatedVisibility
@@ -13,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,15 +41,14 @@ fun NoSensorCard(
         visible = visible,
         enter = if (reduceMotion) fadeIn() else fadeIn() + scaleIn(initialScale = 0.9f)
     ) {
+        val shape = RoundedCornerShape(ShapesV3.card)
         Card(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-            ),
-            shape = RoundedCornerShape(AppRadii.card),
-            border = paperEdgeBorder(),
+                .padding(16.dp)
+                .v3GlassChrome(shape),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+            shape = shape,
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
             Column(

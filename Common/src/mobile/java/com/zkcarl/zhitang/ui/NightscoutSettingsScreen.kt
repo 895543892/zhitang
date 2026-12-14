@@ -60,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -95,6 +96,7 @@ import com.zkcarl.zhitang.ui.components.SettingsSwitchItem
 import com.zkcarl.zhitang.ui.components.SettingsChoice
 import com.zkcarl.zhitang.ui.components.SettingsControlsCard
 import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.util.ConnectedButtonGroup
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
@@ -603,9 +605,13 @@ fun NightscoutSettingsScreen(
 
             // URL + secret are shared by upload and follow.
             item("nightscout_connection_card") {
+                val connectionShape = cardShape(CardPosition.SINGLE)
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    shape = cardShape(CardPosition.SINGLE),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .v3GlassChrome(connectionShape),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    shape = connectionShape,
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
@@ -846,12 +852,14 @@ fun NightscoutSettingsScreen(
             // Upload-only items
             if (mode == NightscoutModePreference.Mode.UPLOAD) {
                 item("nightscout_status_card") {
+                    val statusShape = cardShape(CardPosition.SINGLE)
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .alpha(if (isActive) 1f else 0.6f),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                        shape = cardShape(CardPosition.SINGLE),
+                            .alpha(if (isActive) 1f else 0.6f)
+                            .v3GlassChrome(statusShape),
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                        shape = statusShape,
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(

@@ -3,6 +3,9 @@ package com.zkcarl.zhitang.ui
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
+import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
+import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
+import com.zkcarl.zhitang.ui.util.paperReveal
 
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
 import com.zkcarl.zhitang.ui.util.toSharedGlucosePoint
@@ -84,6 +87,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
@@ -5169,8 +5173,14 @@ fun InteractiveGlucoseChart(
 
     // Date Picker Dialog
     if (showDatePicker) {
+        val dialogColors = DatePickerDefaults.colors(
+            containerColor = v3SheetContainerColor(),
+        )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
+            modifier = Modifier.paperReveal(),
+            tonalElevation = 0.dp,
+            colors = dialogColors,
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -5195,7 +5205,12 @@ fun InteractiveGlucoseChart(
                 }
             }
         ) {
-            DatePicker(state = datePickerState)
+            rememberV3WindowBackdropBlur()
+            DatePicker(
+                state = datePickerState,
+                // Clear so the dialog frost is not painted twice.
+                colors = dialogColors.copy(containerColor = Color.Transparent),
+            )
         }
     }
 }

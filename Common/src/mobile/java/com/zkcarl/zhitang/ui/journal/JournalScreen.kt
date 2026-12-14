@@ -49,9 +49,9 @@ import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.glucoseValue
-import com.zkcarl.zhitang.ui.theme.isAppStyleV3
 import com.zkcarl.zhitang.ui.theme.metricValue
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
+import com.zkcarl.zhitang.ui.theme.v3FloatingGlass
 import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -789,10 +789,6 @@ internal fun JournalMetricsPanel(
     }
     var retainedPanel by remember { mutableStateOf(JournalMetricPanel.FOOD) }
     if (shownPanel != null) retainedPanel = shownPanel
-    val dropdownColor = journalTypeSelectedContainerColor(
-        JournalEntryType.INSULIN,
-        MaterialTheme.colorScheme.surfaceContainerHighest
-    ).copy(alpha = 0.68f)
     val reduceMotion = prefersReducedMotion()
     val glucoseUnit = stringResource(if (isMmol) R.string.mmolL else R.string.mgdL)
     val cobGrams = rememberJournalCob(nowMillis, entries)
@@ -983,9 +979,14 @@ internal fun JournalMetricsPanel(
             },
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(AppRadii.card),
-                color = dropdownColor
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .v3FloatingGlass(),
+                shape = RoundedCornerShape(ShapesV3.card),
+                color = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
             ) {
                 Crossfade(
                     targetState = retainedPanel,
@@ -1126,7 +1127,6 @@ internal fun JournalMetricsPanel(
                         }
                         JournalMetricPanel.FINGERSTICK -> {
                             JournalTodayMetricDropdown(
-                                color = Color.Transparent,
                                 summary = stringResource(
                                     R.string.journal_events_today,
                                     todaysFingersticks.size
@@ -1158,7 +1158,6 @@ internal fun JournalMetricsPanel(
                         }
                         JournalMetricPanel.INSULIN -> {
                             JournalTodayMetricDropdown(
-                                color = Color.Transparent,
                                 summary = stringResource(
                                     R.string.journal_insulin_today_amount,
                                     formatJournalDose(insulinToday)
@@ -1279,43 +1278,38 @@ private fun JournalTodayMetricRows(
 
 @Composable
 private fun JournalTodayMetricDropdown(
-    color: Color,
     summary: String,
     emptyText: String,
     rows: List<JournalTodayMetricRow>,
     onEntryClick: ((JournalEntry) -> Unit)? = null,
     onLog: (() -> Unit)?,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(AppRadii.card),
-        color = color
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
+        Text(
+            text = summary,
+            style = MaterialTheme.typography.titleSmall
+        )
+        if (rows.isEmpty()) {
             Text(
-                text = summary,
-                style = MaterialTheme.typography.titleSmall
+                text = emptyText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (rows.isEmpty()) {
-                Text(
-                    text = emptyText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                JournalTodayMetricRows(rows = rows, onEntryClick = onEntryClick)
-            }
-            if (onLog != null) {
-                androidx.compose.material3.TextButton(
-                    onClick = onLog,
-                    shapes = paperButtonShapes(),
-                    contentPadding = androidx.compose.material3.ButtonDefaults.TextButtonContentPadding
-                ) {
-                    Text(stringResource(R.string.journal_carb_log_action))
-                }
+        } else {
+            JournalTodayMetricRows(rows = rows, onEntryClick = onEntryClick)
+        }
+        if (onLog != null) {
+            androidx.compose.material3.TextButton(
+                onClick = onLog,
+                shapes = paperButtonShapes(),
+                contentPadding = androidx.compose.material3.ButtonDefaults.TextButtonContentPadding
+            ) {
+                Text(stringResource(R.string.journal_carb_log_action))
             }
         }
     }
@@ -1348,8 +1342,8 @@ private fun JournalMetricCard(
     val wash = journalTypeWash(type)
     val cardView = LocalView.current
     val reduceMotion = prefersReducedMotion()
-    // V3 home strip / journal paper tiles: per-tile fake glass; tile order unchanged.
-    val v3QuietGlass = isAppStyleV3() && (quiet || !edged)
+    // Home strip / journal paper tiles: per-tile glass; tile order unchanged.
+    val v3QuietGlass = quiet || !edged
     val tileShape = RoundedCornerShape(if (v3QuietGlass) ShapesV3.card else AppRadii.card)
     val container = when {
         v3QuietGlass -> Color.Transparent

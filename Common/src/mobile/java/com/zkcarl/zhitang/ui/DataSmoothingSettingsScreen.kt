@@ -1,6 +1,7 @@
 package com.zkcarl.zhitang.ui
 
-import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -19,11 +20,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.zkcarl.zhitang.ui.util.ConnectedButtonGroup
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -161,15 +162,11 @@ internal fun DataSmoothingSettingsContent(
 
             Column(modifier = Modifier.alpha(contentAlpha)) {
                 Spacer(Modifier.height(16.dp))
+                val windowShape = RoundedCornerShape(ShapesV3.card)
                 Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isEnabled) {
-                            MaterialTheme.colorScheme.surfaceContainerLow
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerLowest
-                        }
-                    ),
-                    shape = MaterialTheme.shapes.extraLarge,
+                    modifier = Modifier.fillMaxWidth().v3GlassChrome(windowShape),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    shape = windowShape,
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
@@ -200,7 +197,7 @@ internal fun DataSmoothingSettingsContent(
                             }
 
                             Surface(
-                                shape = RoundedCornerShape(AppRadii.control),
+                                shape = RoundedCornerShape(ShapesV3.control),
                                 color = if (isEnabled) {
                                     MaterialTheme.colorScheme.surfaceContainerHighest
                                 } else {
@@ -315,24 +312,25 @@ private fun FewerReadingsCard(
         }
         onTargetsChange(places.fold(targets) { t, place -> place.withFewer(t, on) })
     }
+    val cardShape = RoundedCornerShape(ShapesV3.card)
     Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (enabled) {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLowest
-            }
-        ),
-        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(cardShape),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = cardShape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         // A control card, as the window card above: one column on one surface. The heading
         // spans the card so its ripple fills the card's shape; padding sits inside the ripple.
         // Collapsed it is the whole card; expanded its lower edge meets the controls below.
         val headingShape = if (checked) {
-            MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp))
+            RoundedCornerShape(
+                topStart = ShapesV3.card,
+                topEnd = ShapesV3.card,
+                bottomStart = 0.dp,
+                bottomEnd = 0.dp,
+            )
         } else {
-            MaterialTheme.shapes.extraLarge
+            cardShape
         }
         Column(modifier = Modifier.fillMaxWidth()) {
             // The whole heading is the switch's touch target, read as one switch by TalkBack.

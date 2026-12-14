@@ -2197,12 +2197,11 @@ fun CalibrationsCard(
     }
     
     // POPULATED STATE: Card with button at top, switch, list — same paper plane as the page.
+    val shape = RoundedCornerShape(ShapesV3.card)
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-        ),
-        shape = RoundedCornerShape(ShapesV3.card),
+        modifier = Modifier.fillMaxWidth().v3GlassChrome(shape),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = shape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column {
