@@ -18,4 +18,6 @@
 | 浮动血糖 Overlay | 系统窗 + Compose | — |
 | 旧 XML 布局残留 | 7 个 mobile layout 均有引用 | 已删无用 `Menus.java.bak`；无孤立 settings/dashboard XML |
 
-下一步（更大）：TalkBack/`Menus.show` 在 Compose 下收敛；`bluediag` 归并 `SensorScreen` 后删 `bluesensor.xml`。
+- TalkBack / `Menus.show`：Compose 激活时 `openMenus` 直接返回并清 `menusOn`（1.2.96）；onCreate 在 `initComposeUI` 之后才恢复旧菜单
+
+下一步（更大）：`bluediag`/`MirrorSensors` 归并 `SensorScreen` 后删 `bluesensor.xml`。

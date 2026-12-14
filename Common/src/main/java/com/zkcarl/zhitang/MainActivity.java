@@ -533,10 +533,12 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
             return;
         startall();
         Natives.onCreate();
-        if (LegacyScreensAccess.getMenusOn())
-            LegacyScreensAccess.get().openMenus(this);
 
         initComposeUI();
+        // Restore the legacy menus only when Compose did not take over the phone UI.
+        if (!composeUIActive && LegacyScreensAccess.getMenusOn()) {
+            LegacyScreensAccess.get().openMenus(this);
+        }
         // Pin peak refresh as soon as the window exists (HyperOS / high-Hz panels).
         SmoothDisplay.applyPreferredHighRefreshRate(this);
 
@@ -559,7 +561,8 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
         dialog.show();
     }
 
-    static boolean composeUIActive;
+    /** True after the phone/wear Compose host has taken over the activity content. */
+    public static boolean composeUIActive;
 
     private void initComposeUI() {
         // Each flavour registers its Compose host in Specific.registerBridges; the
@@ -572,6 +575,8 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
         try {
             host.setComposeContent(this, curve);
             composeUIActive = true;
+            // Drop a persisted menusOn so TalkBack/onResume does not re-inflate menus.xml.
+            LegacyScreensAccess.setMenusOn(false);
             Log.i(LOG_ID, "Initialized Compose UI and hid legacy view");
         } catch (Exception e) {
             Log.e(LOG_ID, "Failed to init Compose UI: " + e);

@@ -7,6 +7,7 @@ import com.zkcarl.zhitang.Dialogs
 import com.zkcarl.zhitang.Menus
 import com.zkcarl.zhitang.IOB
 import com.zkcarl.zhitang.LegacyScreens
+import com.zkcarl.zhitang.LegacyScreensAccess
 import com.zkcarl.zhitang.Libreview
 import com.zkcarl.zhitang.MainActivity
 import com.zkcarl.zhitang.MeterList
@@ -68,6 +69,12 @@ object MobileLegacyScreens : LegacyScreens {
         // The legacy menus reach every setting with no restricted-mode checks (TalkBack opens
         // them on start). A restricted phone stays in the Compose UI, which TalkBack reads too.
         if (com.zkcarl.zhitang.RestrictedMode.isLocked()) return
+        // Compose owns navigation; menus.xml would stack on top of the bottom bar.
+        // TalkBack reads ExpressiveSettings / Dashboard without the legacy overlay.
+        if (MainActivity.composeUIActive) {
+            LegacyScreensAccess.menusOn = false
+            return
+        }
         Menus.show(activity)
     }
 
