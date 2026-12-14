@@ -34,6 +34,8 @@ import com.zkcarl.zhitang.NightscoutUploadWake
 import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.UiRefreshBus
 import com.zkcarl.zhitang.drivers.ManagedSensorUiFamily
+import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeBridge
+import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeReceiver
 
 @SuppressLint("MissingPermission")
 class MQBleManager(
@@ -161,10 +163,34 @@ class MQBleManager(
 
     override var viewMode: Int = 0
 
+    private val reconnectWake = BleReconnectWakeBridge(
+        driverId = BleReconnectWakeReceiver.DRIVER_MQ,
+        serialProvider = { SerialNumber?.trim().orEmpty() },
+        addressProvider = { mActiveDeviceAddress },
+        onWake = { token -> handleReconnectWake(token) },
+    )
+
+    init {
+        reconnectWake.register()
+    }
+
     private val reconnectRunnable = Runnable {
         if (stop) return@Runnable
+        reconnectWake.cancel()
         Log.i(TAG, "Reconnect requested: $reconnectReason")
         connectDevice(0)
+    }
+
+    private fun handleReconnectWake(token: Long) {
+        if (token != reconnectWake.currentToken()) return
+        if (stop) return
+        handler.post {
+            if (token != reconnectWake.currentToken() || stop) return@post
+            handler.removeCallbacks(reconnectRunnable)
+            reconnectWake.cancel()
+            Log.d(TAG, "reconnect wake fired for $SerialNumber")
+            connectDevice(0)
+        }
     }
 
     private val serviceDiscoveryWatchdog = Runnable {
@@ -362,6 +388,7 @@ class MQBleManager(
 
     private fun cancelReconnect() {
         handler.removeCallbacks(reconnectRunnable)
+        reconnectWake.cancel()
         reconnectReason = ""
     }
 
@@ -370,6 +397,8 @@ class MQBleManager(
         reconnectReason = reason
         handler.removeCallbacks(reconnectRunnable)
         handler.postDelayed(reconnectRunnable, delayMs)
+        // Doze can drop Handler delays; Exact alarm backs up long waits (shared policy).
+        reconnectWake.scheduleBackup(delayMs)
     }
 
     private fun nativeCreationSensorName(sensorId: String): String =
@@ -2014,6 +2043,7 @@ class MQBleManager(
     }
 
     override fun close() {
+        reconnectWake.unregister()
         flushPendingBgBurst("close")
         phase = Phase.IDLE
         clearLinkWatchdogs()

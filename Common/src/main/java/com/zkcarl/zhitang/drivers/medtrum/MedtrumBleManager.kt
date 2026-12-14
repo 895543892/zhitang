@@ -44,6 +44,8 @@ import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.UiRefreshBus
 import com.zkcarl.zhitang.drivers.ManagedSensorUiFamily
 import com.zkcarl.zhitang.drivers.VirtualGlucoseSensorBridge
+import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeBridge
+import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeReceiver
 
 @SuppressLint("MissingPermission")
 class MedtrumBleManager(
@@ -365,10 +367,34 @@ class MedtrumBleManager(
 
     // ---- Watchdog / reconnect ----
 
+    private val reconnectWake = BleReconnectWakeBridge(
+        driverId = BleReconnectWakeReceiver.DRIVER_MEDTRUM,
+        serialProvider = { SerialNumber?.trim().orEmpty() },
+        addressProvider = { mActiveDeviceAddress },
+        onWake = { token -> handleReconnectWake(token) },
+    )
+
+    init {
+        reconnectWake.register()
+    }
+
     private val reconnectRunnable = Runnable {
         if (stop) return@Runnable
+        reconnectWake.cancel()
         Log.i(TAG, "Medtrum scheduled reconnect for $SerialNumber")
         connectDevice(0)
+    }
+
+    private fun handleReconnectWake(token: Long) {
+        if (token != reconnectWake.currentToken()) return
+        if (stop || authGaveUp || deviceRejected) return
+        handler.post {
+            if (token != reconnectWake.currentToken() || stop || authGaveUp || deviceRejected) return@post
+            handler.removeCallbacks(reconnectRunnable)
+            reconnectWake.cancel()
+            Log.d(TAG, "reconnect wake fired for $SerialNumber")
+            connectDevice(0)
+        }
     }
 
     private val keepAliveRunnable: Runnable = Runnable {
@@ -442,6 +468,7 @@ class MedtrumBleManager(
     private fun clearHandlerTasks() {
         attemptDeadlineAtMs = 0L
         handler.removeCallbacksAndMessages(null)
+        reconnectWake.cancel()
     }
 
     /**
@@ -534,10 +561,13 @@ class MedtrumBleManager(
         if (stop || authGaveUp || deviceRejected) return
         handler.removeCallbacks(reconnectRunnable)
         handler.postDelayed(reconnectRunnable, delayMs)
+        // Doze can drop Handler delays; Exact alarm backs up long waits (shared policy).
+        reconnectWake.scheduleBackup(delayMs)
     }
 
     private fun cancelReconnect() {
         handler.removeCallbacks(reconnectRunnable)
+        reconnectWake.cancel()
     }
 
     // ---- BLE identity ----
@@ -1155,7 +1185,13 @@ class MedtrumBleManager(
     override fun close() {
         phase = Phase.IDLE
         linkUp = false
-        if (stop) quitHandlerThread() else clearHandlerTasks()
+        if (stop) {
+            reconnectWake.unregister()
+            quitHandlerThread()
+        } else {
+            reconnectWake.cancel()
+            clearHandlerTasks()
+        }
         super.close()
         resetSession()
     }
