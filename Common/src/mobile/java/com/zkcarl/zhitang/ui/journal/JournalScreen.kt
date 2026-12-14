@@ -901,7 +901,12 @@ internal fun JournalMetricsPanel(
     val insulinCard: @Composable RowScope.() -> Unit = {
         JournalMetricCard(
             title = stringResource(R.string.journal_metric_insulin_today),
-            value = stringResource(R.string.unit_insulin_value, formatJournalDose(insulinToday)),
+            // Compact strip: bare dose like IOB/food — unit lives in the title, not the value.
+            value = if (tileCompact) {
+                formatJournalDose(insulinToday)
+            } else {
+                stringResource(R.string.unit_insulin_value, formatJournalDose(insulinToday))
+            },
             detail = if (tileCompact) "" else stringResource(R.string.journal_type_insulin),
             icon = Symbols.VaccinesFilled,
             type = JournalEntryType.INSULIN,

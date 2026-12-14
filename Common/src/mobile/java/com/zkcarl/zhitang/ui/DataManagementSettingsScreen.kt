@@ -44,6 +44,7 @@ import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsNavSwitchItem
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.symbols.Symbols
+import com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset
 import com.zkcarl.zhitang.ui.util.findActivity
 import com.zkcarl.zhitang.ui.util.fullRestart
 import kotlinx.coroutines.Dispatchers
@@ -134,7 +135,12 @@ fun DataManagementSettingsScreen(navController: NavController) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 8.dp,
+                bottom = 32.dp + LocalMainChromeBottomInset.current,
+            ),
         ) {
             item(key = "security_label") {
                 PaperSectionLabel(stringResource(R.string.settings_section_security))
@@ -238,19 +244,16 @@ fun DataManagementSettingsScreen(navController: NavController) {
                         subtitle = stringResource(R.string.shizuku_settings_desc),
                         icon = Symbols.Security,
                         iconTint = developerColor,
-                        position = CardPosition.BOTTOM,
+                        position = CardPosition.MIDDLE,
                         searchAnchor = SettingsSearchAnchors.forRow(R.string.shizuku_settings_title),
                         onClick = { navController.navigate(SettingsRoutes.SHIZUKU) },
                     )
+                    AppUpdatesSettingsItem(
+                        iconTint = developerColor,
+                        position = CardPosition.BOTTOM,
+                        onOpen = { navController.navigate(SettingsRoutes.APP_UPDATES) },
+                    )
                 }
-            }
-
-            item(key = "updates") {
-                AppUpdatesSettingsItem(
-                    iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    position = CardPosition.SINGLE,
-                    onOpen = { navController.navigate(SettingsRoutes.APP_UPDATES) },
-                )
             }
 
             item(key = "danger_label") {

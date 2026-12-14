@@ -770,13 +770,14 @@ fun DangerItem(
     searchAnchor: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    // Retain a visible risk hierarchy without the full-strength container fills.
+    // Same cell base as SettingsItem so developer / danger stacks share one paper.
+    val cell = settingsListCellColor()
     val containerColor = when (severity) {
-        DangerSeverity.LOW -> colors.surfaceContainerHigh
+        DangerSeverity.LOW -> cell
         DangerSeverity.MEDIUM -> colors.tertiaryContainer.copy(alpha = 0.16f)
-            .compositeOver(colors.surfaceContainerHigh)
+            .compositeOver(cell)
         DangerSeverity.HIGH -> colors.errorContainer.copy(alpha = 0.40f)
-            .compositeOver(colors.surfaceContainerHigh)
+            .compositeOver(cell)
     }
     val titleColor = if (severity == DangerSeverity.HIGH) colors.onErrorContainer else colors.onSurface
     val subtitleColor = if (severity == DangerSeverity.HIGH) colors.onErrorContainer else colors.onSurfaceVariant

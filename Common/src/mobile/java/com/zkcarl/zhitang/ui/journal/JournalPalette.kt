@@ -14,11 +14,11 @@ import com.zkcarl.zhitang.ui.theme.AppTokens
  * separate so plot lines do not shout.
  */
 fun journalTypeColor(type: JournalEntryType): Color = when (type) {
-    JournalEntryType.INSULIN, JournalEntryType.TEMP_BASAL -> Color(0xFF5B6AE0) // indigo
-    JournalEntryType.CARBS -> AppTokens.cobLine // green
+    JournalEntryType.INSULIN, JournalEntryType.TEMP_BASAL -> Color(0xFF4F5BD5) // indigo
+    JournalEntryType.CARBS -> Color(0xFF2F9E6F) // green — clearer than chart cobLine grey-green
     JournalEntryType.FINGERSTICK -> AppTokens.high // red
-    JournalEntryType.ACTIVITY -> Color(0xFFD97706) // amber
-    JournalEntryType.NOTE -> Color(0xFF64748B) // slate
+    JournalEntryType.ACTIVITY -> Color(0xFFE67E22) // amber
+    JournalEntryType.NOTE -> Color(0xFF5B6B7C) // slate, still distinct from ink
 }
 
 fun journalTypeWash(type: JournalEntryType, dark: Boolean): Color = when (type) {

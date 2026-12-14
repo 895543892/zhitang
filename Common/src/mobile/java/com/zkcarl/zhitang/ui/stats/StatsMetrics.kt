@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -1165,7 +1166,8 @@ internal fun PinnedMetricChip(
                     Modifier
                 }
             )
-            .padding(horizontal = 7.dp * contentScale, vertical = 4.dp * contentScale),
+            .heightIn(min = 40.dp * contentScale)
+            .padding(horizontal = 8.dp * contentScale, vertical = 6.dp * contentScale),
         horizontalArrangement = Arrangement.spacedBy(6.dp * contentScale),
         verticalAlignment = Alignment.CenterVertically
     ) {

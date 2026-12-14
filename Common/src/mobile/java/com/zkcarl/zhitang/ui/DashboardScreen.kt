@@ -1782,9 +1782,12 @@ fun DashboardScreen(
                     }
                     .nestedScroll(nestedScrollConnection),
                 state = listState,
-                verticalArrangement = Arrangement.spacedBy(dashboardItemSpacing),
+                // Gutter between blocks — section (36) left a big hole under the 2×2 tiles.
+                // Chart height math still uses dashboardItemSpacing (= section).
+                verticalArrangement = Arrangement.spacedBy(AppSpace.gutter),
                 contentPadding = PaddingValues(
-                    bottom = AppSpace.row + com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset.current,
+                    bottom = com.zkcarl.zhitang.ui.components.TabScreenDefaults.BottomPadding +
+                        com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset.current,
                 )
             ) {
                 if (showSensorReachPrompt) {
@@ -1939,13 +1942,8 @@ fun DashboardScreen(
 
                 if (journalEnabled) {
                     item(key = "home-metrics") {
-                        // Pull toward the pinned strip: LazyColumn spacedBy is section-sized.
-                        // Use offset — Modifier.padding rejects negative values and crashes.
-                        val metricsPull = dashboardItemSpacing - (AppSpace.tile + 4.dp)
                         Box(
-                            Modifier
-                                .padding(horizontal = contentHorizontalPadding)
-                                .offset(y = -metricsPull)
+                            Modifier.padding(horizontal = contentHorizontalPadding)
                         ) {
                             JournalMetricsPanel(
                                 entries = scopedJournalEntries,
