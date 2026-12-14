@@ -43,8 +43,12 @@ class SettingsExporterSecretPrefsTests {
         assertTrue(SettingsExporter.isSecretPreferenceKey("ottai_keya_ABC123"))
         assertTrue(SettingsExporter.isSecretPreferenceKey("nightscout_follower_secret"))
         assertTrue(SettingsExporter.isSecretPreferenceKey("mq_qr_content_SN1"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("icanhealth_cloud_app_secret"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("icanhealth_aes_key_global"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("icanhealth_aes_key_SENSOR1"))
         assertFalse(SettingsExporter.isSecretPreferenceKey("mq_cloud_sync_enabled"))
         assertFalse(SettingsExporter.isSecretPreferenceKey("nightscout_follower_url"))
+        assertFalse(SettingsExporter.isSecretPreferenceKey("icanhealth_cloud_app_id"))
     }
 
     @Test
@@ -69,7 +73,9 @@ class SettingsExporterSecretPrefsTests {
                         .put("some_key", stringEntry("keep"))
                         .put("mq_auth_token", stringEntry("leaked-token"))
                         .put("ottai_access_token", stringEntry("leaked-ottai"))
-                        .put("nightscout_follower_secret", stringEntry("leaked-ns")),
+                        .put("nightscout_follower_secret", stringEntry("leaked-ns"))
+                        .put("icanhealth_cloud_app_secret", stringEntry("leaked-ican-secret"))
+                        .put("icanhealth_aes_key_SENSOR1", stringEntry("leaked-aes-key!!!!")),
                 ),
             )
 
@@ -84,5 +90,7 @@ class SettingsExporterSecretPrefsTests {
         assertFalse(prefs.contains("mq_auth_token"))
         assertFalse(prefs.contains("ottai_access_token"))
         assertFalse(prefs.contains("nightscout_follower_secret"))
+        assertFalse(prefs.contains("icanhealth_cloud_app_secret"))
+        assertFalse(prefs.contains("icanhealth_aes_key_SENSOR1"))
     }
 }

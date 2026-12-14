@@ -35,13 +35,14 @@ internal typealias AdaptiveV2TelemetryModel = com.zkcarl.zhitang.drivers.adaptiv
  * more lag compensation than the vendor does, and the remaining uncertainty is
  * carried by the interval rather than by the median.
  */
-internal class AdaptiveV2LagEstimator {
-    var lagMinutes = PRIOR_LAG_MINUTES
+internal class AdaptiveV2LagEstimator :
+    com.zkcarl.zhitang.drivers.adaptive2.AdaptiveV2LagEstimatorApi {
+    override var lagMinutes = PRIOR_LAG_MINUTES
         private set
 
     private var correlation = 0.0
 
-    fun reset() {
+    override fun reset() {
         lagMinutes = PRIOR_LAG_MINUTES
         correlation = 0.0
     }
@@ -68,24 +69,24 @@ internal class AdaptiveV2LagEstimator {
      * lead, and [lagVariance] carries the resulting uncertainty into the
      * posterior instead of pretending the value was learned.
      */
-    fun update(
+    override fun update(
         @Suppress("UNUSED_PARAMETER") innovation: Double,
         @Suppress("UNUSED_PARAMETER") rate: Double,
         @Suppress("UNUSED_PARAMETER") dtMinutes: Double,
         @Suppress("UNUSED_PARAMETER") trust: Double,
     ) = Unit
 
-    fun writeTo(output: DataOutputStream) {
+    override fun writeTo(output: DataOutputStream) {
         output.writeDouble(lagMinutes)
         output.writeDouble(correlation)
     }
 
-    fun readFrom(input: DataInputStream) {
+    override fun readFrom(input: DataInputStream) {
         lagMinutes = input.readDouble()
         correlation = input.readDouble()
     }
 
-    fun isValid(): Boolean = lagMinutes.isFinite() && lagMinutes in MIN_LAG_MINUTES..MAX_LAG_MINUTES &&
+    override fun isValid(): Boolean = lagMinutes.isFinite() && lagMinutes in MIN_LAG_MINUTES..MAX_LAG_MINUTES &&
         correlation.isFinite() && abs(correlation) <= CORRELATION_CLAMP * 1.001
 
     /**
@@ -95,7 +96,7 @@ internal class AdaptiveV2LagEstimator {
      * trajectory under a poorly-known lag widens the interval instead of
      * letting the median make a confident anticipatory excursion.
      */
-    val lagVariance: Double
+    override val lagVariance: Double
         get() {
             val span = MAX_LAG_MINUTES - MIN_LAG_MINUTES
             return (PRIOR_LAG_UNCERTAINTY * span) * (PRIOR_LAG_UNCERTAINTY * span)

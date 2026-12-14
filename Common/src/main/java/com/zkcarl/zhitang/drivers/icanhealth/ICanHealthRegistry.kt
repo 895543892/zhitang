@@ -156,7 +156,10 @@ object ICanHealthRegistry {
             address = record.address,
             onboardingDeviceSn = onboardingDeviceSn,
             authUserId = null,
-            configuredAesKey = prefs.getString("${ICanHealthConstants.PREF_AES_KEY_PREFIX}${record.sensorId}", null)
+            configuredAesKey = ICanHealthSecurePrefs.getAesKey(
+                prefs,
+                "${ICanHealthConstants.PREF_AES_KEY_PREFIX}${record.sensorId}",
+            )
         )
         return callback
     }
@@ -197,7 +200,11 @@ object ICanHealthRegistry {
             editor.putString("${ICanHealthConstants.PREF_DEVICE_SN_PREFIX}$sensorId", normalizedOnboardingSn)
         }
         if (explicitAesKey != null) {
-            editor.putString("${ICanHealthConstants.PREF_AES_KEY_PREFIX}$sensorId", explicitAesKey)
+            ICanHealthSecurePrefs.putAesKey(
+                editor,
+                "${ICanHealthConstants.PREF_AES_KEY_PREFIX}$sensorId",
+                explicitAesKey,
+            )
         }
         if (authUserId != null) {
             if (normalizedAuthUserId.isNotEmpty()) {
@@ -313,12 +320,20 @@ object ICanHealthRegistry {
             val oldKey = "$prefix$normalizedOldId"
             val newKey = "$prefix$normalizedNewId"
             if (oldKey != newKey && prefs.contains(oldKey) && !prefs.contains(newKey)) {
-                when (val value = prefs.all[oldKey]) {
-                    is String -> editor.putString(newKey, value)
-                    is Long -> editor.putLong(newKey, value)
-                    is Int -> editor.putInt(newKey, value)
-                    is Boolean -> editor.putBoolean(newKey, value)
-                    is Float -> editor.putFloat(newKey, value)
+                if (prefix == ICanHealthConstants.PREF_AES_KEY_PREFIX) {
+                    ICanHealthSecurePrefs.putAesKey(
+                        editor,
+                        newKey,
+                        ICanHealthSecurePrefs.getAesKey(prefs, oldKey),
+                    )
+                } else {
+                    when (val value = prefs.all[oldKey]) {
+                        is String -> editor.putString(newKey, value)
+                        is Long -> editor.putLong(newKey, value)
+                        is Int -> editor.putInt(newKey, value)
+                        is Boolean -> editor.putBoolean(newKey, value)
+                        is Float -> editor.putFloat(newKey, value)
+                    }
                 }
             }
             if (oldKey != newKey) {

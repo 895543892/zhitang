@@ -20,13 +20,14 @@ internal typealias AdaptiveV2TelemetryModel = com.zkcarl.zhitang.drivers.adaptiv
  * is applied. The 0..12-minute uncertainty range is a modelling assumption,
  * carried into the interval rather than extrapolated into the central value.
  */
-internal class AdaptiveV2LagEstimator {
-    val lagMinutes: Double get() = 0.0
-    val lagVariance: Double get() = 12.0
-    fun reset() = Unit
-    fun update(innovation: Double, rate: Double, dtMinutes: Double, trust: Double) = Unit
-    fun writeTo(output: DataOutputStream) = output.writeInt(0)
-    fun readFrom(input: DataInputStream) { require(input.readInt() == 0) }
-    fun isValid(): Boolean = true
+internal class AdaptiveV2LagEstimator :
+    com.zkcarl.zhitang.drivers.adaptive2.AdaptiveV2LagEstimatorApi {
+    override val lagMinutes: Double get() = 0.0
+    override val lagVariance: Double get() = 12.0
+    override fun reset() = Unit
+    override fun update(innovation: Double, rate: Double, dtMinutes: Double, trust: Double) = Unit
+    override fun writeTo(output: DataOutputStream) = output.writeInt(0)
+    override fun readFrom(input: DataInputStream) { require(input.readInt() == 0) }
+    override fun isValid(): Boolean = true
 }
 

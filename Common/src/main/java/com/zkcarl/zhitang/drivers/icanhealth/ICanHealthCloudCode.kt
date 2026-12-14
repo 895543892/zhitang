@@ -488,9 +488,9 @@ internal object ICanCloudCredsLoader {
         val candidates = ArrayList<ICanCloudCreds>(3)
         prefsOverride.also { prefs ->
             val appId = prefs.getString(ICanHealthConstants.PREF_CLOUD_APP_ID, null)?.trim()
-            val secret = prefs.getString(ICanHealthConstants.PREF_CLOUD_APP_SECRET, null)?.trim()
+            val secret = ICanHealthSecurePrefs.getCloudAppSecret(prefs).trim()
             val base = prefs.getString(ICanHealthConstants.PREF_CLOUD_BASE_URL, null)?.trim()
-            if (!appId.isNullOrBlank() && !secret.isNullOrBlank()) {
+            if (!appId.isNullOrBlank() && secret.isNotBlank()) {
                 candidates.add(ICanCloudCreds(appId, secret, base.orEmpty()))
             }
         }

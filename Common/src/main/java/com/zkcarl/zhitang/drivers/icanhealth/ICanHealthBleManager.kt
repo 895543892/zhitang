@@ -1142,13 +1142,19 @@ class ICanHealthBleManager(
     fun loadAesKeyFromPrefs(context: Context, sensorIdOverride: String? = null): Boolean {
         val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", Context.MODE_PRIVATE)
         val sensorId = sensorIdOverride?.takeIf { it.isNotBlank() } ?: SerialNumber
-        val serialKey = prefs.getString("${ICanHealthConstants.PREF_AES_KEY_PREFIX}$sensorId", null)
+        val serialKey = ICanHealthSecurePrefs.getAesKey(
+            prefs,
+            "${ICanHealthConstants.PREF_AES_KEY_PREFIX}$sensorId",
+        )
         if (serialKey != null && serialKey.length == 16) {
             applyAesKeyFromASCII(serialKey, explicit = true)
             Log.i(TAG, "Loaded AES key for $sensorId")
             return true
         }
-        val globalKey = prefs.getString(ICanHealthConstants.PREF_AES_KEY_GLOBAL, null)
+        val globalKey = ICanHealthSecurePrefs.getAesKey(
+            prefs,
+            ICanHealthConstants.PREF_AES_KEY_GLOBAL,
+        )
         if (globalKey != null && globalKey.length == 16) {
             applyAesKeyFromASCII(globalKey, explicit = true)
             Log.i(TAG, "Loaded global AES key for $sensorId")
@@ -1160,12 +1166,17 @@ class ICanHealthBleManager(
             ?.replace(":", "")
             ?.let { ICanHealthConstants.LEGACY_PROVISIONAL_SENSOR_PREFIX + it }
         if (legacyProvisionalId != null) {
-            val legacyKey = prefs.getString("${ICanHealthConstants.PREF_AES_KEY_PREFIX}$legacyProvisionalId", null)
+            val legacyKey = ICanHealthSecurePrefs.getAesKey(
+                prefs,
+                "${ICanHealthConstants.PREF_AES_KEY_PREFIX}$legacyProvisionalId",
+            )
             if (legacyKey != null && legacyKey.length == 16) {
                 applyAesKeyFromASCII(legacyKey, explicit = true)
-                prefs.edit()
-                    .putString("${ICanHealthConstants.PREF_AES_KEY_PREFIX}$sensorId", legacyKey)
-                    .apply()
+                ICanHealthSecurePrefs.putAesKey(
+                    prefs,
+                    "${ICanHealthConstants.PREF_AES_KEY_PREFIX}$sensorId",
+                    legacyKey,
+                )
                 Log.i(TAG, "Loaded legacy provisional AES key for $sensorId")
                 return true
             }

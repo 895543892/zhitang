@@ -51,6 +51,8 @@ object SettingsExporter {
         com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_ACCESS_TOKEN,
         com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_GLUCOSE_SECRET,
         "nightscout_follower_secret",
+        com.zkcarl.zhitang.drivers.icanhealth.ICanHealthConstants.PREF_CLOUD_APP_SECRET,
+        com.zkcarl.zhitang.drivers.icanhealth.ICanHealthConstants.PREF_AES_KEY_GLOBAL,
     )
 
     private val SECRET_PREFERENCE_KEY_PREFIXES = listOf(
@@ -58,6 +60,7 @@ object SettingsExporter {
         com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_KEYA_PREFIX,
         com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_METHOD_PREFIX,
         com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_COEFF_PREFIX,
+        com.zkcarl.zhitang.drivers.icanhealth.ICanHealthConstants.PREF_AES_KEY_PREFIX,
     )
 
     internal fun isSecretPreferenceFile(name: String): Boolean =
