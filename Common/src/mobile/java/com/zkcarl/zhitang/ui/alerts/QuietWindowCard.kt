@@ -53,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -65,6 +66,7 @@ import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.alerts.QuietWindow
 import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.components.settingsListCellColor
 import com.zkcarl.zhitang.ui.components.settingsSearchAnchor
 import com.zkcarl.zhitang.ui.util.ConnectedButtonGroup
 import com.zkcarl.zhitang.ui.symbols.Symbols
@@ -102,6 +104,13 @@ fun QuietWindowCard(
     var showTimePicker by remember { mutableStateOf(false) }
 
     val accent = if (state.active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
+    // Same opaque cell as the alert rows. Active adds a tertiary wash instead of a solid fill.
+    val cellColor = settingsListCellColor()
+    val containerColor = if (state.active) {
+        MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.50f).compositeOver(cellColor)
+    } else {
+        cellColor
+    }
 
     Surface(
         // A search result for the quiet window opens the card as well as pointing at it.
@@ -109,7 +118,7 @@ fun QuietWindowCard(
             .fillMaxWidth()
             .settingsSearchAnchor(searchAnchor, cardShape(position), onReveal = { openedByUser = true }),
         shape = cardShape(position),
-        color = if (state.active) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
+        color = containerColor
     ) {
         Column {
             // Header: the same geometry as an alert card's row.

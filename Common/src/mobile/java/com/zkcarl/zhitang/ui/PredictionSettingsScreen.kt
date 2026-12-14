@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +47,7 @@ import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.components.settingsSearchAnchor
 import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.theme.AppSpace
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
 import com.zkcarl.zhitang.ui.viewmodel.PredictionAnalysisViewModel
 import kotlin.math.roundToInt
@@ -297,13 +299,16 @@ private fun PredictiveSimulationSettingsCard(
     searchAnchor: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val shape = cardShape(CardPosition.SINGLE)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .settingsSearchAnchor(searchAnchor, cardShape(CardPosition.SINGLE))
-            .alpha(if (enabled) 1f else 0.66f),
-        shape = cardShape(CardPosition.SINGLE),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+            .settingsSearchAnchor(searchAnchor, shape)
+            .alpha(if (enabled) 1f else 0.66f)
+            .v3GlassChrome(shape),
+        shape = shape,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = AppSpace.gutter, vertical = AppSpace.tile),

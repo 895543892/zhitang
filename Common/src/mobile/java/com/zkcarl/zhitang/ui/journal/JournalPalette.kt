@@ -8,12 +8,17 @@ import com.zkcarl.zhitang.data.journal.JournalEntryType
 import com.zkcarl.zhitang.ui.isAppInDarkTheme
 import com.zkcarl.zhitang.ui.theme.AppTokens
 
+/**
+ * Saturated type hues for icons / FAB / markers — must stay distinct from each other
+ * and from near-black ink. Chart trace greys ([AppTokens.iob]/[AppTokens.cob]) stay
+ * separate so plot lines do not shout.
+ */
 fun journalTypeColor(type: JournalEntryType): Color = when (type) {
-    JournalEntryType.INSULIN, JournalEntryType.TEMP_BASAL -> AppTokens.iob
-    JournalEntryType.CARBS -> AppTokens.cob
-    JournalEntryType.FINGERSTICK -> AppTokens.high
-    JournalEntryType.ACTIVITY -> Color(0xFF6C6C70)
-    JournalEntryType.NOTE -> Color(0xFF6C6C70)
+    JournalEntryType.INSULIN, JournalEntryType.TEMP_BASAL -> Color(0xFF5B6AE0) // indigo
+    JournalEntryType.CARBS -> AppTokens.cobLine // green
+    JournalEntryType.FINGERSTICK -> AppTokens.high // red
+    JournalEntryType.ACTIVITY -> Color(0xFFD97706) // amber
+    JournalEntryType.NOTE -> Color(0xFF64748B) // slate
 }
 
 fun journalTypeWash(type: JournalEntryType, dark: Boolean): Color = when (type) {

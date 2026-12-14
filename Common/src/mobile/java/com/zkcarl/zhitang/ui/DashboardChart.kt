@@ -1,9 +1,11 @@
 package com.zkcarl.zhitang.ui
 
 import com.zkcarl.zhitang.ui.theme.AppRadii
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.paperButtonShapes
 import com.zkcarl.zhitang.ui.theme.paperIconButtonShapes
 import com.zkcarl.zhitang.ui.theme.rememberV3WindowBackdropBlur
+import com.zkcarl.zhitang.ui.theme.v3FloatingGlass
 import com.zkcarl.zhitang.ui.theme.v3SheetContainerColor
 import com.zkcarl.zhitang.ui.util.paperReveal
 
@@ -3920,6 +3922,7 @@ fun InteractiveGlucoseChart(
                                 }
                         )
                     }
+                    val journalTimeShape = RoundedCornerShape(ShapesV3.control)
                     Surface(
                         modifier = Modifier
                             .align(Alignment.TopStart)
@@ -3930,9 +3933,11 @@ fun InteractiveGlucoseChart(
                                     y = journalActionChipYOffsetPx.toInt()
                                 )
                             }
-                            .graphicsLayer { translationX = -size.width / 2f },
-                        shape = RoundedCornerShape(AppRadii.control),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.94f),
+                            .graphicsLayer { translationX = -size.width / 2f }
+                            .v3FloatingGlass(journalTimeShape),
+                        shape = journalTimeShape,
+                        color = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         tonalElevation = 0.dp,
                         shadowElevation = 0.dp
                     ) {
@@ -4060,12 +4065,7 @@ fun InteractiveGlucoseChart(
                         }
                     }
                 } else null
-                val activeInsulinCorner by animateDpAsState(
-                    targetValue = if (isActiveInsulinExpanded) 24.dp else 16.dp,
-                    animationSpec = activeInsulinMotionSpec(),
-                    label = "activeInsulinCorner"
-                )
-                val activeInsulinShape = RoundedCornerShape(activeInsulinCorner)
+                val activeInsulinShape = RoundedCornerShape(ShapesV3.card)
                 // Collapsed stays under half the chart so it never reaches the date chip;
                 // expanded is allowed a little more room but still stops short of it.
                 val activeInsulinMaxWidth = maxWidth * if (isActiveInsulinExpanded) {
@@ -4081,10 +4081,11 @@ fun InteractiveGlucoseChart(
                         .widthIn(max = activeInsulinMaxWidth)
                         .onSizeChanged { activeInsulinPillWidthPx = it.width }
                         .zIndex(1.6f)
-                        .clip(activeInsulinShape)
+                        .v3FloatingGlass(activeInsulinShape)
                         .clickable(enabled = summary != null || activeCarbsGrams != null) { isActiveInsulinExpanded = !isActiveInsulinExpanded },
                     shape = activeInsulinShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+                    color = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp
                 ) {
@@ -4260,7 +4261,7 @@ fun InteractiveGlucoseChart(
                 // G6 paper bubble: white/surface sheet, traffic colour on the number.
                 val statusCardColor = MaterialTheme.colorScheme.surface
                 val statusContentColor = MaterialTheme.colorScheme.onSurface
-                val cardShape = RoundedCornerShape(com.zkcarl.zhitang.ui.theme.ChartV2.tooltipRadius)
+                val cardShape = RoundedCornerShape(ShapesV3.control)
 
                 // AXIS TEXT MATCHING — same 11sp floor as the chart axis paint (H5).
                 val axisFontSize = 11.sp
@@ -4326,7 +4327,7 @@ fun InteractiveGlucoseChart(
                             alpha = 0.96f
                         }
                         .widthIn(min = 48.dp)
-                        .clip(cardShape) // Clip ripple to match rounded corners
+                        .v3FloatingGlass(cardShape)
                         .pointerInput(overlayDataWidthPx, visibleDuration) {
                             detectDragGestures(
                                 onDragStart = {
@@ -4383,7 +4384,7 @@ fun InteractiveGlucoseChart(
                         }
                         .clickable { onPointClick?.invoke(getSourcePointAt(point.timestamp) ?: point) },
                     shape = cardShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    color = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     border = null,
                     shadowElevation = 0.dp,
@@ -4571,10 +4572,7 @@ fun InteractiveGlucoseChart(
                             )
                         }
                         .height(32.dp)
-                        .background(
-                            MaterialTheme.colorScheme.surfaceContainerHigh,
-                            RoundedCornerShape(AppRadii.control)
-                        )
+                        .v3FloatingGlass(cardShape)
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {

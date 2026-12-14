@@ -74,6 +74,7 @@ import com.zkcarl.zhitang.ui.components.CardPosition
 import com.zkcarl.zhitang.ui.components.MasterSwitchCard
 import com.zkcarl.zhitang.ui.components.SectionLabel
 import com.zkcarl.zhitang.ui.components.cardShape
+import com.zkcarl.zhitang.ui.components.settingsListCellColor
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.StableModalBottomSheet
 import com.zkcarl.zhitang.ui.components.SliderHeader
@@ -173,7 +174,7 @@ fun InsulinPenSettingsScreen(navController: NavController) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = cardShape(CardPosition.BOTTOM),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = settingsListCellColor(),
                     ) {
                         Column(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

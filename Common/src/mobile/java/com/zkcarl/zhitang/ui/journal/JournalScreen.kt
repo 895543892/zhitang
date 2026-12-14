@@ -1427,22 +1427,14 @@ private fun JournalMetricCard(
                 if (!dualCompact) {
                     Surface(
                         modifier = Modifier.size(if (compact || quiet) 24.dp else 36.dp),
-                        shape = RoundedCornerShape(AppRadii.control),
-                        color = if (quiet) {
-                            MaterialTheme.colorScheme.surfaceContainerHighest
-                        } else {
-                            tint.copy(alpha = if (chartVisible) 0.18f else 0.10f)
-                        }
+                        shape = RoundedCornerShape(if (quiet || compact) ShapesV3.control else AppRadii.control),
+                        color = tint.copy(alpha = if (chartVisible) 0.18f else 0.10f),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                tint = when {
-                                    quiet -> MaterialTheme.colorScheme.onSurfaceVariant
-                                    chartVisible -> tint
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                },
+                                tint = if (chartVisible) tint else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(if (compact || quiet) 14.dp else 20.dp)
                             )
                         }

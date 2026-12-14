@@ -1928,17 +1928,25 @@ fun DashboardScreen(
                                 modifier = Modifier.padding(
                                     start = contentHorizontalPadding,
                                     end = contentHorizontalPadding,
-                                    top = dashboardItemSpacing
+                                    // Tight to the range picker — section (36dp) read as empty air.
+                                    top = AppSpace.tile + 4.dp,
                                 ),
                                 windowState = pinnedStatsWindow
                             )
                         }
                     }
-}
+                }
 
                 if (journalEnabled) {
                     item(key = "home-metrics") {
-                        Box(Modifier.padding(horizontal = contentHorizontalPadding)) {
+                        // Pull toward the pinned strip: LazyColumn spacedBy is section-sized.
+                        Box(
+                            Modifier.padding(
+                                start = contentHorizontalPadding,
+                                end = contentHorizontalPadding,
+                                top = -(dashboardItemSpacing - (AppSpace.tile + 4.dp)),
+                            )
+                        ) {
                             JournalMetricsPanel(
                                 entries = scopedJournalEntries,
                                 presetsById = journalPresetsById,

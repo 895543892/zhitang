@@ -603,7 +603,7 @@ fun BoxScope.JournalExpandableFab(
             onExpandedChange(false)
         }
         if (onHighFatMeal != null) {
-            val fatColor = com.zkcarl.zhitang.ui.theme.AppTokens.cob
+            val fatColor = com.zkcarl.zhitang.ui.theme.AppTokens.cobLine
             FloatingActionButtonMenuItem(
                 onClick = {
                     view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)

@@ -38,6 +38,7 @@ import com.zkcarl.zhitang.ui.symbols.Symbols
 import com.zkcarl.zhitang.ui.theme.AppSpace
 import com.zkcarl.zhitang.ui.theme.ShapesV3
 import com.zkcarl.zhitang.ui.theme.SpaceV3
+import com.zkcarl.zhitang.ui.theme.v3GlassChrome
 import com.zkcarl.zhitang.ui.theme.v3GroupedCellColor
 import com.zkcarl.zhitang.ui.util.prefersReducedMotion
 import com.zkcarl.zhitang.ui.util.softPress
@@ -557,15 +558,22 @@ fun MasterSwitchCard(
     @Suppress("UNUSED_PARAMETER") bordered: Boolean = false,
 ) {
     val hPad = settingsListHorizontalPad()
-    val resolvedContainer = if (checked) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    } else {
-        settingsListCellColor()
-    }
+    val shape = RoundedCornerShape(ShapesV3.card)
+    // Glass chrome always; the checked wash sits on top, same as GlobalAlertSettingsCard.
+    val containerColor by animateColorAsState(
+        targetValue = if (checked) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
+        } else {
+            Color.Transparent
+        },
+        label = "masterSwitchContainer"
+    )
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = resolvedContainer),
-        shape = RoundedCornerShape(ShapesV3.card),
+        modifier = modifier
+            .fillMaxWidth()
+            .v3GlassChrome(shape),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        shape = shape,
         border = null,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
