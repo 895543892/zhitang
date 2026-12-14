@@ -9,6 +9,7 @@ import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 import com.zkcarl.zhitang.BuildConfig
+import com.zkcarl.zhitang.GlucoseValueParser
 import com.zkcarl.zhitang.Log
 
 sealed interface OpenFoodFactsResult<out T> {
@@ -153,7 +154,7 @@ object OpenFoodFactsParser {
         val servingText = product.optString("serving_size").trim()
         val servingWeightMatch = servingWeight.find(servingText)
         val servingQuantity = product.finite("serving_quantity")
-            ?: servingWeightMatch?.groupValues?.get(1)?.replace(',', '.')?.toFloatOrNull()
+            ?: servingWeightMatch?.groupValues?.get(1)?.let(GlucoseValueParser::parseLocalizedFloat)
         val quantityUnit = product.optString("product_quantity_unit").lowercase(Locale.ROOT)
         val servingUnit = product.optString("serving_quantity_unit").lowercase(Locale.ROOT)
             .ifEmpty { servingWeightMatch?.groupValues?.get(2)?.lowercase(Locale.ROOT).orEmpty() }
@@ -225,7 +226,7 @@ object OpenFoodFactsParser {
         if (!has(key) || isNull(key)) return null
         val number = when (val value = opt(key)) {
             is Number -> value.toFloat()
-            is String -> value.replace(',', '.').toFloatOrNull()
+            is String -> GlucoseValueParser.parseLocalizedFloat(value)
             else -> null
         }
         return number?.takeIf { it.isFinite() }

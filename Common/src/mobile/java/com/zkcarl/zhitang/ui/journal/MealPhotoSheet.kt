@@ -261,7 +261,8 @@ fun MealPhotoSheet(
                                 draft = draft.copy(items = MealPhotoDraftMath.updateName(draft.items, item.id, name))
                             },
                             onGramsChange = { gramsText ->
-                                val grams = gramsText.replace(',', '.').toFloatOrNull() ?: return@MealPhotoConfirmRow
+                                val grams = com.zkcarl.zhitang.GlucoseValueParser.parseLocalizedFloat(gramsText)
+                                    ?: return@MealPhotoConfirmRow
                                 draft = draft.copy(items = MealPhotoDraftMath.updateGrams(draft.items, item.id, grams))
                             },
                             onRemove = {

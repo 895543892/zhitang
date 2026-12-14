@@ -2,6 +2,7 @@ package com.zkcarl.zhitang.data.journal
 
 import android.content.Context
 import org.json.JSONObject
+import com.zkcarl.zhitang.GlucoseValueParser
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.util.GlucoseFormatter
 import java.security.MessageDigest
@@ -646,7 +647,7 @@ object JournalTreatmentTransfer {
             val value = opt(key)
             val parsed = when (value) {
                 is Number -> value.toFloat()
-                is String -> value.trim().replace(',', '.').toFloatOrNull()
+                is String -> GlucoseValueParser.parseLocalizedFloat(value)
                 else -> null
             }
             if (parsed != null && parsed.isFinite()) return parsed

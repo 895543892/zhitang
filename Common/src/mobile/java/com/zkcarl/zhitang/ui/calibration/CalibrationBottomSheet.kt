@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.calibration
 
+import com.zkcarl.zhitang.GlucoseValueParser
 import com.zkcarl.zhitang.ui.theme.AppRadii
 import com.zkcarl.zhitang.ui.components.IconButtonTooltip
 import com.zkcarl.zhitang.ui.StatusPalette
@@ -900,7 +901,7 @@ private fun CalibrationHeroSection(
                         }
                         if (isValid) {
                             localTextValue = newValue
-                            val floatVal = newText.toFloatOrNull()
+                            val floatVal = GlucoseValueParser.parseLocalizedFloat(newText)
                             onValueChange(floatVal ?: if (newText.isEmpty()) 0f else userValue, newValue)
                         }
                     },

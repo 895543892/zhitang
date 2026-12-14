@@ -11,6 +11,7 @@ import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
@@ -163,7 +164,7 @@ class SibionicsBleManager(
      */
     @Volatile private var phase = Phase.IDLE
         set(value) {
-            if (field != value) lastProgressMs = System.currentTimeMillis()
+            if (field != value) lastProgressMs = SystemClock.elapsedRealtime()
             if (value != Phase.IDLE) idleReason = SibionicsIdleReason.NONE
             field = value
         }
@@ -483,9 +484,10 @@ class SibionicsBleManager(
             startupRecoveryIndex = lastIndex
         }
         startTimeMs = SibionicsRegistry.loadStartTimeMs(context, SerialNumber)
-        // Clamped: a value saved while the clock ran ahead must not outlive a corrected clock.
+        // Elapsed deadline. A stored value more than one backoff ahead (previous boot,
+        // or an old wall-clock pref) is pulled back so it cannot block reset forever.
         autoResetNotBeforeMs = SibionicsRegistry.loadAutoResetNotBeforeMs(context, SerialNumber)
-            .coerceAtMost(System.currentTimeMillis() + AUTO_RESET_BACKOFF_MS)
+            .coerceAtMost(SystemClock.elapsedRealtime() + AUTO_RESET_BACKOFF_MS)
         scheduleResetMaintenanceCheck()
         val (time, glucose, raw) = SibionicsRegistry.loadLastReading(context, SerialNumber)
         latestReadingTimeMs = time
@@ -557,7 +559,7 @@ class SibionicsBleManager(
         // scanner calls us before it has found a BluetoothDevice; that attempt must
         // not suppress the real connection after the scan result is bound.
         if (phase != Phase.IDLE && phase != Phase.ERROR && mBluetoothGatt != null) {
-            val sinceProgress = System.currentTimeMillis() - lastProgressMs
+            val sinceProgress = SystemClock.elapsedRealtime() - lastProgressMs
             if (!SibionicsLinkPolicy.isStalled(phase, sinceProgress)) {
                 Log.d(SibionicsConstants.TAG, "connect coalesced phase=$phase serial=$SerialNumber")
                 return true
@@ -1516,7 +1518,7 @@ class SibionicsBleManager(
         val hasLive = ordered.any { (entry, _) -> entry.isLive }
         if (!hasLive) {
             historyTransferActive = true
-            lastHistoryPageMs = System.currentTimeMillis()
+            lastHistoryPageMs = SystemClock.elapsedRealtime()
         }
         updateHistoryStatus(resultHasLive = hasLive)
         afterEntryBatch(hasLive)
@@ -1565,7 +1567,7 @@ class SibionicsBleManager(
         val hasLive = ordered.any { isV120Current(it, now) }
         if (!hasLive) {
             historyTransferActive = true
-            lastHistoryPageMs = System.currentTimeMillis()
+            lastHistoryPageMs = SystemClock.elapsedRealtime()
         }
         updateHistoryStatus(resultHasLive = hasLive)
         afterEntryBatch(hasLive)
@@ -1685,7 +1687,7 @@ class SibionicsBleManager(
     private fun updateChineseHistoryProgress(entries: List<SibionicsProtocol.ChineseEntry>) {
         if (entries.isEmpty()) return
         historySeenIndices.addAll(entries.map { it.index })
-        if (historySeenIndices.size > historyReceivedCount) historyGrewAtMs = System.currentTimeMillis()
+        if (historySeenIndices.size > historyReceivedCount) historyGrewAtMs = SystemClock.elapsedRealtime()
         historyReceivedCount = historySeenIndices.size
         historyTotalCount = SibionicsProtocol.estimateChineseHistoryTotal(
             previousTotal = historyTotalCount,
@@ -1698,7 +1700,7 @@ class SibionicsBleManager(
         if (entries.isEmpty()) return
         val now = System.currentTimeMillis()
         historySeenIndices.addAll(entries.map { it.index })
-        if (historySeenIndices.size > historyReceivedCount) historyGrewAtMs = System.currentTimeMillis()
+        if (historySeenIndices.size > historyReceivedCount) historyGrewAtMs = SystemClock.elapsedRealtime()
         historyReceivedCount = historySeenIndices.size
         val estimates = entries.mapNotNull { entry ->
             val candidateStart = entry.eventTimeMs - entry.index * SibionicsConstants.READING_INTERVAL_MS
@@ -1965,7 +1967,7 @@ class SibionicsBleManager(
             firstDeferredRebuildMs = 0L
             return false
         }
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (firstDeferredRebuildMs == 0L) firstDeferredRebuildMs = now
         val deferredForMs = now - firstDeferredRebuildMs
         val sinceLastPageMs = if (lastHistoryPageMs > 0L) now - lastHistoryPageMs else 0L
@@ -2680,7 +2682,7 @@ class SibionicsBleManager(
         handler.removeCallbacks(postResetDiscardTimeoutRunnable)
         handler.postDelayed(postResetDiscardTimeoutRunnable, POST_RESET_DISCARD_TIMEOUT_MS)
         autoResetScheduled = false
-        autoResetNotBeforeMs = System.currentTimeMillis() + AUTO_RESET_BACKOFF_MS
+        autoResetNotBeforeMs = SystemClock.elapsedRealtime() + AUTO_RESET_BACKOFF_MS
         sessionProbeNext = true
         Applic.app?.let {
             SibionicsRegistry.clearResetMaintenanceState(it, SerialNumber)
@@ -2850,7 +2852,7 @@ class SibionicsBleManager(
         if (variant != SibionicsConstants.Variant.SIBIONICS2 ||
             autoResetScheduled || pendingResetCommand || startTimeMs <= 0L
         ) return
-        if (System.currentTimeMillis() < autoResetNotBeforeMs) {
+        if (SystemClock.elapsedRealtime() < autoResetNotBeforeMs) {
             // A reset went out recently. If the sensor ignored it the start date is
             // still the old session's and would ask for another one straight away.
             handler.removeCallbacks(resetMaintenanceRunnable)
@@ -2977,7 +2979,8 @@ class SibionicsBleManager(
             isVendorPaired = true,
             isVendorConnected = mBluetoothGatt != null && phase == Phase.STREAMING,
             catchingUp = (historyTransferActive || algorithmRehydrating) &&
-                System.currentTimeMillis() - historyGrewAtMs < CATCH_UP_GROWTH_WINDOW_MS,
+                historyGrewAtMs > 0L &&
+                SystemClock.elapsedRealtime() - historyGrewAtMs < CATCH_UP_GROWTH_WINDOW_MS,
             algorithmRehydrating = algorithmRehydrating,
             sensorRemainingHours = remainingHours(),
             sensorAgeHours = ageHours(),
@@ -3061,7 +3064,7 @@ class SibionicsBleManager(
 
     /** A data batch arrived: the session is alive even when its phase did not change. */
     private fun noteSessionProgress() {
-        lastProgressMs = System.currentTimeMillis()
+        lastProgressMs = SystemClock.elapsedRealtime()
     }
 
     override fun requestBatteryRefresh(): Boolean {
@@ -3271,8 +3274,8 @@ class SibionicsBleManager(
 
     private fun scheduleReconnect(reason: String, delayMs: Long = RECONNECT_DELAY_MS) {
         if (stop || uiPaused) return
-        val now = System.currentTimeMillis()
-        if (now - reconnectRateWindowStartMs > RECONNECT_RATE_WINDOW_MS) {
+        val now = SystemClock.elapsedRealtime()
+        if (reconnectRateWindowStartMs == 0L || now - reconnectRateWindowStartMs > RECONNECT_RATE_WINDOW_MS) {
             reconnectRateWindowStartMs = now
             reconnectAttemptsInWindow = 0
         }
@@ -3331,7 +3334,7 @@ class SibionicsBleManager(
         if (CloneSensorRegistry.isCloneSensor(SerialNumber) ||
             SensorOwnershipRuntime.blocksLocalConnection(SerialNumber)
         ) return
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         val bluetoothOn = bluetoothEnabled()
         if (!bluetoothOn && phase == Phase.IDLE && idleReason != SibionicsIdleReason.BLUETOOTH_OFF) {
             idleReason = SibionicsIdleReason.BLUETOOTH_OFF
@@ -3376,8 +3379,8 @@ class SibionicsBleManager(
     private fun connectOrScan(reason: String) {
         if (connectDevice(0)) return
         if (stop || uiPaused || idleReason != SibionicsIdleReason.NEEDS_SCAN) return
-        val now = System.currentTimeMillis()
-        if (now - lastScanRequestMs < SCAN_REQUEST_INTERVAL_MS) return
+        val now = SystemClock.elapsedRealtime()
+        if (lastScanRequestMs > 0L && now - lastScanRequestMs < SCAN_REQUEST_INTERVAL_MS) return
         lastScanRequestMs = now
         Log.i(SibionicsConstants.TAG, "no device for $SerialNumber ($reason); asking the shared scanner")
         runCatching { SensorBluetooth.startscan() }

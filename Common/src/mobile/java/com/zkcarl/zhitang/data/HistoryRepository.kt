@@ -303,10 +303,17 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         
         const val HISTORY_SOURCE_NATIVE = 1
         const val GLUCODATA_SOURCE_AIDEX = 4
+
+        // Supervised IO scope shared by async store helpers and history batch flushes.
+        // Declared before storeReadingAsync* so those entry points never invent a bare
+        // CoroutineScope(Dispatchers.IO) whose failures would hit the default handler.
+        private val historyBatchScope = kotlinx.coroutines.CoroutineScope(
+            kotlinx.coroutines.SupervisorJob() + Dispatchers.IO
+        )
         
         @JvmStatic
         fun storeReadingAsync(timestamp: Long, valueMmol: Float, source: Int) {
-            CoroutineScope(Dispatchers.IO).launch {
+            historyBatchScope.launch {
                 try {
                     val valueMgDl = GlucoseFormatter.mmolToMg(valueMmol)
                     // Use main sensor serial for source tagging
@@ -469,9 +476,6 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         private const val HISTORY_BATCH_COALESCE_MS = 400L
         private const val HISTORY_BATCH_MAX_PENDING = 512
 
-        private val historyBatchScope = kotlinx.coroutines.CoroutineScope(
-            kotlinx.coroutines.SupervisorJob() + Dispatchers.IO
-        )
         private val historyBatchLock = Any()
         private val pendingHistoryBatches = HashMap<String, ArrayList<HistoryReading>>()
         private val historyBatchFlushJobs = HashMap<String, kotlinx.coroutines.Job>()
@@ -523,8 +527,12 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
          */
         @JvmStatic
         fun storeReadingAsync(timestamp: Long, value: Float, rawValue: Float, rate: Float) {
-            kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                HistoryRepository().storeReading(timestamp, value, rawValue, rate)
+            historyBatchScope.launch {
+                try {
+                    HistoryRepository().storeReading(timestamp, value, rawValue, rate)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to store reading", e)
+                }
             }
         }
 
@@ -533,8 +541,12 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
          */
         @JvmStatic
         fun storeReadingAsync(timestamp: Long, value: Float, rawValue: Float, rate: Float, sensorSerial: String) {
-            kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                HistoryRepository().storeReading(timestamp, value, rawValue, rate, sensorSerial)
+            historyBatchScope.launch {
+                try {
+                    HistoryRepository().storeReading(timestamp, value, rawValue, rate, sensorSerial)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to store reading", e)
+                }
             }
         }
 
@@ -547,8 +559,12 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
             sensorSerial: String,
             source: String
         ) {
-            kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                HistoryRepository().storeReading(timestamp, value, rawValue, rate, sensorSerial, source)
+            historyBatchScope.launch {
+                try {
+                    HistoryRepository().storeReading(timestamp, value, rawValue, rate, sensorSerial, source)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to store reading", e)
+                }
             }
         }
 

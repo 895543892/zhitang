@@ -822,8 +822,43 @@ public class SensorBluetooth {
     // Compound roster updates still use this object's monitor to serialize writers.
     public static final CopyOnWriteArrayList<SuperGattCallback> gattcallbacks = new CopyOnWriteArrayList<>();
 
+    // Snapshot rebuilt only when the live roster identity/order changes, so hot
+    // paths (status refresh, notify) do not allocate a new ArrayList on every call.
+    // External add/remove sites do not need a revision bump: membership is compared
+    // by reference against the COW list.
+    private static final Object mygattsSnapshotLock = new Object();
+    private static ArrayList<SuperGattCallback> mygattsSnapshot = new ArrayList<>();
+
+    private static boolean mygattsSnapshotMatches(ArrayList<SuperGattCallback> snapshot) {
+        if (snapshot == null) {
+            return false;
+        }
+        final int size = gattcallbacks.size();
+        if (snapshot.size() != size) {
+            return false;
+        }
+        for (int i = 0; i < size; i++) {
+            if (snapshot.get(i) != gattcallbacks.get(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static ArrayList<SuperGattCallback> mygatts() {
-        return new ArrayList<>(gattcallbacks);
+        ArrayList<SuperGattCallback> snapshot = mygattsSnapshot;
+        if (mygattsSnapshotMatches(snapshot)) {
+            return snapshot;
+        }
+        synchronized (mygattsSnapshotLock) {
+            snapshot = mygattsSnapshot;
+            if (mygattsSnapshotMatches(snapshot)) {
+                return snapshot;
+            }
+            snapshot = new ArrayList<>(gattcallbacks);
+            mygattsSnapshot = snapshot;
+            return snapshot;
+        }
     }
 
     private static void addSelectionCandidate(List<String> candidates, Set<String> seen, String serial) {

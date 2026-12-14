@@ -50,7 +50,7 @@ ext {
     appVersionCode = 1128
     // Base version, without the flavour/build-type suffix chain that gets appended
     // to versionName. Used for the APK filename so it stays readable.
-    appVersionName = '1.2.98'
+    appVersionName = '1.2.99'
 
     ndkver       = '29.0.14206865'
     CMAKEVERSION = '4.1.2'

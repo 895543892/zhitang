@@ -1542,7 +1542,7 @@ private fun SelectedCurvePointEditor(
                 value = activityText,
                 onValueChange = { updated ->
                     activityText = updated.filter { it.isDigit() || it == ',' || it == '.' }
-                    activityText.replace(',', '.').toFloatOrNull()?.let { percent ->
+                    com.zkcarl.zhitang.GlucoseValueParser.parseLocalizedFloat(activityText)?.let { percent ->
                         onActivityChange((percent / 100f).coerceIn(0f, 1f))
                     }
                 },

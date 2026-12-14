@@ -122,6 +122,9 @@ internal object JournalChipLayout {
         obstacles: List<JournalChipBox> = emptyList()
     ): List<JournalChipPlacement> {
         val layout = Layout(requests, spec)
+        require(layout.placements.size == requests.size) {
+            "JournalChipLayout: placements=${layout.placements.size} requests=${requests.size}"
+        }
         obstacles.forEach { layout.grid.add(it, OBSTACLE) }
         val slots = slotsFor(spec)
         val folded = requests.indices.filter { requests[it].foldInto != null }.toHashSet()
@@ -216,6 +219,9 @@ internal object JournalChipLayout {
                 folded = true
             )
             layout.pileSizes[front]++
+        }
+        require(layout.placements.size == requests.size && layout.placements.none { it == null }) {
+            "JournalChipLayout: incomplete placements placements=${layout.placements.size} requests=${requests.size}"
         }
         return layout.placements.map { it!! }
     }

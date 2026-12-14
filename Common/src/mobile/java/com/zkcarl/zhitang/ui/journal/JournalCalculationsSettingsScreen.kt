@@ -244,7 +244,7 @@ fun JournalCalculationsSettingsScreen(
         }
     }
     if (showBodyWeightDialog) {
-        val parsedWeight = bodyWeightText.replace(',', '.').toFloatOrNull()
+        val parsedWeight = com.zkcarl.zhitang.GlucoseValueParser.parseLocalizedFloat(bodyWeightText)
         val validWeight = parsedWeight != null &&
             parsedWeight in JournalHumanProfile.MIN_BODY_WEIGHT_KG..JournalHumanProfile.MAX_BODY_WEIGHT_KG
         AppAlertDialog(

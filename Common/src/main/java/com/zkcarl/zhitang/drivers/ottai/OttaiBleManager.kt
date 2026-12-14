@@ -1362,7 +1362,7 @@ class OttaiBleManager(
         // then re-reads what has just been delivered: over the 8 h after the 2026-07-29
         // activation, 216 of 219 polled reads returned records a notify had already brought in
         // milliseconds earlier — roughly 650 redundant encrypted ATT reads a day.
-        val sinceNotifyMs = System.currentTimeMillis() - lastLiveNotifyAtMs
+        val sinceNotifyMs = SystemClock.elapsedRealtime() - lastLiveNotifyAtMs
         if (lastLiveNotifyAtMs > 0L && sinceNotifyMs < livePollIntervalMs) {
             scheduleLivePoll()
             return@Runnable
@@ -1382,13 +1382,13 @@ class OttaiBleManager(
     private val rssiPollRunnable = Runnable {
         if (stop) return@Runnable
         val gatt = mBluetoothGatt
-        if (gatt == null || !shouldPollRssi(phase == Phase.STREAMING, System.currentTimeMillis(), lastRssiReadAtMs)) {
+        if (gatt == null || !shouldPollRssi(phase == Phase.STREAMING, SystemClock.elapsedRealtime(), lastRssiReadAtMs)) {
             scheduleRssiPoll()
             return@Runnable
         }
         // Mark the attempt, not the answer: a read that never comes back must still not be
         // retried before the next slot, or a jammed link turns this into a busy loop.
-        lastRssiReadAtMs = System.currentTimeMillis()
+        lastRssiReadAtMs = SystemClock.elapsedRealtime()
         queueRssiRead(gatt)
         scheduleRssiPoll()
     }
@@ -1630,7 +1630,7 @@ class OttaiBleManager(
     private fun lossOfSignalText(): String = appString(R.string.lossofsignal, "Loss of signal")
 
     private fun noteGattActivity() {
-        lastBleActivityAtMs = System.currentTimeMillis()
+        lastBleActivityAtMs = SystemClock.elapsedRealtime()
         if (constatstatusstr == "Loss of signal" || constatstatusstr == lossOfSignalText()) {
             constatstatusstr = ""
         }
@@ -1649,9 +1649,10 @@ class OttaiBleManager(
             else -> SETUP_ACTIVITY_STALE_MS
         }
 
-    private fun lastConnectionActivityMs(): Long = maxOf(lastBleActivityAtMs, connectTime)
+    // Elapsed only — never mix with SuperGattCallback.connectTime (wall clock for base reconnect).
+    private fun lastConnectionActivityMs(): Long = lastBleActivityAtMs
 
-    private fun isConnectionStale(now: Long = System.currentTimeMillis()): Boolean {
+    private fun isConnectionStale(now: Long = SystemClock.elapsedRealtime()): Boolean {
         if (phase == Phase.IDLE) return false
         if (mBluetoothGatt == null && mActiveBluetoothDevice == null) return true
         val last = lastConnectionActivityMs()
@@ -1660,7 +1661,7 @@ class OttaiBleManager(
 
     private fun checkConnectionWatchdog() {
         if (stop || phase == Phase.IDLE) return
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (isConnectionStale(now)) {
             if (phase == Phase.CONNECTING) connectStallStreak += 1
             val ageSec = ((now - lastConnectionActivityMs()).coerceAtLeast(0L)) / 1000L
@@ -1795,7 +1796,7 @@ class OttaiBleManager(
             return true
         }
         phase = Phase.CONNECTING
-        lastBleActivityAtMs = System.currentTimeMillis()
+        lastBleActivityAtMs = SystemClock.elapsedRealtime()
         scheduleConnectionWatchdog()
         val scheduled = super.connectDevice(delayMillis)
         if (!scheduled && phase == Phase.CONNECTING) phase = Phase.IDLE
@@ -1804,10 +1805,11 @@ class OttaiBleManager(
 
     @Synchronized
     override fun reconnect(now: Long): Boolean {
+        // `now` from SuperGattCallback is wall-clock; stale checks use elapsedRealtime.
         if (stop) return true
-        if (phase != Phase.IDLE && !isConnectionStale(now)) return true
+        if (phase != Phase.IDLE && !isConnectionStale()) return true
         if (phase != Phase.IDLE || mBluetoothGatt != null || mActiveBluetoothDevice != null) {
-            val ageSec = ((now - lastConnectionActivityMs()).coerceAtLeast(0L)) / 1000L
+            val ageSec = ((SystemClock.elapsedRealtime() - lastConnectionActivityMs()).coerceAtLeast(0L)) / 1000L
             clearGattTransport(
                 "generic reconnect after stale activity age=${ageSec}s",
                 markSignalLoss = true,
@@ -1831,7 +1833,7 @@ class OttaiBleManager(
         // was waiting for the sensor's advertisement, restarting the recovery from zero
         // (5 taps in 58s extended the worst logged outage). First tap acts immediately;
         // follow-ups within the window just make sure an attempt is running.
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (phase != Phase.IDLE && now - lastUserReconnectAtMs < USER_RECONNECT_DEBOUNCE_MS) {
             Log.i(TAG, "user reconnect debounced — attempt already in flight phase=$phase")
             connectDevice(0)
@@ -1966,7 +1968,7 @@ class OttaiBleManager(
         // user-driven retry working while connectDevice()'s automatic branch stays suppressed.
         freshActivationAdvertisementAbandoned = false
         activationCandidateDiscoveryPending = true
-        activationDiscoveryStartedAtMs = System.currentTimeMillis()
+        activationDiscoveryStartedAtMs = SystemClock.elapsedRealtime()
         activationCandidateProbeActive = false
         clearDeferredActivationCandidateCgmInfo()
         mActiveDeviceAddress = address
@@ -2092,7 +2094,7 @@ class OttaiBleManager(
             allowNameMatch = allowActivationCandidateNameMatch(),
             exactOnlyWindowOpen = OttaiConstants.isActivationExactOnlyWindowOpen(
                 activationDiscoveryStartedAtMs,
-                System.currentTimeMillis(),
+                SystemClock.elapsedRealtime(),
             ),
         )
         if (!selected) return false
@@ -2138,8 +2140,8 @@ class OttaiBleManager(
                 mActiveBluetoothDevice = gatt.device
                 gatt.device?.address?.let { setDeviceAddress(it) }
                 activationCandidateProbeActive = activationCandidateDiscoveryPending
-                connectTime = System.currentTimeMillis()
-                lastBleActivityAtMs = connectTime
+                connectTime = System.currentTimeMillis() // wall: SuperGattCallback.reconnect
+                lastBleActivityAtMs = SystemClock.elapsedRealtime()
                 connectStallStreak = 0
                 consecutiveConnectFailures = 0
                 liveReadRetryCount = 0
@@ -2265,7 +2267,7 @@ class OttaiBleManager(
                         scheduleReconnect("setup activation pre-status disconnect", 1_000L)
                     }
                 } else if (!stop) {
-                    val now = System.currentTimeMillis()
+                    val now = SystemClock.elapsedRealtime()
                     if (fastReArmBounced(status, now, fastReArmAtMs)) {
                         fastReArmWithdrawn = true
                         Log.w(TAG, "status=$status ${now - fastReArmAtMs}ms after a shortened " +
@@ -2294,7 +2296,7 @@ class OttaiBleManager(
         }
     }
 
-    private fun noteAbnormalDrop(nowMs: Long = System.currentTimeMillis()) {
+    private fun noteAbnormalDrop(nowMs: Long = SystemClock.elapsedRealtime()) {
         synchronized(abnormalDropAtMs) {
             abnormalDropAtMs.addLast(nowMs)
             while (abnormalDropAtMs.isNotEmpty() &&
@@ -2367,7 +2369,7 @@ class OttaiBleManager(
         // trace.log in release builds (only android.util.Log is stripped there), which is the only
         // place an outage can be read back from a user's device.
         logi(TAG) { "conn params interval=$interval latency=$latency timeout=$timeout" }
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (!shouldHoldFastParams(
                 interval,
                 latency,
@@ -3042,7 +3044,7 @@ class OttaiBleManager(
                 writeChar(gatt, OttaiConstants.SERVICE_AUTH, OttaiConstants.CHAR_AUTH_SIGN, sign)
             }
             authStep == AuthStep.WRITE_APP_SIGN && ch.uuid == OttaiConstants.CHAR_AUTH_SIGN -> {
-                lastBleActivityAtMs = System.currentTimeMillis()
+                lastBleActivityAtMs = SystemClock.elapsedRealtime()
                 if (serverAuthFlagBytes != null) {
                     // Server-mediated V3 path: both server values were accepted by the sensor.
                     // There is no local ECDH to derive a session from — clear the material,
@@ -3059,7 +3061,7 @@ class OttaiBleManager(
                 }
                 deriveSession()
                 authStep = AuthStep.DONE
-                lastBleActivityAtMs = System.currentTimeMillis()
+                lastBleActivityAtMs = SystemClock.elapsedRealtime()
                 if (sessionKeyHex.isBlank()) {
                     // Derivation produced no usable key (a shared X whose top byte is zero and
                     // whose next byte is below 0x80 — 1 handshake in 512). Everything downstream
@@ -3534,7 +3536,9 @@ class OttaiBleManager(
         } else {
             records.map { OttaiParser.toReading(it, materials.method, materials.coefficients, activeMs) }
         }
-        if (live && source == "notify" && notifyHoldsPollDown(readings)) lastLiveNotifyAtMs = receivedAtMs
+        if (live && source == "notify" && notifyHoldsPollDown(readings)) {
+            lastLiveNotifyAtMs = SystemClock.elapsedRealtime()
+        }
         // A history frame decoded at the wrong record width is almost entirely rejects, and the
         // few records that slip through are coincidental grid matches that look like glucose.
         // Judge the frame whole before any of it can be stored or mirrored.
@@ -4712,7 +4716,7 @@ class OttaiBleManager(
     private fun beginActivationCandidateDiscovery(reason: String) {
         if (!activationNegotiationActive || !activationRetryPending) return
         activationCandidateDiscoveryPending = true
-        activationDiscoveryStartedAtMs = System.currentTimeMillis()
+        activationDiscoveryStartedAtMs = SystemClock.elapsedRealtime()
         activationCandidateProbeActive = false
         // This is the second way into candidate discovery, and it used to leave the home address
         // at the null beginActivationNegotiation() writes — which made rejectActivationCandidate's
@@ -5002,7 +5006,7 @@ class OttaiBleManager(
             return false
         }
         val bypassCooldown = reason == "manual" || reason == "room-backfill" || reason == "hole-retry"
-        if (!bypassCooldown && System.currentTimeMillis() - lastHistoryRequestAtMs < HISTORY_REQUEST_COOLDOWN_MS) {
+        if (!bypassCooldown && SystemClock.elapsedRealtime() - lastHistoryRequestAtMs < HISTORY_REQUEST_COOLDOWN_MS) {
             // Never tear down an armed chain for a request that cannot issue anyway (cooldown).
             return false
         }
@@ -5036,7 +5040,7 @@ class OttaiBleManager(
             Log.w(TAG, "history request too large reason=$reason start=$start count=$count")
             return false
         }
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (!bypassCooldown && now - lastHistoryRequestAtMs < HISTORY_REQUEST_COOLDOWN_MS) return false
         val payload = shortToBytesLE(start) + shortToBytesLE(count)
         val issued = writeChar(gatt, OttaiConstants.SERVICE_CGM, OttaiConstants.CHAR_HISTORY_REQUEST, payload)

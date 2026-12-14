@@ -33,6 +33,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 import kotlin.math.abs
 import kotlin.math.round
 import com.zkcarl.zhitang.Applic
+import com.zkcarl.zhitang.BatteryTrace
 import com.zkcarl.zhitang.HistoryReplaceOutcome
 import com.zkcarl.zhitang.HistoryRepositoryAccess
 import com.zkcarl.zhitang.HistorySyncAccess
@@ -760,10 +761,11 @@ class ICanHealthBleManager(
         try {
             mBluetoothGatt?.disconnect()
         } catch (_: Throwable) {
+            BatteryTrace.bump("ican.softDisconnect.disconnect", detail = SerialNumber)
         }
-        if (mBluetoothGatt == null) {
-            phase = Phase.IDLE
-        }
+        // Cleanup path: never leave CONNECTING/STREAMING after a soft pause, even if
+        // disconnect threw or the GATT handle is still non-null pending the callback.
+        phase = Phase.IDLE
         UiRefreshBus.requestStatusRefresh()
     }
 
@@ -1694,6 +1696,7 @@ class ICanHealthBleManager(
                 try {
                     gatt.close()
                 } catch (_: Throwable) {
+                    BatteryTrace.bump("ican.gatt.close", detail = SerialNumber)
                 }
                 mBluetoothGatt = null
 
@@ -5561,15 +5564,19 @@ class ICanHealthBleManager(
         try {
             mBluetoothGatt?.disconnect()
         } catch (_: Throwable) {
+            BatteryTrace.bump("ican.destroy.disconnect", detail = SerialNumber)
         }
         try {
             mBluetoothGatt?.close()
         } catch (_: Throwable) {
+            BatteryTrace.bump("ican.destroy.close", detail = SerialNumber)
         }
         mBluetoothGatt = null
+        phase = Phase.IDLE
         try {
             handlerThread.quitSafely()
         } catch (_: Throwable) {
+            BatteryTrace.bump("ican.destroy.handlerQuit", detail = SerialNumber)
         }
     }
 }

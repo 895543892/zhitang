@@ -42,6 +42,7 @@ import android.bluetooth.BluetoothGattService
 import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.os.Handler
+import android.os.SystemClock
 import android.os.HandlerThread
 import java.security.SecureRandom
 import java.util.Locale
@@ -405,7 +406,7 @@ class AnytimeBleManager(
         val priority: AnytimeGattWritePriority,
         val onWritten: (() -> Unit)? = null,
         val onDropped: (() -> Unit)? = null,
-        val enqueuedAtMs: Long = System.currentTimeMillis(),
+        val enqueuedAtMs: Long = SystemClock.elapsedRealtime(),
     )
     private val pendingGattWrites = ArrayList<PendingGattWrite>()
     @Volatile private var activeGattWrite: PendingGattWrite? = null
@@ -417,6 +418,8 @@ class AnytimeBleManager(
 
     /** Any protocol-valid CT5 live frame, glucose or warm-up — proof the sensor is alive. */
     @Volatile private var lastLiveFrameAtMs: Long = 0L
+    /** ElapsedRealtime of last live/glucose activity for no-data watchdog (not wall-clock). */
+    @Volatile private var lastSensorActivityElapsedMs: Long = 0L
 
     /** When the current GATT session entered STREAMING (0 when not streaming). */
     @Volatile private var streamingSinceMs: Long = 0L
@@ -881,11 +884,22 @@ class AnytimeBleManager(
      */
     private fun lastSensorDataAtMs(): Long = maxOf(lastGlucoseAtMs, lastLiveFrameAtMs)
 
+    /**
+     * ElapsedRealtime of last inbound sensor evidence (live frame / CT5 data RX).
+     * Kept separate from wall-clock [lastGlucoseAtMs]/[lastLiveFrameAtMs] (timeline/charcha)
+     * and from [lastProtocolFrameAtMs] (outbound write timeout arming).
+     */
+    @Volatile private var lastSensorActivityElapsedMs: Long = 0L
+
+    private fun noteSensorActivityForWatchdog() {
+        lastSensorActivityElapsedMs = SystemClock.elapsedRealtime()
+    }
+
     private val noDataWatchdog = Runnable {
         if (stop || phase != Phase.STREAMING) return@Runnable
-        val lastReadingMs = lastSensorDataAtMs()
+        val lastReadingMs = lastSensorActivityElapsedMs
         if (lastReadingMs <= 0L) return@Runnable
-        val elapsed = System.currentTimeMillis() - lastReadingMs
+        val elapsed = SystemClock.elapsedRealtime() - lastReadingMs
         if (elapsed < noDataWatchdogMs()) {
             armNoDataWatchdog()
             return@Runnable
@@ -909,7 +923,7 @@ class AnytimeBleManager(
             armTelemetryCheck(TELEMETRY_CHECK_RETRY_DELAY_MS)
             return@Runnable
         }
-        val quietForMs = System.currentTimeMillis() - lastProtocolFrameAtMs
+        val quietForMs = SystemClock.elapsedRealtime() - lastProtocolFrameAtMs
         if (lastProtocolFrameAtMs > 0L && quietForMs < TELEMETRY_CHECK_QUIET_MS) {
             armTelemetryCheck(TELEMETRY_CHECK_RETRY_DELAY_MS)
             return@Runnable
@@ -1050,7 +1064,7 @@ class AnytimeBleManager(
     private val protocolFrameTimeoutRunnable = Runnable {
         if (stop) return@Runnable
         val tag = lastProtocolFrameTag
-        val elapsed = System.currentTimeMillis() - lastProtocolFrameAtMs
+        val elapsed = SystemClock.elapsedRealtime() - lastProtocolFrameAtMs
         releaseProtocolResponseSlot()
         Log.w(TAG, "Protocol timeout after $tag (${elapsed}ms)")
         if (isAnytimeBackfillWriteTag(tag)) {
@@ -1456,6 +1470,7 @@ class AnytimeBleManager(
         synchronized(ct5ResolvedHistoryIds) { ct5ResolvedHistoryIds.clear() }
         ct5GapFailureTracker.clear()
         lastLiveFrameAtMs = 0L
+        lastSensorActivityElapsedMs = 0L
         ct5LiveClock.reset()
         ct5HistoryHealth.onGattSessionStarted()
         ct5SingleRecordHistoryOnly = false
@@ -2156,7 +2171,7 @@ class AnytimeBleManager(
 
     private val forceScanReconnectRetryRunnable: Runnable = Runnable {
         if (stop) return@Runnable
-        if (!shouldForceScanReconnect(System.currentTimeMillis())) {
+        if (!shouldForceScanReconnect(SystemClock.elapsedRealtime())) {
             // The force-scan window expired without the scanner ever re-seeing the
             // sensor. Force-scan was armed because direct connects kept failing, not
             // because the sensor is gone. Leaving it here stranded the phase at
@@ -2310,7 +2325,7 @@ class AnytimeBleManager(
             removeUnexpectedBondForDiscoveryRecovery(device, reason)
         }
         if (serviceDiscoveryFailureStreak >= SERVICE_DISCOVERY_FORCE_SCAN_THRESHOLD) {
-            forceScanReconnectUntilMs = System.currentTimeMillis() + FORCE_SCAN_RECONNECT_WINDOW_MS
+            forceScanReconnectUntilMs = SystemClock.elapsedRealtime() + FORCE_SCAN_RECONNECT_WINDOW_MS
             forceScanResultAddress = ""
             forceScanResultAtMs = 0L
             mActiveBluetoothDevice = null
@@ -2412,6 +2427,8 @@ class AnytimeBleManager(
      * means "handled, no scan needed" — the link is up.
      */
     override fun reconnect(now: Long): Boolean {
+        // `now` and streamingSinceMs / lastSensorDataAtMs stay wall-clock (charcha/timeline).
+        // noDataWatchdog uses lastSensorActivityElapsedMs separately.
         if (!stop && phase == Phase.STREAMING) {
             if (shouldDeferLossOfSignalReconnect(streamingSinceMs, now, reconnectGraceMs())) {
                 Log.i(
@@ -2616,7 +2633,7 @@ class AnytimeBleManager(
 
     private fun armProtocolFrameTimeout(tag: String) {
         lastProtocolFrameTag = tag
-        lastProtocolFrameAtMs = System.currentTimeMillis()
+        lastProtocolFrameAtMs = SystemClock.elapsedRealtime()
         handler.removeCallbacks(protocolFrameTimeoutRunnable)
         handler.postDelayed(protocolFrameTimeoutRunnable, PROTOCOL_FRAME_TIMEOUT_MS)
     }
@@ -2666,7 +2683,7 @@ class AnytimeBleManager(
     @Synchronized
     override fun connectDevice(delayMillis: Long): Boolean {
         if (stop) return false
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (!isBluetoothAdapterReady()) {
             if (phase != Phase.IDLE || mBluetoothGatt != null) {
                 recoverGattAndReconnect("Bluetooth adapter is off", ACTIVE_SESSION_RECONNECT_DELAY_MS)
@@ -2717,7 +2734,7 @@ class AnytimeBleManager(
 
     private fun resolveActiveDeviceFromStoredAddress() {
         if (mActiveBluetoothDevice != null) return
-        if (shouldForceScanReconnect(System.currentTimeMillis())) {
+        if (shouldForceScanReconnect(SystemClock.elapsedRealtime())) {
             Log.i(TAG, "Waiting for BLE scan result before reconnecting to $SerialNumber")
             return
         }
@@ -2733,7 +2750,7 @@ class AnytimeBleManager(
     }
 
     override fun setDevice(device: BluetoothDevice?) {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (device != null && shouldForceScanReconnect(now)) {
             forceScanResultAddress = device.address.orEmpty()
             forceScanResultAtMs = now
@@ -3339,7 +3356,9 @@ class AnytimeBleManager(
 
     private fun dispatchCt5(opcode: Byte, data: ByteArray): Boolean {
         if (opcode == AnytimeConstants.RX_CT5_PUSH_GLUCOSE || opcode == AnytimeConstants.RX_CT5_SERIES) {
+            // Wall: compared with streamingSinceMs in ct5CachedCipherLooksUnbound.
             ct5LastDataRxAtMs = System.currentTimeMillis()
+            noteSensorActivityForWatchdog()
         }
         when (opcode) {
             AnytimeConstants.RX_SET_DATE_ACK_A,
@@ -3450,6 +3469,7 @@ class AnytimeBleManager(
         Log.i(TAG, "$reason — entering streaming")
         bound = true
         phase = Phase.STREAMING
+        // Wall clock: compared with lastLiveAtMs / timeline now in AnytimeCt5LiveClock.
         streamingSinceMs = System.currentTimeMillis()
         clearProtocolFrameTimeout()
         handler.removeCallbacks(ct5HandshakeStallRunnable)
@@ -3572,7 +3592,7 @@ class AnytimeBleManager(
             runCatching { context.getString(resId, *args) }.getOrNull()
         }
         calibrationStatusText = localized ?: fallback
-        calibrationStatusAtMs = System.currentTimeMillis()
+        calibrationStatusAtMs = SystemClock.elapsedRealtime()
         calibrationStatusClearAfterGlucoseId = clearAfterGlucoseId
         UiRefreshBus.requestStatusRefresh()
     }
@@ -3592,7 +3612,7 @@ class AnytimeBleManager(
             clearCalibrationStatus()
             return ""
         }
-        val ageMs = System.currentTimeMillis() - calibrationStatusAtMs
+        val ageMs = SystemClock.elapsedRealtime() - calibrationStatusAtMs
         return if (ageMs <= CALIBRATION_STATUS_TTL_MS) status else ""
     }
 
@@ -4247,6 +4267,7 @@ class AnytimeBleManager(
         // A protocol-valid frame is proof the sensor is present and connected,
         // whether or not the transmitter has computed glucose for this id yet.
         lastLiveFrameAtMs = now
+        noteSensorActivityForWatchdog()
         noteSessionSensorData()
         lastIwNa = record.iwNa
         lastIbNa = record.ibNa
@@ -4300,6 +4321,7 @@ class AnytimeBleManager(
             // The sensor is talking on schedule; only the reading is missing. Without
             // this the shared loss-of-signal alarm reads the silence in charcha[1] as a
             // dead link and tears down a working one.
+            noteSensorActivityForWatchdog()
             noteLiveFrameWithoutReading(now)
             armNoDataWatchdog()
             armPullFallback()
@@ -4675,6 +4697,7 @@ class AnytimeBleManager(
             if (live) {
                 val now = System.currentTimeMillis()
                 lastLiveFrameAtMs = now
+                noteSensorActivityForWatchdog()
                 noteLiveFrameWithoutReading(now)
                 armNoDataWatchdog()
                 UiRefreshBus.requestStatusRefresh()
@@ -4722,6 +4745,7 @@ class AnytimeBleManager(
             lastIbNa = result.ibNa
             lastTemperatureC = result.temperatureC
             lastAlgorithmResult = result
+            if (live) noteSensorActivityForWatchdog()
         }
         if (live || !history) {
             Log.i(
@@ -5262,7 +5286,7 @@ class AnytimeBleManager(
     private fun drainGattWriteQueue() {
         if (stop) return
         val stale = synchronized(pendingGattWrites) {
-            if (writeInFlight && System.currentTimeMillis() - lastWriteStartedAtMs > WRITE_IN_FLIGHT_STALE_MS) {
+            if (writeInFlight && SystemClock.elapsedRealtime() - lastWriteStartedAtMs > WRITE_IN_FLIGHT_STALE_MS) {
                 writeInFlight = false
                 activeGattWrite.also { activeGattWrite = null }
             } else {
@@ -5308,7 +5332,7 @@ class AnytimeBleManager(
                 val insertAt = pendingGattWrites.indexOfFirst { it.priority.ordinal > pending.priority.ordinal }
                 if (insertAt >= 0) pendingGattWrites.add(insertAt, pending) else pendingGattWrites.add(pending)
             }
-            val queuedForMs = System.currentTimeMillis() - pending.enqueuedAtMs
+            val queuedForMs = SystemClock.elapsedRealtime() - pending.enqueuedAtMs
             Log.w(TAG, "writeCharacteristic(${pending.tag}) busy for ${queuedForMs}ms; retaining queued frame")
             if (queuedForMs >= WRITE_IN_FLIGHT_STALE_MS) {
                 synchronized(pendingGattWrites) { pendingGattWrites.remove(pending) }
@@ -5323,7 +5347,7 @@ class AnytimeBleManager(
             return
         }
         writeInFlight = true
-        lastWriteStartedAtMs = System.currentTimeMillis()
+        lastWriteStartedAtMs = SystemClock.elapsedRealtime()
         handler.postDelayed(drainGattWriteQueueRunnable, WRITE_IN_FLIGHT_STALE_MS + 1L)
         Log.d(TAG, "TX ${pending.tag} bytes=${pending.bytes.joinToHex()}")
         val historyWrite = isAnytimeBackfillWriteTag(pending.tag)

@@ -24,6 +24,7 @@ import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import java.util.Locale
 import java.util.UUID
 import com.zkcarl.zhitang.Applic
@@ -134,7 +135,12 @@ class MQBleManager(
     @Volatile private var lastPacketIndex: Int = -1
     @Volatile private var lastObservedPacketIndex: Int = -1
     @Volatile private var lastRecordReceivedAtMs: Long = 0L
+    /** elapsedRealtime of the last protocol frame. Not a reading timestamp. */
     @Volatile private var lastProtocolFrameAtMs: Long = 0L
+    /** elapsedRealtime of GATT connect. [connectTime] stays wall clock for SuperGattCallback. */
+    @Volatile private var connectElapsedMs: Long = 0L
+    /** elapsedRealtime when the latest glucose sample was accepted. */
+    @Volatile private var lastGlucoseActivityElapsedMs: Long = 0L
     @Volatile private var lastRawCurrent: Double = 0.0
     @Volatile private var lastProcessed: Double = 0.0
     @Volatile private var lastBatteryRaw: Int = -1
@@ -238,7 +244,7 @@ class MQBleManager(
         if (stop || phase != Phase.STREAMING) return@Runnable
         val lastFrameMs = lastProtocolFrameAtMs
         if (lastFrameMs <= 0L) return@Runnable
-        val elapsedMs = System.currentTimeMillis() - lastFrameMs
+        val elapsedMs = SystemClock.elapsedRealtime() - lastFrameMs
         if (elapsedMs < protocolFrameTimeoutMs()) {
             armProtocolFrameWatchdog()
             return@Runnable
@@ -250,9 +256,9 @@ class MQBleManager(
 
     private val noDataWatchdog = Runnable {
         if (stop || phase != Phase.STREAMING) return@Runnable
-        val lastReadingMs = lastGlucoseAtMs
+        val lastReadingMs = lastGlucoseActivityElapsedMs
         if (lastReadingMs <= 0L) return@Runnable
-        val elapsedMs = System.currentTimeMillis() - lastReadingMs
+        val elapsedMs = SystemClock.elapsedRealtime() - lastReadingMs
         if (elapsedMs < noDataWatchdogMs()) {
             armNoDataWatchdog()
             return@Runnable
@@ -365,7 +371,7 @@ class MQBleManager(
 
     private fun armNoDataWatchdog() {
         handler.removeCallbacks(noDataWatchdog)
-        if (lastGlucoseAtMs > 0L) {
+        if (lastGlucoseActivityElapsedMs > 0L) {
             handler.postDelayed(noDataWatchdog, noDataWatchdogMs())
         }
     }
@@ -595,7 +601,7 @@ class MQBleManager(
         val bleId = resolveBootstrapBleId(context, id)
         if (normalizedQr == null && bleId == null) return false
         bootstrapFetchInFlight = true
-        lastBootstrapAttemptAtMs = System.currentTimeMillis()
+        lastBootstrapAttemptAtMs = SystemClock.elapsedRealtime()
         val allowRestore = !localResetPending && lastObservedPacketIndex < 0
         cloudWork.post { task ->
             try {
@@ -741,14 +747,15 @@ class MQBleManager(
 
     override fun reconnect(now: Long): Boolean {
         if (stop) return true
-        // The shared othersworking() path passes a glucose-age-adjusted time. Use wall time
-        // and actual protocol activity: warmup packets carry no usable glucose yet.
+        // othersworking() passes a glucose-age-adjusted time. Loss of signal stays on the
+        // wall clock; link health uses elapsedRealtime so a clock step is not silence.
         val actualNow = System.currentTimeMillis()
+        val elapsedNow = SystemClock.elapsedRealtime()
         if ((phase == Phase.CONNECTING || phase == Phase.DISCOVERING) &&
-            MQLinkPolicy.hasRecentActivity(actualNow, connectTime, 0L, 60_000L, 60_000L)
+            MQLinkPolicy.hasRecentActivity(elapsedNow, connectElapsedMs, 0L, 60_000L, 60_000L)
         ) return true
         if (phase == Phase.STREAMING && mBluetoothGatt != null && MQLinkPolicy.hasRecentActivity(
-                actualNow, connectTime, lastProtocolFrameAtMs, firstFrameTimeoutMs(), protocolFrameTimeoutMs(),
+                elapsedNow, connectElapsedMs, lastProtocolFrameAtMs, firstFrameTimeoutMs(), protocolFrameTimeoutMs(),
             )
         ) return true
         phase = Phase.IDLE
@@ -840,6 +847,7 @@ class MQBleManager(
                 mBluetoothGatt = gatt
                 mActiveBluetoothDevice = gatt.device
                 connectTime = System.currentTimeMillis()
+                connectElapsedMs = SystemClock.elapsedRealtime()
                 lastProtocolFrameAtMs = 0L
                 serviceDiscoveryHandled = false
                 serviceDiscoveryRetryCount = 0
@@ -854,8 +862,9 @@ class MQBleManager(
                 handler.postDelayed(serviceDiscoveryWatchdog, SERVICE_DISCOVERY_TIMEOUT_MS)
             }
             BluetoothProfile.STATE_DISCONNECTED -> {
-                val now = System.currentTimeMillis()
-                Log.i(TAG, "Disconnected (status=$status phase=$phase connectedMs=${now - connectTime} lastFrameAgeMs=${lastProtocolFrameAtMs.takeIf { it > 0L }?.let { now - it }} lastPacket=$lastPacketIndex)")
+                val wallNow = System.currentTimeMillis()
+                val elapsedNow = SystemClock.elapsedRealtime()
+                Log.i(TAG, "Disconnected (status=$status phase=$phase connectedMs=${wallNow - connectTime} lastFrameAgeMs=${lastProtocolFrameAtMs.takeIf { it > 0L }?.let { elapsedNow - it }} lastPacket=$lastPacketIndex)")
                 flushPendingBgBurst("disconnect")
                 phase = Phase.IDLE
                 charTxNotify = null
@@ -930,8 +939,9 @@ class MQBleManager(
             logRejectedFrame(data)
             return
         }
-        lastProtocolFrameAtMs = System.currentTimeMillis()
-        noteLiveFrameWithoutReading(lastProtocolFrameAtMs)
+        val frameWallMs = System.currentTimeMillis()
+        lastProtocolFrameAtMs = SystemClock.elapsedRealtime()
+        noteLiveFrameWithoutReading(frameWallMs)
         if (!observedProtocol02 && MQResetCommand.isProtocol02Marker(frame)) {
             observedProtocol02 = true
             Log.i(TAG, "MQ Protocol02 confirmed by session marker; using captured reset command")
@@ -1193,6 +1203,7 @@ class MQBleManager(
         lastRawCurrent = 0.0
         lastProcessed = 0.0
         lastGlucoseAtMs = 0L
+        lastGlucoseActivityElapsedMs = 0L
         lastGlucoseMgdlTimes10 = 0
         beginWorkRetryCount = 0
         beginWorkFirstSeenMs = 0L
@@ -1267,7 +1278,7 @@ class MQBleManager(
             if (reason != "bg-data") Log.i(TAG, "MQ cloud history unavailable ($reason): no saved authentication")
             return
         }
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (cloudHistoryBackfillInFlight ||
             now - cloudHistoryBackfillAttemptedAtMs < CLOUD_HISTORY_BACKFILL_RETRY_MS
         ) {
@@ -1407,7 +1418,7 @@ class MQBleManager(
             maybeFetchCloudHistoryBackfillAsync(context, "session-$reason", snapshotId)
         }
         if (snapshotId.isNotEmpty() && snapshotId == lastAnnouncedCloudSnapshotId) return
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (cloudSessionSyncInFlight || now - cloudSessionAttemptedAtMs < CLOUD_SESSION_RETRY_MS) return
         cloudSessionSyncInFlight = true
         cloudSessionAttemptedAtMs = now
@@ -1622,7 +1633,7 @@ class MQBleManager(
 
     private fun maybeRefreshBootstrapAsync(context: Context, reason: String) {
         val id = SerialNumber ?: return
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (bootstrapFetchInFlight || now - lastBootstrapAttemptAtMs < MQConstants.VENDOR_BOOTSTRAP_RETRY_MS) {
             return
         }
@@ -1800,6 +1811,7 @@ class MQBleManager(
             lastGlucoseAtMs = sampleMs
             lastGlucoseMgdlTimes10 = result.mgdlTimes10
         }
+        lastGlucoseActivityElapsedMs = SystemClock.elapsedRealtime()
         mirrorReadingIntoNative(sampleMs, result)
         emitGlucose(result, sampleMs)
         armNoDataWatchdog()
@@ -1940,6 +1952,7 @@ class MQBleManager(
                 lastGlucoseAtMs = sampleMs
                 lastGlucoseMgdlTimes10 = result.mgdlTimes10
             }
+            lastGlucoseActivityElapsedMs = SystemClock.elapsedRealtime()
             highestProcessedPacketIndex = maxOf(highestProcessedPacketIndex, rec.packetIndex)
             mirrorReadingIntoNative(sampleMs, result)
             emitGlucose(result, sampleMs)

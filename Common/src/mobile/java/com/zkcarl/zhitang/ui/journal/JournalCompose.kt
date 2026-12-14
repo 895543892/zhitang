@@ -3726,7 +3726,7 @@ private fun formatFloatForEditor(value: Float): String {
 }
 
 private fun String.parseFloatOrNull(): Float? {
-    return trim().replace(',', '.').toFloatOrNull()
+    return com.zkcarl.zhitang.GlucoseValueParser.parseLocalizedFloat(this)
 }
 
 private fun String.parseIntOrNull(): Int? {

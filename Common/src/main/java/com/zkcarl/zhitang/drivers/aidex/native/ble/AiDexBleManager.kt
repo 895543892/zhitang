@@ -546,7 +546,7 @@ class AiDexBleManager(
 
     /** Watchdog: connectGatt() must produce a callback within a bounded time. */
     private val connectAttemptWatchdog = Runnable {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         val phaseAgeMs = (now - phaseStartedAtMs).coerceAtLeast(0L)
         val connectTimeoutMs = reconnect.currentConnectAttemptTimeoutMs()
         if (
@@ -564,7 +564,7 @@ class AiDexBleManager(
 
     /** Watchdog: setup must progress out of DISCOVERING_SERVICES/CCCD_CHAIN within a bounded time. */
     private val setupProgressWatchdog = Runnable {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         val phaseAgeMs = (now - phaseStartedAtMs).coerceAtLeast(0L)
         val bondState = currentBondState()
         if (
@@ -585,7 +585,7 @@ class AiDexBleManager(
 
     /** Watchdog: encrypted pre-auth traffic must not persist before key exchange starts. */
     private val preAuthEncryptedTrafficWatchdog = Runnable {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         val bondState = currentBondState()
         if (
             AiDexRuntimePolicy.shouldRecoverFromPreAuthEncryptedTraffic(
@@ -719,7 +719,7 @@ class AiDexBleManager(
     private val clearStorageQuietWindowReconnect = Runnable {
         if (!pendingResetReconnect) return@Runnable
         Log.i(TAG, "CLEAR_STORAGE quiet window complete — disconnecting locally for clean post-reset verification")
-        postResetDisconnectRequestedAtMs = System.currentTimeMillis()
+        postResetDisconnectRequestedAtMs = SystemClock.elapsedRealtime()
         resetDiag("quiet-window-complete-local-disconnect", nowMs = postResetDisconnectRequestedAtMs)
         val gatt = mBluetoothGatt
         if (gatt == null) {
@@ -735,7 +735,7 @@ class AiDexBleManager(
         }
     }
 
-    private fun scheduleClearStorageQuietWindow(reason: String, nowMs: Long = System.currentTimeMillis()) {
+    private fun scheduleClearStorageQuietWindow(reason: String, nowMs: Long = SystemClock.elapsedRealtime()) {
         handler.removeCallbacks(clearStorageQuietWindowReconnect)
         handler.postDelayed(clearStorageQuietWindowReconnect, CLEAR_STORAGE_QUIET_WINDOW_MS)
         resetDiag(
@@ -1440,7 +1440,7 @@ class AiDexBleManager(
         UiRefreshBus.requestStatusRefresh()
     }
 
-    private fun armPostResetHistoryBarrier(reason: String, now: Long = System.currentTimeMillis()) {
+    private fun armPostResetHistoryBarrier(reason: String, now: Long = SystemClock.elapsedRealtime()) {
         postResetRequestedAtMs = now
         writeLongPref("postResetRequestedAtMs", now)
         Log.i(TAG, "Post-reset history barrier armed at $now ($reason)")
@@ -1464,7 +1464,7 @@ class AiDexBleManager(
         handler.removeCallbacks(broadcastAssistRunnable)
         clearFirstValidReadingWait(reason)
         if (phase == Phase.STREAMING && streamingStartedAtMs > 0L && lastF003FrameTimeMs < streamingStartedAtMs) {
-            noStreamFallbackReadingObservedAtMs = System.currentTimeMillis()
+            noStreamFallbackReadingObservedAtMs = SystemClock.elapsedRealtime()
             noStreamHistoryRecoveryAttempted = false
             scheduleNoStreamWatchdog()
         }
@@ -1512,7 +1512,7 @@ class AiDexBleManager(
         return 0L
     }
 
-    private fun hasRecentBroadcastData(now: Long = System.currentTimeMillis()): Boolean {
+    private fun hasRecentBroadcastData(now: Long = SystemClock.elapsedRealtime()): Boolean {
         return lastBroadcastTime > 0L && (now - lastBroadcastTime) < BROADCAST_FALLBACK_LIVE_TIMEOUT_MS
     }
 
@@ -1569,7 +1569,7 @@ class AiDexBleManager(
         }
     }
 
-    private fun shouldContinueAssistScanning(now: Long = System.currentTimeMillis()): Boolean {
+    private fun shouldContinueAssistScanning(now: Long = SystemClock.elapsedRealtime()): Boolean {
         return AiDexRuntimePolicy.shouldContinueAssistScanning(
             stop = stop,
             broadcastOnlyMode = reconnect.isBroadcastOnlyMode,
@@ -1584,7 +1584,7 @@ class AiDexBleManager(
         )
     }
 
-    private fun firstValidReadingWaitStatus(now: Long = System.currentTimeMillis()): String? {
+    private fun firstValidReadingWaitStatus(now: Long = SystemClock.elapsedRealtime()): String? {
         return AiDexRuntimePolicy.firstValidReadingWaitStatus(
             anchorMs = effectiveWarmupAnchorMs(),
             nowMs = now,
@@ -1605,7 +1605,7 @@ class AiDexBleManager(
             } else {
                 SETUP_STALL_TIMEOUT_MS
             }
-            val phaseAgeMs = (System.currentTimeMillis() - phaseStartedAtMs).coerceAtLeast(0L)
+            val phaseAgeMs = (SystemClock.elapsedRealtime() - phaseStartedAtMs).coerceAtLeast(0L)
             val remainingMs = (timeoutMs - phaseAgeMs).coerceAtLeast(500L)
             handler.postDelayed(setupProgressWatchdog, remainingMs)
         }
@@ -1782,7 +1782,7 @@ class AiDexBleManager(
         startupMetadataComplete = hasCompleteStartupMetadata()
     }
 
-    private fun shouldRecoverBlockedReconnectNow(now: Long = System.currentTimeMillis()): Boolean {
+    private fun shouldRecoverBlockedReconnectNow(now: Long = SystemClock.elapsedRealtime()): Boolean {
         return AiDexRuntimePolicy.shouldRecoverFromBlockedReconnect(
             phase = phase,
             hasGatt = mBluetoothGatt != null,
@@ -1868,7 +1868,7 @@ class AiDexBleManager(
         }, POST_RESET_RECONNECT_DELAY_MS)
     }
 
-    private fun notePreAuthEncryptedTraffic(source: String, now: Long = System.currentTimeMillis()) {
+    private fun notePreAuthEncryptedTraffic(source: String, now: Long = SystemClock.elapsedRealtime()) {
         if (phase != Phase.DISCOVERING_SERVICES && phase != Phase.CCCD_CHAIN) return
         if (keyExchange.isComplete || keyExchangePendingBond) return
         val bondState = currentBondState()
@@ -2074,7 +2074,7 @@ class AiDexBleManager(
         return scheduled
     }
 
-    private fun hasRecentNoStreamFallbackProgress(now: Long = System.currentTimeMillis()): Boolean {
+    private fun hasRecentNoStreamFallbackProgress(now: Long = SystemClock.elapsedRealtime()): Boolean {
         return noStreamFallbackReadingObservedAtMs > 0L &&
             (now - noStreamFallbackReadingObservedAtMs) < NO_STREAM_WATCHDOG_MS
     }
@@ -2186,9 +2186,9 @@ class AiDexBleManager(
         }
 
         if (newState == BluetoothProfile.STATE_CONNECTED) {
-            val now = System.currentTimeMillis()
+            val elapsedNow = SystemClock.elapsedRealtime()
             val connectCallbackAgeMs = if (phase == Phase.GATT_CONNECTING && phaseStartedAtMs > 0L) {
-                (now - phaseStartedAtMs).coerceAtLeast(0L)
+                (elapsedNow - phaseStartedAtMs).coerceAtLeast(0L)
             } else {
                 -1L
             }
@@ -2200,7 +2200,7 @@ class AiDexBleManager(
                         "(slowStreak=${reconnect.slowExecuteStreak} timeout=${reconnect.currentConnectAttemptTimeoutMs()}ms)"
                 )
             }
-            connectTime = now
+            connectTime = System.currentTimeMillis() // wall: SuperGattCallback.reconnect
             constatstatusstr = "Connected"
             consecutiveConnectFailures = 0  // link established — clear the 133 backoff streak
             _isPaused = false  // Clear paused flag — connection is active
@@ -2465,7 +2465,7 @@ class AiDexBleManager(
         } else {
             Log.w(TAG, "onMtuChanged: status=$status mtu=$mtu")
         }
-        lastMtuCallbackAtMs = System.currentTimeMillis()
+        lastMtuCallbackAtMs = SystemClock.elapsedRealtime()
 
         if (
             AiDexRuntimePolicy.mtuExchangeCrossedPendingCccd(
@@ -3759,7 +3759,7 @@ class AiDexBleManager(
         setPhase(Phase.STREAMING)
         reconnect.onConnectionSuccess()
         constatstatusstr = "Connected"
-        streamingStartedAtMs = System.currentTimeMillis()
+        streamingStartedAtMs = SystemClock.elapsedRealtime()
         noStreamConnectedBroadcastAttempted = false
         noStreamRecoveryAttempted = false
         scheduleNoStreamWatchdog()
@@ -4036,7 +4036,7 @@ class AiDexBleManager(
         )
     }
 
-    private fun shouldRunOptionalStreamingSync(now: Long = System.currentTimeMillis()): Boolean {
+    private fun shouldRunOptionalStreamingSync(now: Long = SystemClock.elapsedRealtime()): Boolean {
         return AiDexRuntimePolicy.shouldRunOptionalStreamingSync(
             phase = phase,
             hasGatt = mBluetoothGatt != null,
@@ -4650,7 +4650,7 @@ class AiDexBleManager(
 
     private fun handleF002Response(data: ByteArray, gatt: BluetoothGatt) {
         if (data.isEmpty()) return
-        lastF002FrameTimeMs = System.currentTimeMillis()
+        lastF002FrameTimeMs = SystemClock.elapsedRealtime()
         Log.i(TAG, "handleF002Response: len=${data.size}, raw=${AiDexParser.hexString(data.copyOfRange(0, minOf(data.size, 16)))}")
 
         // Decrypt if session key is available
@@ -5473,7 +5473,7 @@ class AiDexBleManager(
             Log.i(TAG, "CLEAR_STORAGE response: status=0x${"%02X".format(status)} confirmed=$confirmed")
         }
         if (pendingResetReconnect || postResetRequestedAtMs > 0L) {
-            postResetClearStorageAckAtMs = System.currentTimeMillis()
+            postResetClearStorageAckAtMs = SystemClock.elapsedRealtime()
             resetDiag(
                 stage = "f3-ack",
                 details = "status=0x${"%02X".format(status)} responseLen=${data.size} confirmed=$confirmed",
@@ -5787,7 +5787,7 @@ class AiDexBleManager(
                     postResetClearStorageAckAtMs == 0L
                 ) {
                     if (postResetClearStorageWriteAtMs == 0L) {
-                        postResetClearStorageWriteAtMs = System.currentTimeMillis()
+                        postResetClearStorageWriteAtMs = SystemClock.elapsedRealtime()
                     }
                     resetDiag(
                         stage = "f3-write-dispatched",
@@ -6222,7 +6222,7 @@ class AiDexBleManager(
     private fun setPhase(newPhase: Phase) {
         if (phase == newPhase) return
         phase = newPhase
-        phaseStartedAtMs = System.currentTimeMillis()
+        phaseStartedAtMs = SystemClock.elapsedRealtime()
         when (newPhase) {
             Phase.GATT_CONNECTING -> {
                 val connectAttemptTimeoutMs = reconnect.currentConnectAttemptTimeoutMs()
@@ -6445,12 +6445,24 @@ class AiDexBleManager(
         // Local removal is not proof of sensor-side UNPAIR. Keep the portable credential so
         // re-adding the sensor cannot force another F001 exchange.
         // Notify C++ layer that this sensor is being removed — prevents zombie resurrection
-        try { finishSensor() } catch (_: Throwable) {}
+        try {
+            finishSensor()
+        } catch (_: Throwable) {
+            BatteryTrace.bump("aidex.forgetVendor.finishSensor", detail = SerialNumber)
+        }
         // Capture device reference BEFORE nullifying gatt
         val device = mBluetoothGatt?.device
         // Disconnect and close GATT
-        try { mBluetoothGatt?.disconnect() } catch (_: Throwable) {}
-        try { mBluetoothGatt?.close() } catch (_: Throwable) {}
+        try {
+            mBluetoothGatt?.disconnect()
+        } catch (_: Throwable) {
+            BatteryTrace.bump("aidex.forgetVendor.disconnect", detail = SerialNumber)
+        }
+        try {
+            mBluetoothGatt?.close()
+        } catch (_: Throwable) {
+            BatteryTrace.bump("aidex.forgetVendor.close", detail = SerialNumber)
+        }
         mBluetoothGatt = null
         // Remove BLE bond via reflection
         try {
@@ -6847,7 +6859,7 @@ class AiDexBleManager(
      * Ported from AiDexSensor.kt:startBroadcastScan().
      */
     @SuppressLint("MissingPermission")
-    private fun hasRecentLiveData(now: Long = System.currentTimeMillis()): Boolean {
+    private fun hasRecentLiveData(now: Long = SystemClock.elapsedRealtime()): Boolean {
         return (lastGlucoseTimeMs > 0L && (now - lastGlucoseTimeMs) < BROADCAST_FALLBACK_LIVE_TIMEOUT_MS) ||
             hasRecentBroadcastData(now)
     }
@@ -7155,7 +7167,7 @@ class AiDexBleManager(
             broadcastScanMisses < PHASE_LOCK_LOSS_MISS_COUNT
     }
 
-    private fun currentBroadcastScanWindowMs(continuous: Boolean, now: Long = System.currentTimeMillis()): Long {
+    private fun currentBroadcastScanWindowMs(continuous: Boolean, now: Long = SystemClock.elapsedRealtime()): Long {
         if (!continuous) return BROADCAST_ASSIST_SCAN_WINDOW_MS
         // When phase-locked, a tight window centred on the predicted advert is enough
         // and keeps radio-on time at ≈18% of the cadence (≥82% deep sleep).

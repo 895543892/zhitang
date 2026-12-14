@@ -277,8 +277,7 @@ class AlarmActivity : ComponentActivity() {
             .takeIf { it > 0L } ?: System.currentTimeMillis()
         val valueNumber = glucoseParts.firstOrNull()
             ?.replace(decimalSeparator(), '.')
-            ?.replace(',', '.')
-            ?.toFloatOrNull()
+            ?.let(com.zkcarl.zhitang.GlucoseValueParser::parseLocalizedFloat)
 
         return AlarmUiModel(
             primaryGlucose = primaryGlucose,

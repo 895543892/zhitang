@@ -32,6 +32,7 @@ import android.bluetooth.le.ScanResult
 import android.content.Context
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import com.zkcarl.zhitang.Applic
@@ -180,7 +181,9 @@ class MedtrumBleManager(
     /** Serial number parsed from the constructor arg (decimal string → Long). */
     private val serialLong: Long = serial.toLongOrNull() ?: 0L
 
+    /** elapsedRealtime of the last CGM record. Reading timestamps stay on the wall clock. */
     @Volatile private var lastCgmAtMs: Long = 0L
+    @Volatile private var lastCgmElapsedAtMs: Long = 0L
 
     /** The CCCD we are still waiting on; AUTH is sent once both have landed. */
     @Volatile private var pendingCccd: UUID? = null
@@ -409,7 +412,8 @@ class MedtrumBleManager(
 
     private val watchdogRunnable = Runnable {
         if (stop || phase != Phase.STREAMING) return@Runnable
-        val elapsed = System.currentTimeMillis() - lastCgmAtMs
+        if (lastCgmElapsedAtMs <= 0L) return@Runnable
+        val elapsed = SystemClock.elapsedRealtime() - lastCgmElapsedAtMs
         if (elapsed < WATCHDOG_MS) {
             armWatchdog()
             return@Runnable
@@ -418,7 +422,7 @@ class MedtrumBleManager(
         dropLink("watchdog")
     }
 
-    /** When the pending attempt deadline fires; 0 when none is armed. */
+    /** elapsedRealtime when the pending attempt deadline fires; 0 when none is armed. */
     @Volatile private var attemptDeadlineAtMs = 0L
 
     private val attemptDeadlineRunnable = Runnable { onAttemptDeadlineExpired() }
@@ -449,7 +453,7 @@ class MedtrumBleManager(
      * and re-arming each time would keep pushing the deadline back.
      */
     private fun armAttemptDeadline() {
-        if (attemptDeadlineAtMs > System.currentTimeMillis()) return
+        if (attemptDeadlineAtMs > SystemClock.elapsedRealtime()) return
         armDeadline(ATTEMPT_TIMEOUT_MS)
     }
 
@@ -460,7 +464,7 @@ class MedtrumBleManager(
     private fun armSetupDeadline() = armDeadline(SETUP_TIMEOUT_MS)
 
     private fun armDeadline(timeoutMs: Long) {
-        attemptDeadlineAtMs = System.currentTimeMillis() + timeoutMs
+        attemptDeadlineAtMs = SystemClock.elapsedRealtime() + timeoutMs
         handler.removeCallbacks(attemptDeadlineRunnable)
         handler.postDelayed(attemptDeadlineRunnable, timeoutMs)
     }
@@ -972,6 +976,7 @@ class MedtrumBleManager(
         }
         // Any record is liveness, including warm-up ones where glucose is null.
         lastCgmAtMs = System.currentTimeMillis()
+        lastCgmElapsedAtMs = SystemClock.elapsedRealtime()
         if (phase != Phase.STREAMING) {
             phase = Phase.STREAMING
             handler.removeCallbacks(keepAliveRunnable)
