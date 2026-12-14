@@ -9,6 +9,7 @@ import com.zkcarl.zhitang.security.SecurePreferenceStrings
  */
 internal object ICanHealthSecurePrefs {
     const val ALIAS_CLOUD_APP_SECRET = "zhitang_ican_cloud_app_secret"
+    const val ALIAS_CLOUD_CREDS_JSON = "zhitang_ican_cloud_creds_json"
     const val ALIAS_AES_KEY = "zhitang_ican_aes_key"
 
     fun getCloudAppSecret(prefs: SharedPreferences): String =
@@ -17,6 +18,31 @@ internal object ICanHealthSecurePrefs {
             ICanHealthConstants.PREF_CLOUD_APP_SECRET,
             ALIAS_CLOUD_APP_SECRET,
         )
+
+    fun putCloudAppSecret(prefs: SharedPreferences, value: String?) {
+        SecurePreferenceStrings.put(
+            prefs,
+            ICanHealthConstants.PREF_CLOUD_APP_SECRET,
+            ALIAS_CLOUD_APP_SECRET,
+            value,
+        )
+    }
+
+    fun getCloudCredsJson(prefs: SharedPreferences): String =
+        SecurePreferenceStrings.get(
+            prefs,
+            ICanHealthConstants.PREF_CLOUD_CREDS_JSON,
+            ALIAS_CLOUD_CREDS_JSON,
+        )
+
+    fun putCloudCredsJson(prefs: SharedPreferences, value: String?) {
+        SecurePreferenceStrings.put(
+            prefs,
+            ICanHealthConstants.PREF_CLOUD_CREDS_JSON,
+            ALIAS_CLOUD_CREDS_JSON,
+            value,
+        )
+    }
 
     fun getAesKey(prefs: SharedPreferences, prefKey: String): String? =
         SecurePreferenceStrings.getOrNull(prefs, prefKey, ALIAS_AES_KEY)

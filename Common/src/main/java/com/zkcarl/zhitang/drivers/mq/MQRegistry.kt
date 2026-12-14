@@ -22,6 +22,7 @@ object MQRegistry {
     private const val PREFS_NAME = "com.zkcarl.zhitang_preferences"
     private const val ALIAS_AUTH_TOKEN = "zhitang_mq_auth_token"
     private const val ALIAS_AUTH_PASSWORD = "zhitang_mq_auth_password"
+    private const val ALIAS_AUTH_PHONE = "zhitang_mq_auth_phone"
 
     enum class SensorRecordMode {
         LOCAL,
@@ -628,13 +629,20 @@ object MQRegistry {
 
     @JvmStatic
     fun loadAuthPhone(context: Context): String? =
-        prefs(context).getString(MQConstants.PREF_AUTH_PHONE_KEY, null)
+        SecurePreferenceStrings.getOrNull(
+            prefs(context),
+            MQConstants.PREF_AUTH_PHONE_KEY,
+            ALIAS_AUTH_PHONE,
+        )
 
     @JvmStatic
     fun saveAuthPhone(context: Context, phone: String?) {
-        editBlocking(context) {
-            putString(MQConstants.PREF_AUTH_PHONE_KEY, phone?.trim()?.takeIf { it.isNotEmpty() })
-        }
+        SecurePreferenceStrings.put(
+            prefs(context),
+            MQConstants.PREF_AUTH_PHONE_KEY,
+            ALIAS_AUTH_PHONE,
+            phone?.trim()?.takeIf { it.isNotEmpty() },
+        )
     }
 
     @JvmStatic
@@ -657,11 +665,15 @@ object MQRegistry {
 
     @JvmStatic
     fun saveAuthCredentials(context: Context, phone: String?, password: String?) {
-        editBlocking(context) {
-            putString(MQConstants.PREF_AUTH_PHONE_KEY, phone?.trim()?.takeIf { it.isNotEmpty() })
-        }
+        val p = prefs(context)
         SecurePreferenceStrings.put(
-            prefs(context),
+            p,
+            MQConstants.PREF_AUTH_PHONE_KEY,
+            ALIAS_AUTH_PHONE,
+            phone?.trim()?.takeIf { it.isNotEmpty() },
+        )
+        SecurePreferenceStrings.put(
+            p,
             MQConstants.PREF_AUTH_PASSWORD_KEY,
             ALIAS_AUTH_PASSWORD,
             password,
@@ -717,12 +729,14 @@ object MQRegistry {
                 normalizedApiBaseUrl != loadApiBaseUrl(context)
         val p = prefs(context)
         editBlocking(context) {
-            putString(MQConstants.PREF_AUTH_PHONE_KEY, normalizedPhone)
             putString(MQConstants.PREF_API_BASE_URL_KEY, normalizedApiBaseUrl)
-            if (tokenIsStale) {
-                remove(MQConstants.PREF_AUTH_TOKEN_KEY)
-            }
         }
+        SecurePreferenceStrings.put(
+            p,
+            MQConstants.PREF_AUTH_PHONE_KEY,
+            ALIAS_AUTH_PHONE,
+            normalizedPhone,
+        )
         SecurePreferenceStrings.put(
             p,
             MQConstants.PREF_AUTH_PASSWORD_KEY,
@@ -737,10 +751,8 @@ object MQRegistry {
     @JvmStatic
     fun clearAccountState(context: Context, keepApiBaseUrl: Boolean = true) {
         val preservedApiBaseUrl = if (keepApiBaseUrl) loadApiBaseUrl(context) else null
+        val p = prefs(context)
         editBlocking(context) {
-            remove(MQConstants.PREF_AUTH_TOKEN_KEY)
-            remove(MQConstants.PREF_AUTH_PHONE_KEY)
-            remove(MQConstants.PREF_AUTH_PASSWORD_KEY)
             if (keepApiBaseUrl) {
                 putString(
                     MQConstants.PREF_API_BASE_URL_KEY,
@@ -750,13 +762,19 @@ object MQRegistry {
                 remove(MQConstants.PREF_API_BASE_URL_KEY)
             }
         }
+        SecurePreferenceStrings.put(p, MQConstants.PREF_AUTH_TOKEN_KEY, ALIAS_AUTH_TOKEN, null)
+        SecurePreferenceStrings.put(p, MQConstants.PREF_AUTH_PHONE_KEY, ALIAS_AUTH_PHONE, null)
+        SecurePreferenceStrings.put(p, MQConstants.PREF_AUTH_PASSWORD_KEY, ALIAS_AUTH_PASSWORD, null)
     }
 
     @JvmStatic
     fun clearAuthToken(context: Context) {
-        editBlocking(context) {
-            remove(MQConstants.PREF_AUTH_TOKEN_KEY)
-        }
+        SecurePreferenceStrings.put(
+            prefs(context),
+            MQConstants.PREF_AUTH_TOKEN_KEY,
+            ALIAS_AUTH_TOKEN,
+            null,
+        )
     }
 
     @JvmStatic

@@ -31,7 +31,7 @@ kover {
             verify {
                 // Protocol/crypto helpers; floor stays low until more unit tests land.
                 rule {
-                    minBound(10)
+                    minBound(12)
                 }
             }
         }

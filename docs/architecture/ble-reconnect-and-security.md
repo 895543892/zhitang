@@ -9,10 +9,13 @@
   - Outbound API token（1.2.91）
   - Nightscout follower secret、Ottai access/glucose secret、MQ auth token/password（1.2.92）
   - iCan 云 appSecret、AES 会话密钥（prefs）；SettingsExporter 排除 `icanhealth_cloud_app_secret` / `icanhealth_aes_key_*`
+  - iCan `ican-cloud-creds.json` 首次加载迁入加密 prefs 后删除明文（1.2.94）
+  - MQ 登录手机号（1.2.94）
 - `StatsViewModel` 构造注入；`compose-migration.md`
 
-## 尚未做
+## 尚未做 / 刻意保留
 
-- AdaptiveV2 LagEstimator 实现合并（语义/持久化不兼容，仅接口共享）
-- BuildConfig 厂商 secret；`ican-cloud-creds.json` 明文文件
-- Compose 屏幕迁移；kover 门槛上调
+- AdaptiveV2 LagEstimator **实现**合并：语义与二进制格式不兼容，已共享 `AdaptiveV2LagEstimatorApi`
+- BuildConfig 厂商 secret（`ICAN_CLOUD_*` / `AIDEX_CN_APP_SECRET`）：注入后仍在 APK 字符串中可见；发行优先用加密 prefs，BuildConfig 仅作可选兜底且默认空
+- Compose 屏幕迁移：见 `compose-migration.md`，与驱动/安全发版解耦
+- kover：软门槛已抬；CI 仍 `continue-on-error` 直至基线稳定后改硬失败

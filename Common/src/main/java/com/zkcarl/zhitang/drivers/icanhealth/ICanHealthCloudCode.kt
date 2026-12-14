@@ -43,7 +43,8 @@ internal data class ICanCloudCodeResult(
  * 1. SharedPreferences keys [ICanHealthConstants.PREF_CLOUD_APP_ID],
  *    [ICanHealthConstants.PREF_CLOUD_APP_SECRET], [ICanHealthConstants.PREF_CLOUD_BASE_URL] —
  *    in the app's main preference file, e.g. set via an adb shell on a debug build.
- * 2. `<filesDir>/ican-cloud-creds.json` with fields `appId`, `appSecret`, `base`.
+ * 2. Encrypted multi-entry JSON in [ICanHealthConstants.PREF_CLOUD_CREDS_JSON]
+ *    (migrated from plaintext `<filesDir>/ican-cloud-creds.json` on first load).
  * 3. The bundled SDK tenant configuration.
  *
  * These are the same values the vendor SDK itself carries in
@@ -469,9 +470,9 @@ internal object ICanHealthCloudCodeProtocol {
 }
 
 /**
- * Runtime credential resolution. Order: prefs override, `<filesDir>/ican-cloud-creds.json`
- * (single object or an array of them), then the bundled vendor SDK pair below. The first
- * candidate the fetch worker succeeds with wins.
+ * Runtime credential resolution. Order: single prefs override, encrypted multi-entry
+ * JSON prefs (migrated from plaintext `<filesDir>/ican-cloud-creds.json`), then the
+ * bundled vendor SDK pair. The first candidate the fetch worker succeeds with wins.
  *
  * The optional bundled pair is the vendor SDK's own cloud key pair (identical in
  * every iCan/Luch vendor build). It is injected at build time via BuildConfig from
@@ -493,15 +494,53 @@ internal object ICanCloudCredsLoader {
             if (!appId.isNullOrBlank() && secret.isNotBlank()) {
                 candidates.add(ICanCloudCreds(appId, secret, base.orEmpty()))
             }
-        }
-        val file = java.io.File(context.filesDir, CREDS_FILE_NAME)
-        if (file.isFile) {
-            runCatching { file.readText() }.getOrNull()?.let { parseCredsJson(it)?.let { entries -> candidates.addAll(entries) } }
+            val storedJson = ICanHealthSecurePrefs.getCloudCredsJson(prefs)
+            if (storedJson.isNotBlank()) {
+                parseCredsJson(storedJson)?.let { candidates.addAll(it) }
+            }
+            migratePlaintextCredsFile(context, prefs)?.let { candidates.addAll(it) }
         }
         if (BUNDLED_CLOUD_APP_ID.isNotBlank() && BUNDLED_CLOUD_APP_SECRET.isNotBlank()) {
             candidates.add(ICanCloudCreds(BUNDLED_CLOUD_APP_ID, BUNDLED_CLOUD_APP_SECRET, ""))
         }
         return candidates.distinct()
+    }
+
+    /**
+     * One-shot: read plaintext [CREDS_FILE_NAME], encrypt into prefs, delete the file.
+     * Returns parsed entries so this load still sees them even if prefs write lags.
+     */
+    internal fun migratePlaintextCredsFile(
+        context: Context,
+        prefs: SharedPreferences,
+    ): List<ICanCloudCreds>? {
+        val file = java.io.File(context.filesDir, CREDS_FILE_NAME)
+        if (!file.isFile) return null
+        val text = runCatching { file.readText() }.getOrNull()?.trim().orEmpty()
+        if (text.isEmpty()) {
+            runCatching { file.delete() }
+            return null
+        }
+        val entries = parseCredsJson(text)
+        if (entries.isNullOrEmpty()) {
+            // Leave unparsable files alone so a bad drop can be fixed by hand.
+            return null
+        }
+        ICanHealthSecurePrefs.putCloudCredsJson(prefs, text)
+        val existingId = prefs.getString(ICanHealthConstants.PREF_CLOUD_APP_ID, null)?.trim()
+        val existingSecret = ICanHealthSecurePrefs.getCloudAppSecret(prefs).trim()
+        if (existingId.isNullOrBlank() && existingSecret.isBlank()) {
+            val first = entries.first()
+            prefs.edit()
+                .putString(ICanHealthConstants.PREF_CLOUD_APP_ID, first.appId)
+                .putString(ICanHealthConstants.PREF_CLOUD_BASE_URL, first.baseUrl.takeIf { it.isNotBlank() })
+                .apply()
+            ICanHealthSecurePrefs.putCloudAppSecret(prefs, first.appSecret)
+        }
+        if (!file.delete()) {
+            Log.w("ICanHealthCloud", "Migrated $CREDS_FILE_NAME but could not delete plaintext file")
+        }
+        return entries
     }
 
     /**

@@ -52,6 +52,7 @@ object SettingsExporter {
         com.zkcarl.zhitang.drivers.ottai.OttaiConstants.PREF_GLUCOSE_SECRET,
         "nightscout_follower_secret",
         com.zkcarl.zhitang.drivers.icanhealth.ICanHealthConstants.PREF_CLOUD_APP_SECRET,
+        com.zkcarl.zhitang.drivers.icanhealth.ICanHealthConstants.PREF_CLOUD_CREDS_JSON,
         com.zkcarl.zhitang.drivers.icanhealth.ICanHealthConstants.PREF_AES_KEY_GLOBAL,
     )
 

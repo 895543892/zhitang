@@ -1029,4 +1029,10 @@ object ICanHealthConstants {
 
     /** @see PREF_CLOUD_APP_ID */
     const val PREF_CLOUD_BASE_URL = "icanhealth_cloud_base_url"
+
+    /**
+     * Encrypted JSON blob for multi-entry cloud creds formerly kept as plaintext
+     * `<filesDir>/ican-cloud-creds.json`. Migrated on first successful load.
+     */
+    const val PREF_CLOUD_CREDS_JSON = "icanhealth_cloud_creds_json"
 }

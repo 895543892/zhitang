@@ -44,6 +44,7 @@ class SettingsExporterSecretPrefsTests {
         assertTrue(SettingsExporter.isSecretPreferenceKey("nightscout_follower_secret"))
         assertTrue(SettingsExporter.isSecretPreferenceKey("mq_qr_content_SN1"))
         assertTrue(SettingsExporter.isSecretPreferenceKey("icanhealth_cloud_app_secret"))
+        assertTrue(SettingsExporter.isSecretPreferenceKey("icanhealth_cloud_creds_json"))
         assertTrue(SettingsExporter.isSecretPreferenceKey("icanhealth_aes_key_global"))
         assertTrue(SettingsExporter.isSecretPreferenceKey("icanhealth_aes_key_SENSOR1"))
         assertFalse(SettingsExporter.isSecretPreferenceKey("mq_cloud_sync_enabled"))
