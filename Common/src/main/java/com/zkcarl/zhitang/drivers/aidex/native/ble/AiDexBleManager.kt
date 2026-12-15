@@ -44,6 +44,7 @@ import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.UiRefreshBus
 import com.zkcarl.zhitang.drivers.ManagedSensorViewModeStore
+import com.zkcarl.zhitang.drivers.gatt.BleGattSession
 import com.zkcarl.zhitang.drivers.aidex.AiDexScanReceiver
 import com.zkcarl.zhitang.drivers.aidex.AiDexDriver
 import com.zkcarl.zhitang.drivers.aidex.AiDexAlgorithmRuntime
@@ -328,29 +329,29 @@ class AiDexBleManager(
     private val handlerThread = HandlerThread("AiDex-$serial").also { it.start() }
     private val handler = Handler(handlerThread.looper)
 
-    // -- GATT Queue --
+    // -- GATT Queue (BleGattSession owns queue / active / timeout; when(op) stays here) --
     private sealed class GattOp {
         var retryCount: Int = 0
         data class Write(val charUuid: UUID, val data: ByteArray) : GattOp()
         data class Read(val charUuid: UUID, val serviceUuid: UUID = SERVICE_F000) : GattOp()
     }
 
-    private val gattQueue = ArrayDeque<GattOp>()
-    @Volatile private var gattOpActive = false
     @Volatile private var queuePausedForBonding = false
-    private var currentGattOp: GattOp? = null  // Tracks active op for watchdog retry
 
-    /** Watchdog fires when a GATT operation callback never arrives within GATT_OP_TIMEOUT_MS. */
-    private val gattOpWatchdog = Runnable { handleGattOpWatchdog() }
+    private val gattSession = BleGattSession<GattOp>(
+        handler = handler,
+        timeoutMs = GATT_OP_TIMEOUT_MS,
+        onTimeout = { _, _ -> handleGattOpWatchdog() },
+    ).also { session ->
+        session.onDrain = { drainGattQueue() }
+    }
 
     @Synchronized
     private fun handleGattOpWatchdog() {
-        if (!gattOpActive || !gattCallbacks.timeoutOperation()) return
-        val op = currentGattOp
+        if (!gattSession.isActive() || !gattCallbacks.timeoutOperation()) return
+        val op = gattSession.inFlight()
         Log.e(TAG, "GATT operation watchdog FIRED — no callback received in ${GATT_OP_TIMEOUT_MS}ms for $op")
-        gattOpActive = false
-        currentGattOp = null
-        gattQueue.clear()
+        gattSession.invalidate()
         // A late callback cannot distinguish a retry from the timed-out dispatch. Retire this
         // transport instead of retrying or advancing the queue, including for timed-out reads.
         if (pendingResetReconnect && clearStorageQuietWindowActive) {
@@ -369,10 +370,8 @@ class AiDexBleManager(
         currentGatt = { mBluetoothGatt },
         post = { task -> handler.post { task() } },
         operationCompleted = {
-            handler.removeCallbacks(gattOpWatchdog)
-            currentGattOp = null
-            gattOpActive = false
-            drainGattQueue()
+            // Async drain — never recurse synchronously from the GATT callback stack.
+            gattSession.complete()
         },
     )
 
@@ -1666,7 +1665,7 @@ class AiDexBleManager(
                 "ackAge=${ageSinceLabel(postResetClearStorageAckAtMs, SystemClock.elapsedRealtime())} " +
                 "disconnectRequestAge=${ageSinceLabel(postResetDisconnectRequestedAtMs, SystemClock.elapsedRealtime())} " +
                 "pending=$pendingResetReconnect quiet=$clearStorageQuietWindowActive " +
-                "queue=${gattQueue.size} active=${describeGattOp(currentGattOp)} dropped=$postResetDroppedGattOps$suffix"
+                "queue=${gattSession.pendingCount()} active=${describeGattOp(gattSession.inFlight())} dropped=$postResetDroppedGattOps$suffix"
         )
     }
 
@@ -1685,7 +1684,7 @@ class AiDexBleManager(
                 "lastF003Age=${ageSinceLabel(lastF003FrameTimeMs, elapsedNow)} " +
                 "lastLiveAge=${ageSinceLabel(lastLiveReadingObservedTimeMs, wallNow)} " +
                 "lastF002Age=${ageSinceLabel(lastF002FrameTimeMs, elapsedNow)} " +
-                "gattOpActive=$gattOpActive currentOp=${describeGattOp(currentGattOp)} queueSize=${gattQueue.size} " +
+                "gattOpActive=${gattSession.isActive()} currentOp=${describeGattOp(gattSession.inFlight())} queueSize=${gattSession.pendingCount()} " +
                 "connectAttemptInFlight=$connectAttemptInFlight servicesReady=$servicesReady " +
                 "cccdComplete=$cccdChainComplete cccdQueue=${cccdQueue.size} cccdPending=$cccdPendingWriteUuid " +
                 "bondValidated=$bondValidatedByStreaming " +
@@ -1706,11 +1705,9 @@ class AiDexBleManager(
 
         synchronized(this) {
             gattCallbacks.clearOperation()
-            gattQueue.clear()
+            gattSession.invalidate()
             cccdQueue.clear()
-            gattOpActive = false
             queuePausedForBonding = false
-            currentGattOp = null
         }
         servicesReady = false
         serviceDiscoveryStarted = false
@@ -2231,10 +2228,8 @@ class AiDexBleManager(
             cccdChainComplete = false
             keyExchangePendingBond = false
             postCccdFollowUp = PostCccdFollowUp.NONE
-            gattQueue.clear()
-            gattOpActive = false
+            gattSession.invalidate()
             queuePausedForBonding = false
-            currentGattOp = null
             gattCallbacks.clearOperation()
             cccdQueue.clear()
             cccdWriteInProgress = false
@@ -3109,7 +3104,7 @@ class AiDexBleManager(
                 phase == Phase.STREAMING &&
                 keyExchange.isComplete &&
                 !historyDownloading &&
-                !gattOpActive &&
+                !gattSession.isActive() &&
                 cccdQueue.isEmpty() &&
                 !postBondLiveRefreshAttempted &&
                 streamingStartedAtMs > 0L &&
@@ -3121,7 +3116,7 @@ class AiDexBleManager(
                         mBluetoothGatt === gatt &&
                         phase == Phase.STREAMING &&
                         !historyDownloading &&
-                        !gattOpActive &&
+                        !gattSession.isActive() &&
                         cccdQueue.isEmpty() &&
                         streamingStartedAtMs > 0L &&
                         lastF003FrameTimeMs < streamingStartedAtMs
@@ -5497,7 +5492,7 @@ class AiDexBleManager(
         }
         if (pendingResetReconnect && confirmed) {
             clearStorageQuietWindowActive = true
-            gattQueue.clear()
+            gattSession.clearQueueOnly()
             postResetWarmupExtensionActive = true
             writeBoolPref("postResetWarmupExtensionActive", true)
             Log.i(
@@ -5692,8 +5687,8 @@ class AiDexBleManager(
 
     private fun enqueueExclusiveClearStorage(cmd: ByteArray) {
         handler.post {
-            val queuedBefore = gattQueue.size
-            val activeBefore = describeGattOp(currentGattOp)
+            val queuedBefore = gattSession.pendingCount()
+            val activeBefore = describeGattOp(gattSession.inFlight())
             val historyDownloadingBefore = historyDownloading
             handler.removeCallbacks(historyPageWatchdog)
             handler.removeCallbacks(delayedInitialHistoryRequest)
@@ -5708,14 +5703,14 @@ class AiDexBleManager(
             clearDefaultParamProbeState()
             clearDefaultParamApplyState()
 
-            gattQueue.clear()
-            gattQueue.addFirst(GattOp.Write(CHAR_F002, cmd))
+            gattSession.clearQueueOnly()
+            gattSession.enqueueFirst(GattOp.Write(CHAR_F002, cmd))
             Log.i(TAG, "Queued exclusive CLEAR_STORAGE; cancelled pending F002/history work")
             resetDiag(
                 stage = "f3-exclusive-queued",
                 details = "queuedBefore=$queuedBefore activeBefore=$activeBefore historyDownloadingBefore=$historyDownloadingBefore",
             )
-            if (!gattOpActive) {
+            if (!gattSession.isActive()) {
                 drainGattQueue()
             }
         }
@@ -5729,8 +5724,8 @@ class AiDexBleManager(
                 resetDiag("quiet-window-op-dropped", "op=${describeGattOp(op)}")
                 return@post
             }
-            gattQueue.add(op)
-            if (!gattOpActive) {
+            gattSession.enqueue(op)
+            if (!gattSession.isActive()) {
                 drainGattQueue()
             }
         }
@@ -5738,28 +5733,24 @@ class AiDexBleManager(
 
     @Synchronized
     private fun drainGattQueue() {
-        if (gattOpActive) return
+        if (gattSession.isActive()) return
         if (queuePausedForBonding) {
             Log.d(TAG, "GATT queue: paused for bonding")
             return
         }
-        if (gattQueue.isEmpty()) return
+        if (!gattSession.hasPending()) return
 
-        // Cancel any prior watchdog before starting a new op
-        handler.removeCallbacks(gattOpWatchdog)
-        currentGattOp = null
         gattCallbacks.clearOperation()
 
-        val next = gattQueue.removeFirst()
         val gatt = mBluetoothGatt
+        val next = gattSession.beginNext(owner = gatt) ?: return
         if (gatt == null) {
-            Log.w(TAG, "GATT queue: no active GATT, dropping ${gattQueue.size + 1} ops")
-            gattQueue.clear()
-            gattOpActive = false
+            Log.w(TAG, "GATT queue: no active GATT, dropping ${gattSession.pendingCount() + 1} ops")
+            gattSession.invalidate()
             return
         }
         if (!gattCallbacks.canStartOperation(gatt)) {
-            gattQueue.clear()
+            gattSession.invalidate()
             Log.w(TAG, "GATT queue: transport timed out; waiting for connection recovery")
             return
         }
@@ -5770,7 +5761,7 @@ class AiDexBleManager(
                 val characteristic = service?.getCharacteristic(next.charUuid)
                 if (characteristic == null) {
                     Log.w(TAG, "GATT write: characteristic ${next.charUuid} not found, skipping")
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                     return
                 }
                 characteristic.value = next.data
@@ -5781,7 +5772,7 @@ class AiDexBleManager(
                 }
                 characteristic.writeType = writeType
                 val ok = gatt.writeCharacteristic(characteristic)
-                Log.d(TAG, "GATT write [${next.charUuid}]: ok=$ok, queueRemaining=${gattQueue.size}")
+                Log.d(TAG, "GATT write [${next.charUuid}]: ok=$ok, queueRemaining=${gattSession.pendingCount()}")
                 if (
                     pendingResetReconnect &&
                     clearStorageQuietWindowActive &&
@@ -5808,19 +5799,16 @@ class AiDexBleManager(
                 }
 
                 if (ok && writeType == BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE) {
-                    gattOpActive = false
+                    // No callback — release the slot and advance asynchronously.
+                    gattSession.markInactive()
                     handler.postDelayed({
-                        if (!gattOpActive) drainGattQueue()
+                        if (!gattSession.isActive()) gattSession.postDrain()
                     }, NO_RESPONSE_ADVANCE_MS)
+                } else if (ok) {
+                    // Session timeout already armed by beginNext.
+                    gattCallbacks.beginOperation(gatt, next.charUuid, AiDexGattCallbacks.Kind.WRITE)
                 } else {
-                    gattOpActive = ok
-                    if (ok) {
-                        currentGattOp = next
-                        gattCallbacks.beginOperation(gatt, next.charUuid, AiDexGattCallbacks.Kind.WRITE)
-                        handler.postDelayed(gattOpWatchdog, GATT_OP_TIMEOUT_MS)
-                    }
-                }
-                if (!ok) {
+                    gattSession.markInactive()
                     handleWriteFailure(next, gatt)
                 }
             }
@@ -5829,18 +5817,15 @@ class AiDexBleManager(
                 val characteristic = service?.getCharacteristic(next.charUuid)
                 if (characteristic == null) {
                     Log.w(TAG, "GATT read: characteristic ${next.charUuid} not found in service ${next.serviceUuid}, skipping")
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                     return
                 }
                 val ok = gatt.readCharacteristic(characteristic)
                 Log.d(TAG, "GATT read [${next.charUuid}]: ok=$ok")
-                gattOpActive = ok
                 if (ok) {
-                    currentGattOp = next
                     gattCallbacks.beginOperation(gatt, next.charUuid, AiDexGattCallbacks.Kind.READ)
-                    handler.postDelayed(gattOpWatchdog, GATT_OP_TIMEOUT_MS)
-                }
-                if (!ok) {
+                } else {
+                    gattSession.markInactive()
                     handleReadFailure(next, gatt)
                 }
             }
@@ -5852,12 +5837,12 @@ class AiDexBleManager(
         if (bondState == BluetoothDevice.BOND_BONDING) {
             Log.i(TAG, "GATT write failed during BONDING — pausing queue")
             queuePausedForBonding = true
-            gattQueue.addFirst(op) // Re-queue without incrementing retry
+            gattSession.enqueueFirst(op) // Re-queue without incrementing retry
             handler.postDelayed({
                 if (queuePausedForBonding) {
                     Log.w(TAG, "Bonding pause timeout (${BONDING_PAUSE_TIMEOUT_MS}ms) — resuming")
                     queuePausedForBonding = false
-                    drainGattQueue()
+                    gattSession.postDrain()
                 }
             }, BONDING_PAUSE_TIMEOUT_MS)
             return
@@ -5865,15 +5850,14 @@ class AiDexBleManager(
         op.retryCount++
         if (op.retryCount >= GATT_OP_MAX_RETRIES) {
             Log.e(TAG, "GATT write failed after ${op.retryCount} retries — dropping and reconnecting")
-            gattQueue.clear()
-            gattOpActive = false
+            gattSession.invalidate()
             handler.post {
                 close()
                 connectDevice(reconnect.adaptiveDelayMs())
             }
         } else {
-            gattQueue.addFirst(op)
-            handler.postDelayed({ drainGattQueue() }, GATT_WRITE_RETRY_DELAY_MS)
+            gattSession.enqueueFirst(op)
+            handler.postDelayed({ gattSession.postDrain() }, GATT_WRITE_RETRY_DELAY_MS)
         }
     }
 
@@ -5881,11 +5865,10 @@ class AiDexBleManager(
         op.retryCount++
         if (op.retryCount >= GATT_OP_MAX_RETRIES) {
             Log.e(TAG, "GATT read failed after ${op.retryCount} retries — dropping")
-            gattOpActive = false
-            drainGattQueue()
+            gattSession.failAndPostDrain()
         } else {
-            gattQueue.addFirst(op)
-            handler.postDelayed({ drainGattQueue() }, GATT_WRITE_RETRY_DELAY_MS)
+            gattSession.enqueueFirst(op)
+            handler.postDelayed({ gattSession.postDrain() }, GATT_WRITE_RETRY_DELAY_MS)
         }
     }
 

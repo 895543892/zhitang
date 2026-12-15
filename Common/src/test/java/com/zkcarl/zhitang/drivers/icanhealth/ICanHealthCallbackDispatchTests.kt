@@ -63,7 +63,7 @@ class ICanHealthCallbackDispatchTests {
             .substringBefore("private fun scheduleCorrectCodeRecheck()")
         assertFalse(schedule.contains("repairState.startWrite"))
         val dispatch = manager.substringAfter("private fun drainGattQueue()")
-            .substringBefore("private fun reconnectAlarmPendingIntent(")
+            .substringBefore("private fun cancelScheduledReconnect(")
         assertTrue(dispatch.contains("correctCodeChunks === op.correctCodeOwner"))
         assertTrue(dispatch.contains("op.correctCodeOwner != null && op.correctCodeIndex == 0"))
         assertTrue(dispatch.contains("repairState.startWrite("))

@@ -24,7 +24,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
-import java.util.ArrayDeque
 import java.util.BitSet
 import java.util.Locale
 import java.util.UUID
@@ -49,6 +48,8 @@ import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.UiRefreshBus
 import com.zkcarl.zhitang.drivers.ManagedSensorUiFamily
+import com.zkcarl.zhitang.drivers.gatt.BleGattSession
+import com.zkcarl.zhitang.drivers.gatt.BleGattTimeoutBackoff
 import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeReceiver
 import com.zkcarl.zhitang.drivers.reconnect.BleTransportSession
 
@@ -167,9 +168,22 @@ class ICanHealthBleManager(
         ) : GattOp()
     }
 
-    private val gattQueue = ArrayDeque<GattOp>()
-    @Volatile private var gattOpActive = false
-    @Volatile private var gattOpInFlight: GattOp? = null
+    private val gattTimeoutBackoff = BleGattTimeoutBackoff(
+        baseMs = GATT_TIMEOUT_RETRY_BASE_MS,
+        maxMs = GATT_TIMEOUT_RETRY_MAX_MS,
+        streakResetMs = GATT_TIMEOUT_STREAK_RESET_MS,
+    )
+
+    private val gattSession = BleGattSession<GattOp>(
+        handler = handler,
+        timeoutMs = GATT_OP_TIMEOUT_MS,
+        onTimeout = { owner, op ->
+            val gatt = owner as? BluetoothGatt ?: return@BleGattSession
+            handleGattOperationTimeout(gatt, op)
+        },
+    ).also { session ->
+        session.onDrain = { drainGattQueue() }
+    }
 
     private var cgmService: BluetoothGattService? = null
     private var disService: BluetoothGattService? = null
@@ -218,9 +232,7 @@ class ICanHealthBleManager(
     private data class MissingHistoryEdge(val sequence: Int, val timestampMs: Long)
 
     @Volatile private var missingHistoryEdge: MissingHistoryEdge? = null
-    // Survives transport resets; a timeout-free interval expires the failure streak.
-    private var lastGattTimeoutElapsedMs: Long? = null
-    private var gattTimeoutRetryFloorMs = 0L
+    // Timeout streak floor lives in gattTimeoutBackoff (survives transport resets).
     private val createdAtMs = System.currentTimeMillis()
     @Volatile private var sessionStartEpochMs = 0L
     @Volatile private var loggedSessionTimelineDriftMs = 0L
@@ -436,15 +448,13 @@ class ICanHealthBleManager(
         beginServiceDiscovery(gatt, "mtu-timeout")
     }
 
-    private var gattOpTimeoutRunnable: Runnable? = null
-
     @Synchronized
     private fun handleGattOperationTimeout(owner: BluetoothGatt, operation: GattOp) {
-        if (owner !== mBluetoothGatt || operation !== gattOpInFlight || !gattOpActive) return
+        if (owner !== mBluetoothGatt || operation !== gattSession.inFlight() || !gattSession.isActive()) return
         if (rejectUnverifiedBindingCandidate("GATT operation timed out before identity verification")) return
         Log.w(TAG, "GATT op timeout — retiring transport before reconnect")
         val basePlan = computeReconnectPlan(System.currentTimeMillis())
-        val retryFloorMs = if (stop || uiPaused) 0L else nextGattTimeoutRetryFloorMs()
+        val retryFloorMs = if (stop || uiPaused) 0L else gattTimeoutBackoff.nextFloorMs()
         val reconnectPlan = basePlan.copy(delayMs = maxOf(basePlan.delayMs, retryFloorMs))
         if (reconnectPlan.refreshSessionMetadata) {
             forceSessionMetadataRefresh = true
@@ -468,18 +478,6 @@ class ICanHealthBleManager(
         })
         if (!stop && !uiPaused) scheduleReconnect(reconnectPlan)
         UiRefreshBus.requestStatusRefresh()
-    }
-
-    private fun nextGattTimeoutRetryFloorMs(): Long {
-        val now = SystemClock.elapsedRealtime()
-        val previous = lastGattTimeoutElapsedMs
-        gattTimeoutRetryFloorMs = when {
-            previous == null || now - previous >= GATT_TIMEOUT_STREAK_RESET_MS -> 0L
-            gattTimeoutRetryFloorMs == 0L -> GATT_TIMEOUT_RETRY_BASE_MS
-            else -> (gattTimeoutRetryFloorMs * 2).coerceAtMost(GATT_TIMEOUT_RETRY_MAX_MS)
-        }
-        lastGattTimeoutElapsedMs = now
-        return gattTimeoutRetryFloorMs
     }
 
     private data class ReconnectPlan(
@@ -736,7 +734,7 @@ class ICanHealthBleManager(
         handler.removeCallbacks(postMeasurementDisconnectRunnable)
         handler.removeCallbacks(sensorInfoFallbackRunnable)
         handler.removeCallbacks(mtuRequestTimeoutRunnable)
-        gattOpTimeoutRunnable?.let { handler.removeCallbacks(it) }
+        gattSession.cancelTimeout()
         correctCodeRecheckRunnable?.let { handler.removeCallbacks(it) }
         correctCodeRecheckRunnable = null
         historyBackfillRequested = false
@@ -3188,7 +3186,7 @@ class ICanHealthBleManager(
         // An aborted chain must not leave its queued (not yet sent) chunk in the GATT
         // queue — it would go on air later with nobody listening for the ack.
         correctCodePendingChunk?.let { pending ->
-            gattQueue.removeAll {
+            gattSession.removeAll {
                 it is GattOp.Write &&
                     it.charUuid == ICanHealthConstants.CGM_SPECIFIC_OPS &&
                     it.data.contentEquals(pending)
@@ -5161,62 +5159,50 @@ class ICanHealthBleManager(
     }
 
     private fun enqueueOp(op: GattOp) {
-        gattQueue.add(op)
+        gattSession.enqueue(op)
     }
 
     private fun drainGattQueue() {
-        if (gattOpActive || gattQueue.isEmpty()) return
+        // Keep queue intact when GATT is gone (ICanHealth reconnect may reuse it).
         val gatt = mBluetoothGatt ?: return
-        val op = gattQueue.poll() ?: return
-        gattOpInFlight = op
-        gattOpActive = true
-        gattOpTimeoutRunnable?.let { handler.removeCallbacks(it) }
-        val timeout = Runnable { handleGattOperationTimeout(gatt, op) }
-        gattOpTimeoutRunnable = timeout
-        handler.postDelayed(timeout, GATT_OP_TIMEOUT_MS)
+        val op = gattSession.beginNext(owner = gatt) ?: return
 
         when (op) {
             is GattOp.EnableNotify -> {
                 val char = findCharacteristic(ICanHealthConstants.CGM_SERVICE, op.charUuid) ?: run {
                     Log.w(TAG, "EnableNotify missing ${op.charUuid}")
-                    gattOpActive = false
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                     return
                 }
                 gatt.setCharacteristicNotification(char, true)
                 val cccd = char.getDescriptor(ICanHealthConstants.CCCD) ?: run {
                     Log.w(TAG, "EnableNotify missing CCCD ${op.charUuid}")
-                    gattOpActive = false
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                     return
                 }
                 cccd.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                 if (!gatt.writeDescriptor(cccd)) {
                     Log.e(TAG, "EnableNotify writeDescriptor failed ${op.charUuid}")
-                    gattOpActive = false
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                 }
             }
 
             is GattOp.EnableIndicate -> {
                 val char = findCharacteristic(ICanHealthConstants.CGM_SERVICE, op.charUuid) ?: run {
                     Log.w(TAG, "EnableIndicate missing ${op.charUuid}")
-                    gattOpActive = false
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                     return
                 }
                 gatt.setCharacteristicNotification(char, true)
                 val cccd = char.getDescriptor(ICanHealthConstants.CCCD) ?: run {
                     Log.w(TAG, "EnableIndicate missing CCCD ${op.charUuid}")
-                    gattOpActive = false
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                     return
                 }
                 cccd.value = BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
                 if (!gatt.writeDescriptor(cccd)) {
                     Log.e(TAG, "EnableIndicate writeDescriptor failed ${op.charUuid}")
-                    gattOpActive = false
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                 }
             }
 
@@ -5241,8 +5227,7 @@ class ICanHealthBleManager(
                 }
                 val char = findCharacteristic(op.serviceUuid, op.charUuid) ?: run {
                     Log.w(TAG, "Write missing ${op.charUuid} in ${op.serviceUuid}")
-                    gattOpActive = false
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                     return
                 }
                 Log.i(TAG, "WIRE tx write ${shortUuid(op.charUuid)} ${op.data.toHexString()}")
@@ -5263,8 +5248,7 @@ class ICanHealthBleManager(
                     Log.e(TAG, "Write failed to start ${op.charUuid} in ${op.serviceUuid}")
                     if (op.correctCodeOwner != null) resetCorrectCodeState()
                     gattWriteInFlight = null
-                    gattOpActive = false
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                 } else if (op.correctCodeOwner != null && op.correctCodeIndex == 0) {
                     if (correctCodeRepairChain) {
                         Log.i(TAG, "CorrectCode repair ${repairState.attemptCount()}/${ICanHealthProvisioningPolicy.MAX_REPAIR_ATTEMPTS} started (seq=$currentSequenceNumber)")
@@ -5277,15 +5261,13 @@ class ICanHealthBleManager(
                 val char = service?.getCharacteristic(op.charUuid) ?: run {
                     if (rejectUnverifiedBindingCandidate("read characteristic missing before identity verification")) return
                     Log.w(TAG, "Read missing ${op.charUuid} in ${op.serviceUuid}")
-                    gattOpActive = false
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                     return
                 }
                 if (!gatt.readCharacteristic(char)) {
                     if (rejectUnverifiedBindingCandidate("read failed to start before identity verification")) return
                     Log.e(TAG, "Read failed to start ${op.charUuid}")
-                    gattOpActive = false
-                    drainGattQueue()
+                    gattSession.failAndPostDrain()
                 }
             }
         }
@@ -5320,9 +5302,7 @@ class ICanHealthBleManager(
         lastSensorInfoMarker = null
         resetCorrectCodeState()
         clearPendingCalibration()
-        gattQueue.clear()
-        gattOpActive = false
-        gattOpInFlight = null
+        gattSession.invalidate()
         gattWriteInFlight = null
         resetNoDataWatchdog()
         resetHistoryTransferProgress()
@@ -5330,8 +5310,6 @@ class ICanHealthBleManager(
         handler.removeCallbacks(postMeasurementDisconnectRunnable)
         handler.removeCallbacks(sensorInfoFallbackRunnable)
         handler.removeCallbacks(mtuRequestTimeoutRunnable)
-        gattOpTimeoutRunnable?.let { handler.removeCallbacks(it) }
-        gattOpTimeoutRunnable = null
         if (clearReconnect) {
             cancelScheduledReconnect()
         }
@@ -5397,17 +5375,12 @@ class ICanHealthBleManager(
     }
 
     private fun finishGattOp() {
-        gattOpTimeoutRunnable?.let { handler.removeCallbacks(it) }
-        gattOpTimeoutRunnable = null
-        gattOpInFlight = null
         gattWriteInFlight = null
-        gattOpActive = false
-        drainGattQueue()
-        maybeHandleQueueDrained()
+        gattSession.complete(onIdleAfterDrain = { maybeHandleQueueDrained() })
     }
 
     private fun maybeHandleQueueDrained() {
-        if (gattOpActive || gattQueue.isNotEmpty()) {
+        if (!gattSession.isIdle()) {
             return
         }
         if (rejectUnverifiedBindingCandidate("setup queue drained without a verified serial")) return
