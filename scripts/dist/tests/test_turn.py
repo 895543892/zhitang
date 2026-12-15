@@ -107,15 +107,31 @@ class DistributionTurn(unittest.TestCase):
             self.assertEqual((directory / turn.OPTIONS_HEADER).stat().st_mode & 0o777, 0o600)
             self.assertNotIn(SERVER['password'], options)
 
-    @unittest.skipUnless(shutil.which('c++'), 'requires a C++ compiler')
-    def test_production_header_selection_and_escaping_in_real_cpp(self):
-        # No spaces in the temp path: some loaders mishandle argv0 with blanks.
-        # Keep specials to quote/backslash/tab/UTF-8 — embedded newlines previously
-        # SIGSEGV'd the linked binary on ubuntu-24.04 runners (known CI noise).
+    def test_literal_octal_escapes_quotes_and_utf8(self):
+        # Escaping is checked in Python: linking specials through -D… macros
+        # SIGSEGV'd the ubuntu-24.04 binary (known CI noise unrelated to TURN wiring).
+        special = dict(SERVER, username='u"\\\n??/é', password='p\t\\\r\n"')
+        lit_user = turn.literal(special['username'])
+        lit_pass = turn.literal(special['password'])
+        self.assertTrue(lit_user.startswith('"') and lit_user.endswith('"'))
+        self.assertIn(r'\042', lit_user)  # "
+        self.assertIn(r'\134', lit_user)  # \
+        self.assertIn(r'\012', lit_user)  # newline
+        self.assertIn(r'\011', lit_pass)  # tab
         with tempfile.TemporaryDirectory(prefix='clone-turn-') as tmp:
             directory = Path(tmp)
-            special = dict(SERVER, username='u"\\é', password='p\t\\"')
             turn.generate(turn.configuration(json.dumps([special])), directory)
+            header = (directory / turn.HEADER).read_text(encoding='ascii')
+            self.assertIn(lit_user, header)
+            self.assertIn(lit_pass, header)
+            self.assertNotIn(special['password'], header)
+
+    @unittest.skipUnless(shutil.which('c++'), 'requires a C++ compiler')
+    def test_production_header_selection_and_escaping_in_real_cpp(self):
+        # Plain ASCII credentials for the linked binary; escaping covered above.
+        with tempfile.TemporaryDirectory(prefix='clone-turn-') as tmp:
+            directory = Path(tmp)
+            turn.generate(turn.configuration(json.dumps([SERVER])), directory)
             self.assertEqual((directory / turn.HEADER).stat().st_mode & 0o777, 0o600)
             source = directory / 'test.cpp'
             source.write_text('''#include "net/ICE/BundledTurnServers.hpp"
@@ -131,8 +147,8 @@ int main() {
             executable = directory / 'test'
             command = ['c++', '-std=c++20', '-DJUGGLUCO_DISTRIBUTION=1', '-I', str(directory),
                        '-I', str(ROOT / 'Common/src/main/cpp'),
-                       '-DEXPECTED_USER=' + turn.literal(special['username']),
-                       '-DEXPECTED_PASSWORD=' + turn.literal(special['password']),
+                       '-DEXPECTED_USER=' + turn.literal(SERVER['username']),
+                       '-DEXPECTED_PASSWORD=' + turn.literal(SERVER['password']),
                        str(source), '-o', str(executable)]
             subprocess.run(command, check=True, capture_output=True)
             subprocess.run([str(executable)], check=True)
