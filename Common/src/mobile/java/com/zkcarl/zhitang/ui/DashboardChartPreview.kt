@@ -30,6 +30,104 @@ import com.zkcarl.zhitang.ui.theme.AppRadii
 /** Band edges soften over this fraction of the preview strip's height. */
 private const val PREVIEW_BAND_FADE_FRACTION = 0.025f
 
+/** Vertical padding on the preview Canvas (top + bottom). */
+private val PreviewCanvasVerticalPadding = 16.dp
+
+/**
+ * Y-axis span for the preview strip. Kept outside the Canvas draw so the
+ * range brush can be remembered across pan frames that only move the window.
+ */
+internal data class PreviewValueRange(val min: Float, val max: Float)
+
+/**
+ * Data-driven min/max for the preview window. Pure so unit tests can pin the
+ * brush-key inputs without spinning Compose.
+ */
+internal fun computePreviewValueRange(
+    renderData: List<GlucosePoint>,
+    chartModel: com.zkcarl.zhitang.chart.HistoryChartModel,
+    previewStart: Long,
+    previewEnd: Long,
+    isRawMode: Boolean,
+    rangeThresholds: ChartRangeThresholds,
+    isMmol: Boolean,
+): PreviewValueRange {
+    if (renderData.isEmpty()) {
+        val fallbackMax = if (isMmol) 14f else 252f
+        return PreviewValueRange(0f, fallbackMax)
+    }
+    val startIdx = renderData.binarySearchBy(previewStart) { it.timestamp }
+        .let { if (it < 0) -it - 2 else it }
+        .coerceIn(0, renderData.lastIndex)
+    val endExclusive = renderData.binarySearchBy(previewEnd) { it.timestamp }
+        .let { if (it < 0) -it else it + 1 }
+        .coerceIn(startIdx + 1, renderData.size)
+
+    fun activeValue(index: Int): Float {
+        val renderPoint = renderData[index]
+        return chartModel.primary?.valueAt(renderPoint.timestamp)
+            ?: if (isRawMode) renderPoint.rawValue else renderPoint.value
+    }
+
+    var minValue = rangeThresholds.low
+    var maxValue = rangeThresholds.high
+    for (index in startIdx until endExclusive) {
+        val value = activeValue(index)
+        if (value.isFinite() && value > 0.1f) {
+            minValue = minOf(minValue, value)
+            maxValue = maxOf(maxValue, value)
+        }
+    }
+    if (maxValue <= minValue) {
+        val fallbackMax = if (isMmol) 14f else 252f
+        return PreviewValueRange(0f, fallbackMax)
+    }
+    val padding = maxOf((maxValue - minValue) * 0.18f, if (isMmol) 0.5f else 9f)
+    return PreviewValueRange(
+        min = (minValue - padding).coerceAtLeast(0f),
+        max = maxValue + padding,
+    )
+}
+
+/**
+ * Builds the preview strip's vertical band brush. Call only from `remember` —
+ * `verticalStops` + `toTypedArray()` must not run on the Canvas hot path.
+ */
+internal fun buildPreviewRangeBrush(
+    rangePalette: ChartRangePalette,
+    rangeThresholds: ChartRangeThresholds,
+    valueRange: PreviewValueRange,
+    heightPx: Float,
+): Brush {
+    if (heightPx <= 0f) {
+        return Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
+    }
+    val yRange = (valueRange.max - valueRange.min).coerceAtLeast(0.1f)
+    fun valueToY(value: Float): Float =
+        heightPx - (((value - valueRange.min) / yRange) * heightPx)
+    val previewFadePx = (heightPx * PREVIEW_BAND_FADE_FRACTION)
+        .coerceIn(1f, GlucoseChartBands.DEFAULT_FADE_PX)
+    val rangeStops = GlucoseChartBands.verticalStops(
+        veryHigh = rangePalette.veryHigh,
+        high = rangePalette.high,
+        inRange = rangePalette.inRange,
+        low = rangePalette.low,
+        veryLow = rangePalette.veryLow,
+        yVeryHigh = valueToY(rangeThresholds.veryHigh),
+        yHigh = valueToY(rangeThresholds.high),
+        yLow = valueToY(rangeThresholds.low),
+        yVeryLow = valueToY(rangeThresholds.veryLow),
+        chartHeightPx = heightPx,
+        fadePx = previewFadePx,
+    )
+    // Array alloc is fine here: this runs when remember keys change, not per frame.
+    return Brush.verticalGradient(
+        *rangeStops.toTypedArray(),
+        startY = 0f,
+        endY = heightPx,
+    )
+}
+
 @Composable
 internal fun PreviewWindowNavigator(
     modifier: Modifier = Modifier,
@@ -56,25 +154,55 @@ internal fun PreviewWindowNavigator(
     val windowFillColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.11f)
     val windowStrokeColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.98f)
-    val minimumWindowWidthPx = with(LocalDensity.current) { 12.dp.toPx() }
     val isRawMode = viewMode == 1 || viewMode == 3
+    // Reused across pan/zoom frames — rewind/reset at the start of each draw.
     val previewPath = remember { Path() }
     val previewRun = remember { ChartLineRun() }
+
+    val previewContentHeightPx = with(LocalDensity.current) {
+        (PreviewWindowHeight - PreviewCanvasVerticalPadding).coerceAtLeast(1.dp).toPx()
+    }
+    val previewValueRange = remember(
+        renderData,
+        chartModel,
+        previewCenterTime,
+        isRawMode,
+        rangeThresholds,
+        isMmol,
+    ) {
+        computePreviewValueRange(
+            renderData = renderData,
+            chartModel = chartModel,
+            previewStart = previewStart,
+            previewEnd = previewEnd,
+            isRawMode = isRawMode,
+            rangeThresholds = rangeThresholds,
+            isMmol = isMmol,
+        )
+    }
+    // Palette + thresholds + Y span: stable while the main window slides inside
+    // the preview band (centerTime ticks; previewCenterTime usually does not).
+    val rangeBrush = remember(
+        isDark,
+        paletteRevision,
+        rangePalette,
+        rangeThresholds,
+        previewValueRange,
+        previewContentHeightPx,
+    ) {
+        buildPreviewRangeBrush(
+            rangePalette = rangePalette,
+            rangeThresholds = rangeThresholds,
+            valueRange = previewValueRange,
+            heightPx = previewContentHeightPx,
+        )
+    }
 
     // The main-line value is the model's, resolved once; nothing here derives.
     fun activeValue(index: Int): Float {
         val renderPoint = renderData[index]
         return chartModel.primary?.valueAt(renderPoint.timestamp)
             ?: if (isRawMode) renderPoint.rawValue else renderPoint.value
-    }
-
-    fun windowBoundsPx(width: Float): Pair<Float, Float> {
-        val safeWidth = width.coerceAtLeast(1f)
-        val windowStartTime = currentCenterTime - currentVisibleDuration / 2
-        val windowEndTime = currentCenterTime + currentVisibleDuration / 2
-        val left = (((windowStartTime - previewStart).toFloat() / previewDuration.toFloat()) * safeWidth).coerceIn(0f, safeWidth)
-        val right = (((windowEndTime - previewStart).toFloat() / previewDuration.toFloat()) * safeWidth).coerceIn(0f, safeWidth)
-        return left to maxOf(right, left + minimumWindowWidthPx)
     }
 
     Surface(
@@ -103,25 +231,8 @@ internal fun PreviewWindowNavigator(
                     .let { if (it < 0) -it else it + 1 }
                     .coerceIn(startIdx + 1, renderData.size)
 
-                var minValue = rangeThresholds.low
-                var maxValue = rangeThresholds.high
-                for (index in startIdx until endExclusive) {
-                    val value = activeValue(index)
-                    if (value.isFinite() && value > 0.1f) {
-                        minValue = minOf(minValue, value)
-                        maxValue = maxOf(maxValue, value)
-                    }
-                }
-                if (maxValue <= minValue) {
-                    val fallbackMax = if (isMmol) 14f else 252f
-                    minValue = 0f
-                    maxValue = fallbackMax
-                } else {
-                    val padding = maxOf((maxValue - minValue) * 0.18f, if (isMmol) 0.5f else 9f)
-                    minValue = (minValue - padding).coerceAtLeast(0f)
-                    maxValue += padding
-                }
-
+                val minValue = previewValueRange.min
+                val maxValue = previewValueRange.max
                 val yRange = (maxValue - minValue).coerceAtLeast(0.1f)
                 val widthPx = size.width
                 val heightPx = size.height
@@ -129,29 +240,6 @@ internal fun PreviewWindowNavigator(
                     ((timestamp - previewStart).toFloat() / previewDuration.toFloat()) * widthPx
                 fun valueToY(value: Float): Float =
                     heightPx - (((value - minValue) / yRange) * heightPx)
-
-                // Same band geometry as the main chart, so the preview reads as a
-                // miniature of the trace above it instead of a flat primary line.
-                val previewFadePx = (heightPx * PREVIEW_BAND_FADE_FRACTION)
-                    .coerceIn(1f, GlucoseChartBands.DEFAULT_FADE_PX)
-                val rangeStops = GlucoseChartBands.verticalStops(
-                    veryHigh = rangePalette.veryHigh,
-                    high = rangePalette.high,
-                    inRange = rangePalette.inRange,
-                    low = rangePalette.low,
-                    veryLow = rangePalette.veryLow,
-                    yVeryHigh = valueToY(rangeThresholds.veryHigh),
-                    yHigh = valueToY(rangeThresholds.high),
-                    yLow = valueToY(rangeThresholds.low),
-                    yVeryLow = valueToY(rangeThresholds.veryLow),
-                    chartHeightPx = heightPx,
-                    fadePx = previewFadePx
-                )
-                val rangeBrush = Brush.verticalGradient(
-                    *rangeStops.toTypedArray(),
-                    startY = 0f,
-                    endY = heightPx
-                )
 
                 val bandTop = valueToY(rangeThresholds.high).coerceIn(0f, heightPx)
                 val bandBottom = valueToY(rangeThresholds.low).coerceIn(0f, heightPx)
@@ -162,6 +250,7 @@ internal fun PreviewWindowNavigator(
                     cornerRadius = CornerRadius(10f, 10f)
                 )
 
+                // rewind keeps internal capacity; never Path() here.
                 previewPath.rewind()
                 previewRun.reset()
                 var started = false

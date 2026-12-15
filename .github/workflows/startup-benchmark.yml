@@ -1,6 +1,11 @@
-# On-demand cold-start macrobenchmark. Needs a device/emulator; not a PR gate.
+# On-demand macrobenchmark (cold startup + chart swipe FrameTiming).
+# Needs a device/emulator; not a PR gate.
 # Locally (release-backed benchmark build type on :Common):
 #   ./gradlew :Common:assembleMobileRelease :benchmark:connectedBenchmarkAndroidTest
+# Chart swipe alone (requires home chart / glucose_chart_plot visible):
+#   ./gradlew :benchmark:connectedBenchmarkAndroidTest \
+#     -Pandroid.testInstrumentationRunnerArguments.class=\
+#     com.zkcarl.zhitang.benchmark.ChartSwipeBenchmark
 name: Startup benchmark
 
 on:

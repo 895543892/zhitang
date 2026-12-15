@@ -24,7 +24,8 @@ import org.junit.runner.RunWith
  * benchmark build type falls back to release on `:Common`.
  *
  * [FrameTimingMetric] covers the first frames after startActivityAndWait so
- * homepage jank shows up alongside raw startup ms.
+ * homepage jank shows up alongside raw startup ms. For a sustained pan sample
+ * see [ChartSwipeBenchmark].
  */
 @LargeTest
 @RunWith(AndroidJUnit4::class)
