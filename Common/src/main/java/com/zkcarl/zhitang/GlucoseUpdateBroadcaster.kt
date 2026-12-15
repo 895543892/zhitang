@@ -95,6 +95,7 @@ object GlucoseUpdateBroadcaster {
                 pendingDeadlineMillis = deadline
                 pendingDeadlineReadingMillis = readingTimeMillis
             } catch (th: Throwable) {
+                if (th is VirtualMachineError) throw th
                 Log.stack(LOG_ID, "armFreshnessDeadline", th)
                 DegradedStateBus.publishDriverError(null, "armFreshnessDeadline failed")
             }
@@ -145,6 +146,7 @@ object GlucoseUpdateBroadcaster {
                     .putExtra(EXTRA_REDRAW_NOW, !throttled)
             )
         } catch (th: Throwable) {
+            if (th is VirtualMachineError) throw th
             Log.stack(LOG_ID, "send", th)
         }
         redrawHomeScreenWidgets(appContext, force = !throttled)
@@ -156,6 +158,7 @@ object GlucoseUpdateBroadcaster {
         try {
             GlucoseWidget.update(force)
         } catch (th: Throwable) {
+            if (th is VirtualMachineError) throw th
             Log.stack(LOG_ID, "legacy widget", th)
         }
         requestProviderUpdate(context, GlucoseWidget::class.java.name)
@@ -180,6 +183,7 @@ object GlucoseUpdateBroadcaster {
                     null
                 )
             } catch (th: Throwable) {
+                if (th is VirtualMachineError) throw th
                 Log.stack(LOG_ID, "armWidgetTick", th)
             }
         }
@@ -192,7 +196,8 @@ object GlucoseUpdateBroadcaster {
                 return true
             }
             manager.getAppWidgetIds(ComponentName(context, EXPRESSIVE_WIDGET_RECEIVER)).isNotEmpty()
-        } catch (_: Throwable) {
+        } catch (th: Throwable) {
+            if (th is VirtualMachineError) throw th
             false
         }
     }
@@ -208,6 +213,7 @@ object GlucoseUpdateBroadcaster {
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
             )
         } catch (th: Throwable) {
+            if (th is VirtualMachineError) throw th
             Log.stack(LOG_ID, receiverClass, th)
         }
     }

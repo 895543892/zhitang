@@ -46,7 +46,7 @@ public class Flash {
                 parameters = mCamera.getParameters();
             } catch (Throwable e) {
                 mCamera = null;
-                e.printStackTrace();
+                Log.stack(LOG_ID, "oldflash open", e);
             }
         }
 
@@ -69,7 +69,7 @@ public class Flash {
                 mCamera.setParameters(parameters);
                 mCamera.startPreview();
             } catch (Throwable e) {
-                e.printStackTrace();
+                Log.stack(LOG_ID, "oldflash on", e);
             }
         }
 
@@ -93,7 +93,7 @@ public class Flash {
                 mCamera.setParameters(parameters);
                 mCamera.stopPreview();
             } catch (Throwable e) {
-                e.printStackTrace();
+                Log.stack(LOG_ID, "oldflash off", e);
             }
         }
 
@@ -153,7 +153,7 @@ public class Flash {
 
                 }
             } catch (CameraAccessException e) {
-                e.printStackTrace();
+                Log.stack(LOG_ID, "flash23 init", e);
             }
         }
 
@@ -179,7 +179,7 @@ public class Flash {
                     ;
                 }
             } catch (Throwable e) {
-                e.printStackTrace();
+                Log.stack(LOG_ID, "flash23 set", e);
             }
         }
 
@@ -220,7 +220,7 @@ public class Flash {
                 return false;
             }
         } catch (Throwable e) {
-            e.printStackTrace();
+            Log.stack(LOG_ID, "hasFlash", e);
             return false;
         }
     }

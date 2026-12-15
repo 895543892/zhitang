@@ -517,10 +517,20 @@ internal class AiDexAlgorithmRuntime(
         if (estimated.isEmpty()) return
         GlucoseUncertaintyAccess.storeBatch(serial,
             LongArray(estimated.size) { estimated[it].source.timestampMs },
-            FloatArray(estimated.size) { estimated[it].uncertainty!!.lower90Mmol * AiDexAdaptiveV2.MGDL_PER_MMOL },
-            FloatArray(estimated.size) { estimated[it].uncertainty!!.upper90Mmol * AiDexAdaptiveV2.MGDL_PER_MMOL }, 0.90f,
-            FloatArray(estimated.size) { estimated[it].uncertainty!!.confidence },
-            FloatArray(estimated.size) { estimated[it].uncertainty!!.artifactProbability },
+            FloatArray(estimated.size) {
+                val uncertainty = estimated[it].uncertainty
+                if (uncertainty == null) Float.NaN else uncertainty.lower90Mmol * AiDexAdaptiveV2.MGDL_PER_MMOL
+            },
+            FloatArray(estimated.size) {
+                val uncertainty = estimated[it].uncertainty
+                if (uncertainty == null) Float.NaN else uncertainty.upper90Mmol * AiDexAdaptiveV2.MGDL_PER_MMOL
+            }, 0.90f,
+            FloatArray(estimated.size) {
+                estimated[it].uncertainty?.confidence ?: Float.NaN
+            },
+            FloatArray(estimated.size) {
+                estimated[it].uncertainty?.artifactProbability ?: Float.NaN
+            },
         )
     }
 

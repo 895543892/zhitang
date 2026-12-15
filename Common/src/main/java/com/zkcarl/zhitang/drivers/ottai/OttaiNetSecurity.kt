@@ -39,8 +39,11 @@ internal class OttaiNetSecurity(
     private val clock: () -> Long = System::currentTimeMillis,
     private val keyPair: () -> KeyPair = OttaiBleAuth::generateKeyPair,
     private val randomBytes: (Int) -> ByteArray = { size -> ByteArray(size).also { SecureRandom().nextBytes(it) } },
+    // Sync exchange/retry path (not a suspend context): keep Thread.sleep, not delay().
     private val pause: (Long) -> Unit = { delayMs ->
-        try { Thread.sleep(delayMs) } catch (_: InterruptedException) {
+        try {
+            Thread.sleep(delayMs)
+        } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
             throw OttaiOtaCloudException("cancelled")
         }

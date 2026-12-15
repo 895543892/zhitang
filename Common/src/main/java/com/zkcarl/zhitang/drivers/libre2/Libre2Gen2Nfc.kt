@@ -75,11 +75,15 @@ internal class Libre2Gen2Nfc(
             )
             // Status byte plus the same 8 framing bytes as other replies.
             val header = 1 + Libre2Gen2Protocol.NFC_REPLY_HEADER_BYTES
-            if (!good(reply) || reply!!.size < header + bytes) {
+            val replyBytes = reply ?: run {
                 fail("read blocks ${firstBlock + block} failed")
                 return null
             }
-            reply.copyInto(encrypted, block * BLOCK_BYTES, header, header + bytes)
+            if (!good(replyBytes) || replyBytes.size < header + bytes) {
+                fail("read blocks ${firstBlock + block} failed")
+                return null
+            }
+            replyBytes.copyInto(encrypted, block * BLOCK_BYTES, header, header + bytes)
             block += count
         }
         val fram = exchange.decryptNfcBlocks(firstBlock, encrypted) ?: return null
@@ -93,7 +97,11 @@ internal class Libre2Gen2Nfc(
             return null
         }
         val slotReply = nfc.transceive(byteArrayOf(2, 0xa1.toByte(), uid[6], Libre2Gen2Protocol.CMD_READ_ROOT_SLOT.toByte()))
-        if (!good(slotReply) || slotReply!!.size < 5) {
+            ?: run {
+                fail("root slot read failed")
+                return null
+            }
+        if (!good(slotReply) || slotReply.size < 5) {
             fail("root slot read failed")
             return null
         }
@@ -104,6 +112,10 @@ internal class Libre2Gen2Nfc(
             return null
         }
         val challengeReply = nfc.transceive(byteArrayOf(2, 0xa1.toByte(), uid[6], Libre2Gen2Protocol.CMD_READ_CHALLENGE.toByte()))
+            ?: run {
+                fail("challenge read failed")
+                return null
+            }
         if (!good(challengeReply)) {
             fail("challenge read failed")
             return null
@@ -115,17 +127,20 @@ internal class Libre2Gen2Nfc(
         }
         try {
             val hostRandom = ByteArray(Libre2Gen2Protocol.RANDOM_BYTES).also(random)
-            val request = exchange.buildNfcRequest(command, challengeReply!!.copyOfRange(1, challengeReply.size), hostRandom)
+            val request = exchange.buildNfcRequest(command, challengeReply.copyOfRange(1, challengeReply.size), hostRandom)
             if (request == null) {
                 fail("challenge rejected")
                 return null
             }
-            val reply = nfc.transceive(request)
+            val reply = nfc.transceive(request) ?: run {
+                fail("command 0x${command.toString(16)} got no reply")
+                return null
+            }
             if (!good(reply)) {
                 fail("command 0x${command.toString(16)} got no reply")
                 return null
             }
-            return onReply(exchange, reply!!.copyOfRange(1, reply.size))
+            return onReply(exchange, reply.copyOfRange(1, reply.size))
         } finally {
             exchange.close()
         }

@@ -78,6 +78,7 @@ object NotificationHistorySource {
             val history = try {
                 Natives.getGlucoseHistoryForSensor(name, startSec)
             } catch (t: Throwable) {
+                if (t is VirtualMachineError) throw t
                 Log.w(TAG, "loadHistory($name, $startSec) failed", t)
                 null
             } ?: continue

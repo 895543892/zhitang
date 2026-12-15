@@ -29,6 +29,7 @@ class AlarmLaunchReceiver : BroadcastReceiver() {
             }
             context.applicationContext.startActivity(alarmIntent)
         } catch (t: Throwable) {
+            if (t is VirtualMachineError) throw t
             // Notify already schedules a full-screen notification fallback when the
             // alarm window does not become visible; log and let that path cover us.
             Log.stack(LOG_ID, "launch alarm activity", t)

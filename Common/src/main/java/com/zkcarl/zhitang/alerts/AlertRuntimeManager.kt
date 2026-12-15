@@ -107,6 +107,7 @@ object AlertRuntimeManager {
                 evaluateLocked(System.currentTimeMillis())
             }
         } catch (t: Throwable) {
+            if (t is VirtualMachineError) throw t
             Log.stack(LOG_ID, "ensureMonitoring", t)
             // Still try to keep the periodic worker alive after a bad first evaluate.
             synchronized(lock) { ensureTaskLocked() }
@@ -211,6 +212,7 @@ object AlertRuntimeManager {
                             }
                         }
                     } catch (t: Throwable) {
+                        if (t is VirtualMachineError) throw t
                         Log.stack(LOG_ID, "monitor tick", t)
                     } finally {
                         flushPendingExternalReading()
@@ -319,6 +321,7 @@ object AlertRuntimeManager {
             )
             Log.i(LOG_ID, "Processed external reading source=${pending.source} time=${pending.timeMillis}")
         } catch (t: Throwable) {
+            if (t is VirtualMachineError) throw t
             Log.stack(LOG_ID, "flushPendingExternalReading", t)
         }
     }
@@ -1040,6 +1043,7 @@ object AlertRuntimeManager {
             }
             return triggered
         } catch (t: Throwable) {
+            if (t is VirtualMachineError) throw t
             Log.stack(LOG_ID, "triggerAlert ${type.name}", t)
             return false
         }
@@ -1054,6 +1058,7 @@ object AlertRuntimeManager {
             }
             return triggered
         } catch (t: Throwable) {
+            if (t is VirtualMachineError) throw t
             Log.stack(LOG_ID, "triggerMessageAlert ${type.name}", t)
             return false
         }

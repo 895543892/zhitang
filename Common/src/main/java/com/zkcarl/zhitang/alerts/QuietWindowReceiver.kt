@@ -31,6 +31,7 @@ class QuietWindowReceiver : BroadcastReceiver() {
                 }
             }
         } catch (t: Throwable) {
+            if (t is VirtualMachineError) throw t
             Log.stack("QuietWindowReceiver", "onReceive", t)
         }
     }

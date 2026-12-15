@@ -922,6 +922,7 @@ public class Notify {
         try {
             showoldglucose();
         } catch (Throwable th) {
+            if (th instanceof VirtualMachineError) throw th;
             Log.stack(LOG_ID, "storedGlucoseRefresh", th);
         }
     };
@@ -1127,6 +1128,7 @@ public class Notify {
                 return "";
             }
         } catch (Throwable th) {
+            if (th instanceof VirtualMachineError) throw th;
             Log.stack(LOG_ID, "resolveNotificationStatusText", th);
         }
         // Raw GATT codes ("Status=147") are diagnostics for the bluediag

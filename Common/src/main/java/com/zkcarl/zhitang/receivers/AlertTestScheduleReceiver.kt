@@ -41,6 +41,7 @@ class AlertTestScheduleReceiver : BroadcastReceiver() {
                 else -> Log.e(LOG_ID, "unknown action ${intent.action}")
             }
         } catch (t: Throwable) {
+            if (t is VirtualMachineError) throw t
             Log.stack(LOG_ID, "delayed alert test", t)
         }
     }
