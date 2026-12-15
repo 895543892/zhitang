@@ -3,6 +3,10 @@ package com.zkcarl.zhitang.ui.components
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
@@ -15,6 +19,10 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
+import com.zkcarl.zhitang.ui.theme.LocalAppScaffoldAppliedChromeBottom
+import com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset
 
 /**
  * What scrolls under a screen's [AppTopBar], as its content reports it.
@@ -47,6 +55,12 @@ internal val LocalTopBarScroll = staticCompositionLocalOf<TopBarScroll?> { null 
  * Padding round the content belongs inside the scroller (`contentPadding`, or a `padding` after
  * `verticalScroll`), never between it and the bar: outside, it is an empty strip that content
  * vanishes into before it reaches the bar.
+ *
+ * Bottom: the main shell overlays the tab bar for Haze, and publishes the clearance as
+ * [LocalMainChromeBottomInset]. Every pushed screen consumes that inset here so lists clear the
+ * tab without each route repeating it. While that inset is non-zero, navigation-bar insets are
+ * dropped from [contentWindowInsets] (they are already inside the chrome inset) and the local is
+ * zeroed for children so pages that also add it do not double-pad.
  */
 @Composable
 fun AppScaffold(
@@ -58,15 +72,38 @@ fun AppScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val topBarScroll = remember { TopBarScroll() }
+    val chromeBottom = LocalMainChromeBottomInset.current
+    val resolvedInsets = if (chromeBottom > 0.dp) {
+        contentWindowInsets.exclude(WindowInsets.navigationBars)
+    } else {
+        contentWindowInsets
+    }
     CompositionLocalProvider(LocalTopBarScroll provides topBarScroll) {
         Scaffold(
             modifier = modifier,
             topBar = topBar,
             snackbarHost = snackbarHost,
             floatingActionButton = floatingActionButton,
-            contentWindowInsets = contentWindowInsets,
-            content = content,
-        )
+            contentWindowInsets = resolvedInsets,
+        ) { padding ->
+            val layoutDir = LocalLayoutDirection.current
+            val adjustedPadding = PaddingValues(
+                start = padding.calculateStartPadding(layoutDir),
+                top = padding.calculateTopPadding(),
+                end = padding.calculateEndPadding(layoutDir),
+                bottom = padding.calculateBottomPadding() + chromeBottom,
+            )
+            if (chromeBottom > 0.dp) {
+                CompositionLocalProvider(
+                    LocalMainChromeBottomInset provides 0.dp,
+                    LocalAppScaffoldAppliedChromeBottom provides true,
+                ) {
+                    content(adjustedPadding)
+                }
+            } else {
+                content(adjustedPadding)
+            }
+        }
     }
 }
 

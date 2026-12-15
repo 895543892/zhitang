@@ -32,6 +32,13 @@ val LocalChromeHaze = staticCompositionLocalOf<HazeState?> { null }
 /** Bottom inset so list content clears the overlay Tab bar (0 when not overlaying). */
 val LocalMainChromeBottomInset = staticCompositionLocalOf { 0.dp }
 
+/**
+ * True while inside an [com.zkcarl.zhitang.ui.components.AppScaffold] that already folded
+ * [LocalMainChromeBottomInset] into its content [androidx.compose.foundation.layout.PaddingValues].
+ * Floating toolbars should skip a second navigation-bar pad in that case.
+ */
+val LocalAppScaffoldAppliedChromeBottom = staticCompositionLocalOf { false }
+
 @Composable
 fun ProvideChromeHaze(
     enabled: Boolean,

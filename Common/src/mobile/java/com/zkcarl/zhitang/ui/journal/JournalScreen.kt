@@ -233,6 +233,7 @@ fun JournalScreen(
         chartActionAmountFraction = null
     }
 
+    val chromeBottom = com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset.current
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -246,7 +247,8 @@ fun JournalScreen(
                 start = 16.dp,
                 end = 16.dp,
                 top = if (showTitle) 16.dp else 8.dp,
-                bottom = bottomContentPadding
+                // Tab route: clear the overlay bar. Inside AppScaffold the local is zeroed.
+                bottom = bottomContentPadding + chromeBottom
             )
         ) {
             if (showTitle) {
@@ -539,7 +541,9 @@ fun JournalScreen(
                 )
             },
             onHighFatMeal = onAddHighFatMeal,
-            modifier = Modifier.align(Alignment.BottomEnd)
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(bottom = chromeBottom)
         )
     }
 }

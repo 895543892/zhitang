@@ -431,12 +431,17 @@ fun CalibrationListScreen(
             }
 
             // 3. Floating Toolbar (Bottom)
+            val chromeAlreadyCleared =
+                com.zkcarl.zhitang.ui.theme.LocalAppScaffoldAppliedChromeBottom.current
             AnimatedVisibility(
                 visible = !isSelectionMode,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = 16.dp)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .then(
+                        if (chromeAlreadyCleared) Modifier
+                        else Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                    )
                     .padding(bottom = 16.dp),
                 enter = fadeIn() + slideInVertically { it },
                 exit = fadeOut() + slideOutVertically { it }
@@ -455,7 +460,10 @@ fun CalibrationListScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = 16.dp)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .then(
+                        if (chromeAlreadyCleared) Modifier
+                        else Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                    )
                     .padding(bottom = 16.dp),
                 enter = fadeIn() + slideInVertically { it },
                 exit = fadeOut() + slideOutVertically { it }

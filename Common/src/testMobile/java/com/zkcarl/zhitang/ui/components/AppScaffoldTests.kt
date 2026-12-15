@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -18,13 +19,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
+import com.zkcarl.zhitang.ui.theme.LocalAppScaffoldAppliedChromeBottom
+import com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -112,5 +117,31 @@ class AppScaffoldTests {
         val before = compose.onNodeWithTag("bar").getBoundsInRoot()
         scroll(first, 2000)
         assertEquals(before, compose.onNodeWithTag("bar").getBoundsInRoot())
+    }
+
+    @Test
+    fun contentPaddingIncludesOverlayChromeBottomInset() {
+        var seenBottom = 0.dp
+        var childChrome = (-1).dp
+        var applied = false
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalMainChromeBottomInset provides 80.dp) {
+                    AppScaffold(
+                        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0.dp),
+                    ) { padding ->
+                        seenBottom = padding.calculateBottomPadding()
+                        childChrome = LocalMainChromeBottomInset.current
+                        applied = LocalAppScaffoldAppliedChromeBottom.current
+                        Box(Modifier.fillMaxSize().padding(padding).testTag("body"))
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("body").assertExists()
+        assertEquals(80.dp, seenBottom)
+        assertEquals(0.dp, childChrome)
+        assertTrue(applied)
     }
 }

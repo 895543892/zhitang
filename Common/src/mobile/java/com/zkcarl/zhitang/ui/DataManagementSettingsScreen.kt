@@ -44,7 +44,6 @@ import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsNavSwitchItem
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.symbols.Symbols
-import com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset
 import com.zkcarl.zhitang.ui.util.findActivity
 import com.zkcarl.zhitang.ui.util.fullRestart
 import kotlinx.coroutines.Dispatchers
@@ -139,7 +138,8 @@ fun DataManagementSettingsScreen(navController: NavController) {
                 start = 16.dp,
                 end = 16.dp,
                 top = 8.dp,
-                bottom = 32.dp + LocalMainChromeBottomInset.current,
+                // AppScaffold already folds LocalMainChromeBottomInset into [padding].
+                bottom = 32.dp,
             ),
         ) {
             item(key = "security_label") {
