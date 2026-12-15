@@ -172,7 +172,7 @@ fun AppUpdatesSettingsItem(
     val subtitle = when {
         !state.supported -> stringResource(R.string.app_updates_state_unavailable)
         state.available != null ->
-            stringResource(R.string.app_updates_state_available, state.available!!.versionName)
+            stringResource(R.string.app_updates_state_available, state.available?.versionName.orEmpty())
         state.checking -> stringResource(R.string.app_updates_state_checking)
         !state.autoCheckEnabled -> stringResource(R.string.app_updates_state_off)
         else -> stringResource(R.string.app_updates_state_up_to_date, state.installedVersionName)

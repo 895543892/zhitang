@@ -28,6 +28,7 @@ import java.util.TimeZone
 import java.util.UUID
 import org.json.JSONObject
 import com.zkcarl.zhitang.Log
+import kotlin.coroutines.cancellation.CancellationException
 
 object OttaiCloudClient {
 
@@ -43,6 +44,20 @@ object OttaiCloudClient {
     private const val TIMEOUT_MS = 30_000
     private const val TEMPORARY_UNBIND_DELAY_MS = 2_000L
     internal const val TEMPORARY_MATERIAL_UNBIND_METHOD = "PUT"
+
+    /**
+     * Blocking cloud client: callers already park this on a background thread, so keep
+     * [Thread.sleep] (not [kotlinx.coroutines.delay]). Propagate interrupt so cancellation
+     * is not swallowed by [runCatching].
+     */
+    private fun pauseMs(ms: Long) {
+        try {
+            Thread.sleep(ms)
+        } catch (interrupted: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw interrupted
+        }
+    }
 
     private data class ApiIdentity(
         val appName: String,
@@ -980,7 +995,8 @@ object OttaiCloudClient {
         val bindFailure = lastFailure
         // The phone app waits before releasing the temporary binding. More importantly, never
         // return the synthetic activeTime=now from this request as the sensor's historical start.
-        runCatching { Thread.sleep(TEMPORARY_UNBIND_DELAY_MS) }
+        runCatching { pauseMs(TEMPORARY_UNBIND_DELAY_MS) }
+            .onFailure { if (it is InterruptedException || it is CancellationException) throw it }
         val released = runCatching { sendUnbind(ctx, canonical, OttaiRegistry.cloudSession(ctx)).released }
             .onFailure { Log.w(TAG, "unbind after material fetch failed: ${it.message}") }
             .getOrDefault(false)
@@ -1322,6 +1338,7 @@ object OttaiCloudClient {
                 return matching(request("POST", OttaiConstants.EP_BIND_V3.removePrefix(OttaiConstants.PREFIX),
                     body = body.toString())) ?: throw IllegalArgumentException("materials_identity")
             } catch (error: Exception) {
+                if (error is CancellationException) throw error
                 if (closed || Thread.currentThread().isInterrupted ||
                     (error is OttaiOtaCloudException && (error.diagnostic == "cancelled" ||
                         error.diagnostic.startsWith("ota_exchange") ||
@@ -1334,6 +1351,7 @@ object OttaiCloudClient {
                 matching(request("GET", OttaiConstants.EP_GET_BIND_DEVICE.removePrefix(OttaiConstants.PREFIX)))
                     ?.let { return it }
             } catch (error: Exception) {
+                if (error is CancellationException) throw error
                 if (error is OttaiOtaCloudException && (error.diagnostic == "cancelled" ||
                         error.businessCode.equals(BIZ_TOKEN_INVALID, true))) throw error
             }
@@ -1435,7 +1453,10 @@ object OttaiCloudClient {
             if (result.failure != null) return null
             val tok = result.body?.optStringDeep("data")
             if (!tok.isNullOrBlank()) return tok
-            if (attempt == 0) runCatching { Thread.sleep(900) }
+            if (attempt == 0) {
+                runCatching { pauseMs(900) }
+                    .onFailure { if (it is InterruptedException || it is CancellationException) throw it }
+            }
         }
         return null
     }
@@ -1453,7 +1474,10 @@ object OttaiCloudClient {
             val result = requestWithResult("POST", "$webBase$path", buildBody(apiToken, ts).toString(),
                 webHeaders(webBase, ts) + ("Content-Type" to "application/json;charset=UTF-8"))
             if (!result.failure?.code.equals("User_SignatureInvalid", ignoreCase = true)) return result.body
-            if (attempt < 4) runCatching { Thread.sleep(500) }
+            if (attempt < 4) {
+                runCatching { pauseMs(500) }
+                    .onFailure { if (it is InterruptedException || it is CancellationException) throw it }
+            }
         }
         return null
     }
@@ -1566,7 +1590,10 @@ object OttaiCloudClient {
                 lastFailure = CloudFailure("account profile has no username")
                 return null
             }
-            if (attempt < WEB_UPGRADE_ATTEMPTS - 1) runCatching { Thread.sleep(WEB_UPGRADE_RETRY_MS) }
+            if (attempt < WEB_UPGRADE_ATTEMPTS - 1) {
+                runCatching { pauseMs(WEB_UPGRADE_RETRY_MS) }
+                    .onFailure { if (it is InterruptedException || it is CancellationException) throw it }
+            }
         }
         val name = userName ?: run {
             if (lastError.isBlank()) lastFailure = CloudFailure("account profile lookup failed")

@@ -177,7 +177,8 @@ object TelegramStaleCheckWork {
             } finally {
                 connection.disconnect()
             }
-        } catch (_: Throwable) {
+        } catch (error: Throwable) {
+            if (error is kotlin.coroutines.cancellation.CancellationException) throw error
             null
         }
     }

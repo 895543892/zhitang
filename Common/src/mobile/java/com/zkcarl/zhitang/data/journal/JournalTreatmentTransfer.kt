@@ -723,7 +723,7 @@ object JournalTreatmentTransfer {
     }
 
     private fun formatIso8601(epochMillis: Long): String =
-        isoFormatter.get()!!.format(Date(epochMillis))
+        requireNotNull(isoFormatter.get()).format(Date(epochMillis))
 
     private fun String.sha256Short(): String {
         val bytes = MessageDigest.getInstance("SHA-256").digest(toByteArray(Charsets.UTF_8))

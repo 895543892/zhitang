@@ -366,7 +366,8 @@ internal object ICanHealthCloudCodeProtocol {
     }
 
     private fun publicKey(b64: String): RSAPublicKey? = runCatching {
-        val spec = X509EncodedKeySpec(decodeBase64(b64)!!)
+        val decoded = decodeBase64(b64) ?: return@runCatching null
+        val spec = X509EncodedKeySpec(decoded)
         KeyFactory.getInstance("RSA").generatePublic(spec) as RSAPublicKey
     }.getOrNull()
 

@@ -47,6 +47,7 @@ import com.zkcarl.zhitang.ui.overlay.clampOverlayPixels
 import com.zkcarl.zhitang.ui.overlay.overlayPixels
 import com.zkcarl.zhitang.ui.overlay.overlayPosition
 import com.zkcarl.zhitang.ui.overlay.FloatingIsland
+import com.zkcarl.zhitang.Log
 import com.zkcarl.zhitang.Natives
 
 class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
@@ -280,7 +281,7 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
             windowManager?.addView(root, layoutParams)
             root.requestApplyInsets()
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.stack("FloatingGlucoseService", "addView", e)
         }
     }
     
@@ -309,7 +310,7 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         try {
             windowManager?.updateViewLayout(overlayRoot, layoutParams)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.stack("FloatingGlucoseService", "updateViewLayout", e)
         }
     }
 
@@ -460,7 +461,7 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         try {
             windowManager?.updateViewLayout(root, layoutParams)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.stack("FloatingGlucoseService", "applyOverlayPlacement", e)
         }
     }
 
@@ -552,7 +553,7 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
             try {
                 windowManager?.removeView(overlayRoot)
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.stack("FloatingGlucoseService", "removeView", e)
             }
             overlayRoot = null
             composeView = null

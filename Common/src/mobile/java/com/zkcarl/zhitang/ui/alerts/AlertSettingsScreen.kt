@@ -621,8 +621,7 @@ fun AlertSettingsScreen(
         }
 
         // Sound Picker Dialog
-        if (soundPickerRequest != null) {
-            val request = soundPickerRequest!!
+        soundPickerRequest?.let { request ->
             SoundPicker(
                 currentUri = request.uri,
                 alertTypeId = request.typeId,

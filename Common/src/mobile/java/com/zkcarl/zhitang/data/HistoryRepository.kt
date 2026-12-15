@@ -326,6 +326,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                         sensorSerial = serial
                     )
                     Log.d(TAG, "Stored reading: $valueMgDl mg/dL from source $source [$serial]")
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to store reading", e)
                 }
@@ -516,6 +518,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                     bucketDurationMs = SENSOR_MINUTE_BUCKET_MS,
                 )
                 UiRefreshBus.requestDataRefresh()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Failed storing history batch for $roomSerial", e)
             }
@@ -530,6 +534,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
             historyBatchScope.launch {
                 try {
                     HistoryRepository().storeReading(timestamp, value, rawValue, rate)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to store reading", e)
                 }
@@ -544,6 +550,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
             historyBatchScope.launch {
                 try {
                     HistoryRepository().storeReading(timestamp, value, rawValue, rate, sensorSerial)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to store reading", e)
                 }
@@ -562,6 +570,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
             historyBatchScope.launch {
                 try {
                     HistoryRepository().storeReading(timestamp, value, rawValue, rate, sensorSerial, source)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to store reading", e)
                 }
@@ -733,6 +743,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                     if (outcome == BucketReplaceOutcome.STORED) UiRefreshBus.requestDataRefresh()
                     outcome
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Failed storing blocking history batch for $roomSerial", e)
                 BucketReplaceOutcome.FAILED
@@ -807,6 +819,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                         )
                     )
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error storing reading", e)
             }
@@ -902,6 +916,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                 if (filteredReadings.size <= 10) {
                     Log.d(TAG, "Stored ${filteredReadings.size} readings")
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error storing readings batch", e)
             }
@@ -1068,6 +1084,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                 runCatching { forwardBackfillToExchanges(storedReadings) }
                     .onFailure { Log.e(TAG, "Error forwarding stored history for $sensorSerial", it) }
                 BucketReplaceOutcome.STORED
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error replacing bucket history batch for $sensorSerial", e)
                 BucketReplaceOutcome.FAILED
@@ -1222,6 +1240,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                     "Reconciled imported history into $roomSerial: retagged ${retagReadings.size}, " +
                         "dropped ${importedInWindow.size - gapFillers.size}, window=$oldest..$latest"
                 )
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error reconciling imported history into $serial", e)
             }
@@ -1499,6 +1519,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                         .filter { it.sensorSerial in serials }.indexed() }.getOrDefault(emptyMap()),
                     displayRecordsFor(startTime, endTime)
                 )
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting history for sensor $serial", e)
                 emptyList()
@@ -1517,6 +1539,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                     uncertaintyFor(serials, startTime),
                     displayRecordsFor(startTime)
                 )
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting display history for sensor $serial", e)
                 emptyList()
@@ -1534,6 +1558,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                 mergeQueryReadings(readings, preferredSerial).map { reading ->
                     mapReadingForStats(reading, display, display.isNotEmpty(), nowMs, graceMs)
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting stats display history", e)
                 emptyList()
@@ -1564,6 +1590,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         return withContext(Dispatchers.IO) {
             try {
                 dao.getTimestampsForSensors(serials, startTime, endTime)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting history timestamps for sensor $serial", e)
                 null
@@ -1583,6 +1611,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         return withContext(Dispatchers.IO) {
             try {
                 dao.countDeletedReadings(serials, minuteStart, minuteStart + SENSOR_MINUTE_BUCKET_MS) > 0
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error checking deleted readings for sensor $serial", e)
                 null
@@ -1600,6 +1630,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         return withContext(Dispatchers.IO) {
             try {
                 dao.getLatestReadingForSensors(serials)?.timestamp ?: 0L
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting latest timestamp for sensor $serial", e)
                 0L
@@ -1625,6 +1657,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                 dao.getLatestReadingForSensors(serials)?.timestamp
                     ?: dao.getLatestDeletedTimestampForSensors(serials)
                     ?: 0L
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting sync tail for sensor $serial", e)
                 0L
@@ -1638,6 +1672,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         return withContext(Dispatchers.IO) {
             try {
                 dao.getOldestTimestampForSensors(serials) ?: 0L
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting oldest timestamp for sensor $serial", e)
                 0L
@@ -1649,6 +1685,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         return withContext(Dispatchers.IO) {
             try {
                 dao.getOldestTimestamp() ?: 0L
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting oldest display timestamp", e)
                 0L
@@ -1662,6 +1700,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         return withContext(Dispatchers.IO) {
             try {
                 dao.getCountForSensors(serials)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting count for sensor $serial", e)
                 0
@@ -1709,6 +1749,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
             try {
                 val readings = dao.getReadingsSince(startTime)
                 mapReadings(readings)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting history", e)
                 emptyList()
@@ -1724,6 +1766,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
             try {
                 val readings = dao.getReadingsSince(startTime)
                 mapReadings(readings)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting raw history", e)
                 emptyList()
@@ -1747,6 +1791,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                     )
                 }.getOrDefault(emptyList())
                 mapDisplayReadings(readings, preferredSerial, uncertainty.indexed())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting display history", e)
                 emptyList()
@@ -1916,6 +1962,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         return withContext(Dispatchers.IO) {
             try {
                 dao.getCount()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting count", e)
                 0
@@ -1931,6 +1979,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         return withContext(Dispatchers.IO) {
             try {
                 dao.getLatestReading()?.timestamp ?: 0L
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error getting latest timestamp", e)
                 0L
@@ -2243,6 +2293,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                 Log.d(TAG, "Backfill for $serial completed with 0 readings")
             }
             return true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error backfilling sensor $serial", e)
             return false
@@ -2305,6 +2357,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
             try {
                 dao.deleteForSensor(serial)
                 Log.d(TAG, "Deleted Room data for sensor $serial")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error deleting data for sensor $serial", e)
             }
@@ -2334,6 +2388,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                     displayDao.deleteForSensors(targets)
                 }
                 Log.i(TAG, "Deleted all Room history for sensor $serial as $targets")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error deleting all history for sensor $serial", e)
             }
@@ -2388,6 +2444,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                 UiRefreshBus.requestDataRefresh()
                 Log.d(TAG, "Deleted reading at $timestamp for serials=$serials removed=${deleted.removedCount}")
                 deleted
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error deleting reading at $timestamp for $sensorSerial", e)
                 null
@@ -2402,6 +2460,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                 restoreReadingRows(deleted)
                 UiRefreshBus.requestDataRefresh()
                 Log.d(TAG, "Restored reading at ${deleted.timestamp} rows=${deleted.removedCount}")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error restoring reading at ${deleted.timestamp}", e)
             }
@@ -2458,6 +2518,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                     Log.w(TAG, "Deleted $removedCount future readings for serials=$serials after $timestampExclusive")
                 }
                 removedCount
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error deleting future readings for $sensorSerial after $timestampExclusive", e)
                 0

@@ -16,6 +16,7 @@ import android.os.SystemClock
 import com.zkcarl.zhitang.Applic
 import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.ui.util.inDisplayUnit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 
 /**
@@ -185,6 +186,8 @@ class GlucoseRepository {
                 sensorSerial = canonicalSerial
             )
             lastStoredTimestampMs = timestampMs
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error polling native glucose: ${e.message}")
         }
@@ -382,6 +385,8 @@ class GlucoseRepository {
                 historyRepository.ensureBackfilled(preferredSerial, startMs)
                 val isMmol = (Natives.getunit() == 1)
                 loadDisplayHistory(preferredSerial, startMs).inDisplayUnit(isMmol)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error fetching recent history", e)
                 emptyList()

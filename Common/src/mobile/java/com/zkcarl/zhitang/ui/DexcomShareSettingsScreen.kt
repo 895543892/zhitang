@@ -275,11 +275,11 @@ fun DexcomShareSettingsScreen(navController: NavController) {
                 Text(stringResource(R.string.dexcom_share_test))
             }
 
-            if (testMessage != null) {
+            testMessage?.let { message ->
                 Text(
-                    text = testMessage!!,
+                    text = message,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (testMessage == testOkText) {
+                    color = if (message == testOkText) {
                         StatusPalette.success()
                     } else {
                         MaterialTheme.colorScheme.error

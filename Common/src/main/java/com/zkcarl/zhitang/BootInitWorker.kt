@@ -23,6 +23,8 @@ class BootInitWorker(
                 Applic.possiblybluetooth(applicationContext)
             }
             Result.success()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (error: Throwable) {
             Log.stack(LOG_ID, "doWork", error)
             Result.retry()

@@ -92,6 +92,7 @@ class HealthConnection(private val client: HealthConnectClient) {
                     Natives.healthConnectWritten(sensorptr, start)
                 }
             } catch (th: Throwable) {
+                if (th is kotlinx.coroutines.CancellationException) throw th
                 Log.stack(LOG_ID, "writeAll", th)
             } finally {
                 active.set(false)
@@ -192,6 +193,7 @@ class HealthConnection(private val client: HealthConnectClient) {
                     }
                 Log.i(LOG_ID, "Imported $imported Health Connect activity records")
             } catch (th: Throwable) {
+                if (th is kotlinx.coroutines.CancellationException) throw th
                 Log.stack(LOG_ID, "importActivity", th)
             } finally {
                 activityImportActive.set(false)
@@ -270,6 +272,7 @@ class HealthConnection(private val client: HealthConnectClient) {
                 }
                 ret
             } catch (th: Throwable) {
+                if (th is kotlinx.coroutines.CancellationException) throw th
                 Log.stack(LOG_ID, "exception ", th)
                 HealthConnectClient.SDK_UNAVAILABLE
             }
@@ -302,6 +305,7 @@ class HealthConnection(private val client: HealthConnectClient) {
                     ),
                 ).records.sumOf { it.count }
             } catch (th: Throwable) {
+                if (th is kotlinx.coroutines.CancellationException) throw th
                 Log.stack(LOG_ID, "readStepsBetween", th)
                 null
             }

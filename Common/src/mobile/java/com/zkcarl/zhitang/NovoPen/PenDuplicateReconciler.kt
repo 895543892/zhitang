@@ -17,7 +17,7 @@ object PenSourceIds {
         sourceRecordId != null && sourceRecordId.startsWith("pen:$serial:")
 
     fun isLegacy(serial: String, sourceRecordId: String?): Boolean =
-        belongsTo(serial, sourceRecordId) && !sourceRecordId!!.startsWith("pen:$serial:rel:")
+        belongsTo(serial, sourceRecordId) && sourceRecordId?.startsWith("pen:$serial:rel:") != true
 }
 
 /** The parts of a journal entry the reconciler reasons about. */

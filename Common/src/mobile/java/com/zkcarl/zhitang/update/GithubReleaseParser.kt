@@ -221,6 +221,6 @@ object GithubReleaseParser {
 
     private fun parseIsoInstant(value: String?): Long {
         if (value.isNullOrBlank() || value == "null") return 0L
-        return runCatching { ISO_FORMAT.get()!!.parse(value)?.time ?: 0L }.getOrDefault(0L)
+        return runCatching { requireNotNull(ISO_FORMAT.get()).parse(value)?.time ?: 0L }.getOrDefault(0L)
     }
 }

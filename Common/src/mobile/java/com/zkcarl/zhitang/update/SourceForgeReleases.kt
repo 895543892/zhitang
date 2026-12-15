@@ -109,7 +109,7 @@ object SourceForgeReleases {
                 sizeBytes = ITEM_SIZE.find(body)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
             )
             ITEM_DATE.find(body)?.groupValues?.get(1)?.let { raw ->
-                val millis = runCatching { RSS_DATE.get()!!.parse(raw.trim())?.time }.getOrNull()
+                val millis = runCatching { requireNotNull(RSS_DATE.get()).parse(raw.trim())?.time }.getOrNull()
                 if (millis != null && millis < earliest) earliest = millis
             }
         }

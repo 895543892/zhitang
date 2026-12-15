@@ -60,7 +60,12 @@ object ShizukuDiagnostics {
         if (!ShizukuAccess.isReady()) return ShizukuShell.Result(-1, "", "Shizuku not ready")
         // Soft cycle: disable then enable. Does not rewrite GATT state in-app.
         ShizukuShell.exec("svc bluetooth disable")
-        Thread.sleep(800)
+        // Sync shell helper (not suspend); keep Thread.sleep between disable/enable.
+        try {
+            Thread.sleep(800)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
         return ShizukuShell.exec("svc bluetooth enable")
     }
 

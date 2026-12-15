@@ -23,7 +23,7 @@ object CustomAlertRepository {
                 list.add(CustomAlertConfig.fromJson(obj))
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            com.zkcarl.zhitang.Log.stack("CustomAlertRepository", "getAll", e)
         }
         return list
     }

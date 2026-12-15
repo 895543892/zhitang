@@ -263,6 +263,7 @@ object DexcomShareUploader {
                 requestFlush(context)
             }
         } catch (error: Throwable) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
             Log.stack(LOG_ID, "onLiveReading", error)
         }
     }
@@ -295,6 +296,7 @@ object DexcomShareUploader {
                 held > 0 -> requestFlush(context, HELD_RECHECK_MS)
             }
         } catch (error: Throwable) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
             Log.stack(LOG_ID, "onHistoryStored", error)
         }
     }
@@ -339,6 +341,7 @@ object DexcomShareUploader {
             cancelScheduledFlush()
             if (flush) requestFlush(appContext)
         } catch (error: Throwable) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
             Log.stack(LOG_ID, "applySettings", error)
         }
     }
@@ -379,6 +382,7 @@ object DexcomShareUploader {
                     }
                 }
             } catch (error: Throwable) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
                 Log.stack(LOG_ID, "testConnection", error)
                 Result(false, error.message ?: "Connection failed")
             }
@@ -517,6 +521,7 @@ object DexcomShareUploader {
                 current.queue.heldCount() > 0 -> requestFlush(context, HELD_RECHECK_MS)
             }
         } catch (error: Throwable) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
             Log.stack(LOG_ID, "flush", error)
         }
     }

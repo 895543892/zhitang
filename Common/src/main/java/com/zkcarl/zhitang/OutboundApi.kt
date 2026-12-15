@@ -20,6 +20,7 @@ import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 import com.zkcarl.zhitang.drivers.ManagedSensorRuntime
 import com.zkcarl.zhitang.drivers.ManagedSensorUiFamily
@@ -781,6 +782,7 @@ class OutboundApiWorker(
                     }
                 }
             } catch (th: Throwable) {
+                if (th is CancellationException) throw th
                 Log.e(TAG, "send failed: ${Log.stackline(th)}")
                 OutboundApiSettings.recordAttempt(context, destination.id, -1, friendlyError(destination, th))
                 if (allowRetry && runAttemptCount < 5) Result.retry() else Result.failure()
@@ -992,9 +994,20 @@ class OutboundApiWorker(
                         parseMessageId = parseMessageId
                     )
                 } catch (th: Throwable) {
+                    if (th is CancellationException) throw th
+                    if (th is InterruptedException) {
+                        Thread.currentThread().interrupt()
+                        throw th
+                    }
                     lastFailure = th
                     if (attempt >= preResponseRetries) throw th
-                    Thread.sleep(750L * (attempt + 1))
+                    // Blocking Worker path: keep Thread.sleep (not a suspend context).
+                    try {
+                        Thread.sleep(750L * (attempt + 1))
+                    } catch (interrupted: InterruptedException) {
+                        Thread.currentThread().interrupt()
+                        throw interrupted
+                    }
                 }
             }
             throw lastFailure ?: IllegalStateException("HTTP request failed")

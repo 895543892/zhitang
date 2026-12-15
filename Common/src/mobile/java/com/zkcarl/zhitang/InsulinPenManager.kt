@@ -289,11 +289,12 @@ object InsulinPenManager {
                     // The merges the read worked out are carried out too: without them a
                     // dose written down before injecting would land twice, which is exactly
                     // what the sheet path avoids.
+                    val name = presetName ?: return@launch
                     val outcome = importDoses(
                         serial,
                         plan.doses,
                         known?.insulinPresetId ?: 0L,
-                        presetName!!,
+                        name,
                         read.mergeable,
                     )
                     PenImportNotifier.imported(context, serial, outcome.total)

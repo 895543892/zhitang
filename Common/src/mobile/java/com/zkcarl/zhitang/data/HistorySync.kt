@@ -2,6 +2,7 @@ package com.zkcarl.zhitang.data
 
 import android.util.Log
 import androidx.annotation.Keep
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -292,6 +293,8 @@ object HistorySync {
             if (!initialSyncDone) {
                 initialSyncDone = true
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error syncing all sensors: ${e.message}")
         }
@@ -392,6 +395,8 @@ object HistorySync {
                 }
             }
 
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error syncing sensor $serial: ${e.message}")
         }
@@ -624,6 +629,8 @@ object HistorySync {
                         }
                         historyRepository.deleteForSensor(serial)
                         legacyAliases.forEach { historyRepository.deleteForSensor(it) }
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         Log.e(TAG, "Error deleting Room data for $serial before resync: ${e.message}")
                     }

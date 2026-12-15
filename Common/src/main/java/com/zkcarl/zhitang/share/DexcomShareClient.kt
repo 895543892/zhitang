@@ -185,6 +185,7 @@ class DexcomShareClient(
                 val code = connection.responseCode
                 HttpResult(code, readBody(connection, code))
             } catch (error: Throwable) {
+                if (error is kotlin.coroutines.cancellation.CancellationException) throw error
                 // Never throw on a transport problem: the caller classifies the failure.
                 HttpResult(TRANSPORT_FAILURE_CODE, error.message ?: error.javaClass.simpleName)
             } finally {
