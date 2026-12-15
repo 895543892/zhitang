@@ -29,6 +29,13 @@ def main():
         sources = {
             "androidx/annotation/Keep.java": "package androidx.annotation; public @interface Keep {}",
             "com/zkcarl/zhitang/Applic.java": "package com.zkcarl.zhitang; public class Applic { public static int unit; public static Object app; }",
+            # Kotlin GlucoseUnits is not on the javac stub classpath; mirror the protocol factor.
+            "com/zkcarl/zhitang/GlucoseUnits.java": """package com.zkcarl.zhitang;
+public final class GlucoseUnits {
+    public static final float MMOL_PER_MGDL_DISPLAY = 18.0f;
+    public static final float MMOL_PER_MGDL_PROTOCOL = 18.0182f;
+    private GlucoseUnits() {}
+}""",
             "com/zkcarl/zhitang/Natives.java": 'package com.zkcarl.zhitang; public class Natives { public static String lastsensorname() { throw new AssertionError("unexpected current sensor lookup"); } }',
             "com/zkcarl/zhitang/SensorIdentity.java": "package com.zkcarl.zhitang; public class SensorIdentity { public static String resolveAppSensorId(String id) { return id; } }",
             "com/zkcarl/zhitang/CurrentDisplaySource.java": """package com.zkcarl.zhitang;
