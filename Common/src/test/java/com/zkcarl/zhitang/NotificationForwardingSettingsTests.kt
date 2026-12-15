@@ -330,31 +330,50 @@ class NotificationForwardingSettingsTests {
             "watch_forwarding_alarms_only", "watch_forwarding_every_reading", "watch_forwarding_interval",
             "watch_forwarding_interval_title", "watch_help_forwarding"
         )
-        fun value(file: File, key: String): String? =
-            Regex("""<string name="$key"[^>]*>(.*?)</string>""").find(file.readText())?.groupValues?.get(1)
-        val english = File(resDir, "values/strings.xml")
+        fun loadStrings(dir: File): Map<String, String> {
+            val out = linkedMapOf<String, String>()
+            dir.listFiles { f -> f.isFile && f.name.startsWith("strings") && f.name.endsWith(".xml") }
+                ?.sortedBy { it.name }
+                ?.forEach { file ->
+                    Regex("""<string name="([^"]+)"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
+                        .findAll(file.readText())
+                        .forEach { m -> out.putIfAbsent(m.groupValues[1], m.groupValues[2]) }
+                }
+            return out
+        }
+        fun pluralBody(dir: File, name: String): String? =
+            dir.listFiles { f -> f.isFile && f.name.startsWith("strings") && f.name.endsWith(".xml") }
+                ?.asSequence()
+                ?.mapNotNull { file ->
+                    Regex("""<plurals name="$name">(.*?)</plurals>""", RegexOption.DOT_MATCHES_ALL)
+                        .find(file.readText())?.groupValues?.get(1)
+                }
+                ?.firstOrNull()
+        val english = loadStrings(File(resDir, "values"))
         val placeholders = Regex("%[0-9]+\\\$[ds]")
-        val locales = resDir.listFiles { f -> f.isDirectory && f.name.startsWith("values-") }!!
-            .map { File(it, "strings.xml") }.filter { it.isFile }
-        assertEquals(
-            setOf("zh"),
-            locales.map { it.parentFile.name.removePrefix("values-") }.toSet()
-        )
-        for (file in locales) {
+        val locales = resDir.listFiles { f -> f.isDirectory && f.name == "values-zh" }!!
+        assertEquals(setOf("zh"), locales.map { it.name.removePrefix("values-") }.toSet())
+        for (dir in locales) {
+            val translatedMap = loadStrings(dir)
             for (key in keys) {
-                val translated = value(file, key)
-                assertNotNull("${file.parentFile.name}: missing $key", translated)
-                assertEquals("${file.parentFile.name}: $key placeholders",
-                    placeholders.findAll(value(english, key)!!).map { it.value }.toList(),
-                    placeholders.findAll(translated!!).map { it.value }.toList())
+                val translated = translatedMap[key]
+                assertNotNull("${dir.name}: missing $key", translated)
+                assertEquals(
+                    "${dir.name}: $key placeholders",
+                    placeholders.findAll(english[key]!!).map { it.value }.toList(),
+                    placeholders.findAll(translated!!).map { it.value }.toList(),
+                )
             }
-            assertTrue("${file.parentFile.name}: title still English",
-                value(file, "watch_forwarding_title") != value(english, "watch_forwarding_title"))
-            val plural = Regex("""<plurals name="watch_forwarding_minutes">(.*?)</plurals>""", RegexOption.DOT_MATCHES_ALL)
-                .find(file.readText())?.groupValues?.get(1)
-            assertNotNull("${file.parentFile.name}: missing watch_forwarding_minutes", plural)
-            assertTrue("${file.parentFile.name}: plural without other or count",
-                Regex("""<item quantity="other">[^<]*%d""").containsMatchIn(plural!!))
+            assertTrue(
+                "${dir.name}: title still English",
+                translatedMap["watch_forwarding_title"] != english["watch_forwarding_title"],
+            )
+            val plural = pluralBody(dir, "watch_forwarding_minutes")
+            assertNotNull("${dir.name}: missing watch_forwarding_minutes", plural)
+            assertTrue(
+                "${dir.name}: plural without other or count",
+                Regex("""<item quantity="other">[^<]*%d""").containsMatchIn(plural!!),
+            )
         }
     }
 }

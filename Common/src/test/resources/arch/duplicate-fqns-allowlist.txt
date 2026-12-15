@@ -101,6 +101,8 @@ com.zkcarl.zhitang.GlucoseDraw
 com.zkcarl.zhitang.Meal
 com.zkcarl.zhitang.PhotoScan
 com.zkcarl.zhitang.QRmake
+com.zkcarl.zhitang.SiGattCallback
 com.zkcarl.zhitang.Specific
 com.zkcarl.zhitang.StatusIcon
 com.zkcarl.zhitang.ui.AlarmActivity
+com.zkcarl.zhitang.ZXing

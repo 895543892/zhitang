@@ -9,10 +9,13 @@ import org.junit.Test
 /** Prevent new settings help from silently falling back to English in a supported locale. */
 class SettingsCopyLocalizationTests {
     private val resDir = listOf("src/main/res", "Common/src/main/res").map(::File).first { it.isDirectory }
-    private val files = resDir.listFiles { f -> f.isDirectory && f.name.startsWith("values") }!!
-        .map { File(it, "strings.xml") }
-        .filter { it.isFile }
-    private val defaultFile = File(resDir, "values/strings.xml")
+
+    /** Shipping locales after the 1.2.x Chinese-first trim (default + zh). */
+    private val localeDirs = resDir.listFiles { f ->
+        f.isDirectory && (f.name == "values" || f.name == "values-zh")
+    }!!.sortedBy { it.name }
+
+    private val defaultStrings = loadStrings(File(resDir, "values"))
     private val keys = listOf(
         "data_smoothing_window_title", "data_smoothing_window_desc", "data_smoothing_on_desc",
         "data_smoothing_scope_title", "data_smoothing_scope_all",
@@ -38,24 +41,34 @@ class SettingsCopyLocalizationTests {
         "nightscout_api_help", "nightscout_iob_help"
     )
 
-    private fun value(file: File, key: String): String? =
-        Regex("""<string name="$key"[^>]*>(.*?)</string>""").find(file.readText())?.groupValues?.get(1)
+    private fun loadStrings(dir: File): Map<String, String> {
+        val out = linkedMapOf<String, String>()
+        dir.listFiles { f -> f.isFile && f.name.startsWith("strings") && f.name.endsWith(".xml") }
+            ?.sortedBy { it.name }
+            ?.forEach { file ->
+                Regex("""<string name="([^"]+)"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
+                    .findAll(file.readText())
+                    .forEach { m -> out.putIfAbsent(m.groupValues[1], m.groupValues[2]) }
+            }
+        return out
+    }
 
     @Test
     fun everySupportedLanguageTranslatesTheNewSettingsCopy() {
         val sharedText = setOf("nightscout_settings_title", "nightscout_url_placeholder")
-        for (file in files.filter { it != defaultFile }) {
+        for (dir in localeDirs.filter { it.name != "values" }) {
+            val translated = loadStrings(dir)
             for (key in keys) {
-                val translated = value(file, key)
-                assertNotNull("${file.parentFile.name}: missing $key", translated)
+                val value = translated[key]
+                assertNotNull("${dir.name}: missing $key", value)
                 if (key !in sharedText) {
-                    assertTrue("${file.parentFile.name}: $key is still English", translated != value(defaultFile, key))
+                    assertTrue("${dir.name}: $key is still English", value != defaultStrings[key])
                 }
                 val placeholders = Regex("%[0-9]+\\\$[ds]")
                 assertEquals(
-                    "${file.parentFile.name}: $key changed format arguments",
-                    placeholders.findAll(value(defaultFile, key)!!).map { it.value }.toList(),
-                    placeholders.findAll(translated!!).map { it.value }.toList()
+                    "${dir.name}: $key changed format arguments",
+                    placeholders.findAll(defaultStrings[key]!!).map { it.value }.toList(),
+                    placeholders.findAll(value!!).map { it.value }.toList()
                 )
             }
         }
@@ -72,11 +85,11 @@ class SettingsCopyLocalizationTests {
             "nightscout_permissions_follow" to setOf("api:entries:read", "api:treatments:read", "api:devicestatus:read")
         )
         for ((key, expected) in expectedRoles) {
-            for (file in files) {
-                val translated = value(file, key)
-                assertNotNull("${file.parentFile.name}: missing $key", translated)
+            for (dir in localeDirs) {
+                val translated = loadStrings(dir)[key]
+                assertNotNull("${dir.name}: missing $key", translated)
                 assertEquals(
-                    "${file.parentFile.name}: $key changed token roles",
+                    "${dir.name}: $key changed token roles",
                     expected, role.findAll(translated!!).map { it.value }.toSet()
                 )
             }
@@ -91,23 +104,23 @@ class SettingsCopyLocalizationTests {
             "data_smoothing_target_chart_desc", "data_smoothing_target_current_desc", "data_smoothing_target_sent_desc",
             "data_smoothing_collapse_desc_match", "data_smoothing_collapse_desc_capped"
         )
-        for (file in files) {
+        for (dir in localeDirs) {
+            val strings = loadStrings(dir)
             for (key in subtitles) {
-                val text = value(file, key)
-                assertNotNull("${file.parentFile.name}: missing $key", text)
-                assertTrue("${file.parentFile.name}: $key ends in a full stop", text!!.trim().last() !in ".。．")
+                val text = strings[key]
+                assertNotNull("${dir.name}: missing $key", text)
+                assertTrue("${dir.name}: $key ends in a full stop", text!!.trim().last() !in ".。．")
             }
         }
     }
 
     @Test
     fun technicalHelpRetainsIobFieldNames() {
-        for (file in files) {
-            val iobHelp = value(file, "nightscout_iob_help")!!
+        for (dir in localeDirs) {
+            val iobHelp = loadStrings(dir)["nightscout_iob_help"]!!
             for (field in listOf("eIOB", "COB", "zhitang", "devicestatus")) {
-                assertTrue("${file.parentFile.name}: IOB help lost $field", iobHelp.contains(field))
+                assertTrue("${dir.name}: IOB help lost $field", iobHelp.contains(field))
             }
         }
     }
-
 }

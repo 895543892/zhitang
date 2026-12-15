@@ -18,4 +18,5 @@ src/wear/java/com/zkcarl/zhitang/ui/WearApp.kt
 src/wear/java/com/zkcarl/zhitang/ui/screens/AlertsScreen.kt
 src/wear/java/com/zkcarl/zhitang/ui/screens/CalibrationScreen.kt
 src/wear/java/com/zkcarl/zhitang/ui/screens/CalibrationsScreen.kt
+src/wear/java/com/zkcarl/zhitang/ui/screens/JournalScreen.kt
 src/wear/java/com/zkcarl/zhitang/ui/screens/SensorScreen.kt

@@ -7,7 +7,6 @@ src/main/java/com/zkcarl/zhitang/NightscoutCalibration.java
 src/main/java/com/zkcarl/zhitang/NotificationChartDrawer.java
 src/main/java/com/zkcarl/zhitang/NotificationChartModelSource.kt
 src/main/java/com/zkcarl/zhitang/SuperGattCallback.java
-src/main/java/com/zkcarl/zhitang/WearInt.java
 src/mobile/java/com/zkcarl/zhitang/data/ExportCalibration.kt
 src/mobile/java/com/zkcarl/zhitang/data/calibration/MobileCalibrationProvider.kt
 src/mobile/java/com/zkcarl/zhitang/ui/DashboardChartPipeline.kt

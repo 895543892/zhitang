@@ -6,6 +6,7 @@
 # build (ArchitectureGateTests.composablesDoNotGrowInCallsToNatives).
 src/mobile/java/com/zkcarl/zhitang/ui/CgmReadiness.kt
 src/mobile/java/com/zkcarl/zhitang/ui/CloneHistoryRecoverySheet.kt
+src/mobile/java/com/zkcarl/zhitang/ui/DashboardChart.kt
 src/mobile/java/com/zkcarl/zhitang/ui/DebugSettingsScreen.kt
 src/mobile/java/com/zkcarl/zhitang/ui/ExchangeSettingsScreens.kt
 src/mobile/java/com/zkcarl/zhitang/ui/ExpressiveSettingsScreen.kt

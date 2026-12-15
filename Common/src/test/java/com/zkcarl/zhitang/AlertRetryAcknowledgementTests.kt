@@ -414,6 +414,13 @@ class AlertRetryAcknowledgementTests {
                         boolean isActiveNow() { return true; }
                         int getRetryCount() { return 0; }
                     }
+                    // Notify.testTrigger routes PRE_LOW/PRE_HIGH through AlertForecastCopy.
+                    static class AlertForecastCopy {
+                        static boolean isForecast(AlertType type) { return false; }
+                        static String message(Applic app, AlertType type, AlertConfig config) {
+                            return app.getString(0);
+                        }
+                    }
                     static class WearAlertSync {
                         static boolean suppressed;
                         static boolean isSuppressed(int kind) { return suppressed; }

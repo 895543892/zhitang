@@ -16,8 +16,10 @@ class ReleaseContractTests {
             ?: working
     }
 
-    private val lastPublishedName = "1.0"
-    private val lastPublishedCode = 1033
+    // Last shipping tag on main (1.2.101 / versionCode 1130). Rebuilds of the
+    // same name stay allowed; a new versionName must raise versionCode.
+    private val lastPublishedName = "1.2.101"
+    private val lastPublishedCode = 1130
 
     @Test
     fun installIdentityStaysOnThePublishedContract() {
@@ -26,12 +28,12 @@ class ReleaseContractTests {
         val code = Regex("""(?m)^\s*appVersionCode\s*=\s*(\d+)""").find(gradle)!!.groupValues[1].toInt()
 
         assertTrue(
-            "default applicationId must stay com.zkcarl.zhitang unless -PlegacyPackage",
-            gradle.contains("applicationId = project.hasProperty('legacyPackage') ? \"com.zkcarl.zhitang.ng\" : \"com.zkcarl.zhitang\""),
+            "default applicationId must stay com.zkcarl.zhitang",
+            Regex("""(?m)^\s*applicationId\s*=\s*"com\.zkcarl\.zhitang"""").containsMatchIn(gradle),
         )
         assertTrue(
-            "APK filename must start with 知糖-",
-            gradle.contains("outputFileName.set(\"知糖-\${appVersionName}\${suffix}.apk\")"),
+            "APK filename must start with zhitang- (ASCII release uploads)",
+            gradle.contains("outputFileName.set(\"zhitang-\${appVersionName}\${suffix}.apk\")"),
         )
         assertTrue("versionCode $code is below last published $lastPublishedCode", code >= lastPublishedCode)
         if (name != lastPublishedName) {

@@ -12,8 +12,8 @@ class ApplicationIdSourceTests {
                 .firstOrNull { File(it, "src/main/java/com/zkcarl/zhitang/MessageSender.kt").exists() }
                 ?: working
         }.resolve("build.gradle").readText()
-        assertTrue(gradle.contains("\"com.zkcarl.zhitang\""))
-        assertTrue(gradle.contains("legacyPackage"))
-        assertTrue(gradle.contains("\"com.zkcarl.zhitang.ng\""))
+        // 1.2.101+: install identity is fixed to com.zkcarl.zhitang (legacyPackage bridge retired).
+        assertTrue(Regex("""(?m)^\s*applicationId\s*=\s*"com\.zkcarl\.zhitang"""").containsMatchIn(gradle))
+        assertTrue(gradle.contains("outputFileName.set(\"zhitang-\${appVersionName}\${suffix}.apk\")"))
     }
 }
