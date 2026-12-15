@@ -339,4 +339,24 @@
 
     <string name="mq_sensor_desc" translatable="false">RGMS-30, V3</string>
 
+    <string name="glucose_last_frames_title">Last three frames</string>
+
+    <string name="glucose_last_frames_subtitle">Time / signal / source</string>
+
+    <string name="glucose_frame_time">Time</string>
+
+    <string name="glucose_frame_signal">Signal</string>
+
+    <string name="glucose_frame_source">Source</string>
+
+    <string name="glucose_reading_source_sensor">Sensor</string>
+
+    <string name="glucose_reading_source_api">API</string>
+
+    <string name="glucose_reading_source_import">Import</string>
+
+    <string name="glucose_reading_source_clone">Clone</string>
+
+    <string name="glucose_share_status_card">Share status card</string>
+
 </resources>

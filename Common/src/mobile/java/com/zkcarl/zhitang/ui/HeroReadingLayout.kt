@@ -59,15 +59,25 @@ internal fun DashboardHeroPrimaryText(
     color: Color,
     modifier: Modifier = Modifier,
     deltaText: String? = null,
-    deltaColor: Color = color
+    deltaColor: Color = color,
+    freshnessColor: Color? = null,
 ) {
     // A real Row keeps intrinsic height equal to the glucose line. The parent
     // checks available width and places the delta by the arrow if it cannot fit.
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    // Freshness sits on the digit baseline to the right of the figure (5dp).
+    Row(modifier, verticalAlignment = Alignment.Bottom) {
         AnimatedHeroPrimaryText(value, style, color)
+        if (freshnessColor != null) {
+            GlucoseFreshnessDot(color = freshnessColor, textStyle = style)
+        }
         if (!deltaText.isNullOrEmpty()) {
             Spacer(Modifier.width(16.dp))
-            HeroDeltaText(deltaText, deltaColor, style = MaterialTheme.typography.bodyLarge)
+            HeroDeltaText(
+                deltaText,
+                deltaColor,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.align(Alignment.CenterVertically),
+            )
         }
     }
 }
@@ -122,6 +132,7 @@ internal fun DashboardHeroPairText(
     beforeDot: Dp = HeroSeparatorDot.gap(secondaryStyle),
     afterDot: Dp = HeroSeparatorDot.gap(secondaryStyle),
     beforeDelta: Dp = 16.dp,
+    freshnessColor: Color? = null,
     modifier: Modifier = Modifier
 ) {
     val hasDelta = !deltaText.isNullOrEmpty()
@@ -130,7 +141,13 @@ internal fun DashboardHeroPairText(
         HeroPairMeasurePolicy(hasDelta, beforeDot, afterDot, beforeDelta, dotLift)
     }
     Layout(modifier = modifier, measurePolicy = policy, content = {
-        AnimatedHeroPrimaryText(primary, primaryStyle, primaryColor)
+        // Primary + optional freshness share one measurable so pair layout stays unchanged.
+        Row(verticalAlignment = Alignment.Bottom) {
+            AnimatedHeroPrimaryText(primary, primaryStyle, primaryColor)
+            if (freshnessColor != null) {
+                GlucoseFreshnessDot(color = freshnessColor, textStyle = primaryStyle)
+            }
+        }
         HeroSeparatorDot.Dot(HeroSeparatorDot.diameter(secondaryStyle), contentColor.copy(alpha = 0.72f))
         Text(secondary, style = secondaryStyle, color = secondaryColor, maxLines = 1, softWrap = false)
         if (hasDelta) HeroDeltaText(deltaText.orEmpty(), contentColor, style = deltaStyle)

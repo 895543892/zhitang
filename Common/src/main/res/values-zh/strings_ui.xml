@@ -65,4 +65,24 @@
 
     <string name="system_default">系统默认</string>
 
+    <string name="glucose_last_frames_title">最后三帧</string>
+
+    <string name="glucose_last_frames_subtitle">时间 / 信号 / 来源</string>
+
+    <string name="glucose_frame_time">时间</string>
+
+    <string name="glucose_frame_signal">信号</string>
+
+    <string name="glucose_frame_source">来源</string>
+
+    <string name="glucose_reading_source_sensor">传感器</string>
+
+    <string name="glucose_reading_source_api">API</string>
+
+    <string name="glucose_reading_source_import">导入</string>
+
+    <string name="glucose_reading_source_clone">Clone</string>
+
+    <string name="glucose_share_status_card">分享状态卡</string>
+
 </resources>

@@ -178,7 +178,7 @@ fun DashboardCombinedHeader(
     peerReadings: List<PeerCurrentReading> = emptyList(),
     onPeerReadingClick: (String) -> Unit = {},
     onHeroClick: () -> Unit = {},
-    /** Long-press the reading to share a 「当前状态卡」 PNG. */
+    /** Optional share action exposed from the long-press 「最后三帧」 sheet. */
     onShareReading: (() -> Unit)? = null,
     onAddSensorClick: () -> Unit = {},
     // Tapping the sensor card (name, lifetime, status) opens the Sensor tab.
@@ -331,6 +331,25 @@ fun DashboardCombinedHeader(
     } else {
         null
     }
+    // Freshness dot uses wall-clock sample time even when stale, so the tile
+    // shows "getting old" without putting sensor leftover / link / warm-up copy
+    // on the six-tile glucose cell.
+    val freshnessReadingMillis = resolvedCurrentSnapshot?.timeMillis?.takeIf { it > 0L }
+        ?: latestPoint?.timestamp?.takeIf { it > 0L }
+    val freshnessDotColor = rememberGlucoseFreshnessDotColor(
+        readingMillis = freshnessReadingMillis,
+        dark = com.zkcarl.zhitang.ui.isAppInDarkTheme(),
+    )
+    var showLastFramesSheet by remember { mutableStateOf(false) }
+    val lastFrameRows = remember(history, latestPoint, sensorName, showLastFramesSheet) {
+        if (!showLastFramesSheet) emptyList()
+        else glucoseLastFrameRows(
+            context = Applic.app,
+            history = history,
+            latestPoint = latestPoint,
+            preferredSensorId = sensorName,
+        )
+    }
 
     val primaryText = dvs?.primaryStr ?: currentGlucose
     // The newest point's credible interval, when the active estimator reports
@@ -416,7 +435,8 @@ fun DashboardCombinedHeader(
         trend = trendResult,
         valueColor = heroValueColor,
         arrowColor = heroArrowColor,
-        contentColor = glucoseContentColor
+        contentColor = glucoseContentColor,
+        freshnessColor = freshnessDotColor,
     )
     val heroPeers = HeroPeers(
         mainSensorId = sensorName,
@@ -485,10 +505,17 @@ fun DashboardCombinedHeader(
                 containerColor = glucoseBaseContainerColor,
                 shape = heroShape,
                 onClick = onHeroClick,
-                onLongClick = onShareReading,
+                onLongClick = { showLastFramesSheet = true },
                 onAddSensorClick = onAddSensorClick,
                 modifier = cardModifier.then(Modifier.v3GlassChrome(heroShape)),
                 elevation = 0.dp,
+            )
+        }
+        if (showLastFramesSheet) {
+            GlucoseLastFramesBottomSheet(
+                frames = lastFrameRows,
+                onDismiss = { showLastFramesSheet = false },
+                onShareReading = onShareReading,
             )
         }
         val sensorPanel: @Composable (Modifier) -> Unit = { panelModifier ->
@@ -551,7 +578,8 @@ private class HeroReading(
     val trend: TrendEngine.TrendResult,
     val valueColor: Color,
     val arrowColor: Color,
-    val contentColor: Color
+    val contentColor: Color,
+    val freshnessColor: Color? = null,
 ) {
     val hasThreeValues: Boolean get() = secondaryText != null && tertiaryText != null
     val isSingleValue: Boolean get() = secondaryText == null && tertiaryText == null
@@ -1000,6 +1028,7 @@ private fun HeroPairedContent(
             primaryTrend = reading.trend,
             primaryArrowColor = reading.arrowColor,
             primaryDeltaText = reading.deltaText,
+            primaryFreshnessColor = reading.freshnessColor,
             peer = paired,
             peerStyle = layout.secondaryInlineStyle,
             selectedSensorIds = peers.selectedSensorIds,
@@ -1036,7 +1065,8 @@ private fun HeroStackedReadingContent(
                         style = layout.primaryStyle,
                         color = reading.valueColor,
                         deltaText = reading.deltaText.takeIf { layout.deltaBesideValue },
-                        deltaColor = reading.contentColor
+                        deltaColor = reading.contentColor,
+                        freshnessColor = reading.freshnessColor,
                     )
                 } else {
                     HeroValueCluster(layout, reading, deltaText = null)
@@ -1251,7 +1281,8 @@ private fun HeroValueCluster(
         tertiaryStackStyle = layout.tertiaryStackStyle,
         contentColor = reading.contentColor,
         primaryColor = reading.valueColor,
-        deltaText = deltaText
+        deltaText = deltaText,
+        freshnessColor = reading.freshnessColor,
     )
 }
 
@@ -1373,7 +1404,8 @@ internal fun DashboardHeroSensorPair(
     onPeerClick: (String) -> Unit,
     primarySensorId: String = "main",
     contentHeight: Dp = 72.dp,
-    uncertaintyEnabled: Boolean = true
+    uncertaintyEnabled: Boolean = true,
+    primaryFreshnessColor: Color? = null,
 ) {
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -1445,7 +1477,12 @@ internal fun DashboardHeroSensorPair(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        DashboardHeroPrimaryText(shown.primary, primaryStyle.scaleForHero(scale), shown.primaryColor)
+                        DashboardHeroPrimaryText(
+                            value = shown.primary,
+                            style = primaryStyle.scaleForHero(scale),
+                            color = shown.primaryColor,
+                            freshnessColor = primaryFreshnessColor,
+                        )
                         support?.let {
                             Text(it, style = primarySecondaryStyle.scaleForHero(scale), color = contentColor.copy(alpha = 0.72f), maxLines = 1, softWrap = false)
                         }
@@ -1630,25 +1667,28 @@ private fun heroValueClusterWidthPx(
 ): Int = with(density) {
     fun width(text: String, style: TextStyle) = textMeasurer.measure(text, style = style, maxLines = 1).size.width
     val primaryWidth = width(primaryText, primaryStyle)
+    // Reserve room for the baseline freshness indicator so mmol/mgdL large type
+    // does not clip against the trend cluster.
+    val freshnessWidth = (GlucoseFreshnessDotGap + GlucoseFreshnessDotSize).roundToPx()
     val pairText = secondaryText ?: tertiaryText
     val hasDelta = !deltaText.isNullOrEmpty()
     when {
         secondaryText != null && tertiaryText != null ->
-            primaryWidth + (stackDotGap + stackDotDiameter + stackDotGap).roundToPx() +
+            primaryWidth + freshnessWidth + (stackDotGap + stackDotDiameter + stackDotGap).roundToPx() +
                 maxOf(width(secondaryText, secondaryStackStyle), width(tertiaryText, tertiaryStackStyle))
 
         pairText != null -> {
             // The dot gaps are independent of the delta inset; the two lines share
             // width, not spacing.
             val supportWidth = (pairDotDiameter + pairDotGap).roundToPx() + width(pairText, secondaryInlineStyle)
-            primaryWidth + maxOf(
+            primaryWidth + freshnessWidth + maxOf(
                 supportWidth + pairDotGap.roundToPx(),
                 if (hasDelta) width(deltaText.orEmpty(), pairDeltaStyle) + 16.dp.roundToPx() else 0
             )
         }
 
-        hasDelta -> primaryWidth + HeroDeltaBesideValueGap.roundToPx() + width(deltaText.orEmpty(), loneDeltaStyle)
-        else -> primaryWidth
+        hasDelta -> primaryWidth + freshnessWidth + HeroDeltaBesideValueGap.roundToPx() + width(deltaText.orEmpty(), loneDeltaStyle)
+        else -> primaryWidth + freshnessWidth
     }
 }
 
@@ -1664,7 +1704,8 @@ private fun DashboardHeroValueCluster(
     contentColor: Color,
     modifier: Modifier = Modifier,
     primaryColor: Color = contentColor,
-    deltaText: String? = null
+    deltaText: String? = null,
+    freshnessColor: Color? = null,
 ) {
     val hasSecondary = secondaryText != null
     val hasTertiary = tertiaryText != null
@@ -1731,7 +1772,8 @@ private fun DashboardHeroValueCluster(
                     style = primaryStyle,
                     color = primaryColor,
                     deltaText = deltaText,
-                    deltaColor = contentColor
+                    deltaColor = contentColor,
+                    freshnessColor = freshnessColor,
                 )
             }
 
@@ -1750,7 +1792,8 @@ private fun DashboardHeroValueCluster(
                     deltaStyle = MaterialTheme.typography.bodySmall.scaleForHero(pairScale),
                     beforeDot = pairDotGap * pairScale,
                     afterDot = pairDotGap * pairScale,
-                    beforeDelta = 16.dp * pairScale
+                    beforeDelta = 16.dp * pairScale,
+                    freshnessColor = freshnessColor,
                 )
             }
 
@@ -1765,7 +1808,8 @@ private fun DashboardHeroValueCluster(
                     DashboardHeroPrimaryText(
                         value = primaryText,
                         style = scaledPrimaryStyle,
-                        color = primaryColor
+                        color = primaryColor,
+                        freshnessColor = freshnessColor,
                     )
 
                     Spacer(modifier = Modifier.width(stackDotGap * stackScale))
