@@ -53,7 +53,12 @@ class AlarmScreenLayoutTests {
 
     private var textSize by mutableFloatStateOf(1f)
 
-    private fun showAlarm(fontScale: Float, alarmLabel: String = "Glucose low", glucose: String = "3.1") {
+    private fun showAlarm(
+        fontScale: Float,
+        alarmLabel: String = "Glucose low",
+        glucose: String = "3.1",
+        quietUntilManual: Boolean = true,
+    ) {
         textSize = fontScale
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, textSize)) {
@@ -68,6 +73,8 @@ class AlarmScreenLayoutTests {
                     timeText = "12:00",
                     onSnooze = {},
                     onDismiss = {},
+                    onSnoozeMinutes = {},
+                    onQuietUntilManual = if (quietUntilManual) ({}) else null,
                 )
             }
         }
@@ -117,8 +124,22 @@ class AlarmScreenLayoutTests {
     private fun assertDockWhole(screenHeight: Float) {
         val stop = bounds("Stop")
         val snooze = bounds("Snooze")
+        val preset15 = bounds("15 min")
         assertTrue("Stop $stop", stop.bottom <= screenHeight && stop.height >= 82f)
         assertTrue("Snooze $snooze", snooze.bottom <= stop.top && snooze.height >= 58f)
+        assertTrue("15 min $preset15", preset15.bottom <= snooze.top && preset15.height >= 44f)
+    }
+
+    @Test
+    fun snoozePresetChipsSitAboveStop() {
+        showAlarm(fontScale = 1f)
+        compose.onNodeWithText("15 min").assertIsDisplayed()
+        compose.onNodeWithText("30 min").assertIsDisplayed()
+        compose.onNodeWithText("60 min").assertIsDisplayed()
+        compose.onNodeWithText("Until I end it").assertIsDisplayed()
+        val stop = bounds("Stop")
+        val quiet = bounds("Until I end it")
+        assertTrue("quiet above stop: $quiet / $stop", quiet.bottom <= stop.top)
     }
 
     // Before the dock was measured first, Stop was squeezed to 13dp here.
@@ -158,7 +179,8 @@ class AlarmScreenLayoutTests {
     @Config(qualifiers = "en-w360dp-h780dp-mdpi")
     fun largerTextEnlargesTheValueBesideTheArrow() {
         showAlarm(fontScale = 1f, glucose = "350")
-        assertEquals(86f, valueSizeAt(1f, "350"))
+        // Regular arrow + dock presets: "350" settles on 76sp at default text size.
+        assertEquals(76f, valueSizeAt(1f, "350"))
         // Compact drew it at 104.
         for (scale in listOf(1.15f, 1.3f, 2f)) {
             val size = valueSizeAt(scale, "350")

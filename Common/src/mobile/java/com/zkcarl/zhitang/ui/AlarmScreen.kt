@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,6 +41,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +49,8 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
+import com.zkcarl.zhitang.ui.theme.paperFilterChipColors
+import com.zkcarl.zhitang.ui.theme.paperFilterChipShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -94,6 +99,8 @@ private data class Trend(
     val verticalSign: Int
 )
 
+private val ALARM_SNOOZE_PRESET_MINUTES = listOf(15, 30, 60)
+
 @Composable
 fun AlarmScreen(
     primaryGlucose: String,
@@ -106,6 +113,13 @@ fun AlarmScreen(
     onSnooze: () -> Unit,
     /** Null on a restricted phone that may only snooze: Snooze becomes the main action. */
     onDismiss: (() -> Unit)?,
+    /** Preset snooze durations above Stop; defaults to [onSnooze] when omitted in tests. */
+    onSnoozeMinutes: ((Int) -> Unit)? = null,
+    /**
+     * Starts a quiet window capped at [com.zkcarl.zhitang.alerts.QuietWindow.MAX_DURATION_MS]
+     * ("until I end it"). Null when restricted mode forbids stopping alarms.
+     */
+    onQuietUntilManual: (() -> Unit)? = null,
     /** The past three hours under the value, for alarms about glucose; null draws none. */
     trace: AlarmTrace? = null,
     onQuickNote: ((com.zkcarl.zhitang.ui.alerts.AlertQuickNote) -> Unit)? = null,
@@ -134,6 +148,8 @@ fun AlarmScreen(
             trace = trace,
             onSnooze = onSnooze,
             onDismiss = onDismiss,
+            onSnoozeMinutes = onSnoozeMinutes ?: { onSnooze() },
+            onQuietUntilManual = onQuietUntilManual,
             quickSeverity = quickSeverity,
             onQuickNote = onQuickNote,
         )
@@ -150,6 +166,8 @@ private fun PixelAlarmContent(
     trace: AlarmTrace?,
     onSnooze: () -> Unit,
     onDismiss: (() -> Unit)?,
+    onSnoozeMinutes: (Int) -> Unit,
+    onQuietUntilManual: (() -> Unit)?,
     quickSeverity: com.zkcarl.zhitang.alerts.AlertSeverity,
     onQuickNote: ((com.zkcarl.zhitang.ui.alerts.AlertQuickNote) -> Unit)?,
 ) {
@@ -298,6 +316,8 @@ private fun PixelAlarmContent(
                     compact = tight,
                     onSnooze = onSnooze,
                     onDismiss = onDismiss,
+                    onSnoozeMinutes = onSnoozeMinutes,
+                    onQuietUntilManual = onQuietUntilManual,
                     modifier = Modifier.padding(bottom = if (tight) 16.dp else 24.dp)
                 )
             }
@@ -512,11 +532,14 @@ private fun HeroRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActionDock(
     compact: Boolean,
     onSnooze: () -> Unit,
     onDismiss: (() -> Unit)?,
+    onSnoozeMinutes: (Int) -> Unit,
+    onQuietUntilManual: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -533,6 +556,46 @@ private fun ActionDock(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Compact presets above Stop: timed snooze, or a quiet window until ended by hand.
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ALARM_SNOOZE_PRESET_MINUTES.forEach { minutes ->
+                    FilterChip(
+                        selected = false,
+                        onClick = { onSnoozeMinutes(minutes) },
+                        modifier = Modifier.heightIn(min = 44.dp),
+                        label = {
+                            Text(
+                                text = stringResource(R.string.minutes_short_format, minutes),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        },
+                        shapes = paperFilterChipShapes(),
+                        colors = paperFilterChipColors()
+                    )
+                }
+                if (onQuietUntilManual != null) {
+                    FilterChip(
+                        selected = false,
+                        onClick = onQuietUntilManual,
+                        modifier = Modifier.heightIn(min = 44.dp),
+                        label = {
+                            Text(
+                                text = stringResource(R.string.quiet_window_until_manual),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        shapes = paperFilterChipShapes(),
+                        colors = paperFilterChipColors()
+                    )
+                }
+            }
+
             if (onDismiss != null) {
                 BoxWithConstraints(
                     modifier = Modifier.fillMaxWidth(),

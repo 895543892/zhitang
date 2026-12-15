@@ -249,6 +249,8 @@
 
     <string name="quiet_window_select_end_time">安静至</string>
 
+    <string name="quiet_window_until_manual">直到我手动解除</string>
+
     <string name="sibionics_adaptive_v2">Adaptive V2（实验性）</string>
 
     <string name="sibionics_adaptive_v2_desc">独立的传感器状态估计，并给出可能范围</string>

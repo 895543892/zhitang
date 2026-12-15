@@ -121,6 +121,7 @@ class AlarmActivity : ComponentActivity() {
                     null
                 }
             }
+            val alertKind = model.alertType?.id ?: Notify.resolveAlertKind(-1)
             AlarmScreen(
                 primaryGlucose = model.primaryGlucose,
                 secondaryGlucose = model.secondaryGlucose,
@@ -131,15 +132,33 @@ class AlarmActivity : ComponentActivity() {
                 timeText = model.timeText,
                 onSnooze = {
                     com.zkcarl.zhitang.alerts.AlertActions.handle(
-                        model.alertType?.id ?: Notify.resolveAlertKind(-1), customAlertId, model.snoozeMinutes
+                        alertKind, customAlertId, model.snoozeMinutes
                     )
                     leaveAlarmScreen()
                 },
+                onSnoozeMinutes = { minutes ->
+                    com.zkcarl.zhitang.alerts.AlertActions.handle(
+                        alertKind, customAlertId, minutes
+                    )
+                    leaveAlarmScreen()
+                },
+                onQuietUntilManual = if (canStop.value) {
+                    {
+                        // Same quiet-window start as the QS tile path, but capped at max
+                        // so it runs until the user ends it (or the hard 24h cap).
+                        com.zkcarl.zhitang.alerts.QuietWindow.startFor(
+                            this@AlarmActivity,
+                            com.zkcarl.zhitang.alerts.QuietWindow.MAX_DURATION_MS
+                        )
+                        com.zkcarl.zhitang.alerts.AlertActions.handle(alertKind, customAlertId)
+                        leaveAlarmScreen()
+                    }
+                } else {
+                    null
+                },
                 onDismiss = if (canStop.value) {
                     {
-                        com.zkcarl.zhitang.alerts.AlertActions.handle(
-                            model.alertType?.id ?: Notify.resolveAlertKind(-1), customAlertId
-                        )
+                        com.zkcarl.zhitang.alerts.AlertActions.handle(alertKind, customAlertId)
                         leaveAlarmScreen()
                     }
                 } else {

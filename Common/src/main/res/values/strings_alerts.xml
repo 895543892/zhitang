@@ -1211,6 +1211,8 @@
 
     <string name="quiet_window_select_end_time">Silent until</string>
 
+    <string name="quiet_window_until_manual">Until I end it</string>
+
     <string name="sibionics_adaptive_v2">Adaptive V2 (experimental)</string>
 
     <string name="sibionics_adaptive_v2_desc">Independent sensor-state estimate with a likely range</string>
