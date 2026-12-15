@@ -373,15 +373,35 @@ fun Modifier.v3FloatingGlass(
 /**
  * Card / tile frost — thin fill + strong top sheen. Scroll chrome uses
  * [v3ChromeBlur] (Haze) instead; sheets/dialogs use [rememberV3WindowBackdropBlur].
+ *
+ * When [LocalV3GlassElevated] is true (pushed [com.zkcarl.zhitang.ui.components.AppScaffold]
+ * screens), fill alpha rises from ~0.64/0.70 to ~0.84/0.90 so busy backdrops stay readable
+ * without going fully solid.
  */
 fun Modifier.v3GlassChrome(
     shape: Shape = RoundedCornerShape(0.dp),
 ): Modifier = composed {
     val dark = isAppInDarkTheme()
-    val wash = if (dark) Color(0x301C1C1E) else Color(0x38FFFFFF)
-    // More open than pre-P4 so real chrome blur reads as the hero material.
-    val fillSolid = if (dark) Color(0xA315181F) else Color(0xB3FFFFFF)
-    val sheen = if (dark) Color(0x66FFFFFF) else Color(0x99FFFFFF)
+    val elevated = LocalV3GlassElevated.current
+    val wash = when {
+        elevated && dark -> Color(0x4D1C1C1E)
+        elevated -> Color(0x55FFFFFF)
+        dark -> Color(0x301C1C1E)
+        else -> Color(0x38FFFFFF)
+    }
+    // Home tiles stay open; secondary cards fog up (still short of opaque white/ink).
+    val fillSolid = when {
+        elevated && dark -> Color(0xD615181F) // ~0.84
+        elevated -> Color(0xE6FFFFFF) // ~0.90
+        dark -> Color(0xA315181F) // ~0.64
+        else -> Color(0xB3FFFFFF) // ~0.70
+    }
+    val sheen = when {
+        elevated && dark -> Color(0x55FFFFFF)
+        elevated -> Color(0x88FFFFFF)
+        dark -> Color(0x66FFFFFF)
+        else -> Color(0x99FFFFFF)
+    }
     val rim = if (dark) Color(0x55FFFFFF) else AppTokensV3.hairlineLight
     this
         .clip(shape)

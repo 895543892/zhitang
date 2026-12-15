@@ -24,8 +24,8 @@ iOS 级别的高级质感：真模糊滚动 chrome + 英雄区强对比 + 弹簧
 ## 材质
 
 1. **页面底** `#0B0D11`（暗）/ `#F6F7F9`（亮）
-2. **滚动 chrome（Tab / TopBar）** — Haze `hazeSource` + `hazeBlur`（半径暗 24 / 亮 28 dp 量级）+ 薄 tint + 顶边高光；内容绘制在栏下方以便糊出滚动内容
-3. **卡片 / 六格** — 更开的假霜（薄 fill + 高光 + hairline），不占 Haze 层预算
+2. **滚动 chrome（Tab / TopBar）** — Haze `hazeSource` + `hazeBlur`（半径暗 24 / 亮 28 dp 量级）+ 薄 tint + 顶边高光；内容绘制在栏下方以便糊出滚动内容。首页 Tab 用 `ultraThin`（tint ≈0.35/0.55）；二级 `AppScaffold` 经 `LocalV3GlassElevated` 升到 `regular`（≈0.73/0.80）并加浅衬底 wash
+3. **卡片 / 六格** — 假霜（薄 fill + 高光 + hairline），不占 Haze 层预算；二级页 fill ≈0.84/0.90，首页仍更开（≈0.64/0.70）
 4. **Sheet / Dialog** — `Window.setBackgroundBlurRadius`（API 31+）+ 半透明填充
 
 ## 可量化语言
@@ -40,7 +40,7 @@ iOS 级别的高级质感：真模糊滚动 chrome + 英雄区强对比 + 弹簧
 | 按压 | scale 0.96 + Confirm 触感 |
 | Sheet | 底部 0.94→1.0 + 轻 dim |
 | 数字 | 400ms 交叉淡化，不做滚动计数 |
-| Chrome blur | 暗 ~24dp / 亮 ~28dp；薄 tint α≈0.10–0.16 |
+| Chrome blur | 首页：暗 ~24dp / 亮 ~28dp，ultraThin tint ≈0.35/0.55；二级：~28/32dp，regular tint ≈0.73/0.80 + wash ≈0.22/0.28 |
 
 ## 分期
 

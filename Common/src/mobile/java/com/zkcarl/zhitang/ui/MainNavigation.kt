@@ -84,6 +84,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.navigation.NavBackStackEntry
 import com.zkcarl.zhitang.ui.theme.AppStyle
+import com.zkcarl.zhitang.ui.theme.LocalV3GlassElevated
 import com.zkcarl.zhitang.ui.theme.ProvideChromeHaze
 import com.zkcarl.zhitang.ui.theme.v3ChromeBlur
 import com.zkcarl.zhitang.ui.theme.v3ChromeSource
@@ -1142,6 +1143,8 @@ private fun MainAppContent(
     // The Settings tab carries a small "open in full" mark while the phone is restricted: it
     // opens to the page where full mode is switched on.
     val tabLocked = { route: String -> restricted.locked && route == "settings" }
+    // Pushed routes (settings children, journal, …) densify Tab/Rail frost; root tabs stay open.
+    val chromeElevated = getParentRoute(currentRoute) != null
 
     // One NavHost in one place for both orientations. Rotation is handled by this activity
     // (configChanges), so the composition survives it; two NavHosts — one beside a rail, one
@@ -1234,6 +1237,7 @@ private fun MainAppContent(
         }
         if (!isLandscape) {
             val navLabelSize = rememberNavigationLabelSize(navItems.map { it.label })
+            CompositionLocalProvider(LocalV3GlassElevated provides chromeElevated) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -1291,8 +1295,10 @@ private fun MainAppContent(
                 }
                 NavigationTapCatcherLayer(navigationTapCatcher)
             }
+            } // LocalV3GlassElevated (portrait tab)
         }
         if (isLandscape) {
+            CompositionLocalProvider(LocalV3GlassElevated provides chromeElevated) {
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
@@ -1353,6 +1359,7 @@ private fun MainAppContent(
                 }
                 NavigationTapCatcherLayer(navigationTapCatcher)
             }
+            } // LocalV3GlassElevated (landscape rail)
         }
         } // Box
     } // Scaffold content

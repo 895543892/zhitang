@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.theme.LocalAppScaffoldAppliedChromeBottom
 import com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset
+import com.zkcarl.zhitang.ui.theme.LocalV3GlassElevated
 
 /**
  * What scrolls under a screen's [AppTopBar], as its content reports it.
@@ -61,6 +62,8 @@ internal val LocalTopBarScroll = staticCompositionLocalOf<TopBarScroll?> { null 
  * tab without each route repeating it. While that inset is non-zero, navigation-bar insets are
  * dropped from [contentWindowInsets] (they are already inside the chrome inset) and the local is
  * zeroed for children so pages that also add it do not double-pad.
+ *
+ * Also marks [LocalV3GlassElevated] so TopBar haze and card frost use the denser secondary recipe.
  */
 @Composable
 fun AppScaffold(
@@ -78,7 +81,10 @@ fun AppScaffold(
     } else {
         contentWindowInsets
     }
-    CompositionLocalProvider(LocalTopBarScroll provides topBarScroll) {
+    CompositionLocalProvider(
+        LocalTopBarScroll provides topBarScroll,
+        LocalV3GlassElevated provides true,
+    ) {
         Scaffold(
             modifier = modifier,
             topBar = topBar,

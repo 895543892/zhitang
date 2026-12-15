@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang.ui.theme
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -39,6 +40,13 @@ val LocalMainChromeBottomInset = staticCompositionLocalOf { 0.dp }
  */
 val LocalAppScaffoldAppliedChromeBottom = staticCompositionLocalOf { false }
 
+/**
+ * Denser frost for pushed / secondary screens (settings children, lists with TopBar).
+ * Home chrome (Tab, dashboard tiles) stays on the open default so the field still breathes.
+ * [com.zkcarl.zhitang.ui.components.AppScaffold] provides `true`.
+ */
+val LocalV3GlassElevated = staticCompositionLocalOf { false }
+
 @Composable
 fun ProvideChromeHaze(
     enabled: Boolean,
@@ -61,15 +69,34 @@ fun ProvideChromeHaze(
     )
 }
 
+/**
+ * Scroll-under chrome material.
+ *
+ * - Default (home Tab): [HazeMaterials.ultraThin] tint ≈ **0.35** light / **0.55** dark.
+ * - Elevated (secondary [LocalV3GlassElevated]): [HazeMaterials.regular] tint ≈ **0.73** /
+ *   **0.80** — still glass, but foggy enough that busy list content stays readable.
+ */
 @Composable
-fun rememberV3ChromeBlurStyle(): HazeBlurStyle {
+fun rememberV3ChromeBlurStyle(
+    elevated: Boolean = LocalV3GlassElevated.current,
+): HazeBlurStyle {
     val dark = isAppInDarkTheme()
-    val base = HazeMaterials.ultraThin(
-        containerColor = if (dark) AppTokensV3.bgDark else AppTokensV3.bgLight,
-    )
-    return remember(dark, base) {
+    val container = if (dark) AppTokensV3.bgDark else AppTokensV3.bgLight
+    val base = if (elevated) {
+        HazeMaterials.regular(containerColor = container)
+    } else {
+        HazeMaterials.ultraThin(containerColor = container)
+    }
+    return remember(dark, elevated, base) {
         base.then {
-            blurRadius(if (dark) 24.dp else 28.dp)
+            blurRadius(
+                when {
+                    elevated && dark -> 28.dp
+                    elevated -> 32.dp
+                    dark -> 24.dp
+                    else -> 28.dp
+                },
+            )
             noiseFactor(if (dark) 0.08f else 0.05f)
         }
     }
@@ -82,8 +109,9 @@ fun Modifier.v3ChromeSource(): Modifier = composed {
 }
 
 /**
- * True backdrop blur for Tab / TopBar. Falls back to thin fake frost when Haze
- * state is missing (non-V3 or outside provider).
+ * True backdrop blur for Tab / TopBar. Falls back to fake frost when Haze
+ * state is missing (non-V3 or outside provider). Elevated chrome also lays a light
+ * wash under the blur so busy scroll-under content does not punch through.
  */
 fun Modifier.v3ChromeBlur(
     shape: Shape = RoundedCornerShape(0.dp),
@@ -93,10 +121,24 @@ fun Modifier.v3ChromeBlur(
         return@composed this.v3GlassChrome(shape)
     }
     val dark = isAppInDarkTheme()
-    val style = rememberV3ChromeBlurStyle()
-    val sheen = if (dark) Color(0x48FFFFFF) else Color(0x88FFFFFF)
+    val elevated = LocalV3GlassElevated.current
+    val style = rememberV3ChromeBlurStyle(elevated = elevated)
+    // Under-blur wash so regular tint (~0.73/0.80) still hides busy scroll-under noise.
+    // Alpha ≈ 0.22 dark / 0.28 light; home chrome keeps a clear stack.
+    val wash = when {
+        !elevated -> null
+        dark -> Color(0x3815181F)
+        else -> Color(0x47FFFFFF)
+    }
+    val sheen = when {
+        elevated && dark -> Color(0x55FFFFFF)
+        elevated -> Color(0x99FFFFFF)
+        dark -> Color(0x48FFFFFF)
+        else -> Color(0x88FFFFFF)
+    }
     val rim = if (dark) AppTokensV3.hairlineDark else AppTokensV3.hairlineLight
     this
+        .then(if (wash != null) Modifier.background(wash, shape) else Modifier)
         .hazeBlur(
             input = HazeInput.Backdrop(state),
             style = style,
