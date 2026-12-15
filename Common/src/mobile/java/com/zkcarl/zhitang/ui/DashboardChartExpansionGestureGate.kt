@@ -2,8 +2,9 @@ package com.zkcarl.zhitang.ui
 
 /**
  * Keeps chart expansion owned by a deliberate pull-down gesture that began at
- * the top of the dashboard. Fling/animation deltas and gestures that merely
- * reach the top remain part of the list scroll that produced them.
+ * the chart expand anchor (chart flush at the viewport top, or list top when
+ * only banners precede the chart). Fling/animation deltas and gestures that
+ * merely reach that anchor remain part of the list scroll that produced them.
  */
 internal class DashboardChartExpansionGestureGate {
     private var gestureActive = false

@@ -1184,10 +1184,24 @@ fun DashboardScreen(
             val middleChartBoostPx = with(density) { middleChartBoostDp.toPx() }
             val maxChartBoostPx = with(density) { maxChartBoostDp.toPx() }
 
+            // Portrait list order: optional banners, then the chart. Pull-to-expand
+            // must key off the chart item, not absolute index 0.
+            val dashboardChartItemIndex = remember(
+                showSensorReachPrompt,
+                appUpdateBannerVisible,
+                stateDoseHintProfileNoticeDue,
+            ) {
+                var index = 0
+                if (showSensorReachPrompt) index++
+                if (appUpdateBannerVisible) index++
+                if (stateDoseHintProfileNoticeDue) index++
+                index
+            }
             val chartScrollExpansion = rememberDashboardChartScrollExpansion(
                 listState = listState,
                 maxChartBoostPx = maxChartBoostPx,
                 middleChartBoostPx = middleChartBoostPx,
+                chartItemIndex = dashboardChartItemIndex,
             )
             val chartExpansionGestureGate = chartScrollExpansion.gestureGate
             val nestedScrollConnection = chartScrollExpansion.nestedScrollConnection
@@ -1764,15 +1778,18 @@ fun DashboardScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .pointerInput(listState, chartExpansionGestureGate, chartScrollExpansion) {
+                    .pointerInput(listState, chartExpansionGestureGate, chartScrollExpansion, dashboardChartItemIndex) {
                         awaitEachGesture {
                             awaitFirstDown(
                                 requireUnconsumed = false,
                                 pass = PointerEventPass.Initial
                             )
                             chartExpansionGestureGate.onGestureStarted(
-                                startedAtTop = listState.firstVisibleItemIndex == 0 &&
-                                    listState.firstVisibleItemScrollOffset == 0,
+                                startedAtTop = isDashboardChartExpandAnchor(
+                                    firstVisibleItemIndex = listState.firstVisibleItemIndex,
+                                    firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
+                                    chartItemIndex = dashboardChartItemIndex,
+                                ),
                                 chartExpanded = chartScrollExpansion.boostProgress > 0f
                             )
                             try {
@@ -1930,6 +1947,7 @@ fun DashboardScreen(
                                         isExpanded = isChartExpanded,
                                         expandedProgress = expandedProgress,
                                         chartBoostProgress = chartBoostProgress,
+                                        onToggleExpanded = chartScrollExpansion.toggleBoostExpand,
                                         backdropBleed = viewportHeight,
                                         backdropContentInset = contentHorizontalPadding,
                                     )

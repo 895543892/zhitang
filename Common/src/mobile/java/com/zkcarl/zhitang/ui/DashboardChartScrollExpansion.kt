@@ -9,13 +9,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -33,6 +32,28 @@ private data class ChartBoostSnapInput(
 )
 
 /**
+ * Whether pull-to-expand should treat the list as parked on the chart.
+ *
+ * Banners may sit above the chart item, so index 0 is not always the chart.
+ * The chart is the expand target when it is flush with the viewport top, or when
+ * the list is at absolute top and only banners precede the chart.
+ */
+internal fun isDashboardChartExpandAnchor(
+    firstVisibleItemIndex: Int,
+    firstVisibleItemScrollOffset: Int,
+    chartItemIndex: Int,
+): Boolean {
+    if (chartItemIndex < 0) return false
+    return when {
+        firstVisibleItemIndex == chartItemIndex ->
+            firstVisibleItemScrollOffset == 0
+        firstVisibleItemIndex < chartItemIndex ->
+            firstVisibleItemIndex == 0 && firstVisibleItemScrollOffset == 0
+        else -> false
+    }
+}
+
+/**
  * Portrait chart pull-to-expand: nested-scroll boost, fling anchors, and settle spring.
  * Height budgets stay in [DashboardScreen]; this owns only the gesture/boost state.
  */
@@ -42,6 +63,7 @@ internal class DashboardChartScrollExpansion internal constructor(
     private val settleJobState: MutableState<Job?>,
     val nestedScrollConnection: NestedScrollConnection,
     val gestureGate: DashboardChartExpansionGestureGate,
+    val toggleBoostExpand: () -> Unit,
 ) {
     val boostProgress: Float get() = boostState.floatValue
     val isSettling: Boolean get() = settleJobState.value != null
@@ -52,11 +74,15 @@ internal fun rememberDashboardChartScrollExpansion(
     listState: LazyListState,
     maxChartBoostPx: Float,
     middleChartBoostPx: Float,
+    chartItemIndex: Int,
 ): DashboardChartScrollExpansion {
     val chartBoostState = rememberSaveable { mutableFloatStateOf(0f) }
     val chartExpansionGestureGate = remember { DashboardChartExpansionGestureGate() }
     val settleJobState = remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
+    val chartItemIndexState = rememberUpdatedState(chartItemIndex)
+    val maxChartBoostPxState = rememberUpdatedState(maxChartBoostPx)
+    val middleChartBoostPxState = rememberUpdatedState(middleChartBoostPx)
 
     fun cancelChartBoostSettle() {
         settleJobState.value?.cancel()
@@ -64,15 +90,16 @@ internal fun rememberDashboardChartScrollExpansion(
     }
 
     fun animateChartBoostTo(targetPx: Float) {
-        if (maxChartBoostPx <= 0f) {
+        val maxPx = maxChartBoostPxState.value
+        if (maxPx <= 0f) {
             cancelChartBoostSettle()
             chartBoostState.floatValue = 0f
             return
         }
-        val clampedTarget = targetPx.coerceIn(0f, maxChartBoostPx)
-        val currentBoostPx = chartBoostState.floatValue * maxChartBoostPx
+        val clampedTarget = targetPx.coerceIn(0f, maxPx)
+        val currentBoostPx = chartBoostState.floatValue * maxPx
         if (abs(clampedTarget - currentBoostPx) <= 1f) {
-            chartBoostState.floatValue = (clampedTarget / maxChartBoostPx).coerceIn(0f, 1f)
+            chartBoostState.floatValue = (clampedTarget / maxPx).coerceIn(0f, 1f)
             return
         }
         cancelChartBoostSettle()
@@ -90,7 +117,7 @@ internal fun rememberDashboardChartScrollExpansion(
                     },
                 ),
             ) { value, _ ->
-                chartBoostState.floatValue = (value / maxChartBoostPx).coerceIn(0f, 1f)
+                chartBoostState.floatValue = (value / maxPx).coerceIn(0f, 1f)
             }
         }
         settleJobState.value = job
@@ -101,44 +128,61 @@ internal fun rememberDashboardChartScrollExpansion(
         }
     }
 
-    val nestedScrollConnection = remember(maxChartBoostPx, middleChartBoostPx, listState) {
+    val toggleBoostExpand: () -> Unit = remember(listState) {
+        {
+            scope.launch {
+                val idx = chartItemIndexState.value
+                val maxPx = maxChartBoostPxState.value
+                if (idx >= 0 &&
+                    (listState.firstVisibleItemIndex != idx ||
+                        listState.firstVisibleItemScrollOffset != 0)
+                ) {
+                    listState.animateScrollToItem(idx)
+                }
+                if (chartBoostState.floatValue > 0.5f) {
+                    animateChartBoostTo(0f)
+                } else {
+                    animateChartBoostTo(maxPx)
+                }
+            }
+        }
+    }
+
+    val nestedScrollConnection = remember(listState) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (source == NestedScrollSource.UserInput) {
                     chartExpansionGestureGate.onDirectScrollDelta(available.y)
                 }
+                val maxPx = maxChartBoostPxState.value
+                val currentBoostPx = chartBoostState.floatValue * maxPx
                 // Dragging UP: shrink chart first, 1:1 with finger.
-                val currentBoostPx = chartBoostState.floatValue * maxChartBoostPx
-                if (available.y < 0 && currentBoostPx > 0f && maxChartBoostPx > 0f) {
+                if (available.y < 0 && currentBoostPx > 0f && maxPx > 0f) {
                     cancelChartBoostSettle()
                     val newBoost = (currentBoostPx + available.y).coerceAtLeast(0f)
                     val consumed = newBoost - currentBoostPx
-                    chartBoostState.floatValue = (newBoost / maxChartBoostPx).coerceIn(0f, 1f)
+                    chartBoostState.floatValue = (newBoost / maxPx).coerceIn(0f, 1f)
                     return Offset(0f, consumed)
                 }
-                return Offset.Zero
-            }
-
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                // Dragging DOWN at top of list: grow chart 1:1 with finger.
-                val currentBoostPx = chartBoostState.floatValue * maxChartBoostPx
+                // Dragging DOWN while the chart is the expand target: grow before the list
+                // can scroll banners back into view above a chart that already sits at top.
+                val atExpandAnchor = isDashboardChartExpandAnchor(
+                    firstVisibleItemIndex = listState.firstVisibleItemIndex,
+                    firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
+                    chartItemIndex = chartItemIndexState.value,
+                )
                 if (
+                    available.y > 0 &&
+                    atExpandAnchor &&
+                    maxPx > 0f &&
                     chartExpansionGestureGate.allowsExpansion(
                         directUserInput = source == NestedScrollSource.UserInput,
-                    ) &&
-                    available.y > 0 &&
-                    maxChartBoostPx > 0f &&
-                    listState.firstVisibleItemIndex == 0 &&
-                    listState.firstVisibleItemScrollOffset == 0
+                    )
                 ) {
                     cancelChartBoostSettle()
-                    val newBoost = (currentBoostPx + available.y).coerceAtMost(maxChartBoostPx)
+                    val newBoost = (currentBoostPx + available.y).coerceAtMost(maxPx)
                     val consumedY = newBoost - currentBoostPx
-                    chartBoostState.floatValue = (newBoost / maxChartBoostPx).coerceIn(0f, 1f)
+                    chartBoostState.floatValue = (newBoost / maxPx).coerceIn(0f, 1f)
                     return Offset(0f, consumedY)
                 }
                 return Offset.Zero
@@ -147,9 +191,11 @@ internal fun rememberDashboardChartScrollExpansion(
             override suspend fun onPreFling(
                 available: androidx.compose.ui.unit.Velocity,
             ): androidx.compose.ui.unit.Velocity {
-                val currentBoostPx = chartBoostState.floatValue * maxChartBoostPx
-                if (currentBoostPx > 0f && maxChartBoostPx > 0f) {
-                    val middleAnchor = middleChartBoostPx.coerceIn(0f, maxChartBoostPx)
+                val maxPx = maxChartBoostPxState.value
+                val middlePx = middleChartBoostPxState.value
+                val currentBoostPx = chartBoostState.floatValue * maxPx
+                if (currentBoostPx > 0f && maxPx > 0f) {
+                    val middleAnchor = middlePx.coerceIn(0f, maxPx)
 
                     val target = when {
                         available.y < -3000f -> 0f
@@ -157,19 +203,19 @@ internal fun rememberDashboardChartScrollExpansion(
                             if (currentBoostPx > middleAnchor + 10f) middleAnchor
                             else 0f
                         }
-                        available.y > 3000f -> maxChartBoostPx
+                        available.y > 3000f -> maxPx
                         available.y > 400f -> {
                             if (currentBoostPx < middleAnchor - 10f) middleAnchor
-                            else maxChartBoostPx
+                            else maxPx
                         }
                         else -> when {
                             currentBoostPx <= middleAnchor * 0.5f -> 0f
-                            currentBoostPx < ((middleAnchor + maxChartBoostPx) * 0.5f) -> middleAnchor
-                            else -> maxChartBoostPx
+                            currentBoostPx < ((middleAnchor + maxPx) * 0.5f) -> middleAnchor
+                            else -> maxPx
                         }
                     }
 
-                    if (currentBoostPx >= maxChartBoostPx - 1f && available.y > 0) {
+                    if (currentBoostPx >= maxPx - 1f && available.y > 0) {
                         return androidx.compose.ui.unit.Velocity.Zero
                     }
 
@@ -196,7 +242,7 @@ internal fun rememberDashboardChartScrollExpansion(
         }
     }
 
-    LaunchedEffect(listState, chartBoostState, maxChartBoostPx, middleChartBoostPx) {
+    LaunchedEffect(listState, chartBoostState, maxChartBoostPx, middleChartBoostPx, chartItemIndex) {
         snapshotFlow {
             ChartBoostSnapInput(
                 scrolling = listState.isScrollInProgress,
@@ -216,7 +262,11 @@ internal fun rememberDashboardChartScrollExpansion(
             }
 
             val middleAnchorPx = middleChartBoostPx.coerceIn(0f, maxChartBoostPx)
-            val shouldCollapseToDefault = input.firstIndex > 0 || input.firstOffset > 0
+            val shouldCollapseToDefault = !isDashboardChartExpandAnchor(
+                firstVisibleItemIndex = input.firstIndex,
+                firstVisibleItemScrollOffset = input.firstOffset,
+                chartItemIndex = chartItemIndex,
+            )
             val targetAnchorPx = if (shouldCollapseToDefault) {
                 0f
             } else {
@@ -233,12 +283,13 @@ internal fun rememberDashboardChartScrollExpansion(
         }
     }
 
-    return remember(nestedScrollConnection, chartExpansionGestureGate, chartBoostState, settleJobState) {
+    return remember(nestedScrollConnection, chartExpansionGestureGate, chartBoostState, settleJobState, toggleBoostExpand) {
         DashboardChartScrollExpansion(
             boostState = chartBoostState,
             settleJobState = settleJobState,
             nestedScrollConnection = nestedScrollConnection,
             gestureGate = chartExpansionGestureGate,
+            toggleBoostExpand = toggleBoostExpand,
         )
     }
 }

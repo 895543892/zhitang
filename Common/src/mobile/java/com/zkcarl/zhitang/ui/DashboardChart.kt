@@ -4714,9 +4714,15 @@ fun InteractiveGlucoseChart(
                 (baseRangeClockSize + baseRangeClockGap) // selected item's icon
             val rangeGapsWidth = baseInterItemSpacing * (items.size - 1)
             // Always reserve space for the Back-to-Now button so the entire UI doesn't visually resize/jump
-            val fixedWidth = (baseInnerPadding * 2) + 
+            val expandControlWidth = if (onToggleExpanded != null) {
+                baseOuterButtonGap + baseOuterButtonWidth
+            } else {
+                0.dp
+            }
+            val fixedWidth = (baseInnerPadding * 2) +
                 baseOuterButtonWidth + baseOuterButtonGap + // date button + gap
-                baseOuterButtonGap + baseOuterButtonWidth   // gap + back-to-now button
+                expandControlWidth + // optional chart expand/collapse
+                baseOuterButtonGap + baseOuterButtonWidth // gap + back-to-now button
             val idealWidth = fixedWidth + rangesWidth + rangeGapsWidth + 16.dp // tighter safety margin
             val available = maxWidth
             val rangeSpacing = baseInterItemSpacing
@@ -4785,7 +4791,37 @@ fun InteractiveGlucoseChart(
                     )
                 }
 
-                // Consistent gap after date picker
+                // Explicit expand/collapse — pull-to-zoom is not the only entry.
+                if (onToggleExpanded != null) {
+                    Spacer(Modifier.width(buttonGap))
+                    val chartBoosted = chartBoostProgress > 0.5f
+                    Box(
+                        modifier = Modifier
+                            .requiredSize(
+                                width = scaled(baseOuterButtonWidth),
+                                height = scaled(baseOuterButtonHeight),
+                            )
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                            .clickable(onClick = onToggleExpanded),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (chartBoosted) {
+                                Symbols.CloseFullscreenFilled
+                            } else {
+                                Symbols.OpenInFullFilled
+                            },
+                            contentDescription = stringResource(
+                                if (chartBoosted) R.string.chart_collapse else R.string.chart_expand
+                            ),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.requiredSize(scaled(baseOuterIconSize))
+                        )
+                    }
+                }
+
+                // Consistent gap after date picker / expand control
                 Spacer(Modifier.width(buttonGap))
 
                 // Time Ranges — connected group style

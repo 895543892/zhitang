@@ -295,6 +295,10 @@
 
     <string name="chart_back_to_now">Back to now</string>
 
+    <string name="chart_expand">Expand chart</string>
+
+    <string name="chart_collapse">Collapse chart</string>
+
     <string name="talker_media_sound">Media</string>
 
     <string name="ssl_port">SSL port</string>
