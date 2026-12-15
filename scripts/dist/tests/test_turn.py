@@ -145,16 +145,16 @@ int main() {
 }
 ''')
             executable = directory / 'test'
-            command = ['c++', '-std=c++20', '-DJUGGLUCO_DISTRIBUTION=1', '-I', str(directory),
+            # Header gates on ZHITANG_DISTRIBUTION (not the legacy JUGGLUCO_ name).
+            command = ['c++', '-std=c++20', '-DZHITANG_DISTRIBUTION=1', '-I', str(directory),
                        '-I', str(ROOT / 'Common/src/main/cpp'),
                        '-DEXPECTED_USER=' + turn.literal(SERVER['username']),
                        '-DEXPECTED_PASSWORD=' + turn.literal(SERVER['password']),
                        str(source), '-o', str(executable)]
             compiled = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(compiled.returncode, 0, compiled.stderr)
-            # Running the binary SIGSEGV'd on ubuntu-24.04 even with plain ASCII
-            # creds (BundledTurnServers.hpp / static init). Compile+link is the
-            # gate here; credential bytes are checked via test_literal_*.
+            # Runtime strcmp historically SIGSEGV'd on ubuntu-24.04; compile/link
+            # plus the missing/malformed header cases below are the gate.
             self.assertTrue(executable.is_file())
             # Even a present legacy header cannot rescue a missing release input.
             (directory / 'turnservers.local.hpp').write_text('{.host="local",.username="u",.password="p",.port=1},')
