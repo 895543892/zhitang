@@ -22,6 +22,7 @@ object AlertRepository {
     private const val KEY_SAME_DIRECTION_SUPPRESSION_MINUTES = "same_direction_suppression_min"
     private const val KEY_ACKNOWLEDGED_HIGH_COVERAGE = "acknowledged_high_coverage"
     private const val KEY_RETURN_TO_PREVIOUS_APP_AFTER_ALARM = "alarm_return_to_previous_app"
+    private const val KEY_SETTINGS_PRESET = "alert_settings_preset"
     @Volatile
     private var hiddenLegacyAlertCleanupDone = false
     @Volatile
@@ -272,6 +273,17 @@ object AlertRepository {
     fun saveReturnToPreviousAppAfterAlarm(enabled: Boolean) {
         prefs.edit {
             putBoolean(KEY_RETURN_TO_PREVIOUS_APP_AFTER_ALARM, enabled)
+        }
+    }
+
+    /** Last quick-start preset the user applied, or null after a manual edit. */
+    fun loadSettingsPreset(): AlertSettingsPreset? =
+        AlertSettingsPreset.fromId(prefs.getString(KEY_SETTINGS_PRESET, null))
+
+    fun saveSettingsPreset(preset: AlertSettingsPreset?) {
+        prefs.edit {
+            if (preset == null) remove(KEY_SETTINGS_PRESET)
+            else putString(KEY_SETTINGS_PRESET, preset.id)
         }
     }
     
