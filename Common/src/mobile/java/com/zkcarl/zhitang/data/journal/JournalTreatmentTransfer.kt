@@ -2,6 +2,7 @@ package com.zkcarl.zhitang.data.journal
 
 import android.content.Context
 import org.json.JSONObject
+import com.zkcarl.zhitang.GlucoseUnits
 import com.zkcarl.zhitang.GlucoseValueParser
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.util.GlucoseFormatter
@@ -23,7 +24,7 @@ object JournalTreatmentTransfer {
     private const val SOURCE_KIND_NOTE = "note"
     private const val SOURCE_KIND_TEMP_BASAL = "temp_basal"
     private const val MIN_VALID_EPOCH_MS = 946_684_800_000L
-    private const val MGDL_PER_MMOLL = 18.0182f
+    private const val MGDL_PER_MMOLL = GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
 
     private val allKinds = listOf(
         SOURCE_KIND_CARBS,

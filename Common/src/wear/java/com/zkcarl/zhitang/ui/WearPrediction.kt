@@ -65,7 +65,9 @@ object WearPrediction {
         val momentum = registry.PREDICTION_TREND_MOMENTUM.readBool(preferences)
         // The kernel works in display units throughout, so the sensitivity has
         // to be converted once here rather than per treatment.
-        val sensitivityDisplay = if (isMmol) sensitivityMgdl / 18.0182f else sensitivityMgdl
+        val sensitivityDisplay =
+            if (isMmol) sensitivityMgdl / com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
+            else sensitivityMgdl
 
         // Each lane is projected from its own readings, as the phone projects
         // every series it draws rather than only the primary one.

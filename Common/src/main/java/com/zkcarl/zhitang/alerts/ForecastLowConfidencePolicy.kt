@@ -73,7 +73,7 @@ internal class ForecastLowConfidencePolicy {
             reset()
             context = nextContext
         }
-        val scale = if (isMmol) 18.0182f else 1f
+        val scale = if (isMmol) com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL else 1f
         val current = condition.glucoseValue * scale
         val threshold = condition.threshold * scale
         val projected = condition.evaluatedValue * scale

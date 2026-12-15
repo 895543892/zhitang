@@ -24,7 +24,7 @@ internal class ForecastLowReturnToBaselineState {
             clear()
             context = nextContext
         }
-        val mgdl = value * if (isMmol) 18.0182f else 1f
+        val mgdl = value * if (isMmol) com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL else 1f
         if (readingTimeMs <= 0 || !mgdl.isFinite() || mgdl <= 0f || sensorId.isNullOrBlank()) {
             clear()
             return

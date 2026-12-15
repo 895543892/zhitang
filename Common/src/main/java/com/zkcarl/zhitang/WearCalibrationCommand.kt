@@ -74,7 +74,7 @@ object WearCalibrationCommand {
         return if (runCatching { Applic.unit == 1 }.getOrDefault(false)) stock * MGDL_PER_MMOL else stock
     }
 
-    private const val MGDL_PER_MMOL = 18.0182f
+    private const val MGDL_PER_MMOL = GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
 
     /** Phone side: execute a command relayed from the watch. */
     @JvmStatic

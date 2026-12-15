@@ -19,7 +19,7 @@ object SatelliteMeterProtocol {
     const val MAX_BACKFILL_RECORDS = 10
     private const val EMPTY_SLOT = "rd000000000000000000"
     private const val CAPILLARY_TO_PLASMA = 1.12
-    private const val MGDL_PER_MMOLL = 18.0182
+    private const val MGDL_PER_MMOLL = com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL.toDouble()
     private val rawPinPattern = Regex("^\\d{3}$")
     private val printedCodePattern = Regex("^[DE]\\d{7,}$", RegexOption.IGNORE_CASE)
     private val recordPattern = Regex("^rd(\\d{12})(\\d{3})(\\d{3})$", RegexOption.IGNORE_CASE)

@@ -6,14 +6,14 @@ import com.zkcarl.zhitang.ui.GlucosePoint
 object GlucoseFormatter {
 
     /**
-     * Canonical mg/dL ↔ mmol/L factor — same as [com.zkcarl.zhitang.Applic.mgdLmult]
-     * and native CONV18 (÷18). Keep one factor so home live values and history
-     * rows round to the same two-decimal string.
+     * Display mg/dL ↔ mmol/L factor — [com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_DISPLAY].
+     * Same as Applic.mgdLmult / native CONV18 (÷18). Protocol/alert math must use
+     * [com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL] instead.
      *
      * Do not use 0.0555 (≈1/18.018): at 108 / 109.8 / 111.6 mg/dL it prints
      * 5.99 / 6.09 / 6.19 while ÷18 prints 6.00 / 6.10 / 6.20.
      */
-    const val MGDL_PER_MMOL = 18.0f
+    const val MGDL_PER_MMOL = com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_DISPLAY
 
     /** Inverse of [MGDL_PER_MMOL] (`1/18`). Kept for call sites that multiply. */
     const val MGDL_TO_MMOL = 1f / MGDL_PER_MMOL

@@ -1,7 +1,7 @@
 package com.zkcarl.zhitang
 
 object SyncedWearCalibrationProvider : CalibrationProvider {
-    private const val MGDL_PER_MMOL = 18.0182f
+    private const val MGDL_PER_MMOL = GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
     private const val PREFS = "com.zkcarl.zhitang_preferences"
     private const val KEY = "wear_synced_calibration_v1"
 

@@ -34,12 +34,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
 import com.zkcarl.zhitang.Applic
+import com.zkcarl.zhitang.GlucoseUnits
 import com.zkcarl.zhitang.MessageSender
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.drivers.ManagedCalibration
 
-// Single conversion point, same constant as CurrentDisplaySource.
-private const val MGDL_PER_MMOLL = 18.0182f
+// Wear calibration wire uses the protocol factor (Nightscout / vendor aligned).
+private const val MGDL_PER_MMOLL = GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
 
 internal fun findCalibratableDriver() = ManagedCalibration.findCalibratableDriver()
 

@@ -570,7 +570,8 @@ class MQBleManager(
 
     override fun calibrateSensor(glucoseMgDl: Int): Boolean {
         if (glucoseMgDl <= 0) return false
-        pendingReferenceBgTimes10Mmol = (glucoseMgDl / 18.0182) * 10.0
+        pendingReferenceBgTimes10Mmol =
+            (glucoseMgDl / com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL) * 10.0
         if (!applyPendingCalibrationFromLatestSample()) {
             Log.i(TAG, "Queued local MQ calibration for next live packet")
         }

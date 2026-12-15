@@ -237,5 +237,5 @@ object JournalCalibrationPolicy {
         return abs(b - a) / minutes >= RAPID_RATE_MGDL_PER_MIN
     }
 
-    private const val MGDL_PER_MMOL = 18.0182f
+    private const val MGDL_PER_MMOL = com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
 }

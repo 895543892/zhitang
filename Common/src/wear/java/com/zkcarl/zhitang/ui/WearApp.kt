@@ -38,7 +38,11 @@ object WearRoutes {
  */
 private fun calibrateRouteFor(point: com.zkcarl.zhitang.GlucosePoint): String {
     val action = com.zkcarl.zhitang.ui.screens.ReadingActions.resolve(point.timestamp)
-    val sensorMgdl = if (com.zkcarl.zhitang.Applic.unit == 1) point.value * 18.0182f else point.value
+    val sensorMgdl = if (com.zkcarl.zhitang.Applic.unit == 1) {
+        point.value * com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
+    } else {
+        point.value
+    }
     return "${WearRoutes.CALIBRATE}?ts=${action.calibrationTimestamp}" +
         "&user=${action.calibrationUserValueMgdl}" +
         "&sensor=$sensorMgdl" +
@@ -54,7 +58,11 @@ private fun readingTapRouteFor(point: com.zkcarl.zhitang.GlucosePoint): String {
         return calibrateRouteFor(point)
     }
     val action = com.zkcarl.zhitang.ui.screens.ReadingActions.resolve(point.timestamp)
-    val sensorMgdl = if (com.zkcarl.zhitang.Applic.unit == 1) point.value * 18.0182f else point.value
+    val sensorMgdl = if (com.zkcarl.zhitang.Applic.unit == 1) {
+        point.value * com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
+    } else {
+        point.value
+    }
     return "${WearRoutes.READING_ACTIONS}?ts=${action.calibrationTimestamp}" +
         "&user=${action.calibrationUserValueMgdl}" +
         "&sensor=$sensorMgdl" +

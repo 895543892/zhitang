@@ -24,7 +24,7 @@ package com.zkcarl.zhitang.alerts
  * is negative, and [covered] is false regardless of wiring.
  */
 internal object ForecastIobCoverage {
-    private const val MGDL_PER_MMOL = 18.0182f
+    private const val MGDL_PER_MMOL = com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
 
     fun covered(
         projectedValue: Float,

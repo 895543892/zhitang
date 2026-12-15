@@ -212,7 +212,7 @@ internal object ForecastThresholdPolicy {
         }
         val horizon = AlertGlucoseMath.normalizedForecastMinutes(forecastMinutes)
         // rate is mg/dl/min; compare against the margin expressed in mg/dl.
-        val marginMgdl = if (isMmol) margin * 18.0182f else margin
+        val marginMgdl = if (isMmol) margin * com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL else margin
         val strongRate = marginMgdl / horizon
         return when (type) {
             AlertType.PRE_LOW -> rate >= strongRate && projectedValue >= threshold + margin

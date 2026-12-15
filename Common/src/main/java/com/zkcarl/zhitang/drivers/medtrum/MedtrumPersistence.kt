@@ -2,6 +2,7 @@ package com.zkcarl.zhitang.drivers.medtrum
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.zkcarl.zhitang.security.SecurePreferenceStrings
 
 object MedtrumPersistence {
 
@@ -14,6 +15,7 @@ object MedtrumPersistence {
     private const val KEY_SESSION_KEY = "medtrum_sensor_session_key"
     private const val KEY_PENDING_ARCHIVE = "medtrum_pending_calibration_archive"
     private const val KEY_PENDING_ARCHIVE_CUTOFF = "medtrum_pending_calibration_archive_cutoff"
+    private const val ALIAS_SESSION_KEY = "zhitang_medtrum_session_key"
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -49,10 +51,10 @@ object MedtrumPersistence {
 
     /** Which disposable sensor the stored start belongs to (see [MedtrumSensorSession]). */
     fun getSessionKey(context: Context): String =
-        prefs(context).getString(KEY_SESSION_KEY, "") ?: ""
+        SecurePreferenceStrings.get(prefs(context), KEY_SESSION_KEY, ALIAS_SESSION_KEY)
 
     fun setSessionKey(context: Context, key: String) {
-        prefs(context).edit().putString(KEY_SESSION_KEY, key).apply()
+        SecurePreferenceStrings.put(prefs(context), KEY_SESSION_KEY, ALIAS_SESSION_KEY, key)
     }
 
     /**

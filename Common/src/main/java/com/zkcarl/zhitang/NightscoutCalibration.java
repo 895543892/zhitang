@@ -3,7 +3,7 @@ package com.zkcarl.zhitang;
 import androidx.annotation.Keep;
 
 public final class NightscoutCalibration {
-    private static final float MGDL_PER_MMOLL = 18.0182f;
+    private static final float MGDL_PER_MMOLL = GlucoseUnits.MMOL_PER_MGDL_PROTOCOL;
 
     private NightscoutCalibration() {}
 

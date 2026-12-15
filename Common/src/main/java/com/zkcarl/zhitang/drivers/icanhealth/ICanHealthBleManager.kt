@@ -1570,7 +1570,7 @@ class ICanHealthBleManager(
         if (stop || uiPaused) {
             return true
         }
-        val actualNow = System.currentTimeMillis()
+        val actualNow = SystemClock.elapsedRealtime()
         val nextWakeAtMs = scheduledReconnectAtMs
         if (nextWakeAtMs > actualNow + GENERIC_RECONNECT_SLOP_MS) {
             Log.d(
@@ -5318,7 +5318,7 @@ class ICanHealthBleManager(
         if (stop) {
             return
         }
-        val triggerAtMs = System.currentTimeMillis() + plan.delayMs
+        val triggerAtMs = SystemClock.elapsedRealtime() + plan.delayMs
         val token = scheduledReconnectToken
         scheduledReconnectAtMs = triggerAtMs
         Log.i(TAG, "${plan.reason} (delay=${plan.delayMs}ms)")
@@ -5339,7 +5339,6 @@ class ICanHealthBleManager(
                 address = address,
                 token = token,
                 delayMs = plan.delayMs,
-                triggerAtMs = triggerAtMs,
             )
         }
     }

@@ -30,7 +30,7 @@ object OutboundApi {
     const val TEST_NOT_CONFIGURED = 1
     const val TEST_NO_CURRENT_READING = 2
 
-    private const val MGDL_PER_MMOLL = 18.0182f
+    private const val MGDL_PER_MMOLL = GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
     private const val MAX_PENDING_SENDS = 12
     private const val QUEUE_BUSY_STATUS_INTERVAL_MS = 5 * 60 * 1000L
     private const val ERROR_QUEUE_BUSY = "API send queue is busy; dropped stale live reading"

@@ -4571,7 +4571,7 @@ class AiDexBleManager(
                 autoValue = frame.glucoseMgDl,
                 trustedTimeOffsetMinutes = trustedOffsetMinutes,
                 rawValue = frame.i1 * 10f,
-                sensorGlucose = frame.i1 * 18.0182f,
+                sensorGlucose = frame.i1 * com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL,
                 rawI1 = frame.i1,
                 rawI2 = frame.i2,
             )
@@ -6879,13 +6879,21 @@ class AiDexBleManager(
     private fun scheduleBroadcastScanAlarm(delayMs: Long) {
         if (delayMs < BROADCAST_SCAN_ALARM_MIN_DELAY_MS) return
         val alarmManager = Applic.app.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val triggerAt = System.currentTimeMillis() + delayMs
+        val triggerAtElapsed = SystemClock.elapsedRealtime() + delayMs
         try {
             val pendingIntent = broadcastScanAlarmPendingIntent(PendingIntent.FLAG_UPDATE_CURRENT) ?: return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                    triggerAtElapsed,
+                    pendingIntent,
+                )
             } else {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+                alarmManager.setExact(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                    triggerAtElapsed,
+                    pendingIntent,
+                )
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to set native broadcast scan alarm: ${e.message}")

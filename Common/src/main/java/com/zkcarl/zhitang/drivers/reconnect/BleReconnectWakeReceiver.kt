@@ -31,7 +31,7 @@ class BleReconnectWakeReceiver : BroadcastReceiver() {
         try {
             handlers.forEach { it.onBleReconnectWake(driverId, serial, address, token) }
         } finally {
-            // WakeLock released by timeout if acquire succeeded; avoid double-release races.
+            if (wl?.isHeld == true) wl.release()
         }
     }
 
@@ -42,7 +42,6 @@ class BleReconnectWakeReceiver : BroadcastReceiver() {
         const val EXTRA_SERIAL = "serial"
         const val EXTRA_ADDRESS = "address"
         const val EXTRA_TOKEN = "token"
-        const val EXTRA_TRIGGER_AT_MS = "trigger_at_ms"
 
         const val DRIVER_OTTAI = "ottai"
         const val DRIVER_ANYTIME = "anytime"

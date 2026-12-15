@@ -142,7 +142,7 @@ internal fun chartDataFrom(snapshot: WearGlucoseStore.Snapshot, hours: Int): Wea
     val start = now - duration
     val isMmol = snapshot.isMmol
     val historyStart = if (snapshot.isLoaded) snapshot.horizonStartMs else start
-    val conversion = if (isMmol) 18.0182f else 1f
+    val conversion = if (isMmol) com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL else 1f
     val anchors = snapshot.anchors
     val marks = anchors.indices.step(3).mapNotNull { offset ->
         if (offset + 2 >= anchors.size) return@mapNotNull null

@@ -338,7 +338,7 @@ class OttaiBleManager(
         private const val CURRENT_SAMPLE_FRESH_MS = 120_000L
         private const val CURRENT_SAMPLE_FLOOR_GRACE_MS = RECORD_INTERVAL_MS
         private const val MAX_REASONABLE_DATA_NO_AHEAD = 120
-        private const val MGDL_PER_MMOLL = 18.0f
+        private const val MGDL_PER_MMOLL = com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_DISPLAY
         // Consecutive continuity rejections after which the gate yields and re-baselines onto the
         // next sample. Sustained >=1.5 mmol/min steps are not physiology, but latching forever
         // would blind the driver to a genuine electrode restart, so the gate gives way rather

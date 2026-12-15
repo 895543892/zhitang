@@ -9,7 +9,7 @@ import kotlin.math.sin
  * that never went near the low line.
  */
 object AlertTestSample {
-    private const val MGDL_PER_MMOL = 18.0182f
+    private const val MGDL_PER_MMOL = com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
 
     /**
      * The rate, in mg/dL per minute, a test of [type] carries: falling into a low, rising

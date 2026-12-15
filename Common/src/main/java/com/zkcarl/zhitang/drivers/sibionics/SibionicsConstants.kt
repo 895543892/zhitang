@@ -6,7 +6,7 @@ import java.util.UUID
 object SibionicsConstants {
     const val TAG = "SibionicsManaged"
     const val SENSOR_GEN = 0
-    const val MGDL_PER_MMOLL = 18.0f
+    const val MGDL_PER_MMOLL = com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_DISPLAY
     const val READING_INTERVAL_MS = 60_000L
     const val DAY_MS = 24L * 60L * 60L * 1000L
     const val MAX_ALGORITHM_GLUCOSE_MMOL = 50.0f

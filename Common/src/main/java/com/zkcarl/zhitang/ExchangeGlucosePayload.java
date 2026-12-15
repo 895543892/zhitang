@@ -3,7 +3,7 @@ package com.zkcarl.zhitang;
 import static java.lang.String.format;
 
 final class ExchangeGlucosePayload {
-    private static final double MGDL_PER_MMOLL = 18.0182;
+    private static final double MGDL_PER_MMOLL = GlucoseUnits.MMOL_PER_MGDL_PROTOCOL;
 
     final String sensorId;
     final String primaryText;

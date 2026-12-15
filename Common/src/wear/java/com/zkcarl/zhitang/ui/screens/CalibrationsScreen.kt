@@ -54,7 +54,7 @@ fun CalibrationScreen(
 ) {
     var revision by remember { mutableIntStateOf(0) }
     val isMmol = remember { runCatching { Applic.unit == 1 }.getOrDefault(false) }
-    val conversion = if (isMmol) 18.0182f else 1f
+    val conversion = if (isMmol) com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL else 1f
     val entries = remember(revision) { calibrations() }
     val enabled = remember(revision) {
         runCatching { com.zkcarl.zhitang.CalibrationAccess.hasActiveCalibration(false, null) }.getOrDefault(false)

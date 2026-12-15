@@ -46,6 +46,7 @@ object OttaiRegistry {
     private const val PREFS_NAME = "com.zkcarl.zhitang_preferences"
     private const val ALIAS_ACCESS_TOKEN = "zhitang_ottai_access_token"
     private const val ALIAS_GLUCOSE_SECRET = "zhitang_ottai_glucose_secret"
+    private const val ALIAS_KEYA = "zhitang_ottai_keya"
     private const val PREF_DRAFT_SENSORS_KEY = "ottai_draft_sensors"
     private const val PREF_V3_BOOTSTRAP_PENDING_PREFIX = "ottai_v3_bootstrap_pending_"
     private const val CN_COMMON_DEVICE_ID_LENGTH = 32
@@ -551,7 +552,12 @@ object OttaiRegistry {
         val method = OttaiMethodDefaults.resolve(m.method.ifBlank { existing.method }, coefficient)
         val activeExpireTimeMs = OttaiConstants.sanitizeActiveExpireMs(m.activeExpireTimeMs)
         val saved = prefs(context).edit().apply {
-            putString(OttaiConstants.PREF_KEYA_PREFIX + id, m.keyAHex)
+            SecurePreferenceStrings.putBlocking(
+                this,
+                OttaiConstants.PREF_KEYA_PREFIX + id,
+                ALIAS_KEYA,
+                m.keyAHex,
+            )
             putString(OttaiConstants.PREF_METHOD_PREFIX + id, method)
             putString(OttaiConstants.PREF_COEFF_PREFIX + id, coefficient)
             putLong(
@@ -607,7 +613,7 @@ object OttaiRegistry {
             Log.w(TAG, "removed invalid activeExpire duration for $id")
         }
         return DeviceMaterials(
-            keyAHex = p.getString(OttaiConstants.PREF_KEYA_PREFIX + id, null).orEmpty(),
+            keyAHex = SecurePreferenceStrings.get(p, OttaiConstants.PREF_KEYA_PREFIX + id, ALIAS_KEYA),
             method = method,
             coefficient = coefficient,
             activeTimeMs = activeTimeMs,

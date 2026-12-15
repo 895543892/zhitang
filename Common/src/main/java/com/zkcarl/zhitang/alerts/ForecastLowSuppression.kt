@@ -29,7 +29,7 @@ internal object ForecastLowSuppression {
         // An active episode can outlive its projected crossing. Positive COB
         // also covers a zero shortfall; absent COB does not grant suppression.
         val shortfallMgdl = (threshold.toDouble() - projectedValue).coerceAtLeast(0.0) *
-            (if (isMmol) 18.0182 else 1.0)
+            (if (isMmol) com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL.toDouble() else 1.0)
         val remainingRiseMgdl = cobGrams.toDouble() / carbRatioGramsPerUnit * insulinSensitivityMgdlPerUnit
         return remainingRiseMgdl >= shortfallMgdl
     }

@@ -55,7 +55,7 @@ object HistoryMerge {
     const val MIN_VALID_GLUCOSE_MGDL = 20
     const val MAX_VALID_GLUCOSE_MGDL = 500
     const val MAX_PLAUSIBLE_RAW_MMOL = 30f
-    const val MGDL_PER_MMOL = 18.0182f
+    const val MGDL_PER_MMOL = com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
     const val MAX_PLAUSIBLE_RAW_MGDL = MAX_PLAUSIBLE_RAW_MMOL * MGDL_PER_MMOL
     const val MAX_OFFSET_DAYS = 30
     const val WARMUP_DURATION_MS = 7L * 60_000L  // 7 minutes

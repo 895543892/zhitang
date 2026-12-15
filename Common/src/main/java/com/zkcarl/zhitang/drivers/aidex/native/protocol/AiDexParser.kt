@@ -190,7 +190,7 @@ object AiDexParser {
                 i2 = i2,
                 vc = vcRaw / 100f,
                 rawValue = i1 * 10f,
-                sensorGlucose = i1 * 18.0182f,
+                sensorGlucose = i1 * com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL,
             )
         }
     }

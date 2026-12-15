@@ -9,6 +9,7 @@ import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.SuperGattCallback
 import com.zkcarl.zhitang.drivers.ManagedBluetoothSensorDriver
 import com.zkcarl.zhitang.drivers.ManagedSensorUiSignals
+import com.zkcarl.zhitang.security.SecurePreferenceStrings
 
 object ApiGlucoseSourceRegistry {
     private const val PREFS_NAME = "com.zkcarl.zhitang_preferences"
@@ -22,6 +23,7 @@ object ApiGlucoseSourceRegistry {
     private const val PREF_FORMAT = "api_glucose_source_format"
     private const val PREF_POLL_SECONDS = "api_glucose_source_poll_seconds"
     private const val PREF_TELEGRAM_UPDATE_OFFSET = "api_glucose_source_telegram_update_offset"
+    private const val ALIAS_TOKEN = "zhitang_api_glucose_source_token"
 
     const val SENSOR_PREFIX = "API-"
     const val PRESET_CUSTOM_JSON = "custom_json"
@@ -127,7 +129,7 @@ object ApiGlucoseSourceRegistry {
             enabled = prefs(context).getBoolean(PREF_ENABLED, false),
             preset = normalizePreset(prefs(context).getString(PREF_PRESET, null)),
             url = normalizeUrl(prefs(context).getString(PREF_URL, null)),
-            token = prefs(context).getString(PREF_TOKEN, null).orEmpty(),
+            token = SecurePreferenceStrings.get(prefs(context), PREF_TOKEN, ALIAS_TOKEN),
             peerId = prefs(context).getString(PREF_PEER_ID, null).orEmpty(),
             apiVersion = prefs(context).getString(PREF_API_VERSION, DEFAULT_VK_API_VERSION)
                 .orEmpty()
@@ -152,17 +154,17 @@ object ApiGlucoseSourceRegistry {
         pollSeconds: Int,
     ) {
         val normalizedPreset = normalizePreset(preset)
-        prefs(context).edit()
+        val editor = prefs(context).edit()
             .putBoolean(PREF_ENABLED, enabled)
             .putString(PREF_PRESET, normalizedPreset)
             .putString(PREF_URL, normalizeUrl(url).takeIf { it.isNotEmpty() })
-            .putString(PREF_TOKEN, token.orEmpty())
             .putString(PREF_PEER_ID, peerId.orEmpty())
             .putString(PREF_API_VERSION, apiVersion.orEmpty().ifBlank { DEFAULT_VK_API_VERSION })
             .putString(PREF_HEADERS, headers.orEmpty())
             .putString(PREF_FORMAT, normalizeFormat(format ?: defaultFormat(normalizedPreset)))
             .putInt(PREF_POLL_SECONDS, pollSeconds.coerceAtLeast(30))
-            .apply()
+        SecurePreferenceStrings.putBlocking(editor, PREF_TOKEN, ALIAS_TOKEN, token)
+        editor.apply()
         ManagedSensorUiSignals.markDeviceListDirty()
     }
 

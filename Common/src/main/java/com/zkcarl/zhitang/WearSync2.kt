@@ -44,7 +44,7 @@ object WearSync2 {
     // the watch may be missing history, and pure waste otherwise — it was being
     // re-sent on every app open and every calibration edit.
     private const val DEEP_SERVE_MIN_INTERVAL_MS = 30L * 60L * 1000L
-    private const val MGDL_PER_MMOL = 18.0182
+    private const val MGDL_PER_MMOL = GlucoseUnits.MMOL_PER_MGDL_PROTOCOL.toDouble()
 
     /** Context the arrow needs; matches what the display surfaces use. */
     private const val TREND_WINDOW_MS = 35L * 60L * 1000L

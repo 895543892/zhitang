@@ -454,7 +454,10 @@ private fun ReadingRow(
             if (action.hasCalibration) {
                 Text(
                     formatWearGlucose(
-                        if (isMmol) action.calibrationUserValueMgdl / 18.0182f
+                        if (isMmol) {
+                            action.calibrationUserValueMgdl /
+                                com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL
+                        }
                         else action.calibrationUserValueMgdl,
                         isMmol,
                     ),

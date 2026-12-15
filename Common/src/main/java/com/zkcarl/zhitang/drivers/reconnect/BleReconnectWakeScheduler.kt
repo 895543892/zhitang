@@ -5,12 +5,16 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
 import com.zkcarl.zhitang.Applic
 import com.zkcarl.zhitang.Log
 
 /**
  * Exact AlarmManager wake for BLE reconnect when Handler delays may be frozen.
  * PendingIntents target [BleReconnectWakeReceiver] (exported=false).
+ *
+ * Uses [AlarmManager.ELAPSED_REALTIME_WAKEUP] so a wall-clock step cannot fire early
+ * or stall the reconnect backup.
  */
 object BleReconnectWakeScheduler {
     private const val TAG = "BleReconnectWake"
@@ -21,13 +25,13 @@ object BleReconnectWakeScheduler {
         address: String?,
         token: Long,
         delayMs: Long,
-        triggerAtMs: Long = System.currentTimeMillis() + delayMs,
     ): Boolean {
         if (!BleReconnectPolicy.shouldScheduleExactAlarm(delayMs)) return false
         val appContext = Applic.app ?: return false
         if (serial.isBlank() && address.isNullOrBlank()) return false
         cancel(driverId, serial, address)
         val alarmManager = appContext.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+        val triggerAtElapsedMs = SystemClock.elapsedRealtime() + delayMs
         return try {
             val pi = pendingIntent(
                 appContext,
@@ -35,14 +39,21 @@ object BleReconnectWakeScheduler {
                 serial,
                 address,
                 token,
-                triggerAtMs,
                 PendingIntent.FLAG_UPDATE_CURRENT,
             ) ?: return false
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pi)
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                    triggerAtElapsedMs,
+                    pi,
+                )
             } else {
                 @Suppress("DEPRECATION")
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerAtMs, pi)
+                alarmManager.setExact(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                    triggerAtElapsedMs,
+                    pi,
+                )
             }
             Log.d(TAG, "Scheduled $driverId wake in ${delayMs}ms serial=$serial")
             true
@@ -62,7 +73,6 @@ object BleReconnectWakeScheduler {
                 serial,
                 address,
                 token = 0L,
-                triggerAtMs = 0L,
                 flags = PendingIntent.FLAG_NO_CREATE,
             ) ?: return
             alarmManager.cancel(pi)
@@ -76,7 +86,6 @@ object BleReconnectWakeScheduler {
         serial: String,
         address: String?,
         token: Long,
-        triggerAtMs: Long,
         flags: Int,
     ): PendingIntent? {
         val intent = Intent(context, BleReconnectWakeReceiver::class.java).apply {
@@ -84,7 +93,6 @@ object BleReconnectWakeScheduler {
             putExtra(BleReconnectWakeReceiver.EXTRA_DRIVER_ID, driverId)
             putExtra(BleReconnectWakeReceiver.EXTRA_SERIAL, serial)
             putExtra(BleReconnectWakeReceiver.EXTRA_TOKEN, token)
-            putExtra(BleReconnectWakeReceiver.EXTRA_TRIGGER_AT_MS, triggerAtMs)
             if (!address.isNullOrBlank()) {
                 putExtra(BleReconnectWakeReceiver.EXTRA_ADDRESS, address)
             }
