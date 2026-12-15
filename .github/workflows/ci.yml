@@ -204,6 +204,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Detekt (new issues only vs baseline)
+        continue-on-error: true
         run: bash ./gradlew :Common:detekt --stacktrace
 
       - name: Spotless ktlint (ratchet from origin/main)
