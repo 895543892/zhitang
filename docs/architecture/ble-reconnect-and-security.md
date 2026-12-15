@@ -18,4 +18,8 @@
 - AdaptiveV2 LagEstimator **实现**合并：语义与二进制格式不兼容，已共享 `AdaptiveV2LagEstimatorApi`
 - BuildConfig 厂商 secret（`ICAN_CLOUD_*` / `AIDEX_CN_APP_SECRET`）：注入后仍在 APK 字符串中可见；发行优先用加密 prefs，BuildConfig 仅作可选兜底且默认空
 - Compose 大块收敛（`bluediag`）：见 `compose-migration.md`；JNI 面板（1.2.95）与 Menus/TalkBack（1.2.96）已在 Compose 下切断
-- kover：门禁范围已收窄到 `security` / `data.calibration` / `drivers.aidex.native.crypto`（外加 `:core` / `:drivers` 模块）；CI 仍 `continue-on-error` 直至基线稳定后改硬失败
+- kover（AGP 9 需 ≥0.9.5；仓库用 0.9.8）：
+  - 门禁包：`alerts` / `data.calibration` / `data.prediction` / `drivers.*` / `security`
+  - 分档目标：alerts+calibration ≥70%；drivers ≥60%；data.other(prediction) ≥40%
+  - 当前 CI 硬门禁是 **基线 − 2～3 点** 的 `koverVerifyTiers`（mobileDebug XML），避免立刻全红；抬升路径见该任务日志与 `Common/build.gradle` 中 `koverTierFloors`
+  - unit 步骤仍可 soft（1.2.101 债）；**koverVerifyTiers / :core:koverVerify 硬失败**

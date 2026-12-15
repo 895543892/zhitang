@@ -655,34 +655,106 @@ spotless {
 }
 
 kover {
+    // Per-package coverage tiers (Common) — see docs/architecture/ble-reconnect-and-security.md.
+    // Targets: alerts + data.calibration ≥70%; drivers ≥60%; data.other (prediction) ≥40%.
+    // Floors below are ~2–3 points under the measured mobileDebug baseline so CI
+    // does not go all-red on day one; raise toward the targets as tests land.
+    //
+    // Prefer mobileDebug report tasks (not total): total pulls releasedub and
+    // cannot resolve :core/:drivers for that build type under AGP 9.
     reports {
         filters {
             includes {
-                // Gate only security-critical packages inside :Common.
-                // Broad drivers/data trees were noisy and did not defend the
-                // real baseline (Keystore secrets, calibration math).
-                // :core / :drivers modules still report separately.
-                packages(
-                        'com.zkcarl.zhitang.security',
-                        'com.zkcarl.zhitang.data.calibration',
-                        'com.zkcarl.zhitang.drivers.aidex.native.crypto',
+                // Explicit class globs — more reliable than bare package() lists
+                // with AGP 9 / Kover 0.9.x on this multi-flavour module.
+                classes(
+                        'com.zkcarl.zhitang.security.*',
+                        'com.zkcarl.zhitang.alerts.*',
+                        'com.zkcarl.zhitang.data.calibration.*',
+                        'com.zkcarl.zhitang.data.prediction.*',
+                        'com.zkcarl.zhitang.drivers.*',
                 )
             }
         }
+        // total verify left soft / unused in CI — use mobileDebug + koverVerifyTiers.
         total {
-            xml {
-                onCheck = false
-            }
-            html {
-                onCheck = false
-            }
-            // Soft floor on the narrowed security set; CI continues-on-error
-            // until the number is trusted, then flip to hard fail.
+            xml { onCheck = false }
+            html { onCheck = false }
             verify {
                 rule {
-                    minBound(25)
+                    minBound(1)
                 }
             }
+        }
+        variant('mobileDebug') {
+            xml { onCheck = false }
+            html { onCheck = false }
+            // Soft union floor; hard per-tier floors enforced by koverVerifyTiers.
+            verify {
+                rule('gated-union') {
+                    minBound(1)
+                }
+            }
+        }
+    }
+}
+
+// Tiered package floors (line %). Values = measured mobileDebug baseline − ~2–3 pts
+// (2026-12-15 focused suite: alerts 48.5, calibration 46.2, prediction 53.3,
+// drivers 14.9, security 38.8). Raise toward targets in docs as coverage grows.
+def koverTierFloors = [
+        'com.zkcarl.zhitang.alerts'            : 46, // target 70%
+        'com.zkcarl.zhitang.data.calibration'  : 43, // target 70%
+        'com.zkcarl.zhitang.drivers'           : 12, // target 60%
+        'com.zkcarl.zhitang.data.prediction'   : 50, // target 40% (already above)
+        'com.zkcarl.zhitang.security'          : 36,
+]
+
+tasks.register('koverVerifyTiers') {
+    group = 'verification'
+    description = 'Hard per-package Kover floors for alerts/calibration/drivers/prediction/security'
+    dependsOn('koverXmlReportMobileDebug')
+    def reportFile = layout.buildDirectory.file('reports/kover/reportMobileDebug.xml')
+    def floors = koverTierFloors
+    inputs.file(reportFile)
+    doLast {
+        def report = reportFile.get().asFile
+        if (!report.exists()) {
+            throw new GradleException("Missing ${report} — run :Common:koverXmlReportMobileDebug first")
+        }
+        def root = new groovy.xml.XmlSlurper().parse(report)
+        Map<String, List<Integer>> buckets = [:]
+        floors.keySet().each { buckets[it] = [0, 0] }
+        root.package.each { pkg ->
+            def name = pkg.@name.text().replace('/', '.')
+            def line = pkg.counter.find { it.@type.text() == 'LINE' }
+            if (line == null) return
+            int covered = line.@covered.text() as int
+            int missed = line.@missed.text() as int
+            floors.keySet().each { prefix ->
+                if (name == prefix || name.startsWith(prefix + '.')) {
+                    buckets[prefix][0] += covered
+                    buckets[prefix][1] += missed
+                }
+            }
+        }
+        def failures = []
+        floors.each { prefix, floor ->
+            def covered = buckets[prefix][0]
+            def missed = buckets[prefix][1]
+            def total = covered + missed
+            if (total == 0) {
+                failures << "${prefix}: no classes in report (expected gated package)"
+                return
+            }
+            def pct = (covered * 100.0d) / total
+            logger.lifecycle(String.format('kover tier %-42s %5.1f%%  (floor %d%%, target see docs)', prefix, pct, floor))
+            if (pct + 1e-6 < floor) {
+                failures << String.format('%s: %.1f%% < floor %d%%', prefix, pct, floor)
+            }
+        }
+        if (!failures.isEmpty()) {
+            throw new GradleException("Kover tier gate failed:\n  - " + failures.join('\n  - '))
         }
     }
 }

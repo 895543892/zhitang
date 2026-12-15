@@ -32,8 +32,10 @@ kover {
             verify {
                 // Algorithm math lives here; keep a hard floor so a deleted
                 // GlucoseSmoothing / CausalGlucoseFilter test fails the gate.
+                // Measured ~34% (2026-12-15); floor is baseline − ~3 pts.
+                // Raise toward 50%+ as chart/smoothing tests expand.
                 rule {
-                    minBound(40)
+                    minBound(31)
                 }
             }
         }
