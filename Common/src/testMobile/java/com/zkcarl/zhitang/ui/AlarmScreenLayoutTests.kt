@@ -142,6 +142,33 @@ class AlarmScreenLayoutTests {
         assertTrue("quiet above stop: $quiet / $stop", quiet.bottom <= stop.top)
     }
 
+    @Test
+    fun treated15gSitsAboveSnoozePresetsWhenProvided() {
+        textSize = 1f
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, textSize)) {
+                AlarmScreen(
+                    primaryGlucose = "3.1",
+                    secondaryGlucose = null,
+                    alarmLabel = "Glucose low",
+                    supportingText = "Falling for 20 minutes",
+                    severity = AlarmSeverity.LOW,
+                    trendResult = TrendEngine.TrendResult(TrendEngine.TrendState.Unknown, Float.NaN, 0f, 0f),
+                    timeText = "12:00",
+                    onSnooze = {},
+                    onDismiss = {},
+                    onSnoozeMinutes = {},
+                    onQuietUntilManual = {},
+                    onTreated15g = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Treated (15g)").assertIsDisplayed()
+        val treated = bounds("Treated (15g)")
+        val preset15 = bounds("15 min")
+        assertTrue("treated above presets: $treated / $preset15", treated.bottom <= preset15.top)
+    }
+
     // Before the dock was measured first, Stop was squeezed to 13dp here.
     @Test
     @Config(qualifiers = "en-w360dp-h520dp-mdpi")

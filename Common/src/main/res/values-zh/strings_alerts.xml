@@ -251,6 +251,13 @@
 
     <string name="quiet_window_until_manual">直到我手动解除</string>
 
+    <string name="alarm_treated_15g">已处理（15g）</string>
+    <string name="alarm_treated_15g_toast">已记录 15g 碳水 · 15 分钟后复测</string>
+    <string name="alarm_treated_15g_journal_title">低血糖处理 15g</string>
+    <string name="alarm_treated_15g_journal_note">低血糖告警后补充 15g 碳水</string>
+    <string name="hypo_retest_reminder_title">请复测血糖</string>
+    <string name="hypo_retest_reminder_text">低血糖处理后已过 15 分钟，请再测一次血糖。</string>
+
     <string name="sibionics_adaptive_v2">Adaptive V2（实验性）</string>
 
     <string name="sibionics_adaptive_v2_desc">独立的传感器状态估计，并给出可能范围</string>

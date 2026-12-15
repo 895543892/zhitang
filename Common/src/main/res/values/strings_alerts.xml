@@ -1213,6 +1213,13 @@
 
     <string name="quiet_window_until_manual">Until I end it</string>
 
+    <string name="alarm_treated_15g">Treated (15g)</string>
+    <string name="alarm_treated_15g_toast">Logged 15g carbs · recheck in 15 min</string>
+    <string name="alarm_treated_15g_journal_title">Hypo treatment 15g</string>
+    <string name="alarm_treated_15g_journal_note">15g carbs after low alert</string>
+    <string name="hypo_retest_reminder_title">Recheck glucose</string>
+    <string name="hypo_retest_reminder_text">15 minutes after treating a low — check your glucose again.</string>
+
     <string name="sibionics_adaptive_v2">Adaptive V2 (experimental)</string>
 
     <string name="sibionics_adaptive_v2_desc">Independent sensor-state estimate with a likely range</string>

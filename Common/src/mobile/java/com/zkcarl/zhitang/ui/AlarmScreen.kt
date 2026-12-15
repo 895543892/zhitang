@@ -120,6 +120,11 @@ fun AlarmScreen(
      * ("until I end it"). Null when restricted mode forbids stopping alarms.
      */
     onQuietUntilManual: (() -> Unit)? = null,
+    /**
+     * Hypo-only: log 15g carbs, schedule a 15-minute retest reminder, then stop the alarm.
+     * Null hides the button (non-low alerts, or restricted stop).
+     */
+    onTreated15g: (() -> Unit)? = null,
     /** The past three hours under the value, for alarms about glucose; null draws none. */
     trace: AlarmTrace? = null,
     onQuickNote: ((com.zkcarl.zhitang.ui.alerts.AlertQuickNote) -> Unit)? = null,
@@ -150,6 +155,7 @@ fun AlarmScreen(
             onDismiss = onDismiss,
             onSnoozeMinutes = onSnoozeMinutes ?: { onSnooze() },
             onQuietUntilManual = onQuietUntilManual,
+            onTreated15g = onTreated15g,
             quickSeverity = quickSeverity,
             onQuickNote = onQuickNote,
         )
@@ -168,6 +174,7 @@ private fun PixelAlarmContent(
     onDismiss: (() -> Unit)?,
     onSnoozeMinutes: (Int) -> Unit,
     onQuietUntilManual: (() -> Unit)?,
+    onTreated15g: (() -> Unit)?,
     quickSeverity: com.zkcarl.zhitang.alerts.AlertSeverity,
     onQuickNote: ((com.zkcarl.zhitang.ui.alerts.AlertQuickNote) -> Unit)?,
 ) {
@@ -318,6 +325,7 @@ private fun PixelAlarmContent(
                     onDismiss = onDismiss,
                     onSnoozeMinutes = onSnoozeMinutes,
                     onQuietUntilManual = onQuietUntilManual,
+                    onTreated15g = onTreated15g,
                     modifier = Modifier.padding(bottom = if (tight) 16.dp else 24.dp)
                 )
             }
@@ -540,6 +548,7 @@ private fun ActionDock(
     onDismiss: (() -> Unit)?,
     onSnoozeMinutes: (Int) -> Unit,
     onQuietUntilManual: (() -> Unit)?,
+    onTreated15g: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -556,6 +565,29 @@ private fun ActionDock(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Hypo treatment first: more prominent than snooze chips when the alarm is low.
+            if (onTreated15g != null) {
+                Button(
+                    onClick = onTreated15g,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = if (compact) 58.dp else 62.dp),
+                    shapes = paperButtonShapes(
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(AppRadii.control)
+                    ),
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.alarm_treated_15g),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+
             // Compact presets above Stop: timed snooze, or a quiet window until ended by hand.
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),

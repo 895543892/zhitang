@@ -164,6 +164,37 @@ class AlarmActivity : ComponentActivity() {
                 } else {
                     null
                 },
+                onTreated15g = if (canStop.value && model.alertType in HYPO_TREATED_ALERT_TYPES) {
+                    {
+                        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                            runCatching {
+                                val repo = com.zkcarl.zhitang.data.journal.JournalRepository()
+                                repo.upsertEntry(
+                                    com.zkcarl.zhitang.data.journal.JournalEntryInput(
+                                        timestamp = System.currentTimeMillis(),
+                                        type = com.zkcarl.zhitang.data.journal.JournalEntryType.CARBS,
+                                        title = getString(com.zkcarl.zhitang.R.string.alarm_treated_15g_journal_title),
+                                        note = getString(com.zkcarl.zhitang.R.string.alarm_treated_15g_journal_note) +
+                                            " · ${model.alarmLabel}",
+                                        amount = 15f,
+                                        // Fast absorption — same shape as a quick hypo snack.
+                                        durationMinutes = 45,
+                                    )
+                                )
+                            }
+                        }
+                        com.zkcarl.zhitang.alerts.HypoRetestReminder.schedule(this@AlarmActivity)
+                        android.widget.Toast.makeText(
+                            this@AlarmActivity,
+                            getString(com.zkcarl.zhitang.R.string.alarm_treated_15g_toast),
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                        com.zkcarl.zhitang.alerts.AlertActions.handle(alertKind, customAlertId)
+                        leaveAlarmScreen()
+                    }
+                } else {
+                    null
+                },
                 trace = trace.value,
                 onQuickNote = { note ->
                     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
@@ -509,6 +540,8 @@ class AlarmActivity : ComponentActivity() {
             AlertType.HIGH, AlertType.VERY_HIGH, AlertType.PRE_HIGH, AlertType.PERSISTENT_HIGH,
             AlertType.FALLING_FAST, AlertType.RISING_FAST
         )
+        /** Low / urgent-low only — the "Treated (15g)" action. */
+        private val HYPO_TREATED_ALERT_TYPES = setOf(AlertType.LOW, AlertType.VERY_LOW)
         private const val LOG_ID = "AlarmActivity"
 
         fun createIntent(
