@@ -1,1 +1,6 @@
 tools/alert-sounds/**/*.wav filter=lfs diff=lfs merge=lfs -text
+
+# Shell/entrypoint scripts must stay LF for Linux CI
+*.sh text eol=lf
+gradlew text eol=lf
+
