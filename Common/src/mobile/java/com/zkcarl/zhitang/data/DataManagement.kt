@@ -4,8 +4,11 @@ import android.app.ActivityManager
 import android.content.Context
 import android.util.Log
 import androidx.room.withTransaction
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import com.zkcarl.zhitang.Applic
 import com.zkcarl.zhitang.UiRefreshBus
@@ -34,26 +37,29 @@ object DataManagement {
      * bring them back; see [HistoryRepository.clearAllReadings]. Journal entries leave the way
      * a deleted entry does, with Clone and Nightscout told.
      *
-     * All of it is one database transaction ([clearHistoryRows]): a failure leaves the readings
-     * and the journal as they were, never one of the two cleared. Clearing readings also waits
-     * its turn among the native syncs ([HistorySync.catchUpThen]). It runs to the end even if
-     * the caller leaves the screen.
+     * The database work itself runs under [NonCancellable] so leaving the screen mid-clear does
+     * not leave a half-applied transaction. Cancellation is still honoured before the UI refresh:
+     * a cancelled caller must not be told the wipe finished via [UiRefreshBus.requestDataRefresh],
+     * and [CancellationException] must not be logged as a clear failure.
+     *
+     * @param eraseUserData the wipe itself, replaceable so a test can delay or cancel without a
+     * real database
      */
     suspend fun clearHistory(
         scope: ClearScope = ClearScope.READINGS,
         context: Context = Applic.app,
+        eraseUserData: suspend (ClearScope, Context) -> Unit = { clearScope, clearContext ->
+            eraseHistoryRows(clearScope, clearContext)?.let { JournalRepository().announceDeletion(it) }
+        },
     ): Boolean {
-        return withContext(Dispatchers.IO + NonCancellable) {
+        return withContext(Dispatchers.IO) {
             try {
-                val database = HistoryDatabase.getInstance(context)
-                val deletedJournal = if (scope == ClearScope.JOURNAL) {
-                    database.clearHistoryRows(scope)
-                } else {
-                    HistorySync.catchUpThen { database.clearHistoryRows(scope) }
-                }
-                deletedJournal?.let { JournalRepository().announceDeletion(it) }
+                eraseUserData(scope, context)
+                currentCoroutineContext().ensureActive()
                 UiRefreshBus.requestDataRefresh()
                 true
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error clearing history ($scope)", e)
                 false
@@ -80,11 +86,13 @@ object DataManagement {
      */
     suspend fun factoryReset(
         context: Context = Applic.app,
-        eraseUserData: (Context) -> Boolean = ::askSystemToEraseUserData,
+        eraseUserData: suspend (Context) -> Boolean = { askSystemToEraseUserData(it) },
     ): Boolean {
         return withContext(Dispatchers.IO) {
             try {
                 eraseUserData(context)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error during factory reset", e)
                 false
@@ -97,6 +105,20 @@ object DataManagement {
         return activityManager.clearApplicationUserData()
     }
 }
+
+/**
+ * Default wipe for [DataManagement.clearHistory]: one transaction under [NonCancellable] so a
+ * failure leaves readings and journal as they were, and leaving the screen does not abort mid-way.
+ */
+internal suspend fun eraseHistoryRows(scope: ClearScope, context: Context): DeletedJournalEntries? =
+    withContext(NonCancellable) {
+        val database = HistoryDatabase.getInstance(context)
+        if (scope == ClearScope.JOURNAL) {
+            database.clearHistoryRows(scope)
+        } else {
+            HistorySync.catchUpThen { database.clearHistoryRows(scope) }
+        }
+    }
 
 /**
  * The database half of [DataManagement.clearHistory]: the readings and the journal entries of

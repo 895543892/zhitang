@@ -363,6 +363,8 @@ fun NightscoutSettingsScreen(
                     // A bare status code sends people debugging the server; the endpoint says
                     // which API family answered.
                     if (code in 200..299) TestState.Ok(code) else TestState.Err("HTTP $code ($path)")
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     TestState.Err(e.localizedMessage?.take(80) ?: context.getString(R.string.status_connection_failed))
                 }
@@ -386,6 +388,8 @@ fun NightscoutSettingsScreen(
                     } else {
                         TokenState.Err(exchange.error().ifBlank { context.getString(R.string.status_connection_failed) })
                     }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     TokenState.Err(e.localizedMessage?.take(80) ?: context.getString(R.string.status_connection_failed))
                 }

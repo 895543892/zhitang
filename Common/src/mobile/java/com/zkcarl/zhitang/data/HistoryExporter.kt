@@ -3,6 +3,7 @@ package com.zkcarl.zhitang.data
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.zkcarl.zhitang.GlucoseReadingSource
@@ -202,6 +203,8 @@ object HistoryExporter {
                     }
                 }
                 true
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error exporting to CSV", e)
                 false
@@ -229,6 +232,8 @@ object HistoryExporter {
                     }
                 }
                 true
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error exporting to text", e)
                 false
@@ -250,6 +255,8 @@ object HistoryExporter {
                     writeReadableReport(context, writer, data, unit, startMillis, endMillis)
                 }
                 true
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error exporting readable report to file", e)
                 false
@@ -375,6 +382,8 @@ object HistoryExporter {
                 }
 
                 ImportResult(readings.size, parsed.failedRows, true, null)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error importing history file", e)
                 ImportResult(0, 0, false, e.message)

@@ -348,6 +348,8 @@ class SensorViewModel : ViewModel() {
                 com.zkcarl.zhitang.data.HistorySync.mergeFullSyncForSensor(serial)
                 refreshSensorsWithDeviceSync()
                 UiRefreshBus.requestDataRefresh()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 android.util.Log.e("SensorVM", "Failed to set main sensor: ${e.message}")
             }
@@ -361,6 +363,8 @@ class SensorViewModel : ViewModel() {
                 SensorVisuals.setColorOverride(serial, colorArgb)
                 refreshSensorsWithDeviceSync()
                 UiRefreshBus.requestDataRefresh()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 android.util.Log.e("SensorVM", "Failed to set sensor color: ${e.message}")
             }
@@ -385,6 +389,8 @@ class SensorViewModel : ViewModel() {
                 }
                 refreshSensorsWithDeviceSync()
                 UiRefreshBus.requestDataRefresh()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 android.util.Log.e("SensorVM", "Failed to toggle display sensor: ${e.message}")
             }

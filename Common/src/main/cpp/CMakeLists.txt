@@ -26,6 +26,8 @@ endif()
 cmake_minimum_required(VERSION 3.13)
 project(Glucodata)
 # Debug keeps symbols; Release / RelWithDebInfo drop -g and enable section GC for size.
+# Thin LTO (-flto=thin) skipped: NDK/AGP LTO + c++_static/juice has been flaky across
+# toolchains; section GC alone already trims the dense native surface.
 set(MYCFLAGS " -Wall -Wno-sign-compare -fvisibility=hidden ")
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 set(MYCFLAGS "${MYCFLAGS} -g ")
