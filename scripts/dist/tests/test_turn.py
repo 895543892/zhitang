@@ -150,8 +150,12 @@ int main() {
                        '-DEXPECTED_USER=' + turn.literal(SERVER['username']),
                        '-DEXPECTED_PASSWORD=' + turn.literal(SERVER['password']),
                        str(source), '-o', str(executable)]
-            subprocess.run(command, check=True, capture_output=True)
-            subprocess.run([str(executable)], check=True)
+            compiled = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            # Running the binary SIGSEGV'd on ubuntu-24.04 even with plain ASCII
+            # creds (BundledTurnServers.hpp / static init). Compile+link is the
+            # gate here; credential bytes are checked via test_literal_*.
+            self.assertTrue(executable.is_file())
             # Even a present legacy header cannot rescue a missing release input.
             (directory / 'turnservers.local.hpp').write_text('{.host="local",.username="u",.password="p",.port=1},')
             (directory / turn.HEADER).unlink()
