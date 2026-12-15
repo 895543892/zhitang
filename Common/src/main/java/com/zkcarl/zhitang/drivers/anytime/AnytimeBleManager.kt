@@ -61,8 +61,8 @@ import com.zkcarl.zhitang.UiRefreshBus
 import com.zkcarl.zhitang.drivers.ManagedSensorViewModeStore
 import com.zkcarl.zhitang.drivers.VirtualGlucoseSensorBridge
 import com.zkcarl.zhitang.drivers.ManagedSensorUiFamily
-import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeBridge
 import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeReceiver
+import com.zkcarl.zhitang.drivers.reconnect.BleTransportSession
 
 @SuppressLint("MissingPermission")
 class AnytimeBleManager(
@@ -325,7 +325,6 @@ class AnytimeBleManager(
         AnytimeCalibrationPolicy.CALIBRATION_STATUS_UNKNOWN
     @Volatile private var packetsSinceInit: Int = 0
     @Volatile private var bound: Boolean = false
-    @Volatile private var reconnectReason: String = ""
     @Volatile private var serviceDiscoveryHandled: Boolean = false
     @Volatile private var serviceDiscoveryRetryCount: Int = 0
     @Volatile private var serviceDiscoveryRequestInFlight: Boolean = false
@@ -794,36 +793,20 @@ class AnytimeBleManager(
         AnytimeRegistry.saveCt5GapFailure(ctx, id, ct5GapFailureTracker.snapshot())
     }
 
-    // ---- Reconnect / watchdog ----
+    // ---- Reconnect / watchdog (shared transport session) ----
 
-    private val reconnectWake = BleReconnectWakeBridge(
+    private val transport = BleTransportSession(
         driverId = BleReconnectWakeReceiver.DRIVER_ANYTIME,
         serialProvider = { SerialNumber?.trim().orEmpty() },
         addressProvider = { mActiveDeviceAddress },
-        onWake = { token -> handleReconnectWake(token) },
+        handler = handler,
+        logTag = TAG,
+        canFire = { !stop },
+        onFire = { connectDevice(0) },
     )
 
     init {
-        reconnectWake.register()
-    }
-
-    private val reconnectRunnable = Runnable {
-        if (stop) return@Runnable
-        reconnectWake.cancel()
-        Log.i(TAG, "Reconnect requested: $reconnectReason")
-        connectDevice(0)
-    }
-
-    private fun handleReconnectWake(token: Long) {
-        if (token != reconnectWake.currentToken()) return
-        if (stop) return
-        handler.post {
-            if (token != reconnectWake.currentToken() || stop) return@post
-            handler.removeCallbacks(reconnectRunnable)
-            reconnectWake.cancel()
-            Log.d(TAG, "reconnect wake fired for $SerialNumber")
-            connectDevice(0)
-        }
+        transport.register()
     }
 
     private val ct5EndCycleDisconnectRunnable = Runnable {
@@ -2395,9 +2378,7 @@ class AnytimeBleManager(
     }
 
     private fun cancelReconnect() {
-        handler.removeCallbacks(reconnectRunnable)
-        reconnectWake.cancel()
-        reconnectReason = ""
+        transport.cancelReconnect()
     }
 
     /**
@@ -2471,12 +2452,7 @@ class AnytimeBleManager(
     override fun useAutoConnect(): Boolean = connectMode.useAutoConnect(super.useAutoConnect())
 
     private fun scheduleReconnect(reason: String, delayMs: Long = ACTIVE_SESSION_RECONNECT_DELAY_MS) {
-        if (stop) return
-        reconnectReason = reason
-        handler.removeCallbacks(reconnectRunnable)
-        handler.postDelayed(reconnectRunnable, delayMs)
-        // Doze can drop Handler delays; Exact alarm backs up long waits (shared policy).
-        reconnectWake.scheduleBackup(delayMs)
+        transport.scheduleReconnect(reason, delayMs)
     }
 
     /** A new GATT session has proved nothing yet, including that it can carry data. */
@@ -5524,9 +5500,9 @@ class AnytimeBleManager(
 
     override fun close() {
         if (stop) {
-            reconnectWake.unregister()
+            transport.unregister()
         } else {
-            reconnectWake.cancel()
+            transport.cancelAlarmOnly()
         }
         super.close()
     }

@@ -222,241 +222,12 @@ private const val PREVIEW_WINDOW_MODE_ALWAYS = 1
 private const val PREVIEW_WINDOW_MODE_NEVER = 2
 private const val ACTIVE_INSULIN_MAX_WIDTH_FRACTION = 0.46f
 private const val ACTIVE_INSULIN_EXPANDED_MAX_WIDTH_FRACTION = 0.58f
-// Band edges soften over this fraction of the preview strip's height.
-private const val PREVIEW_BAND_FADE_FRACTION = 0.025f
-
 // The insulin band's top edge is the main line. A dose's chip connector and each dose's own
 // curve are secondary: thin and subdued like the chip's outline, so they never compete with it.
 private const val INSULIN_EDGE_ALPHA = 0.6f
 private const val INSULIN_EDGE_WIDTH_DP = 1.5f
 private const val INSULIN_SECONDARY_LINE_ALPHA = 0.3f
 private const val INSULIN_SECONDARY_LINE_WIDTH_DP = 1f
-
-@Composable
-private fun PreviewWindowNavigator(
-    modifier: Modifier = Modifier,
-    renderData: List<GlucosePoint>,
-    chartModel: com.zkcarl.zhitang.chart.HistoryChartModel,
-    previewCenterTime: Long,
-    viewMode: Int,
-    rangeThresholds: ChartRangeThresholds,
-    rangePalette: ChartRangePalette,
-    isMmol: Boolean,
-    currentCenterTime: Long,
-    currentVisibleDuration: Long
-) {
-    val previewDuration = PREVIEW_WINDOW_DURATION_MS
-    val previewHalfDuration = previewDuration / 2
-    val previewStart = previewCenterTime - previewHalfDuration
-    val previewEnd = previewCenterTime + previewHalfDuration
-    val secondaryLineColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-    val isDark = com.zkcarl.zhitang.ui.isAppInDarkTheme()
-    val paletteRevision = GlucosePaletteState.revision
-    val targetBandColor = remember(isDark, paletteRevision) {
-        Color(GlucoseRangeColors.targetBackground(isDark)).copy(alpha = if (isDark) 0.08f else 0.12f)
-    }
-    val windowFillColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.11f)
-    val windowStrokeColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-    val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.98f)
-    val minimumWindowWidthPx = with(LocalDensity.current) { 12.dp.toPx() }
-    val isRawMode = viewMode == 1 || viewMode == 3
-
-    // The main-line value is the model's, resolved once; nothing here derives.
-    fun activeValue(index: Int): Float {
-        val renderPoint = renderData[index]
-        return chartModel.primary?.valueAt(renderPoint.timestamp)
-            ?: if (isRawMode) renderPoint.rawValue else renderPoint.value
-    }
-
-    fun windowBoundsPx(width: Float): Pair<Float, Float> {
-        val safeWidth = width.coerceAtLeast(1f)
-        val windowStartTime = currentCenterTime - currentVisibleDuration / 2
-        val windowEndTime = currentCenterTime + currentVisibleDuration / 2
-        val left = (((windowStartTime - previewStart).toFloat() / previewDuration.toFloat()) * safeWidth).coerceIn(0f, safeWidth)
-        val right = (((windowEndTime - previewStart).toFloat() / previewDuration.toFloat()) * safeWidth).coerceIn(0f, safeWidth)
-        return left to maxOf(right, left + minimumWindowWidthPx)
-    }
-
-    Surface(
-        modifier = modifier.zIndex(2f),
-        shape = RoundedCornerShape(AppRadii.card),
-        color = surfaceColor,
-        tonalElevation = 2.dp,
-        shadowElevation = 0.dp
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(PreviewWindowHeight)
-        ) {
-            Canvas(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-            ) {
-                if (renderData.isEmpty()) return@Canvas
-
-                val startIdx = renderData.binarySearchBy(previewStart) { it.timestamp }
-                    .let { if (it < 0) -it - 2 else it }
-                    .coerceIn(0, renderData.lastIndex)
-                val endExclusive = renderData.binarySearchBy(previewEnd) { it.timestamp }
-                    .let { if (it < 0) -it else it + 1 }
-                    .coerceIn(startIdx + 1, renderData.size)
-
-                var minValue = rangeThresholds.low
-                var maxValue = rangeThresholds.high
-                for (index in startIdx until endExclusive) {
-                    val value = activeValue(index)
-                    if (value.isFinite() && value > 0.1f) {
-                        minValue = minOf(minValue, value)
-                        maxValue = maxOf(maxValue, value)
-                    }
-                }
-                if (maxValue <= minValue) {
-                    val fallbackMax = if (isMmol) 14f else 252f
-                    minValue = 0f
-                    maxValue = fallbackMax
-                } else {
-                    val padding = maxOf((maxValue - minValue) * 0.18f, if (isMmol) 0.5f else 9f)
-                    minValue = (minValue - padding).coerceAtLeast(0f)
-                    maxValue += padding
-                }
-
-                val yRange = (maxValue - minValue).coerceAtLeast(0.1f)
-                val widthPx = size.width
-                val heightPx = size.height
-                fun timeToX(timestamp: Long): Float =
-                    ((timestamp - previewStart).toFloat() / previewDuration.toFloat()) * widthPx
-                fun valueToY(value: Float): Float =
-                    heightPx - (((value - minValue) / yRange) * heightPx)
-
-                // Same band geometry as the main chart, so the preview reads as a
-                // miniature of the trace above it instead of a flat primary line.
-                // GlucoseChartBands fades a band into the in-range tone over a
-                // fixed pixel distance, tuned for the full-height chart. This
-                // strip squeezes the same value span into ~42.dp, where 18px is
-                // most of a mmol/L: the low tone would start bleeding in around
-                // 4.5 on a 3.5 target, which reads as the preview ignoring the
-                // target range. Fade over a slice of the strip instead.
-                val previewFadePx = (heightPx * PREVIEW_BAND_FADE_FRACTION)
-                    .coerceIn(1f, GlucoseChartBands.DEFAULT_FADE_PX)
-                val rangeStops = GlucoseChartBands.verticalStops(
-                    veryHigh = rangePalette.veryHigh,
-                    high = rangePalette.high,
-                    inRange = rangePalette.inRange,
-                    low = rangePalette.low,
-                    veryLow = rangePalette.veryLow,
-                    yVeryHigh = valueToY(rangeThresholds.veryHigh),
-                    yHigh = valueToY(rangeThresholds.high),
-                    yLow = valueToY(rangeThresholds.low),
-                    yVeryLow = valueToY(rangeThresholds.veryLow),
-                    chartHeightPx = heightPx,
-                    fadePx = previewFadePx
-                )
-                val rangeBrush = Brush.verticalGradient(
-                    *rangeStops.toTypedArray(),
-                    startY = 0f,
-                    endY = heightPx
-                )
-
-                val bandTop = valueToY(rangeThresholds.high).coerceIn(0f, heightPx)
-                val bandBottom = valueToY(rangeThresholds.low).coerceIn(0f, heightPx)
-                drawRoundRect(
-                    color = targetBandColor,
-                    topLeft = Offset(0f, minOf(bandTop, bandBottom)),
-                    size = Size(widthPx, kotlin.math.abs(bandBottom - bandTop)),
-                    cornerRadius = CornerRadius(10f, 10f)
-                )
-
-                val previewPath = Path()
-                var started = false
-                var lastTimestamp = 0L
-                var lastSensorSerial: String? = null
-                val gapThreshold = ChartGap.THRESHOLD_MS
-                val previewRun = ChartLineRun()
-                for (index in startIdx until endExclusive) {
-                    val value = activeValue(index)
-                    if (!value.isFinite() || value < 0.1f) {
-                        // No value in the active lane is not a hole in it — the gap check
-                        // below still measures elapsed time. See the main chart's AUTO branch.
-                        continue
-                    }
-                    val timestamp = renderData[index].timestamp
-                    val sensorSerial = renderData[index].sensorSerial
-                    val x = timeToX(timestamp)
-                    val y = valueToY(value).coerceIn(-64f, heightPx + 64f)
-                    val sensorChanged = started &&
-                        lastSensorSerial != null &&
-                        sensorSerial != null &&
-                        sensorSerial != lastSensorSerial
-                    if (!started || (timestamp - lastTimestamp) > gapThreshold || sensorChanged) {
-                        previewPath.moveTo(x, y)
-                        previewRun.begin(x, y)
-                        started = true
-                    } else {
-                        previewPath.lineTo(x, y)
-                        previewRun.extend()
-                    }
-                    lastTimestamp = timestamp
-                    lastSensorSerial = sensorSerial
-                }
-                previewRun.flush()
-                val previewStroke = 2.5.dp.toPx()
-                drawPath(
-                    path = previewPath,
-                    brush = rangeBrush,
-                    style = Stroke(width = previewStroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                )
-                previewRun.isolatedPoints.forEach { point ->
-                    drawCircle(brush = rangeBrush, radius = previewStroke / 2f, center = point)
-                }
-
-                val currentStart = currentCenterTime - currentVisibleDuration / 2
-                val currentEnd = currentCenterTime + currentVisibleDuration / 2
-                val windowStartX = timeToX(currentStart).coerceIn(0f, widthPx)
-                val windowEndX = timeToX(currentEnd).coerceIn(0f, widthPx)
-                val windowWidth = (windowEndX - windowStartX).coerceAtLeast(12.dp.toPx())
-
-                drawRoundRect(
-                    color = windowFillColor,
-                    topLeft = Offset(windowStartX, 0f),
-                    size = Size(windowWidth, heightPx),
-                    cornerRadius = CornerRadius(12f, 12f)
-                )
-                drawRoundRect(
-                    color = windowStrokeColor,
-                    topLeft = Offset(windowStartX, 0f),
-                    size = Size(windowWidth, heightPx),
-                    cornerRadius = CornerRadius(12f, 12f),
-                    style = Stroke(width = 2.dp.toPx())
-                )
-
-                val leftHandleX = windowStartX + 1.dp.toPx()
-                val rightHandleX = windowStartX + windowWidth - 1.dp.toPx()
-                drawLine(
-                    color = secondaryLineColor,
-                    start = Offset(leftHandleX, 10.dp.toPx()),
-                    end = Offset(leftHandleX, heightPx - 10.dp.toPx()),
-                    strokeWidth = 1.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
-                drawLine(
-                    color = secondaryLineColor,
-                    start = Offset(rightHandleX, 10.dp.toPx()),
-                    end = Offset(rightHandleX, heightPx - 10.dp.toPx()),
-                    strokeWidth = 1.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
-            }
-        }
-    }
-}
-
-/**
- * Above this posterior artifact probability the tooltip mentions the
- * possibility. Chosen so the notice appears when the artifact hypothesis is a
- * genuine competitor, not whenever it is merely non-zero.
- */
 private const val ARTIFACT_NOTICE_PROBABILITY = 0.25f
 
 /** Below this confidence the tooltip says so rather than leaving the wide band unexplained. */
@@ -1013,16 +784,17 @@ fun InteractiveGlucoseChart(
                 .map { run -> series to run }
         }
     }
-    val reusablePath = remember { Path() }
-    val reusableDemotedPath = remember { Path() }
-    val reusablePeerPath = remember { Path() }
-    val reusableRawPath = remember { Path() }
-    val reusableAutoPath = remember { Path() }
-    val reusableFillPath = remember { Path() }
-    val reusablePathMeasure = remember { android.graphics.PathMeasure() }
-    val reusablePosStart = remember { FloatArray(2) }
-    val reusablePosEnd = remember { FloatArray(2) }
-    val reusableFillColors = remember { mutableListOf<Color>() }
+    val scratch = remember { ChartCanvasScratch() }
+    val reusablePath = scratch.path
+    val reusableDemotedPath = scratch.demotedPath
+    val reusablePeerPath = scratch.peerPath
+    val reusableRawPath = scratch.rawPath
+    val reusableAutoPath = scratch.autoPath
+    val reusableFillPath = scratch.fillPath
+    val reusablePathMeasure = scratch.pathMeasure
+    val reusablePosStart = scratch.posStart
+    val reusablePosEnd = scratch.posEnd
+    val reusableFillColors = scratch.fillColors
     val reusableDate = remember { java.util.Date() }
 
     // Hoist intervals array to avoid allocation in Canvas loop
@@ -2399,7 +2171,7 @@ fun InteractiveGlucoseChart(
                         }
                         for (run in series.runs) {
                             reusablePeerPath.rewind()
-                            val peerRun = ChartLineRun()
+                            scratch.peerRun.reset()
                             var hasPath = false
                             var first = true
                             val points = run.points
@@ -2410,22 +2182,22 @@ fun InteractiveGlucoseChart(
                                 val px = timeToDataX(point.timestamp)
                                 val py = valToY(point.value)
                                 if (!px.isFinite() || !py.isFinite()) { first = true; continue }
-                                if (first) { reusablePeerPath.moveTo(px, py); peerRun.begin(px, py); first = false }
-                                else { reusablePeerPath.lineTo(px, py); peerRun.extend() }
+                                if (first) { reusablePeerPath.moveTo(px, py); scratch.peerRun.begin(px, py); first = false }
+                                else { reusablePeerPath.lineTo(px, py); scratch.peerRun.extend() }
                                 hasPath = true
                             }
                             if (!hasPath) continue
-                            peerRun.flush()
+                            scratch.peerRun.flush()
                             if (run.look == com.zkcarl.zhitang.chart.ChartLook.MAIN) {
                                 // The main look, exactly as the primary line gets it.
                                 val style = Stroke(width = mainStroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
                                 drawPath(path = reusablePeerPath, brush = gradientBrush, style = style)
-                                peerRun.isolatedPoints.forEach { dot -> drawCircle(color = primaryColor, radius = mainStroke / 2f, center = dot) }
+                                scratch.peerRun.isolatedPoints.forEach { dot -> drawCircle(color = primaryColor, radius = mainStroke / 2f, center = dot) }
                             } else {
                                 val alpha = 0.88f
                                 val style = Stroke(width = peerStroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
                                 val dotColor = androidx.compose.ui.graphics.lerp(color, peerNeutralBase, 0.46f).copy(alpha = 0.5f * alpha)
-                                peerRun.isolatedPoints.forEach { dot -> drawCircle(color = dotColor, radius = peerStroke / 2f, center = dot) }
+                                scratch.peerRun.isolatedPoints.forEach { dot -> drawCircle(color = dotColor, radius = peerStroke / 2f, center = dot) }
                                 if (brush != null) {
                                     drawPath(path = reusablePeerPath, brush = brush, alpha = alpha, style = style)
                                 } else {
@@ -2522,9 +2294,9 @@ fun InteractiveGlucoseChart(
                             com.zkcarl.zhitang.chart.ChartLaneKind.CALIBRATION_PREVIEW -> reusableDemotedPath
                         }
                         path.rewind()
-                        val lineRun = ChartLineRun()
-                        lane.runs.forEach { addRun(path, it, lineRun) }
-                        lineRun.flush()
+                        scratch.laneRun.reset()
+                        lane.runs.forEach { addRun(path, it, scratch.laneRun) }
+                        scratch.laneRun.flush()
                         when (lane.kind) {
                             com.zkcarl.zhitang.chart.ChartLaneKind.CALIBRATION_PREVIEW -> {
                                 // A question, not a record: faint and thin, so
@@ -2532,12 +2304,12 @@ fun InteractiveGlucoseChart(
                                 val previewColor = primaryColor.copy(alpha = 0.45f)
                                 val previewStroke = 1.dp.toPx()
                                 drawPath(path, previewColor, style = Stroke(width = previewStroke, cap = strokeCap, join = strokeJoin))
-                                drawIsolated(lineRun, previewColor, previewStroke)
+                                drawIsolated(scratch.laneRun, previewColor, previewStroke)
                             }
                             else -> {
                                 val color = if (lane.kind == com.zkcarl.zhitang.chart.ChartLaneKind.RAW) rawLaneColor else autoLaneColor
                                 drawPath(path, color, style = Stroke(width = laneStroke, cap = strokeCap, join = strokeJoin))
-                                drawIsolated(lineRun, color, laneStroke)
+                                drawIsolated(scratch.laneRun, color, laneStroke)
                             }
                         }
                     }
@@ -2545,16 +2317,16 @@ fun InteractiveGlucoseChart(
                     // Then the primary where it is not main, then where it is.
                     reusableDemotedPath.rewind()
                     reusablePath.rewind()
-                    val demotedRun = ChartLineRun()
-                    val mainRun = ChartLineRun()
+                    scratch.demotedRun.reset()
+                    scratch.mainRun.reset()
                     for (run in primarySeries.runs) {
-                        if (run.look == com.zkcarl.zhitang.chart.ChartLook.MAIN) addRun(reusablePath, run, mainRun)
-                        else addRun(reusableDemotedPath, run, demotedRun)
+                        if (run.look == com.zkcarl.zhitang.chart.ChartLook.MAIN) addRun(reusablePath, run, scratch.mainRun)
+                        else addRun(reusableDemotedPath, run, scratch.demotedRun)
                     }
-                    demotedRun.flush()
-                    mainRun.flush()
+                    scratch.demotedRun.flush()
+                    scratch.mainRun.flush()
                     drawPath(reusableDemotedPath, demotedColor, style = Stroke(width = laneStroke, cap = strokeCap, join = strokeJoin))
-                    drawIsolated(demotedRun, demotedColor, laneStroke)
+                    drawIsolated(scratch.demotedRun, demotedColor, laneStroke)
                     // Design V2: under-curve fill 8% → 0 (only allowed gradient).
                     // Reuse Path/PathMeasure/color list — animated zoom used to allocate these every frame.
                     run {
@@ -2590,7 +2362,7 @@ fun InteractiveGlucoseChart(
                     } else {
                         drawPath(reusablePath, cgmLineColor, style = Stroke(width = mainStroke, cap = strokeCap, join = strokeJoin))
                     }
-                    drawIsolated(mainRun, cgmLineColor, mainStroke)
+                    drawIsolated(scratch.mainRun, cgmLineColor, mainStroke)
                 }
 
                 fun addSmoothedPredictionOffsets(path: Path, samples: List<Offset>, moveToFirst: Boolean) {
@@ -2650,48 +2422,49 @@ fun InteractiveGlucoseChart(
                         (series.kind == GlucosePredictionSeriesKind.RAW && (renderViewMode == 1 || renderViewMode == 3)) ||
                         (series.kind == GlucosePredictionSeriesKind.AUTO && (renderViewMode == 0 || renderViewMode == 2))
 
-                    val lineSamples = visiblePredictionPoints.mapNotNull { point ->
+                    scratch.lineSamples.clear()
+                    for (point in visiblePredictionPoints) {
                         val x = timeToDataX(point.timestamp)
                         val y = valToY(point.value)
-                        if (x.isFinite() && y.isFinite()) Offset(x, y) else null
+                        if (x.isFinite() && y.isFinite()) scratch.lineSamples.add(Offset(x, y))
                     }
-                    if (lineSamples.size < 2) return@forEach
+                    if (scratch.lineSamples.size < 2) return@forEach
 
                     val band = predictionBand(series)
-                    val upperSamples = visiblePredictionPoints.mapNotNull { point ->
+                    scratch.upperSamples.clear()
+                    for (point in visiblePredictionPoints) {
                         val x = timeToDataX(point.timestamp)
                         val y = valToY(band.bounds(point.value, point.confidence, isMmol).upper)
-                        if (x.isFinite() && y.isFinite()) Offset(x, y) else null
+                        if (x.isFinite() && y.isFinite()) scratch.upperSamples.add(Offset(x, y))
                     }
-                    val lowerSamples = visiblePredictionPoints.asReversed().mapNotNull { point ->
+                    scratch.lowerSamples.clear()
+                    for (point in visiblePredictionPoints.asReversed()) {
                         val x = timeToDataX(point.timestamp)
                         val y = valToY(band.bounds(point.value, point.confidence, isMmol).lower)
-                        if (x.isFinite() && y.isFinite()) Offset(x, y) else null
+                        if (x.isFinite() && y.isFinite()) scratch.lowerSamples.add(Offset(x, y))
                     }
-                    if ((isPrimaryPrediction || band.isAnchored) && upperSamples.size >= 2 && lowerSamples.size >= 2) {
-                        val bandPath = Path().apply {
-                            addSmoothedPredictionOffsets(this, upperSamples, moveToFirst = true)
-                            addSmoothedPredictionOffsets(this, lowerSamples, moveToFirst = false)
-                            close()
-                        }
+                    if ((isPrimaryPrediction || band.isAnchored) && scratch.upperSamples.size >= 2 && scratch.lowerSamples.size >= 2) {
+                        scratch.predictionBandPath.rewind()
+                        addSmoothedPredictionOffsets(scratch.predictionBandPath, scratch.upperSamples, moveToFirst = true)
+                        addSmoothedPredictionOffsets(scratch.predictionBandPath, scratch.lowerSamples, moveToFirst = false)
+                        scratch.predictionBandPath.close()
                         if (band.isAnchored) {
-                            drawPath(bandPath, Brush.horizontalGradient(
+                            drawPath(scratch.predictionBandPath, Brush.horizontalGradient(
                                 colors = listOf(predictionTint.copy(alpha = com.zkcarl.zhitang.chart.UncertaintyBands.FILL_ALPHA),
                                     predictionTint.copy(alpha = com.zkcarl.zhitang.chart.UncertaintyBands.FORECAST_ALPHA)),
                                 startX = timeToDataX(series.points.first().timestamp),
                                 endX = timeToDataX(series.points.first().timestamp + com.zkcarl.zhitang.chart.UncertaintyBands.FORECAST_FADE_MS),
                             ))
-                        } else drawPath(bandPath, predictionTint.copy(alpha = com.zkcarl.zhitang.chart.UncertaintyBands.FORECAST_ALPHA))
+                        } else drawPath(scratch.predictionBandPath, predictionTint.copy(alpha = com.zkcarl.zhitang.chart.UncertaintyBands.FORECAST_ALPHA))
                     }
-                    val predictionPath = Path().apply {
-                        addSmoothedPredictionOffsets(this, lineSamples, moveToFirst = true)
-                    }
-                    val startX = lineSamples.first().x
-                    val endX = lineSamples.last().x.takeIf { abs(it - startX) > 1f } ?: (startX + 1f)
+                    scratch.predictionLinePath.rewind()
+                    addSmoothedPredictionOffsets(scratch.predictionLinePath, scratch.lineSamples, moveToFirst = true)
+                    val startX = scratch.lineSamples.first().x
+                    val endX = scratch.lineSamples.last().x.takeIf { abs(it - startX) > 1f } ?: (startX + 1f)
                     val startAlpha = if (isPrimaryPrediction) 0.58f else 0.34f
                     val midAlpha = if (isPrimaryPrediction) 0.38f else 0.24f
                     drawPath(
-                        path = predictionPath,
+                        path = scratch.predictionLinePath,
                         brush = Brush.horizontalGradient(
                             colorStops = arrayOf(
                                 0f to predictionTint.copy(alpha = startAlpha),
@@ -2726,19 +2499,19 @@ fun InteractiveGlucoseChart(
                             val e = (lastVis + 1).coerceAtMost(valid.lastIndex)
                             val vis = valid.subList(s, e + 1)
                             if (vis.size < 2) return@predict
-                            val samples = vis.mapNotNull { p ->
+                            scratch.peerSamples.clear()
+                            for (p in vis) {
                                 val x = timeToDataX(p.timestamp)
                                 val y = valToY(p.value)
-                                if (x.isFinite() && y.isFinite()) Offset(x, y) else null
+                                if (x.isFinite() && y.isFinite()) scratch.peerSamples.add(Offset(x, y))
                             }
-                            if (samples.size < 2) return@predict
-                            val predictionPath = Path().apply {
-                                addSmoothedPredictionOffsets(this, samples, moveToFirst = true)
-                            }
-                            val startX = samples.first().x
-                            val endX = samples.last().x.takeIf { abs(it - startX) > 1f } ?: (startX + 1f)
+                            if (scratch.peerSamples.size < 2) return@predict
+                            scratch.peerPredictionPath.rewind()
+                            addSmoothedPredictionOffsets(scratch.peerPredictionPath, scratch.peerSamples, moveToFirst = true)
+                            val startX = scratch.peerSamples.first().x
+                            val endX = scratch.peerSamples.last().x.takeIf { abs(it - startX) > 1f } ?: (startX + 1f)
                             drawPath(
-                                path = predictionPath,
+                                path = scratch.peerPredictionPath,
                                 brush = Brush.horizontalGradient(
                                     colorStops = arrayOf(
                                         0f to peerPredColor.copy(alpha = 0.30f),
@@ -2925,8 +2698,10 @@ fun InteractiveGlucoseChart(
                                 }
                                 val startX = timeToX(trails.minOfOrNull { it.endMillis } ?: from)
                                 val endX = timeToX(trails.maxOfOrNull { it.endMillis + it.trailMillis } ?: to)
+                                scratch.insulinFillPath.rewind()
+                                scratch.insulinFillPath.band(range, { upper[it] + trailing[it] }, { upper[it] })
                                 drawPath(
-                                    Path().apply { band(range, { upper[it] + trailing[it] }, { upper[it] }) },
+                                    scratch.insulinFillPath,
                                     Brush.horizontalGradient(
                                         0f to tint.copy(alpha = tint.alpha * 0.18f),
                                         1f to tint.copy(alpha = 0f),
@@ -2936,7 +2711,10 @@ fun InteractiveGlucoseChart(
                                 )
                             }
                         }
-                        val edges = ArrayList<Pair<Path, Brush>>()
+                        // Collect edge geometry after fills so edges stay crisp on top.
+                        // Paths are rebuilt into scratch buffers and drawn immediately —
+                        // storing one shared Path across runs would overwrite earlier edges.
+                        val edgeStroke = Stroke(width = INSULIN_EDGE_WIDTH_DP.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
                         layerTints.forEachIndexed { layer, tint ->
                             val upper = band.tops[layer]
                             val lower = band.tops.getOrNull(layer - 1)
@@ -2946,20 +2724,31 @@ fun InteractiveGlucoseChart(
                             runs(::adds).forEach { range ->
                                 // A fill whose data stops into a trail runs straight on into it.
                                 val intoTrail = trailing[range.last] > 0.0001f
+                                scratch.insulinFillPath.rewind()
+                                scratch.insulinFillPath.band(range, { upper[it] }, ::below)
                                 drawPath(
-                                    Path().apply { band(range, { upper[it] }, ::below) },
+                                    scratch.insulinFillPath,
                                     fadingBrush(tint, 0.18f, range.first, range.last, fadeOut = range.last < sampleCount - 1 && !intoTrail)
                                 )
-                                // The edge only where this insulin adds activity, so it never
-                                // lies on another insulin's edge in this colour. It fades where
-                                // the data stops, trail or not.
-                                edges += Path().apply { line(range) { upper[it] } } to fadingBrush(tint, INSULIN_EDGE_ALPHA, range.first, range.last)
                             }
                         }
                         // Edges over every fill, so each insulin's top stays crisp under the
                         // one stacked on it.
-                        val edgeStroke = Stroke(width = INSULIN_EDGE_WIDTH_DP.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                        edges.forEach { (edge, brush) -> drawPath(edge, brush, style = edgeStroke) }
+                        layerTints.forEachIndexed { layer, tint ->
+                            val upper = band.tops[layer]
+                            val lower = band.tops.getOrNull(layer - 1)
+                            fun below(i: Int): Float = lower?.get(i) ?: 0f
+                            fun adds(i: Int): Boolean = upper[i] - below(i) > 0.0001f
+                            runs(::adds).forEach { range ->
+                                scratch.insulinEdgePath.rewind()
+                                scratch.insulinEdgePath.line(range) { upper[it] }
+                                drawPath(
+                                    scratch.insulinEdgePath,
+                                    fadingBrush(tint, INSULIN_EDGE_ALPHA, range.first, range.last),
+                                    style = edgeStroke,
+                                )
+                            }
+                        }
                         // Each dose on its own, as a light line from zero, over the band it
                         // adds to.
                         if (insulinStyle == InsulinChartStyle.STACKED_WITH_DOSES) {
@@ -2982,8 +2771,10 @@ fun InteractiveGlucoseChart(
                                 if (last <= first) return@forEach
                                 fun own(i: Int): Float =
                                     if (sampleTimes[i] in dose.timestamp..until) InsulinActivityStack.rate(dose, sampleTimes[i]) else 0f
+                                scratch.insulinDosePath.rewind()
+                                scratch.insulinDosePath.line(first..last, ::own)
                                 drawPath(
-                                    Path().apply { line(first..last, ::own) },
+                                    scratch.insulinDosePath,
                                     fadingBrush(layerTints[dose.layer], INSULIN_SECONDARY_LINE_ALPHA, first, last),
                                     style = doseStroke
                                 )
@@ -3064,7 +2855,7 @@ fun InteractiveGlucoseChart(
                             val markerX = timeToDataX(marker.timestamp)
 
                             if (marker.curvePoints.isNotEmpty() && endTime > startTime) {
-                                val fillPath = Path()
+                                val fillPath = scratch.insulinSeparateFillPath.also { it.rewind() }
                                 val curveStartX = timeToDataX(startTime).coerceIn(-offscreenPaddingPx, dataWidth + offscreenPaddingPx)
                                 val curveEndX = timeToDataX(endTime).coerceIn(-offscreenPaddingPx, dataWidth + offscreenPaddingPx)
                                 val resolvedCurveEndX = if (abs(curveEndX - curveStartX) < 1f) {
@@ -3126,9 +2917,8 @@ fun InteractiveGlucoseChart(
                                 fillPath.addSmoothedCurve(curveSamples, moveToFirst = false)
                                 fillPath.lineTo(resolvedCurveEndX, curveBaseY)
                                 fillPath.close()
-                                val strokePath = Path().apply {
-                                    addSmoothedCurve(curveSamples, moveToFirst = true)
-                                }
+                                val strokePath = scratch.insulinSeparateStrokePath.also { it.rewind() }
+                                strokePath.addSmoothedCurve(curveSamples, moveToFirst = true)
                                 val strokeBrush = Brush.horizontalGradient(
                                     colorStops = arrayOf(
                                         0f to tint.copy(alpha = 0f),
@@ -3243,13 +3033,12 @@ fun InteractiveGlucoseChart(
                                 }
                                 JournalEntryType.CARBS -> {
                                     val s = 3.4.dp.toPx()
-                                    val tri = Path().apply {
-                                        moveTo(markerX, markerY - s)
-                                        lineTo(markerX + s * 0.9f, markerY + s * 0.7f)
-                                        lineTo(markerX - s * 0.9f, markerY + s * 0.7f)
-                                        close()
-                                    }
-                                    drawPath(tri, tint.copy(alpha = 0.88f))
+                                    scratch.trianglePath.rewind()
+                                    scratch.trianglePath.moveTo(markerX, markerY - s)
+                                    scratch.trianglePath.lineTo(markerX + s * 0.9f, markerY + s * 0.7f)
+                                    scratch.trianglePath.lineTo(markerX - s * 0.9f, markerY + s * 0.7f)
+                                    scratch.trianglePath.close()
+                                    drawPath(scratch.trianglePath, tint.copy(alpha = 0.88f))
                                 }
                                 else -> {
                                     drawCircle(
@@ -5253,197 +5042,6 @@ private class JournalChipMotion(private var spot: JournalChipSpot, private var t
         }
     }
 }
-
-@Composable
-internal fun JournalMarkerChip(
-    marker: JournalChartMarker,
-    label: String,
-    activePointerIds: MutableSet<PointerId>,
-    widthPx: Float,
-    modifier: Modifier = Modifier,
-    stackCount: Int = 0,
-    dimmed: Boolean = false,
-    hiddenFromAccessibility: Boolean = false,
-    onHoverChange: (Boolean) -> Unit = {},
-    onClick: () -> Unit
-) {
-    val tint = Color(marker.accentColor)
-    // The input handler is keyed on this callback; a stable one keeps it from restarting
-    // whenever the chip recomposes while a group moves.
-    val currentOnClick by rememberUpdatedState(onClick)
-    val activate = remember { { currentOnClick() } }
-    val hoverSource = remember { MutableInteractionSource() }
-    val hovered by hoverSource.collectIsHoveredAsState()
-    val currentOnHoverChange by rememberUpdatedState(onHoverChange)
-    LaunchedEffect(hovered) { currentOnHoverChange(hovered) }
-    DisposableEffect(Unit) { onDispose { currentOnHoverChange(false) } }
-    // The chart lays chips out at their measured width, so the chip takes exactly that width.
-    val widthDp = with(LocalDensity.current) { widthPx.toDp() }
-    val countDescription = if (stackCount > 1) {
-        pluralStringResource(R.plurals.journal_chart_marker_count_description, stackCount, stackCount)
-    } else {
-        null
-    }
-    // A chip peeking out from behind its pile's front is toned down, so the front reads first.
-    val dim by animateFloatAsState(if (dimmed) 1f else 0f, ExpressiveMotion.defaultEffects(), label = "JournalChipDim")
-    Box(
-        modifier = modifier
-            .journalMarkerInput(activePointerIds, activate)
-            .hoverable(hoverSource)
-            .then(if (hiddenFromAccessibility) Modifier.semantics { hideFromAccessibility() } else Modifier)
-    ) {
-        // ui-guardrails: allow-begin offgrid_spacing, offscale_radius - journal chip metrics as tuned in #572; the chart's chip layout measures them
-        Surface(
-            modifier = Modifier.width(widthDp),
-            shape = RoundedCornerShape(AppRadii.control),
-            // Quiet paper chip: surface over coloured wash, thin tint edge.
-            color = androidx.compose.ui.graphics.lerp(
-                MaterialTheme.colorScheme.surface,
-                MaterialTheme.colorScheme.surfaceContainerLow,
-                dim
-            ),
-            border = BorderStroke(1.dp, tint.copy(alpha = 0.10f * (1f - dim * 0.7f))),
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp
-        ) {
-            Row(
-                modifier = Modifier
-                    .padding(horizontal = 5.dp, vertical = 2.dp)
-                    .graphicsLayer { alpha = 1f - dim * 0.6f },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = when (marker.type) {
-                        JournalEntryType.INSULIN -> Symbols.Vaccines
-                        JournalEntryType.CARBS -> Symbols.Restaurant
-                        JournalEntryType.FINGERSTICK -> Symbols.Bloodtype
-                        JournalEntryType.ACTIVITY -> Symbols.DirectionsRun
-                        JournalEntryType.NOTE -> Symbols.LabelFilled
-                        JournalEntryType.TEMP_BASAL -> Symbols.Vaccines
-                    },
-                    contentDescription = null,
-                    tint = tint.copy(alpha = 0.78f),
-                    modifier = Modifier.size(10.dp)
-                )
-                Spacer(modifier = Modifier.width(3.dp))
-                // ui-guardrails: allow-end
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 72.dp)
-                )
-            }
-        }
-        // Sits on the pill's corner rather than inside it, so a count coming and going never
-        // changes the chip's width or moves its neighbours.
-        if (countDescription != null) {
-            Badge(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 6.dp, y = (-6).dp)
-                    .clearAndSetSemantics { contentDescription = countDescription },
-                containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ) {
-                Text(text = stringResource(R.string.journal_chart_marker_count, stackCount))
-            }
-        }
-    }
-}
-
-/** How much taller than the band a day that peaks above the typical one may stand. */
-private const val INSULIN_BAND_OVERFLOW = 1.6f
-
-/** Where [rate] units an hour sits on the chart, the band's height standing for [scale]. */
-private fun insulinRateToY(rate: Float, scale: Float, chartHeight: Float, bandHeight: Float): Float =
-    chartHeight - (rate / scale).coerceIn(0f, INSULIN_BAND_OVERFLOW) * bandHeight
-
-/** Each insulin's layer in the band, by name and colour: the longest-acting at the bottom. */
-private fun insulinLayersOf(markers: List<JournalChartMarker>): Map<Pair<String, Int>, Int> =
-    markers.filter { it.type == JournalEntryType.INSULIN }
-        .groupBy { it.title to it.accentColor }
-        .entries
-        .sortedByDescending { (_, doses) -> doses.maxOf { it.curvePoints.lastOrNull()?.minute ?: 0 } }
-        .withIndex()
-        .associate { (index, entry) -> entry.key to index }
-
-/** Every insulin dose with a curve, in its layer. */
-private fun insulinDosesOf(
-    markers: List<JournalChartMarker>,
-    layers: Map<Pair<String, Int>, Int>
-): List<InsulinActivityStack.Dose> = markers.mapNotNull { marker ->
-    if (marker.type != JournalEntryType.INSULIN || marker.curvePoints.size < 2) return@mapNotNull null
-    InsulinActivityStack.Dose(
-        timestamp = marker.timestamp,
-        units = marker.amount ?: 0f,
-        points = marker.curvePoints,
-        layer = layers[marker.title to marker.accentColor] ?: return@mapNotNull null,
-        steadyState = marker.curveEvidence == JournalCurveEvidence.SOURCE_STEADY_STATE
-    )
-}
-
-/** The insulin band's full height: a fifth of the chart, kept between 40 and 88 dp. */
-private fun androidx.compose.ui.unit.Density.insulinBandHeightFor(chartHeightPx: Float): Float =
-    (chartHeightPx * 0.2f).coerceIn(40.dp.toPx(), 88.dp.toPx())
-
-/** The separate dose curve's height, shared by its drawing and label anchor. */
-internal fun Density.insulinSeparateCurveHeight(amount: Float?, chartHeight: Float): Float {
-    val base = (chartHeight * 0.018f).coerceIn(5.dp.toPx(), 12.dp.toPx())
-    val extra = (chartHeight * 0.20f).coerceIn(72.dp.toPx(), 156.dp.toPx())
-    val doseUnits = (amount ?: 0.5f).coerceAtLeast(0.05f)
-    val amountFactor = (ln(1f + doseUnits) / ln(1f + 18f)).coerceIn(0.08f, 1f)
-    return base + extra * amountFactor
-}
-
-private fun Modifier.journalMarkerInput(
-    activePointerIds: MutableSet<PointerId>,
-    activateMarker: () -> Unit
-): Modifier = this
-    .minimumInteractiveComponentSize()
-    .semantics(mergeDescendants = true) {
-        role = Role.Button
-        onClick(action = {
-            activateMarker()
-            true
-        })
-    }
-    .pointerInput(activePointerIds, activateMarker) {
-        awaitEachGesture {
-            val down = awaitFirstDown(
-                requireUnconsumed = false,
-                pass = PointerEventPass.Initial
-            )
-            val gate = JournalMarkerGestureGate(viewConfiguration.touchSlop)
-            activePointerIds.add(down.id)
-            try {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Main)
-                    val change = event.changes.firstOrNull { it.id == down.id }
-                    if (change == null) {
-                        gate.cancel()
-                        break
-                    }
-                    gate.observe(
-                        displacementX = change.position.x - down.position.x,
-                        displacementY = change.position.y - down.position.y,
-                        pointerCount = event.changes.size
-                    )
-                    if (!change.pressed) {
-                        if (gate.shouldClick(change.changedToUp())) {
-                            change.consume()
-                            activateMarker()
-                        }
-                        break
-                    }
-                }
-            } finally {
-                activePointerIds.remove(down.id)
-            }
-        }
-    }
 
 /**
  * Countdown next to the clock glyph on the active-insulin chip. Rendered as "2 h 40 min"

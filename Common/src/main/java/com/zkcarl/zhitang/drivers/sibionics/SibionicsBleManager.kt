@@ -37,8 +37,8 @@ import com.zkcarl.zhitang.drivers.ManagedSensorRuntime
 import com.zkcarl.zhitang.drivers.ManagedSensorUiFamily
 import com.zkcarl.zhitang.drivers.ManagedSensorUiSnapshot
 import com.zkcarl.zhitang.drivers.ManagedSensorViewModeStore
-import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeBridge
 import com.zkcarl.zhitang.drivers.reconnect.BleReconnectWakeReceiver
+import com.zkcarl.zhitang.drivers.reconnect.BleTransportSession
 import com.zkcarl.zhitang.drivers.sibionics.SibionicsLinkPhase as Phase
 
 @SuppressLint("MissingPermission")
@@ -170,7 +170,7 @@ class SibionicsBleManager(
         }
     @Volatile private var idleReason = SibionicsIdleReason.NONE
     @Volatile private var lastProgressMs: Long = 0L
-    /** When [reconnectRunnable] is due, or 0 when none is scheduled. */
+    /** When a transport reconnect is due (elapsedRealtime), or 0 when none. */
     @Volatile private var reconnectDueAtMs: Long = 0L
     @Volatile private var linkNotice = SibionicsLinkNotice.NONE
     @Volatile private var linkNoticeCode: Int = 0
@@ -671,6 +671,7 @@ class SibionicsBleManager(
         batteryLevelChar = null
         resetBatterySession()
         handler.removeCallbacksAndMessages(null)
+        transport.cancelAlarmOnly()
         runCatching { mBluetoothGatt?.disconnect() }
         runCatching { mBluetoothGatt?.close() }
         mBluetoothGatt = null
@@ -732,7 +733,7 @@ class SibionicsBleManager(
     }
 
     override fun close() {
-        reconnectWake.unregister()
+        transport.unregister()
         notificationDispatcher.invalidateSession()
         advertisementRecovery.stop()
         batteryLevelChar = null
@@ -3247,29 +3248,21 @@ class SibionicsBleManager(
     @Volatile private var reconnectRateWindowStartMs: Long = 0L
     @Volatile private var reconnectAttemptsInWindow: Int = 0
 
-    private val reconnectWake = BleReconnectWakeBridge(
+    private val transport = BleTransportSession(
         driverId = BleReconnectWakeReceiver.DRIVER_SIBIONICS,
         serialProvider = { SerialNumber?.trim().orEmpty() },
         addressProvider = { mActiveDeviceAddress },
-        onWake = { token -> handleReconnectWake(token) },
+        handler = handler,
+        logTag = SibionicsConstants.TAG,
+        canFire = { !stop && !uiPaused },
+        onFire = {
+            prepareForReconnect()
+            connectOrScan("reconnect")
+        },
     )
 
     init {
-        reconnectWake.register()
-    }
-
-    private fun handleReconnectWake(token: Long) {
-        if (token != reconnectWake.currentToken()) return
-        if (stop || uiPaused) return
-        handler.post {
-            if (token != reconnectWake.currentToken() || stop || uiPaused) return@post
-            handler.removeCallbacks(reconnectRunnable)
-            reconnectWake.cancel()
-            reconnectDueAtMs = 0L
-            Log.d(SibionicsConstants.TAG, "reconnect wake fired for $SerialNumber")
-            prepareForReconnect()
-            connectOrScan("reconnect wake")
-        }
+        transport.register()
     }
 
     private fun scheduleReconnect(reason: String, delayMs: Long = RECONNECT_DELAY_MS) {
@@ -3286,24 +3279,20 @@ class SibionicsBleManager(
             0L
         }
         val delay = (delayMs.coerceAtLeast(0L) + ratePenalty)
-        Log.i(
-            SibionicsConstants.TAG,
-            "schedule reconnect in ${delay}ms: $reason" +
-                if (ratePenalty > 0L) " (rate-limited #$reconnectAttemptsInWindow)" else "",
-        )
-        handler.removeCallbacks(reconnectRunnable)
-        reconnectDueAtMs = now + delay
+        val annotated = if (ratePenalty > 0L) {
+            "$reason (rate-limited #$reconnectAttemptsInWindow)"
+        } else {
+            reason
+        }
         if (phase == Phase.IDLE) idleReason = SibionicsIdleReason.RECONNECT_SCHEDULED
-        handler.postDelayed(reconnectRunnable, delay)
-        // Doze can drop Handler delays; Exact alarm backs up long waits (shared policy).
-        reconnectWake.scheduleBackup(delay)
+        transport.scheduleReconnect(annotated, delay)
+        reconnectDueAtMs = transport.reconnectDueAtElapsedMs()
         armLinkWatchdog()
         publishStatus()
     }
 
     private fun cancelScheduledReconnect() {
-        handler.removeCallbacks(reconnectRunnable)
-        reconnectWake.cancel()
+        transport.cancelReconnect()
         reconnectDueAtMs = 0L
         if (idleReason == SibionicsIdleReason.RECONNECT_SCHEDULED) idleReason = SibionicsIdleReason.NONE
     }
@@ -3428,15 +3417,6 @@ class SibionicsBleManager(
                 Log.d(SibionicsConstants.TAG, "settled BLE priority after streaming serial=$SerialNumber")
             }
         }, 2_000L)
-    }
-
-    private val reconnectRunnable = Runnable {
-        reconnectDueAtMs = 0L
-        reconnectWake.cancel()
-        if (!stop && !uiPaused) {
-            prepareForReconnect()
-            connectOrScan("reconnect")
-        }
     }
 
     @Synchronized

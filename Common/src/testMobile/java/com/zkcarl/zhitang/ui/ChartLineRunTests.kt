@@ -49,4 +49,18 @@ class ChartLineRunTests {
 
         assertEquals(1, run.isolatedPoints.size)
     }
+
+    @Test
+    fun resetClearsIsolatedPointsForReuse() {
+        val run = ChartLineRun()
+        run.begin(1f, 1f)
+        run.flush()
+        assertEquals(1, run.isolatedPoints.size)
+        run.reset()
+        assertTrue(run.isolatedPoints.isEmpty())
+        run.begin(9f, 9f)
+        run.flush()
+        assertEquals(1, run.isolatedPoints.size)
+        assertEquals(9f, run.isolatedPoints[0].x, 0f)
+    }
 }

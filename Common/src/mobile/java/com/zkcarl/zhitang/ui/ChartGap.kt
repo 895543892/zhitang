@@ -68,4 +68,11 @@ internal class ChartLineRun {
         }
         open = false
     }
+
+    /** Clears for reuse across Canvas frames without reallocating. */
+    fun reset() {
+        open = false
+        connected = false
+        isolatedPoints.clear()
+    }
 }
