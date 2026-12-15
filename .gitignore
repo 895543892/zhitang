@@ -97,3 +97,20 @@ _device*.json
 # Offline license signing secret (keep local)
 tools/license_sign.py
 
+# Native tree scratch / editor / compiler debris (never re-commit)
+Common/src/main/cpp/**/*.swp
+Common/src/main/cpp/**/*.d
+Common/src/main/cpp/CMakeLists.txt.*
+Common/src/main/cpp/CMakeStart.txt
+Common/src/main/cpp/Makefile2
+Common/src/main/cpp/cmake_install.cmake
+Common/src/main/cpp/*.txt
+!Common/src/main/cpp/CMakeLists.txt
+!Common/src/main/cpp/README
+Common/src/main/cpp/*.grep
+Common/src/main/cpp/access.txt
+Common/src/main/cpp/access2.h
+Common/src/main/cpp/access.trdpx.h
+Common/src/main/cpp/libre3/*.txt
+Common/src/main/cpp/meal/*.txt
+

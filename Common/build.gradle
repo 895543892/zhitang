@@ -445,6 +445,8 @@ android {
         // kept in a separate tree so IDE indexing / reviews can treat them as
         // generated rather than hand-written app code. kotlin.srcDir is
         // required: AGP's Kotlin compile does not always inherit late java.srcDirs.
+        // TODO(P2): move to mobile-only once Clipping/Core callers leave main —
+        // wear currently compiles those callers and needs the Step tables.
         main {
             java.srcDir("$projectDir/src/exact/java")
             kotlin.srcDir("$projectDir/src/exact/java")
@@ -656,11 +658,14 @@ kover {
     reports {
         filters {
             includes {
-                // :core / :drivers modules report separately; here gate the
-                // critical packages that live inside :Common.
+                // Gate only security-critical packages inside :Common.
+                // Broad drivers/data trees were noisy and did not defend the
+                // real baseline (Keystore secrets, calibration math).
+                // :core / :drivers modules still report separately.
                 packages(
-                        'com.zkcarl.zhitang.drivers',
-                        'com.zkcarl.zhitang.data',
+                        'com.zkcarl.zhitang.security',
+                        'com.zkcarl.zhitang.data.calibration',
+                        'com.zkcarl.zhitang.drivers.aidex.native.crypto',
                 )
             }
         }
@@ -671,11 +676,11 @@ kover {
             html {
                 onCheck = false
             }
-            // Soft floor: raise once CI baselines settle. verify is wired; CI
-            // still continues-on-error until the number is trusted.
+            // Soft floor on the narrowed security set; CI continues-on-error
+            // until the number is trusted, then flip to hard fail.
             verify {
                 rule {
-                    minBound(18)
+                    minBound(25)
                 }
             }
         }

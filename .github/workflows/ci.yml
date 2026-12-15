@@ -131,12 +131,12 @@ jobs:
           java-version: '21'
 
       - name: Install NDK and CMake
-        run: scripts/dist/install-sdk.sh
+        run: bash scripts/dist/install-sdk.sh
 
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Lint mobile release against committed baseline
-        run: ./gradlew :Common:lintMobileRelease --stacktrace
+        run: bash ./gradlew :Common:lintMobileRelease --stacktrace
 
       - name: Upload lint reports
         if: failure()
@@ -166,10 +166,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Detekt (new issues only vs baseline)
-        run: ./gradlew :Common:detekt --stacktrace
+        run: bash ./gradlew :Common:detekt --stacktrace
 
       - name: Spotless ktlint (ratchet from origin/main)
-        run: ./gradlew :Common:spotlessCheck --stacktrace
+        run: bash ./gradlew :Common:spotlessCheck --stacktrace
 
       - name: Upload detekt reports
         if: failure()
@@ -199,18 +199,19 @@ jobs:
 
       - name: Run both flavours' debug unit suites
         run: |
-          ./gradlew \
+          bash ./gradlew \
             :Common:testMobileDebugUnitTest \
             :Common:testWearDebugUnitTest \
             --stacktrace
 
-      # Line coverage for :core / :drivers / data packages. Report-only until
+      # Line coverage for security-critical packages (:Common security /
+      # calibration / aidex crypto) plus :core / :drivers. Report-only until
       # thresholds settle; the class-name map in docs/test-coverage-map.md is
       # only a presence proxy and will remain for triage.
       - name: Kover HTML/XML + soft floors (non-blocking until baselines trusted)
         continue-on-error: true
         run: |
-          ./gradlew \
+          bash ./gradlew \
             :Common:koverHtmlReport \
             :Common:koverXmlReport \
             :core:koverHtmlReport \
@@ -277,7 +278,7 @@ jobs:
       # package from surfacing as an unrelated CMake configure error. Versions
       # are read from Common/build.gradle so this cannot drift from the build.
       - name: Install NDK and CMake
-        run: scripts/dist/install-sdk.sh
+        run: bash scripts/dist/install-sdk.sh
 
       - uses: gradle/actions/setup-gradle@v6
 
@@ -292,7 +293,7 @@ jobs:
       # this step existed, nobody built a minified watch APK at all.
       - name: Assemble phone debug, wear debug, phone release and wear release
         run: |
-          ./gradlew \
+          bash ./gradlew \
             :Common:assembleMobileDebug \
             :Common:assembleWearDebug \
             :Common:assembleMobileRelease \

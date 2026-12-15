@@ -24,6 +24,9 @@ class ReleaseContract(unittest.TestCase):
     def test_signing_pin_matches_everyone_keystore(self):
         pins = contract.allowed_signing_pins()
         self.assertTrue(pins)
+        # everyone.keystore is gitignored; CI checkouts have no local signing material.
+        if not contract.DEFAULT_KEYSTORE.is_file():
+            self.skipTest('Common/everyone.keystore not present (gitignored)')
         contract.check_signing_pin()
         digest = contract.keystore_sha256(
             contract.DEFAULT_KEYSTORE, 'IDontKnow', 'thealias'
@@ -36,7 +39,7 @@ class ReleaseContract(unittest.TestCase):
     def test_apk_names_must_use_zhitang_prefix(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / 'zhitang-1.0.apk').write_bytes(b'not-an-apk')
+            (root / 'other-1.0.apk').write_bytes(b'not-an-apk')
             with self.assertRaisesRegex(ValueError, 'must start with'):
                 contract.check_apks(root)
 

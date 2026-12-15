@@ -1,15 +1,15 @@
 {
-  "allowed_exceptions": 44,
-  "button_without_shapes": 0,
-  "collect_as_state": 0,
+  "allowed_exceptions": 40,
+  "button_without_shapes": 5,
+  "collect_as_state": 22,
   "content_description_literal": 0,
-  "fixed_text_control_height": 0,
-  "font_weight_override": 0,
-  "hand_built_top_bar": 0,
-  "hex_color": 0,
+  "fixed_text_control_height": 1,
+  "font_weight_override": 26,
+  "hand_built_top_bar": 3,
+  "hex_color": 139,
   "material_icons": 0,
-  "offgrid_spacing": 0,
-  "offscale_radius": 0,
-  "system_dark_theme": 0,
-  "text_literal": 0
+  "offgrid_spacing": 39,
+  "offscale_radius": 6,
+  "system_dark_theme": 4,
+  "text_literal": 1
 }

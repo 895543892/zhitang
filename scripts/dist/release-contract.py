@@ -3,7 +3,7 @@
 
 Always:
   - default applicationId is com.zkcarl.zhitang
-  - APK filenames start with 知糖-
+  - APK filenames start with zhitang- (ASCII; older 知糖- releases still update)
   - versionCode does not go backwards from the last published code
   - a changed versionName must raise versionCode
 
@@ -27,7 +27,7 @@ DEFAULT_KEYSTORE = ROOT / 'Common' / 'everyone.keystore'
 LAST_PUBLISHED_NAME = '1.2'
 LAST_PUBLISHED_CODE = 1035
 APP_ID = 'com.zkcarl.zhitang'
-APK_PREFIX = '知糖-'
+APK_PREFIX = 'zhitang-'
 # Strings that must not appear in product source (de-Juggluco C-layer).
 FORBIDDEN_IDENTITY = (
     'eveningoutpost',
@@ -61,6 +61,13 @@ FORBIDDEN_LINE_ALLOW = (
     'legacy Juggluco',
     'no juggluco.nl',
     'cutting the eveningoutpost',
+    # GPL banner / provenance comments retained from upstream (required attribution).
+    'This file is part of Juggluco',
+    'Juggluco is free software',
+    'Juggluco is distributed',
+    'along with Juggluco',
+    'Juggluco stores the warmup',
+    'like Juggluco',
 )
 
 
@@ -167,8 +174,8 @@ def check_source() -> None:
         raise ValueError(f'applicationId must default to {APP_ID}')
     if 'applicationId = "com.zkcarl.zhitang"' not in source:
         raise ValueError('applicationId must be com.zkcarl.zhitang')
-    if 'outputFileName.set("知糖-${appVersionName}${suffix}.apk")' not in source:
-        raise ValueError('APK outputFileName must start with 知糖-')
+    if 'outputFileName.set("zhitang-${appVersionName}${suffix}.apk")' not in source:
+        raise ValueError('APK outputFileName must start with zhitang-')
     if 'namespace = "com.zkcarl.zhitang"' not in source:
         raise ValueError('Gradle namespace must be com.zkcarl.zhitang')
     name, code = version()

@@ -109,7 +109,8 @@ class DistributionTurn(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('c++'), 'requires a C++ compiler')
     def test_production_header_selection_and_escaping_in_real_cpp(self):
-        with tempfile.TemporaryDirectory(prefix='clone turn ') as tmp:
+        # No spaces in the temp path: some linkers/loaders mishandle argv0 with blanks.
+        with tempfile.TemporaryDirectory(prefix='clone-turn-') as tmp:
             directory = Path(tmp)
             special = dict(SERVER, username='u"\\\n??/é', password='p\t\\\r\n"')
             turn.generate(turn.configuration(json.dumps([special])), directory)

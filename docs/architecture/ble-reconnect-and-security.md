@@ -18,4 +18,4 @@
 - AdaptiveV2 LagEstimator **实现**合并：语义与二进制格式不兼容，已共享 `AdaptiveV2LagEstimatorApi`
 - BuildConfig 厂商 secret（`ICAN_CLOUD_*` / `AIDEX_CN_APP_SECRET`）：注入后仍在 APK 字符串中可见；发行优先用加密 prefs，BuildConfig 仅作可选兜底且默认空
 - Compose 大块收敛（`bluediag`）：见 `compose-migration.md`；JNI 面板（1.2.95）与 Menus/TalkBack（1.2.96）已在 Compose 下切断
-- kover：软门槛已抬；CI 仍 `continue-on-error` 直至基线稳定后改硬失败
+- kover：门禁范围已收窄到 `security` / `data.calibration` / `drivers.aidex.native.crypto`（外加 `:core` / `:drivers` 模块）；CI 仍 `continue-on-error` 直至基线稳定后改硬失败

@@ -96,8 +96,14 @@ function Compress-Content([string]$text) {
 }
 
 function Resolve-ExactPath([string]$fullPath) {
-    if ($fullPath -match '\\exact\\java\\') { return $fullPath }
-    $rel = $fullPath.Substring($MainJava.Length).TrimStart('\')
+    # Linux runners use forward slashes; Windows may use either.
+    $norm = $fullPath -replace '/', '\'
+    if ($norm -match '(?i)\\exact\\java\\') { return $fullPath }
+    $mainNorm = $MainJava -replace '/', '\'
+    if (-not $norm.StartsWith($mainNorm, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "unexpected Sibionics exact source path (not under main or exact): $fullPath"
+    }
+    $rel = $norm.Substring($mainNorm.Length).TrimStart('\')
     $dest = Join-Path $ExactJava $rel
     $dir = Split-Path $dest -Parent
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }

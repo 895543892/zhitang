@@ -1,6 +1,0 @@
-cat<<"EOF"
-/*      This file is part of Zhitang (知糖), a proprietary Android CGM application.   */
-/*      Copyright (c) zkcarl. All rights reserved.                                   */
-/*                                                                                   */
-EOF
-env LC_NAME=us_EN.UTF-8 date +"/*      %a %b %d %T %Z %Y                                                 */"
