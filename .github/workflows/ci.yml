@@ -137,6 +137,18 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Ensure debug keystore for CI signing fallback
+        run: |
+          for d in "$HOME/.android" "$HOME/.config/.android"; do
+            mkdir -p "$d"
+            ks="$d/debug.keystore"
+            if [ ! -f "$ks" ]; then
+              keytool -genkeypair -keystore "$ks" -storepass android -alias androiddebugkey \
+                -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname 'CN=Android Debug,O=Android,C=US'
+            fi
+          done
+
       - name: Install NDK and CMake
         run: bash scripts/dist/install-sdk.sh
 
@@ -303,6 +315,18 @@ jobs:
       # here rather than leaving it to AGP's auto-download keeps a missing SDK
       # package from surfacing as an unrelated CMake configure error. Versions
       # are read from Common/build.gradle so this cannot drift from the build.
+      - name: Ensure debug keystore for CI signing fallback
+        run: |
+          for d in "$HOME/.android" "$HOME/.config/.android"; do
+            mkdir -p "$d"
+            ks="$d/debug.keystore"
+            if [ ! -f "$ks" ]; then
+              keytool -genkeypair -keystore "$ks" -storepass android -alias androiddebugkey \
+                -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname 'CN=Android Debug,O=Android,C=US'
+            fi
+          done
+
       - name: Install NDK and CMake
         run: bash scripts/dist/install-sdk.sh
 
