@@ -1135,7 +1135,7 @@
 
     <string name="about_text">作者 zkcarl</string>
 
-    <string name="about_branding">知糖 v1.0</string>
+    <string name="about_branding">知糖 v%1$s</string>
 
     <string name="package_migration_title">从旧版带上数据</string>
 

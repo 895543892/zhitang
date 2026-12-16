@@ -482,7 +482,11 @@ fun SensorScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = tabGutter)
-                    .padding(bottom = TabScreenDefaults.BottomPadding)
+                    // Match the non-empty LazyColumn: clear the overlay tab bar + nav inset.
+                    .padding(
+                        bottom = TabScreenDefaults.BottomPadding +
+                            com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset.current
+                    )
             ) {
                 Spacer(modifier = Modifier.height(4.dp))
                 TabScreenHeader(

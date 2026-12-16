@@ -555,7 +555,10 @@ fun ExpressiveSettingsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    stringResource(R.string.about_branding),
+                    stringResource(
+                        R.string.about_branding,
+                        com.zkcarl.zhitang.BuildConfig.BASE_VERSION_NAME
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

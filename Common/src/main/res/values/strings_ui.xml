@@ -199,7 +199,7 @@
 
     <string name="about_text">Author zkcarl</string>
 
-    <string name="about_branding">知糖 v1.0</string>
+    <string name="about_branding">知糖 v%1$s</string>
 
     <string name="package_migration_title">Move data from the old app</string>
 

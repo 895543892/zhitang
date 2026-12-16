@@ -929,7 +929,7 @@ public void onPause() {
     }
 static public void    doabout(MainActivity activity) {
 if(!isWearable) {
-    String about=activity.getString(R.string.about_branding)+"<br>"+activity.getString(R.string.about_text)+"<p>Version Code: "+ BuildConfig.VERSION_CODE+"<br>Version Name: "+
+    String about=activity.getString(R.string.about_branding, BuildConfig.BASE_VERSION_NAME)+"<br>"+activity.getString(R.string.about_text)+"<p>Version Code: "+ BuildConfig.VERSION_CODE+"<br>Version Name: "+
         BuildConfig.VERSION_NAME +"<br>"+Natives.getCPUarch()+"<br>Build time: "+ BuildConfig.BUILD_TIME +"</p>";
     
     help.help(about, activity);
