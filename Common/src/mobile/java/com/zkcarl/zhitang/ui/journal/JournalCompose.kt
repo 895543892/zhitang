@@ -1746,7 +1746,7 @@ private fun JournalDoseAssistCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.68f),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(AppRadii.control)
     ) {
         Column(
@@ -2144,7 +2144,7 @@ private fun JournalTextField(
         shape = RoundedCornerShape(AppRadii.control),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,
@@ -3363,12 +3363,9 @@ internal fun JournalStepperField(
         onStep(delta)
     }
     val field = rememberSelectAllOnFocusField(value)
+    // Same outer fill for carbs (prominent) and protein/fat — sheet inputs share one surface.
     Surface(
-        color = if (prominent) {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        },
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(if (prominent) 28.dp else 20.dp)
     ) {
         Row(
@@ -3460,7 +3457,8 @@ internal fun JournalStepperField(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 64.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
+                    // Nested well on High outer — Highest keeps the value area readable.
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f),
                     shape = RoundedCornerShape(AppRadii.card)
                 ) {
                     BasicTextField(
