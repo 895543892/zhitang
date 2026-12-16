@@ -5,9 +5,16 @@ import com.zkcarl.zhitang.CurrentDisplaySource
 import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.Notify
 import com.zkcarl.zhitang.SensorIdentity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * One coherent UI-facing glucose frame: reading, arrow rate, thresholds, unit,
@@ -48,13 +55,20 @@ data class GlucoseUiSnapshot(
 }
 
 /**
- * Single publisher for [GlucoseUiSnapshot]. Native / repository reads happen here;
- * UI collects the StateFlow. Tests can [replaceForTest] without touching Natives.
+ * Single publisher for [GlucoseUiSnapshot]. Native / repository reads happen on an
+ * IO scope; callers on Main / Binder only schedule work and collect [snapshot].
+ * Tests can [replaceForTest] without touching Natives.
  */
 object GlucoseUiSnapshotStore {
     private val lock = Any()
+    private val jobLock = Any()
     private val _snapshot = MutableStateFlow(GlucoseUiSnapshot.EMPTY)
     val snapshot: StateFlow<GlucoseUiSnapshot> = _snapshot.asStateFlow()
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val refreshDirty = AtomicBoolean(false)
+    @Volatile private var pendingPreferredSensorId: String? = null
+    @Volatile private var refreshJob: Job? = null
 
     @Volatile
     private var testOverride: GlucoseUiSnapshot? = null
@@ -62,24 +76,82 @@ object GlucoseUiSnapshotStore {
     fun current(): GlucoseUiSnapshot {
         val existing = _snapshot.value
         if (existing.revision == 0L && testOverride == null) {
+            // Cold start: schedule IO build; never runBlocking on the caller thread.
             refresh()
         }
         return _snapshot.value
     }
 
-    /** Rebuild from Natives / CurrentDisplaySource and bump [GlucoseUiSnapshot.revision] when content changes. */
+    /**
+     * Schedule a full rebuild on IO. Returns immediately — never [runBlocking] on
+     * Main or Binder. Overlapping calls coalesce (latest preferred id wins).
+     */
     @JvmStatic
     @JvmOverloads
     fun refresh(preferredSensorId: String? = null) {
-        val built = testOverride?.copy(sensorId = preferredSensorId ?: testOverride?.sensorId)
-            ?: buildFromSources(preferredSensorId)
+        val override = testOverride
+        if (override != null) {
+            publishIfChanged(override.copy(sensorId = preferredSensorId ?: override.sensorId))
+            return
+        }
+        scheduleFullRefresh(preferredSensorId)
+    }
+
+    /**
+     * Await a full rebuild on IO. Prefer this from ViewModel coroutines that need
+     * the published frame before mirroring into local StateFlows.
+     */
+    suspend fun awaitRefresh(preferredSensorId: String? = null): GlucoseUiSnapshot {
+        val override = testOverride
+        if (override != null) {
+            publishIfChanged(override.copy(sensorId = preferredSensorId ?: override.sensorId))
+            return _snapshot.value
+        }
+        return withContext(Dispatchers.IO) {
+            val built = buildFromSources(preferredSensorId)
+            publishIfChanged(built)
+            _snapshot.value
+        }
+    }
+
+    /**
+     * Connection / alive fields only — no [CurrentDisplaySource.resolveCurrent]
+     * and therefore no Room history load. Use for BLE status churn.
+     */
+    @JvmStatic
+    fun refreshConnectionOnly() {
+        val override = testOverride
+        if (override != null) {
+            val active = runCatching {
+                Natives.activeSensors()?.filterNotNull()?.filter { it.isNotBlank() }.orEmpty()
+            }.getOrDefault(override.activeSensorIds)
+            publishIfChanged(
+                override.copy(
+                    activeSensorIds = active,
+                    connectionAlive = active.isNotEmpty() || override.current != null,
+                ),
+            )
+            return
+        }
+        val prev = _snapshot.value
+        val active = runCatching {
+            Natives.activeSensors()?.filterNotNull()?.filter { it.isNotBlank() }.orEmpty()
+        }.getOrDefault(emptyList())
+        val resolvedPreferred = SensorIdentity.resolveMainSensor()?.takeIf { it.isNotBlank() }
+            ?: prev.sensorId
+        val built = prev.copy(
+            sensorId = resolvedPreferred,
+            sensorName = resolvedPreferred.orEmpty(),
+            activeSensorIds = active,
+            connectionAlive = active.isNotEmpty() || prev.current != null,
+        )
         publishIfChanged(built)
     }
 
     @JvmStatic fun notifyUnitChanged() = refresh()
     @JvmStatic fun notifyThresholdsChanged() = refresh()
     @JvmStatic fun notifyReadingChanged() = refresh()
-    @JvmStatic fun notifyConnectionChanged() = refresh()
+    @JvmStatic fun notifyConnectionChanged() = refreshConnectionOnly()
     @JvmStatic fun notifyCalibrationChanged() = refresh()
 
     /** Test seam: publish an explicit snapshot and keep returning it until [clearTestOverride]. */
@@ -91,6 +163,34 @@ object GlucoseUiSnapshotStore {
     fun clearTestOverride() {
         testOverride = null
         _snapshot.value = GlucoseUiSnapshot.EMPTY
+    }
+
+    private fun scheduleFullRefresh(preferredSensorId: String?) {
+        if (!preferredSensorId.isNullOrBlank()) {
+            pendingPreferredSensorId = preferredSensorId
+        }
+        refreshDirty.set(true)
+        synchronized(jobLock) {
+            if (refreshJob?.isActive == true) return
+            refreshJob = scope.launch {
+                try {
+                    while (refreshDirty.getAndSet(false)) {
+                        val preferred = pendingPreferredSensorId
+                        pendingPreferredSensorId = null
+                        val built = runCatching { buildFromSources(preferred) }.getOrNull()
+                            ?: continue
+                        publishIfChanged(built)
+                    }
+                } finally {
+                    synchronized(jobLock) {
+                        refreshJob = null
+                        if (refreshDirty.get()) {
+                            scheduleFullRefresh(pendingPreferredSensorId)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     internal fun buildFromSources(preferredSensorId: String? = null): GlucoseUiSnapshot {
@@ -145,21 +245,6 @@ object GlucoseUiSnapshotStore {
             a.sensorName == b.sensorName &&
             a.activeSensorIds == b.activeSensorIds &&
             a.connectionAlive == b.connectionAlive &&
-            sameCurrent(a.current, b.current)
-    }
-
-    private fun sameCurrent(
-        a: CurrentDisplaySource.Snapshot?,
-        b: CurrentDisplaySource.Snapshot?,
-    ): Boolean {
-        if (a === b) return true
-        if (a == null || b == null) return false
-        return a.timeMillis == b.timeMillis &&
-            a.rate == b.rate &&
-            a.sensorId == b.sensorId &&
-            a.viewMode == b.viewMode &&
-            a.primaryValue == b.primaryValue &&
-            a.primaryStr == b.primaryStr &&
-            a.isMmol == b.isMmol
+            a.current == b.current
     }
 }

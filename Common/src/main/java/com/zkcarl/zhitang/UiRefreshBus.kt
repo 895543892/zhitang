@@ -62,7 +62,8 @@ object UiRefreshBus {
 
     @JvmStatic
     fun requestStatusRefresh() {
-        GlucoseUiSnapshotStore.notifyConnectionChanged()
+        // Connection / alive only — do not re-resolve current via Room history.
+        GlucoseUiSnapshotStore.refreshConnectionOnly()
         _events.tryEmit(Event.StatusOnly)
         runCatching { Floating.invalidatefloat() }
         // The phone ongoing notification reconciles through the same coalesced visual

@@ -235,8 +235,29 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         )
         private val notifyHistoryCache = ConcurrentHashMap<NotifyHistoryCacheKey, NotifyHistoryCacheEntry>()
 
-        private fun <T> notifyIo(block: suspend () -> T): T =
-            runBlocking(Dispatchers.IO) { block() }
+        /**
+         * Blocking bridge for Java / notify callers. On the main thread this hops to
+         * [Dispatchers.IO]; off-main (Binder, snapshot IO worker, tests) it runs
+         * in-place so an already-IO [GlucoseUiSnapshotStore.refresh] does not nest
+         * another `runBlocking(Dispatchers.IO)`.
+         *
+         * Snapshot UI should prefer [GlucoseUiSnapshotStore.refresh] /
+         * [GlucoseUiSnapshotStore.awaitRefresh] so Main/Binder never enter here.
+         * A full suspend Room path still goes through [CurrentDisplaySource] sync
+         * APIs; coalesced IO refresh + this off-main branch is the boundary for now.
+         */
+        private fun <T> notifyIo(block: suspend () -> T): T {
+            val onMain = try {
+                android.os.Looper.getMainLooper()?.isCurrentThread == true
+            } catch (_: Throwable) {
+                false
+            }
+            return if (onMain) {
+                runBlocking(Dispatchers.IO) { block() }
+            } else {
+                runBlocking { block() }
+            }
+        }
 
         private fun cachedNotifyHistory(
             serial: String,

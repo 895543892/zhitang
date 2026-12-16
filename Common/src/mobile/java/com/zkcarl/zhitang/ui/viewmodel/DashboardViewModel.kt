@@ -871,17 +871,17 @@ class DashboardViewModel(
     }
 
     private fun refreshStatusOnly() {
+        // Sensor list / BLE status only — glucose reading is unchanged; the
+        // snapshot store already applied refreshConnectionOnly via the bus.
         viewModelScope.launch {
             refreshSensorSnapshot()
-            refreshCurrentDisplaySnapshot()
         }
     }
 
-    private fun refreshDashboardSettings() {
-        // Aggregate unit / thresholds / live reading once, then mirror into the
-        // existing StateFlows so hero + six-tile + chart share one revision.
-        GlucoseUiSnapshotStore.refresh(preferredDashboardSensorId())
-        val glucoseUi = GlucoseUiSnapshotStore.current()
+    private suspend fun refreshDashboardSettings() {
+        // Aggregate unit / thresholds / live reading once on IO, then mirror into
+        // the existing StateFlows so hero + six-tile + chart share one revision.
+        val glucoseUi = GlucoseUiSnapshotStore.awaitRefresh(preferredDashboardSensorId())
         val isMmol = glucoseUi.isMmol
         _unit.value = glucoseUi.unitLabel
 
@@ -1648,9 +1648,9 @@ class DashboardViewModel(
     fun setUnit(mode: Int) {
         val app = com.zkcarl.zhitang.Applic.app
         app.setunit(mode)
-        GlucoseUiSnapshotStore.notifyUnitChanged()
-        // Force immediate state update to trigger UI flow instantly
-        _unit.value = GlucoseUiSnapshotStore.current().unitLabel
+        // One refresh via refreshData → awaitRefresh; do not also notifyUnitChanged
+        // (that would resolve current / Room twice).
+        _unit.value = if (mode == 1) "mmol/L" else "mg/dL"
         refreshData()
     }
     
@@ -1664,7 +1664,7 @@ class DashboardViewModel(
 
     fun setTargetRange(low: Float, high: Float) {
         Natives.setTargetRange(low, high)
-        GlucoseUiSnapshotStore.notifyThresholdsChanged()
+        // refreshData awaits a single snapshot rebuild — skip notifyThresholdsChanged.
         refreshData()
         refreshNotificationPredictionSurfaces(com.zkcarl.zhitang.Applic.app)
     }
@@ -1678,7 +1678,6 @@ class DashboardViewModel(
             Natives.hasalarmprelow(), Natives.hasalarmprehigh(),
             Natives.alarmprelow(), Natives.alarmprehigh()
         )
-        GlucoseUiSnapshotStore.notifyThresholdsChanged()
         refreshData()
         refreshNotificationPredictionSurfaces(com.zkcarl.zhitang.Applic.app)
     }

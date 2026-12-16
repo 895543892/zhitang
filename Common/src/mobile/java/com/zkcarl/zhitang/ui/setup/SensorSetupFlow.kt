@@ -92,6 +92,10 @@ object SensorSetupFlow {
     /**
      * Poll until [block] returns non-null, or [timeoutMs] elapses → null.
      * Replaces open-ended `while (true)` connection waits.
+     *
+     * Non-fatal failures inside [block] are swallowed so a decrypt / IO throw
+     * cannot cancel the surrounding LaunchedEffect and leave the wizard stuck
+     * on CONNECTING; the poll continues until match or timeout (degraded path).
      */
     suspend fun <T> pollUntil(
         timeoutMs: Long = DEFAULT_LINK_TIMEOUT_MS,
@@ -100,7 +104,14 @@ object SensorSetupFlow {
     ): T? = withTimeoutOrNull(timeoutMs) {
         var value: T? = null
         while (value == null) {
-            value = block()
+            value = try {
+                block()
+            } catch (c: CancellationException) {
+                throw c
+            } catch (t: Throwable) {
+                rethrowIfFatal(t)
+                null
+            }
             if (value == null) delay(intervalMs)
         }
         value

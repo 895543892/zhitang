@@ -19,11 +19,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.unit.dp
 import com.zkcarl.zhitang.ui.theme.LocalAppScaffoldAppliedChromeBottom
 import com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset
@@ -139,7 +139,7 @@ class AppScaffoldTests {
             }
         }
         compose.waitForIdle()
-        compose.onNodeWithTag("body").assertExists()
+        compose.onNodeWithTag("body").assertIsDisplayed()
         assertEquals(80.dp, seenBottom)
         assertEquals(0.dp, childChrome)
         assertTrue(applied)

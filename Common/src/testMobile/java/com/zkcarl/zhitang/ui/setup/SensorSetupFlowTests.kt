@@ -91,4 +91,19 @@ class SensorSetupFlowTests {
         }
         assertEquals("ok", value)
     }
+
+    @Test
+    fun pollUntilSurvivesTransientBlockFailures() = runBlocking {
+        var n = 0
+        val value = SensorSetupFlow.pollUntil(timeoutMs = 1_000L, intervalMs = 10L) {
+            n++
+            when {
+                n < 2 -> error("decrypt boom")
+                n == 2 -> null
+                else -> "recovered"
+            }
+        }
+        assertEquals("recovered", value)
+        assertTrue(n >= 3)
+    }
 }
