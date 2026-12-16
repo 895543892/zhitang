@@ -7,7 +7,6 @@ import android.content.Context
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.widget.Toast
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -59,7 +58,6 @@ import com.zkcarl.zhitang.ui.components.AppScaffold
 import com.zkcarl.zhitang.ui.components.AppTopBar
 import com.zkcarl.zhitang.ui.components.scrollsUnderTopBar
 import com.zkcarl.zhitang.ui.components.RevealSettingsSearchAnchor
-import com.zkcarl.zhitang.ui.components.SettingsSearchReveal
 import com.zkcarl.zhitang.ui.components.settingsSearchAnchor
 import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.StyledSwitch
@@ -130,40 +128,12 @@ fun AlertSettingsScreen(
         saveCustomAlerts(customAlerts.filterNot { it.id == alertId })
     }
 
-    // Quick-start preset: selecting one writes a full bundle; a later manual
-    // edit clears the chip so the screen does not pretend the preset still matches.
-    var selectedPreset by remember {
-        mutableStateOf(AlertRepository.loadSettingsPreset())
-    }
-    var applyingPreset by remember { mutableStateOf(false) }
-    var detailsExpanded by rememberSaveable { mutableStateOf(false) }
-
     fun persistConfigIfChanged(updated: AlertConfig) {
         if (configs[updated.type] == updated) {
             return
         }
         configs[updated.type] = updated
         AlertRepository.saveConfig(updated)
-        if (!applyingPreset && selectedPreset != null) {
-            selectedPreset = null
-            AlertRepository.saveSettingsPreset(null)
-        }
-    }
-
-    fun applyPreset(preset: AlertSettingsPreset) {
-        applyingPreset = true
-        AlertSettingsPresets.apply(preset, isMmol).forEach { config ->
-            configs[config.type] = config
-        }
-        selectedPreset = preset
-        applyingPreset = false
-        detailsExpanded = false
-        val label = context.getString(presetTitleRes(preset))
-        Toast.makeText(
-            context,
-            context.getString(R.string.alert_preset_applied, label),
-            Toast.LENGTH_SHORT,
-        ).show()
     }
 
     // Dialog States
@@ -252,14 +222,6 @@ fun AlertSettingsScreen(
                 SettingsSearchAnchors.QUIET_WINDOW,
             )
         }
-        // Details start collapsed behind Advanced; open them when Settings search
-        // is trying to scroll to a row that only exists inside that fold.
-        LaunchedEffect(Unit) {
-            val pending = SettingsSearchReveal.pendingAnchor()
-            if (pending != null && pending in detailSearchAnchors) {
-                detailsExpanded = true
-            }
-        }
         RevealSettingsSearchAnchor(listState, detailSearchAnchors)
         LazyColumn(
             state = listState,
@@ -269,27 +231,6 @@ fun AlertSettingsScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = settingsRowGroupArrangement()
         ) {
-            item(key = "alert-presets") {
-                AlertSettingsPresetPicker(
-                    selected = selectedPreset,
-                    onSelect = { preset ->
-                        if (preset != selectedPreset) applyPreset(preset)
-                    },
-                )
-            }
-
-            item(key = "alert-details-toggle") {
-                AlertSettingsAdvancedToggle(
-                    expanded = detailsExpanded,
-                    onToggle = { detailsExpanded = !detailsExpanded },
-                )
-            }
-
-            if (!detailsExpanded) {
-                item(key = "bottom-padding-collapsed") { Spacer(Modifier.height(100.dp)) }
-                return@LazyColumn
-            }
-
             // === GLOBAL ALERTS SECTION ===
             item(key = "global-alerts") {
                 GlobalAlertSettingsCard(

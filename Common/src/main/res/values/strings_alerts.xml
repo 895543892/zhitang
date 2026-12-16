@@ -1308,17 +1308,4 @@
 
     <string name="voice_quick_notification_desc">Voice button on the glucose notification</string>
 
-    <string name="alert_preset_section_title">Quick start</string>
-    <string name="alert_preset_section_desc">Pick a starting set. Open Advanced anytime to fine-tune.</string>
-    <string name="alert_preset_standard">Standard</string>
-    <string name="alert_preset_standard_desc">Default lows and highs (3.6 / 9.0 mmol·L⁻¹). Forecasts and trend alerts stay off.</string>
-    <string name="alert_preset_night">Night sensitive</string>
-    <string name="alert_preset_night_desc">Earlier lows, predictive low, missed reading and signal loss — safer overnight.</string>
-    <string name="alert_preset_quiet">Less interruption</string>
-    <string name="alert_preset_quiet_desc">Only more severe thresholds. Forecasts, trends and sensor extras stay off.</string>
-    <string name="alert_preset_advanced">Advanced</string>
-    <string name="alert_preset_advanced_desc">Every alert type, sound, schedule and custom alert</string>
-    <string name="alert_preset_applied">Applied %1$s</string>
-    <string name="alert_preset_custom">Custom</string>
-
 </resources>
