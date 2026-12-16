@@ -1135,6 +1135,11 @@ fun DashboardScreen(
 
             // --- GESTURE-CONTROLLED CHART EXPANSION (Nested Scroll) ---
 
+            // Overlay tab + system gesture/nav — same clearance the LazyColumn uses in
+            // contentPadding. Fullscreen boost must stop above it or the range picker
+            // lands under the tab (and the metric strip is unreachable without a fling).
+            val chromeBottomInset =
+                com.zkcarl.zhitang.ui.theme.LocalMainChromeBottomInset.current
             val chartViewportReserve = remember(
                 viewportHeight,
                 measuredHeaderHeight,
@@ -1152,9 +1157,15 @@ fun DashboardScreen(
                 (viewportHeight - chartViewportReserve).coerceAtLeast(0.dp)
             }
             // Fully expanded still leaves the list's spacing under the range picker, the
-            // same gap it has above the pinned stats, rather than running into the bottom.
-            val fullscreenChartItemHeight = remember(chartViewportHeight, dashboardItemSpacing) {
-                (chartViewportHeight - dashboardItemSpacing).coerceAtLeast(0.dp)
+            // same gap it has above the pinned stats, rather than running into the bottom —
+            // and clears the overlay tab so 1H/3H/放大 stay tappable.
+            val fullscreenChartItemHeight = remember(
+                chartViewportHeight,
+                dashboardItemSpacing,
+                chromeBottomInset,
+            ) {
+                (chartViewportHeight - dashboardItemSpacing - chromeBottomInset)
+                    .coerceAtLeast(0.dp)
             }
             val boundedFullscreenChartItemHeight = fullscreenChartItemHeight.coerceAtLeast(0.dp)
             val middleChartItemHeight = remember(

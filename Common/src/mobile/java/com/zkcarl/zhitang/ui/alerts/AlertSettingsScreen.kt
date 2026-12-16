@@ -200,8 +200,10 @@ fun AlertSettingsScreen(
     // Collected outside the LazyColumn: the quiet-window card only exists while
     // something can be silenced, or while a window runs.
     val quietWindowStateNow by com.zkcarl.zhitang.alerts.QuietWindow.state.collectAsStateWithLifecycle()
-    // One Advanced state for every card on this screen.
-    val advancedOpen = rememberSaveable { mutableStateOf(false) }
+    // One Advanced state for every card on this screen. Defaults open now that
+    // the old quick-start / details fold is gone — readers land on the full
+    // custom controls instead of an extra tap into "高级".
+    val advancedOpen = rememberSaveable { mutableStateOf(true) }
 
     CompositionLocalProvider(LocalAlertsAdvancedOpen provides advancedOpen) {
     AppScaffold(
@@ -228,7 +230,10 @@ fun AlertSettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            // Match other pushed settings lists: chrome clearance lives in
+            // [padding], plus a little extra so the last Advanced block clears
+            // the overlay tab instead of sitting flush against it.
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = settingsRowGroupArrangement()
         ) {
             // === GLOBAL ALERTS SECTION ===
