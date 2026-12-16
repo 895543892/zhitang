@@ -54,9 +54,24 @@
     android:name="com.zkcarl.zhitang.permission.READ_LEGACY_DATA"
     android:protectionLevel="signature" />
 <uses-permission android:name="com.zkcarl.zhitang.permission.READ_LEGACY_DATA" />
+<!-- Same-signature only: blocks third-party explicit broadcasts to NumAlarm.
+     System (BOOT_COMPLETED) and this app's AlarmManager PendingIntents still deliver. -->
+<permission
+    android:name="com.zkcarl.zhitang.permission.INTERNAL_RECEIVER"
+    android:protectionLevel="signature" />
+<uses-permission android:name="com.zkcarl.zhitang.permission.INTERNAL_RECEIVER" />
 
 <queries> <package android:name="com.google.android.apps.healthdata" /> </queries>
 <queries> <package android:name="moe.shizuku.privileged.api" /> </queries>
+<!-- Visibility so we can read AAPS signing certs for the journal allowlist. -->
+<queries>
+    <package android:name="info.nightscout.androidaps" />
+    <package android:name="info.nightscout.androidaps.pumpcontrol" />
+    <package android:name="info.nightscout.androidaps.nsclient" />
+    <package android:name="info.nightscout.client" />
+    <package android:name="info.nightscout.aaps" />
+    <package android:name="org.nightscout.insulin" />
+</queries>
 <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
@@ -126,7 +141,8 @@
         <receiver
             android:name=".NumAlarm"
             android:enabled="true"
-            android:exported="true">
+            android:exported="true"
+            android:permission="com.zkcarl.zhitang.permission.INTERNAL_RECEIVER">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />

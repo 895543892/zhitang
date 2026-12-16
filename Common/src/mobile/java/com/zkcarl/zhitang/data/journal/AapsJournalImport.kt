@@ -47,6 +47,11 @@ object AapsJournalImport {
             .edit()
             .putBoolean(PREF_KEY, enabled)
             .apply()
+        // Enabling import is the user's explicit trust grant: pin signing certs of
+        // currently installed exact AAPS packages so later broadcasts cannot spoof them.
+        if (enabled) {
+            AapsSenderAllowlist.trustInstalledExactPackages(context)
+        }
     }
 
     suspend fun handleIntent(context: Context, intent: Intent): ImportResult {

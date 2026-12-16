@@ -21,11 +21,23 @@ import static com.zkcarl.zhitang.Log.doLog;
 
 public class NumAlarm extends BroadcastReceiver {
 static final private String LOG_ID="NumAlarm";
+
+	/** Signature-protected; only this app (and the system for boot) may send here. */
+	public static final String PERMISSION_INTERNAL_RECEIVER =
+		"com.zkcarl.zhitang.permission.INTERNAL_RECEIVER";
+
+	/** Package-scoped actions for AlarmManager PendingIntents (never null/empty). */
+	public static final String ACTION_NUM_ALARM =
+		"com.zkcarl.zhitang.action.INTERNAL_NUM_ALARM";
+	public static final String ACTION_PROFILE_ALARM =
+		"com.zkcarl.zhitang.action.INTERNAL_PROFILE_ALARM";
+
         @Override
         public void onReceive(Context context, Intent intent) {
 	   String action=intent != null ? intent.getAction() : null;
 	   // Exported for BOOT_COMPLETED / OEM quickboot only. AlarmManager
-	   // PendingIntents are explicit (null or scheduleProfileAlarm). Drop anything else.
+	   // PendingIntents always carry an internal action. Reject missing actions —
+	   // an explicit component + null action used to reach initproc/handlealarm.
 	   if (!isAllowedAction(action)) {
 		{if(doLog) {Log.i(LOG_ID,"onReceive ignored action="+action);};};
 		return;
@@ -34,7 +46,7 @@ static final private String LOG_ID="NumAlarm";
           app.initproc();
 	   {if(doLog) {Log.i(LOG_ID,"onReceive "+((action!=null)?action:" null"));};};
 	   handlealarm(app);
-	   if(scheduleProfileAlarm.equals(action)) {
+	   if(ACTION_PROFILE_ALARM.equals(action)) {
                         if(Natives.set2Schedule()) {
                             SuperGattCallback.initAlarmTalk();
                             VoiceReadings.changed();
@@ -52,10 +64,11 @@ static final private String LOG_ID="NumAlarm";
 
 /** Package-visible for unit tests; also the allow-list for the exported BOOT receiver. */
 public static boolean isAllowedAction(String action) {
-	if (action == null || action.isEmpty()) return true; // AlarmManager explicit PI without setAction
+	if (action == null || action.isEmpty()) return false;
 	if (Intent.ACTION_BOOT_COMPLETED.equals(action)) return true;
 	if ("android.intent.action.QUICKBOOT_POWERON".equals(action)) return true;
-	if (scheduleProfileAlarm.equals(action)) return true;
+	if (ACTION_NUM_ALARM.equals(action)) return true;
+	if (ACTION_PROFILE_ALARM.equals(action)) return true;
 	return false;
 }
 
@@ -113,12 +126,10 @@ static public void	   handlealarm(Application context) {
                 }
         setalarm(context,firstProfile,true);
 	}
-static private final String scheduleProfileAlarm="scheduleProfileAlarm";
 static  private  void setalarm(Context context, long alarmtime,boolean profiles) {
         final int alarmrequest = 6;
         Intent alarmintent = new Intent(context, NumAlarm.class);
-        if(profiles)
-            alarmintent.setAction(scheduleProfileAlarm);
+        alarmintent.setAction(profiles ? ACTION_PROFILE_ALARM : ACTION_NUM_ALARM);
 	final int alarmflags;
 	if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
 	   alarmflags = PendingIntent.FLAG_IMMUTABLE;
@@ -144,4 +155,3 @@ static  private  void setalarm(Context context, long alarmtime,boolean profiles)
 
 
     }
-
