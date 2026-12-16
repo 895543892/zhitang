@@ -34,6 +34,7 @@ import com.zkcarl.zhitang.Notify
 import com.zkcarl.zhitang.SensorBluetooth
 import com.zkcarl.zhitang.SensorIdentity
 import com.zkcarl.zhitang.data.GlucoseRepository
+import com.zkcarl.zhitang.data.GlucoseUiSnapshotStore
 import com.zkcarl.zhitang.data.HistorySync
 import com.zkcarl.zhitang.data.journal.AapsJournalImport
 import com.zkcarl.zhitang.data.journal.JournalDashboardVisibility
@@ -880,9 +881,12 @@ class DashboardViewModel(
     }
 
     private fun refreshDashboardSettings() {
-        val unitVal = Natives.getunit()
-        val isMmol = unitVal == 1
-        _unit.value = if (isMmol) "mmol/L" else "mg/dL"
+        // Aggregate unit / thresholds / live reading once, then mirror into the
+        // existing StateFlows so hero + six-tile + chart share one revision.
+        GlucoseUiSnapshotStore.refresh(preferredDashboardSensorId())
+        val glucoseUi = GlucoseUiSnapshotStore.current()
+        val isMmol = glucoseUi.isMmol
+        _unit.value = glucoseUi.unitLabel
 
         val context = com.zkcarl.zhitang.Applic.app
         val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", android.content.Context.MODE_PRIVATE)
@@ -964,10 +968,14 @@ class DashboardViewModel(
 
         _graphLow.value = Natives.graphlow()
         _graphHigh.value = Natives.graphhigh()
-        _targetLow.value = Natives.targetlow()
-        _targetHigh.value = Natives.targethigh()
-        _veryLowThreshold.value = Natives.alarmverylow()
-        _veryHighThreshold.value = Natives.alarmveryhigh()
+        _targetLow.value = glucoseUi.targetLow
+        _targetHigh.value = glucoseUi.targetHigh
+        _veryLowThreshold.value = glucoseUi.veryLow
+        _veryHighThreshold.value = glucoseUi.veryHigh
+        glucoseUi.current?.let { resolved ->
+            _currentGlucose.value = resolved.primaryStr
+            _currentRate.value = resolved.rate.takeIf { it.isFinite() } ?: 0f
+        }
         _patchedLibreBroadcastEnabled.value = Natives.getlibrelinkused()
         _glucodataBroadcastEnabled.value = Natives.getZhitangBroadcast()
         _broadcastComputedTrend.value = prefs.getBoolean(com.zkcarl.zhitang.BroadcastTrendRate.PREF_KEY, false)
@@ -1648,22 +1656,23 @@ class DashboardViewModel(
     fun setUnit(mode: Int) {
         val app = com.zkcarl.zhitang.Applic.app
         app.setunit(mode)
-        
+        GlucoseUiSnapshotStore.notifyUnitChanged()
         // Force immediate state update to trigger UI flow instantly
-        _unit.value = if (mode == 1) "mmol/L" else "mg/dL"
+        _unit.value = GlucoseUiSnapshotStore.current().unitLabel
         refreshData()
     }
     
     fun setTargetLow(value: Float) {
-        setTargetRange(value, Natives.targethigh())
+        setTargetRange(value, GlucoseUiSnapshotStore.current().targetHigh)
     }
 
     fun setTargetHigh(value: Float) {
-        setTargetRange(Natives.targetlow(), value)
+        setTargetRange(GlucoseUiSnapshotStore.current().targetLow, value)
     }
 
     fun setTargetRange(low: Float, high: Float) {
         Natives.setTargetRange(low, high)
+        GlucoseUiSnapshotStore.notifyThresholdsChanged()
         refreshData()
         refreshNotificationPredictionSurfaces(com.zkcarl.zhitang.Applic.app)
     }
@@ -1677,6 +1686,7 @@ class DashboardViewModel(
             Natives.hasalarmprelow(), Natives.hasalarmprehigh(),
             Natives.alarmprelow(), Natives.alarmprehigh()
         )
+        GlucoseUiSnapshotStore.notifyThresholdsChanged()
         refreshData()
         refreshNotificationPredictionSurfaces(com.zkcarl.zhitang.Applic.app)
     }

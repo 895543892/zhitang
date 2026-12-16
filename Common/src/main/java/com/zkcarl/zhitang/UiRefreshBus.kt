@@ -1,5 +1,6 @@
 package com.zkcarl.zhitang
 
+import com.zkcarl.zhitang.data.GlucoseUiSnapshotStore
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +30,9 @@ object UiRefreshBus {
     @JvmStatic
     fun requestDataRefresh() {
         bumpRevision()
+        // Keep the coherent glucose UI snapshot ahead of consumers that still
+        // listen to this bus — unit / thresholds / reading land in one revision.
+        GlucoseUiSnapshotStore.refresh()
         HistoryRepositoryAccess.invalidateNotifyHistoryCache()
         _events.tryEmit(Event.DataChanged)
         Notify.scheduleDataChangedRefresh()
@@ -58,6 +62,7 @@ object UiRefreshBus {
 
     @JvmStatic
     fun requestStatusRefresh() {
+        GlucoseUiSnapshotStore.notifyConnectionChanged()
         _events.tryEmit(Event.StatusOnly)
         runCatching { Floating.invalidatefloat() }
         // The phone ongoing notification reconciles through the same coalesced visual

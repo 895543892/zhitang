@@ -127,8 +127,7 @@ import com.zkcarl.zhitang.DisplayDataState
 import androidx.compose.ui.graphics.toArgb
 import com.zkcarl.zhitang.GlucoseRangeColors
 
-import com.zkcarl.zhitang.Notify
-import com.zkcarl.zhitang.UiRefreshBus
+import com.zkcarl.zhitang.data.GlucoseUiSnapshotStore
 import com.zkcarl.zhitang.logic.TrendEngine
 import com.zkcarl.zhitang.ui.util.AdaptiveContentWidthClass
 import com.zkcarl.zhitang.ui.util.adaptiveContentWidthClass
@@ -276,15 +275,13 @@ fun DashboardCombinedHeader(
     // Glass chrome is applied on the hero/sensor modifiers.
     val paperShape = RoundedCornerShape(ShapesV3.card)
 
-    // 1. Resolve Values using shared logic (with calibration if active)
-    val refreshRevision by UiRefreshBus.revision.collectAsStateWithLifecycle(initialValue = 0L)
-    val resolvedCurrentSnapshot = currentSnapshot ?: remember(refreshRevision, sensorName, currentGlucose, currentRate, latestPoint?.timestamp, viewMode) {
-        CurrentDisplaySource.resolveCurrent(
-            maxAgeMillis = Notify.glucosetimeout,
-            preferredSensorId = sensorName.ifBlank { null }
-        )
-    }
-    val sensorPresent = sensorName.isNotBlank() || activeSensors.isNotEmpty()
+    // 1. Resolve Values from the coherent glucose UI snapshot (unit / thresholds /
+    // reading bump the same revision). Fallback only when the caller omitted it.
+    val glucoseUiSnapshot by GlucoseUiSnapshotStore.snapshot.collectAsStateWithLifecycle()
+    val refreshRevision = glucoseUiSnapshot.revision
+    val resolvedCurrentSnapshot = currentSnapshot ?: glucoseUiSnapshot.current
+    val sensorPresent = sensorName.isNotBlank() || activeSensors.isNotEmpty() ||
+        glucoseUiSnapshot.connectionAlive
     val sensorDisplayName = remember(refreshRevision, sensorName) {
         com.zkcarl.zhitang.drivers.ManagedSensorRuntime.resolveUiSnapshot(sensorName)
             ?.displayName

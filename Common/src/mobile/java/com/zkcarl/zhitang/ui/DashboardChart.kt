@@ -208,7 +208,6 @@ import com.zkcarl.zhitang.ui.getDisplayValues
 import com.zkcarl.zhitang.ui.journal.journalMarkerAmountText
 import com.zkcarl.zhitang.ui.util.ExpressiveMotion
 import com.zkcarl.zhitang.GlucoseValueTone
-import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.ui.util.GlucoseFormatter
 import com.zkcarl.zhitang.ui.viewmodel.SensorColors
 import java.text.NumberFormat
@@ -4062,15 +4061,17 @@ fun InteractiveGlucoseChart(
                     ?.takeIf { hasCalibration || it != (if (isRawModeTT) point.rawValue else point.value) }
                 val dvs = getDisplayValues(point, renderViewMode, unit, calibratedValueTT)
                 val isMmolBubble = GlucoseFormatter.isMmol(unit)
+                // Thresholds come from the same snapshot the hero/six-tile use
+                // (via chart params), not a second Natives read that can disagree.
                 val bubbleValueColor = Color(
                     GlucoseValueTone.valueColorArgb(
                         dvs.primaryValue,
                         com.zkcarl.zhitang.ui.isAppInDarkTheme(),
                         isMmolBubble,
-                        Natives.targetlow(),
-                        Natives.targethigh(),
-                        Natives.alarmverylow(),
-                        Natives.alarmveryhigh(),
+                        targetLow,
+                        targetHigh,
+                        veryLowThreshold,
+                        veryHighThreshold,
                         statusContentColor.toArgb(),
                     )
                 )

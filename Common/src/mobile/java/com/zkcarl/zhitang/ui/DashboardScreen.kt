@@ -127,19 +127,18 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 
 import kotlinx.coroutines.launch
-import com.zkcarl.zhitang.CurrentDisplaySource
 import com.zkcarl.zhitang.DataSmoothing
 import com.zkcarl.zhitang.DegradedState
 import com.zkcarl.zhitang.DegradedStateBus
 import com.zkcarl.zhitang.DisplayDataState
 import com.zkcarl.zhitang.Libre3NfcSettings
-import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.Notify
 import com.zkcarl.zhitang.SensorBluetooth
 import com.zkcarl.zhitang.QRmake
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.MainActivity
 import com.zkcarl.zhitang.UiRefreshBus
+import com.zkcarl.zhitang.data.GlucoseUiSnapshotStore
 import android.widget.Toast
 import com.zkcarl.zhitang.data.journal.JournalChartMarker
 import com.zkcarl.zhitang.data.journal.JournalDashboardVisibility
@@ -959,19 +958,20 @@ fun DashboardScreen(
                     if (tail.timestamp >= previous.timestamp) tail else glucoseHistory.maxByOrNull { it.timestamp }
                 }
             }
-            val refreshRevision by UiRefreshBus.revision.collectAsStateWithLifecycle(initialValue = 0L)
-            val dashboardCurrentSnapshot = remember(
-                refreshRevision,
-                sensorName,
-                activeSensorList,
-                latestPoint?.timestamp,
-                viewMode
-            ) {
-                CurrentDisplaySource.resolveCurrent(
-                    maxAgeMillis = Notify.glucosetimeout,
-                    preferredSensorId = sensorName.ifBlank { activeSensorList.firstOrNull() }
-                )
+            // Hero / six-tile glucose frame: one StateFlow snapshot (unit, thresholds,
+            // reading, connection) instead of UiRefreshBus + ad-hoc Natives resolves.
+            val glucoseUiSnapshot by GlucoseUiSnapshotStore.snapshot.collectAsStateWithLifecycle()
+            val refreshRevision = glucoseUiSnapshot.revision
+            val dashboardCurrentSnapshot = glucoseUiSnapshot.current
+            val heroIsMmol = if (refreshRevision > 0L) {
+                glucoseUiSnapshot.isMmol
+            } else {
+                com.zkcarl.zhitang.ui.util.GlucoseFormatter.isMmol(unit)
             }
+            val heroTargetLow = if (refreshRevision > 0L) glucoseUiSnapshot.targetLow else targetLow
+            val heroTargetHigh = if (refreshRevision > 0L) glucoseUiSnapshot.targetHigh else targetHigh
+            val heroVeryLow = if (refreshRevision > 0L) glucoseUiSnapshot.veryLow else veryLowThreshold
+            val heroVeryHigh = if (refreshRevision > 0L) glucoseUiSnapshot.veryHigh else veryHighThreshold
             val freshnessTick by produceState(
                 initialValue = System.currentTimeMillis(),
                 key1 = hasSensorContext,
@@ -1451,11 +1451,11 @@ fun DashboardScreen(
                                 dataState = dashboardDataState,
                                 peerReadings = peerCurrentReadings,
                                 onPeerReadingClick = { viewModel.promoteSensorToPrimary(it) },
-                                isMmol = com.zkcarl.zhitang.ui.util.GlucoseFormatter.isMmol(unit),
-                                targetLow = targetLow,
-                                targetHigh = targetHigh,
-                                veryLowThreshold = veryLowThreshold,
-                                veryHighThreshold = veryHighThreshold,
+                                isMmol = heroIsMmol,
+                                targetLow = heroTargetLow,
+                                targetHigh = heroTargetHigh,
+                                veryLowThreshold = heroVeryLow,
+                                veryHighThreshold = heroVeryHigh,
                                 valueRangeColorsEnabled = glucoseRangeColorsDisplayEnabled,
                                 showDelta = dashboardShowDelta,
                                 showReadingAge = dashboardShowReadingAge,
@@ -1488,7 +1488,7 @@ fun DashboardScreen(
                                         primaryText = primary,
                                         rateMgdlPerMin = snap?.rate ?: currentRate,
                                         readingMillis = snap?.timeMillis ?: latestPoint?.timestamp ?: 0L,
-                                        isMmol = com.zkcarl.zhitang.ui.util.GlucoseFormatter.isMmol(unit),
+                                        isMmol = heroIsMmol,
                                         primaryValue = value,
                                     )
                                 },
@@ -1722,11 +1722,11 @@ fun DashboardScreen(
                             dataState = dashboardDataState,
                             peerReadings = peerCurrentReadings,
                             onPeerReadingClick = { viewModel.promoteSensorToPrimary(it) },
-                            isMmol = isMmolUnit,
-                            targetLow = targetLow,
-                            targetHigh = targetHigh,
-                            veryLowThreshold = veryLowThreshold,
-                            veryHighThreshold = veryHighThreshold,
+                            isMmol = heroIsMmol,
+                            targetLow = heroTargetLow,
+                            targetHigh = heroTargetHigh,
+                            veryLowThreshold = heroVeryLow,
+                            veryHighThreshold = heroVeryHigh,
                             valueRangeColorsEnabled = glucoseRangeColorsDisplayEnabled,
                             showDelta = dashboardShowDelta,
                             showReadingAge = dashboardShowReadingAge,
