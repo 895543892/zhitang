@@ -788,10 +788,10 @@ internal fun JournalMetricsPanel(
         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         expandedPanelName = if (expandedPanelName == panel.name) null else panel.name
     }
-    val shownPanel = when {
-        expandedPanel == JournalMetricPanel.IOB && activeInsulin == null -> null
-        else -> expandedPanel
-    }
+    // One shared slot under the whole tile grid — tap again to collapse, tap
+    // another tile to swap content. Do not auto-dismiss IOB when the summary
+    // briefly clears; the panel itself shows the empty state.
+    val shownPanel = expandedPanel
     var retainedPanel by remember { mutableStateOf(JournalMetricPanel.FOOD) }
     if (shownPanel != null) retainedPanel = shownPanel
     val reduceMotion = prefersReducedMotion()
@@ -824,11 +824,7 @@ internal fun JournalMetricsPanel(
             edged = !paperCards,
             modifier = Modifier.weight(1f),
             expanded = shownPanel == JournalMetricPanel.IOB,
-            onClick = if (activeInsulin != null) {
-                { toggleMetricPanel(JournalMetricPanel.IOB) }
-            } else {
-                null
-            }
+            onClick = { toggleMetricPanel(JournalMetricPanel.IOB) },
         )
     }
     val foodCard: @Composable RowScope.() -> Unit = {
@@ -943,6 +939,9 @@ internal fun JournalMetricsPanel(
             onLongClick = tileLongClick(JournalEntryType.ACTIVITY)
         )
     }
+    // Full tile grid first, then one shared expansion slot under it. Never insert
+    // the panel between rows — that used to split the 2×2 / 3×2 and made IOB look
+    // like an in-grid stretch while food opened "below".
     Column(verticalArrangement = Arrangement.spacedBy(stripGap)) {
         when {
             // Home under-chart strip: same 2×2 rhythm as the old tiles, without
@@ -957,15 +956,28 @@ internal fun JournalMetricsPanel(
                     insulinCard()
                 }
             }
+            homeGlucose != null -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(stripGap)) {
+                    homeGlucose()
+                    iobCard()
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(stripGap)) {
+                    fingerstickCard()
+                    foodCard()
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(stripGap)) {
+                    insulinCard()
+                    activityCard()
+                }
+            }
             else -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(stripGap)) {
-                    if (homeGlucose != null) {
-                        homeGlucose()
-                        iobCard()
-                    } else {
-                        iobCard()
-                        foodCard()
-                    }
+                    iobCard()
+                    foodCard()
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(stripGap)) {
+                    insulinCard()
+                    activityCard()
                 }
             }
         }
@@ -1008,11 +1020,17 @@ internal fun JournalMetricsPanel(
                 ) { panel ->
                     when (panel) {
                         JournalMetricPanel.IOB -> {
-                            activeInsulin?.let { summary ->
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                val summary = activeInsulin
+                                if (summary == null) {
+                                    Text(
+                                        text = stringResource(R.string.journal_no_active_insulin),
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                } else {
                                     Text(
                                         text = buildString {
                                             append(
@@ -1040,7 +1058,8 @@ internal fun JournalMetricsPanel(
                                             formatJournalDose(summary.totalUnits),
                                             summary.weightedActivityPercent
                                         ),
-                                        style = MaterialTheme.typography.titleSmall
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     summary.activeUntil?.let { endingAt ->
                                         Text(
@@ -1058,6 +1077,37 @@ internal fun JournalMetricsPanel(
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
+                                    }
+                                }
+                                JournalTodayMetricRows(
+                                    rows = todaysInsulin.map { entry ->
+                                        val name = presetsById[entry.insulinPresetId]?.displayName
+                                            ?.takeIf { it.isNotBlank() }
+                                            ?: entry.title.ifBlank {
+                                                stringResource(R.string.journal_type_insulin)
+                                            }
+                                        JournalTodayMetricRow(
+                                            time = activeUntilFormatter.format(Date(entry.timestamp)),
+                                            primary = stringResource(
+                                                R.string.unit_insulin_value,
+                                                formatJournalDose(entry.amount ?: 0f)
+                                            ),
+                                            secondary = name,
+                                            entry = entry,
+                                        )
+                                    },
+                                    onEntryClick = onEntryClick,
+                                )
+                                if (onAddType != null) {
+                                    androidx.compose.material3.TextButton(
+                                        onClick = {
+                                            expandedPanelName = null
+                                            addType(JournalEntryType.INSULIN)
+                                        },
+                                        shapes = paperButtonShapes(),
+                                        contentPadding = androidx.compose.material3.ButtonDefaults.TextButtonContentPadding
+                                    ) {
+                                        Text(stringResource(R.string.journal_carb_log_action))
                                     }
                                 }
                             }
@@ -1197,23 +1247,6 @@ internal fun JournalMetricsPanel(
                             )
                         }
                     }
-                }
-            }
-        }
-        if (!auxiliaryStrip) {
-            Row(horizontalArrangement = Arrangement.spacedBy(stripGap)) {
-                if (homeGlucose != null) {
-                    fingerstickCard()
-                    foodCard()
-                } else {
-                    insulinCard()
-                    activityCard()
-                }
-            }
-            if (homeGlucose != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(stripGap)) {
-                    insulinCard()
-                    activityCard()
                 }
             }
         }
