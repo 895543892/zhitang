@@ -4,8 +4,10 @@ package com.zkcarl.zhitang
  * Wall-clock age bands for the home glucose tile's freshness dot.
  *
  * Reading timestamps are wall-clock sample times, so age is
- * `nowMillis - readingMillis`. No valid timestamp → [Band.UNKNOWN]
- * (UI draws no dot rather than inventing a neutral colour).
+ * `nowMillis - readingMillis`. Pass a tick from [WallClock] / a remembered
+ * snapshot — do not call [System.currentTimeMillis] inside Compose bodies for
+ * age. No valid timestamp → [Band.UNKNOWN] (UI draws no dot rather than
+ * inventing a neutral colour).
  */
 object GlucoseReadingFreshness {
     const val FRESH_MAX_MS: Long = 6L * 60_000L

@@ -38,6 +38,7 @@ import com.zkcarl.zhitang.GlucoseReadingSource
 import com.zkcarl.zhitang.MinuteTimeFormat
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.SensorTypeName
+import com.zkcarl.zhitang.WallClock
 import com.zkcarl.zhitang.drivers.ManagedSensorRuntime
 import com.zkcarl.zhitang.ui.components.CompactSheetDragHandle
 import com.zkcarl.zhitang.ui.components.StableModalBottomSheet
@@ -57,13 +58,19 @@ internal data class GlucoseFrameRow(
     val sourceText: String,
 )
 
-/** Live wall-clock ticker that only wakes when the freshness band can change. */
+/**
+ * Live wall-clock ticker that only wakes when the freshness band can change.
+ * Pass [clock] in tests; production uses [WallClock.SYSTEM].
+ */
 @Composable
-internal fun rememberGlucoseFreshnessNowMillis(readingMillis: Long?): Long {
-    var nowMillis by remember(readingMillis) { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(readingMillis) {
+internal fun rememberGlucoseFreshnessNowMillis(
+    readingMillis: Long?,
+    clock: WallClock = WallClock.SYSTEM,
+): Long {
+    var nowMillis by remember(readingMillis) { mutableLongStateOf(clock.nowMillis()) }
+    LaunchedEffect(readingMillis, clock) {
         while (true) {
-            nowMillis = System.currentTimeMillis()
+            nowMillis = clock.nowMillis()
             val delayMs = GlucoseReadingFreshness.nextBandChangeDelayMs(readingMillis, nowMillis)
                 ?: break
             delay(delayMs)
@@ -76,8 +83,9 @@ internal fun rememberGlucoseFreshnessNowMillis(readingMillis: Long?): Long {
 internal fun rememberGlucoseFreshnessDotColor(
     readingMillis: Long?,
     dark: Boolean = isAppInDarkTheme(),
+    clock: WallClock = WallClock.SYSTEM,
 ): Color? {
-    val nowMillis = rememberGlucoseFreshnessNowMillis(readingMillis)
+    val nowMillis = rememberGlucoseFreshnessNowMillis(readingMillis, clock)
     val band = remember(readingMillis, nowMillis) {
         GlucoseReadingFreshness.band(readingMillis, nowMillis)
     }

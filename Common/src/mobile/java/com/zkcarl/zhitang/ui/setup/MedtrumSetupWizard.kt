@@ -24,10 +24,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -43,12 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import com.zkcarl.zhitang.Log
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.ui.components.SensorType
@@ -60,35 +55,42 @@ import com.zkcarl.zhitang.drivers.medtrum.MedtrumRegistry
 
 private const val TAG = "MedtrumSetupWizard"
 
-/** How long setup waits for an authenticated link before reporting "saved, still searching". */
-private const val CONNECT_CONFIRM_TIMEOUT_MS = 90_000L
-private const val CONNECT_POLL_MS = 500L
-
-/**
- * SUCCESS is shown only once the patch accepted AUTH; SAVED when it did not come up in time (out
- * of range, still busy with another app) — the driver keeps trying in the background either way.
- */
 private enum class MedtrumSetupStep { ENTRY, CONNECTING, SUCCESS, SAVED }
 
-private enum class MedtrumAttachResult { CONNECTED, REJECTED_AUTH, REJECTED_DEVICE, TIMED_OUT }
+private const val REJECT_AUTH = "auth"
+private const val REJECT_DEVICE = "device"
 
-private suspend fun awaitMedtrumLink(sensorId: String): MedtrumAttachResult =
-    withTimeoutOrNull(CONNECT_CONFIRM_TIMEOUT_MS) {
-        var result: MedtrumAttachResult? = null
-        while (result == null) {
+internal class MedtrumSetupBrandHooks(
+    private val context: android.content.Context,
+    private val serial: Long,
+    private val failureCopy: (SensorSetupLinkResult) -> String?,
+) : SensorSetupBrandHooks {
+    override suspend fun begin(): SensorSetupBeginResult {
+        val sensorId = MedtrumRegistry.addSensor(context, serial)
+            ?: return SensorSetupBeginResult.Failed(code = "add")
+        return SensorSetupBeginResult.Ready(
+            sensorId = sensorId,
+            label = MedtrumPersistence.formatSerialHex(serial),
+        )
+    }
+
+    override suspend fun awaitLink(sensorId: String): SensorSetupLinkResult {
+        val result = SensorSetupFlow.pollUntil {
             val driver = MedtrumRegistry.findDriver(sensorId)
-            result = when {
+            when {
                 // A device without the Medtrum service has stopped reconnecting on its own, so
                 // waiting for the timeout would promise a connection that cannot come.
-                driver?.isDeviceRejected() == true -> MedtrumAttachResult.REJECTED_DEVICE
-                driver?.isAuthRejected() == true -> MedtrumAttachResult.REJECTED_AUTH
-                driver?.isConnected() == true -> MedtrumAttachResult.CONNECTED
+                driver?.isDeviceRejected() == true -> SensorSetupLinkResult.Rejected(REJECT_DEVICE)
+                driver?.isAuthRejected() == true -> SensorSetupLinkResult.Rejected(REJECT_AUTH)
+                driver?.isConnected() == true -> SensorSetupLinkResult.Linked
                 else -> null
             }
-            if (result == null) delay(CONNECT_POLL_MS)
         }
-        result
-    } ?: MedtrumAttachResult.TIMED_OUT
+        return result ?: SensorSetupLinkResult.TimedOut
+    }
+
+    override fun describeFailure(result: SensorSetupLinkResult): String? = failureCopy(result)
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -100,11 +102,12 @@ fun MedtrumSetupWizard(
     val ui = rememberWizardUiMetrics()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var step by remember { mutableStateOf(MedtrumSetupStep.ENTRY) }
+    val steps = remember { SensorSetupStepStack(MedtrumSetupStep.ENTRY) }
+    var step by remember { mutableStateOf(steps.current) }
     var serialInput by remember { mutableStateOf("") }
     var attachedSerial by remember { mutableStateOf("") }
     var pendingSerial by remember { mutableStateOf<Long?>(null) }
-    var rejection by remember { mutableStateOf<MedtrumAttachResult?>(null) }
+    var rejection by remember { mutableStateOf<SensorSetupLinkResult.Rejected?>(null) }
     var attachJob by remember { mutableStateOf<Job?>(null) }
     var attachAttempt by remember { mutableStateOf(0) }
 
@@ -112,35 +115,53 @@ fun MedtrumSetupWizard(
     val serialNumber = MedtrumPersistence.parseSerialNumber(normalized)
     val isValid = serialNumber != null
 
+    fun go(next: MedtrumSetupStep) {
+        when (next) {
+            MedtrumSetupStep.ENTRY -> steps.reset(next)
+            MedtrumSetupStep.CONNECTING -> {
+                steps.reset(MedtrumSetupStep.ENTRY)
+                steps.push(next)
+            }
+            MedtrumSetupStep.SUCCESS, MedtrumSetupStep.SAVED -> steps.replace(next)
+        }
+        step = steps.current
+    }
+
     fun startAttach(serial: Long) {
         attachedSerial = MedtrumPersistence.formatSerialHex(serial)
         rejection = null
-        step = MedtrumSetupStep.CONNECTING
+        go(MedtrumSetupStep.CONNECTING)
         // A replaced attempt must not touch the wizard any more: its timeout would otherwise
         // interrupt the new serial under the new label.
         val attempt = ++attachAttempt
         attachJob?.cancel()
-        attachJob = scope.launch {
-            try {
-                val sensorId = MedtrumRegistry.addSensor(context, serial)
-                val result = if (sensorId == null) MedtrumAttachResult.TIMED_OUT else awaitMedtrumLink(sensorId)
-                Log.i(TAG, "Medtrum setup $attachedSerial: $result")
-                if (attempt != attachAttempt) return@launch
-                when (result) {
-                    MedtrumAttachResult.CONNECTED -> step = MedtrumSetupStep.SUCCESS
-                    MedtrumAttachResult.TIMED_OUT -> step = MedtrumSetupStep.SAVED
-                    MedtrumAttachResult.REJECTED_AUTH,
-                    MedtrumAttachResult.REJECTED_DEVICE -> {
-                        rejection = result
-                        step = MedtrumSetupStep.ENTRY
-                    }
+        val hooks = MedtrumSetupBrandHooks(
+            context = context,
+            serial = serial,
+            failureCopy = { result ->
+                when ((result as? SensorSetupLinkResult.Rejected)?.code) {
+                    REJECT_DEVICE -> context.getString(R.string.medtrum_setup_device_rejected)
+                    REJECT_AUTH -> context.getString(R.string.medtrum_setup_auth_failed)
+                    else -> null
                 }
-            } catch (c: CancellationException) {
-                throw c
-            } catch (t: Throwable) {
-                Log.e(TAG, "Failed to add Medtrum sensor: ${t.message}")
-                if (attempt != attachAttempt) return@launch
-                step = MedtrumSetupStep.ENTRY
+            },
+        )
+        attachJob = scope.launch {
+            val outcome = SensorSetupFlow.runAttach(
+                hooks = hooks,
+                attemptToken = attempt,
+                isCurrentAttempt = { it == attachAttempt },
+            )
+            Log.i(TAG, "Medtrum setup $attachedSerial: ${outcome.phase} / ${outcome.linkResult}")
+            if (attempt != attachAttempt) return@launch
+            when (outcome.phase) {
+                SensorSetupPhase.SUCCESS -> go(MedtrumSetupStep.SUCCESS)
+                SensorSetupPhase.DEGRADED -> go(MedtrumSetupStep.SAVED)
+                SensorSetupPhase.FAILED -> {
+                    rejection = outcome.linkResult as? SensorSetupLinkResult.Rejected
+                    go(MedtrumSetupStep.ENTRY)
+                }
+                SensorSetupPhase.INPUT, SensorSetupPhase.CONNECTING -> Unit
             }
         }
     }
@@ -166,14 +187,15 @@ fun MedtrumSetupWizard(
     }
 
     BackHandler {
-        if (step == MedtrumSetupStep.ENTRY) {
+        val previous = steps.backOrNull()
+        if (previous == null) {
             onDismiss()
         } else {
             // Stop waiting on the old patch: its timeout must not interrupt the next attempt.
             attachJob?.cancel()
             attachJob = null
             attachAttempt++
-            step = MedtrumSetupStep.ENTRY
+            step = previous
         }
     }
 
@@ -235,14 +257,15 @@ fun MedtrumSetupWizard(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                         isError = (normalized.isNotEmpty() && !isValid) || rejection != null,
                         supportingText = when {
-                            rejection == MedtrumAttachResult.REJECTED_DEVICE -> {
+                            rejection?.code == REJECT_DEVICE -> {
                                 { Text(stringResource(R.string.medtrum_setup_device_rejected)) }
                             }
-                            rejection == MedtrumAttachResult.REJECTED_AUTH -> {
+                            rejection?.code == REJECT_AUTH -> {
                                 { Text(stringResource(R.string.medtrum_setup_auth_failed)) }
                             }
-                            isValid && serialNumber != null -> {
-                                { Text(stringResource(R.string.medtrum_serial_echo, normalized, serialNumber)) }
+                            serialNumber != null -> {
+                                val echoSerial = serialNumber
+                                { Text(stringResource(R.string.medtrum_serial_echo, normalized, echoSerial)) }
                             }
                             else -> null
                         },

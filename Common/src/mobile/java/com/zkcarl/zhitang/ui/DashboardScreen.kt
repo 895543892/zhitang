@@ -138,6 +138,7 @@ import com.zkcarl.zhitang.QRmake
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.MainActivity
 import com.zkcarl.zhitang.UiRefreshBus
+import com.zkcarl.zhitang.WallClock
 import com.zkcarl.zhitang.data.GlucoseUiSnapshotStore
 import android.widget.Toast
 import com.zkcarl.zhitang.data.journal.JournalChartMarker
@@ -973,17 +974,18 @@ fun DashboardScreen(
             val heroVeryLow = if (refreshRevision > 0L) glucoseUiSnapshot.veryLow else veryLowThreshold
             val heroVeryHigh = if (refreshRevision > 0L) glucoseUiSnapshot.veryHigh else veryHighThreshold
             val freshnessTick by produceState(
-                initialValue = System.currentTimeMillis(),
+                initialValue = WallClock.SYSTEM.nowMillis(),
                 key1 = hasSensorContext,
                 key2 = dashboardCurrentSnapshot?.timeMillis,
                 key3 = lifecycleOwner
             ) {
                 if (!hasSensorContext) return@produceState
+                val clock = WallClock.SYSTEM
                 lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    value = System.currentTimeMillis()
+                    value = clock.nowMillis()
                     while (true) {
                         delay(15_000L)
-                        value = System.currentTimeMillis()
+                        value = clock.nowMillis()
                     }
                 }
             }

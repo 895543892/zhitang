@@ -52,6 +52,7 @@ import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.SensorHandoffUiState
 import com.zkcarl.zhitang.SensorOwnershipRuntime
 import com.zkcarl.zhitang.UiRefreshBus
+import com.zkcarl.zhitang.WallClock
 import com.zkcarl.zhitang.drivers.ManagedSensorRuntime
 import com.zkcarl.zhitang.drivers.SensorReach
 import com.zkcarl.zhitang.drivers.SensorReachPolicy
@@ -79,18 +80,22 @@ private fun bluetoothOn(context: Context): Boolean = runCatching {
  * on every status refresh and every 15 s, since "for a while" passes without any event.
  */
 @Composable
-internal fun rememberSensorReach(serial: String, lastReadingMs: Long): SensorReachState {
+internal fun rememberSensorReach(
+    serial: String,
+    lastReadingMs: Long,
+    clock: WallClock = WallClock.SYSTEM,
+): SensorReachState {
     val context = LocalContext.current
     val revision by UiRefreshBus.revision.collectAsStateWithLifecycle(initialValue = 0L)
-    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(serial) {
+    var nowMs by remember { mutableLongStateOf(clock.nowMillis()) }
+    LaunchedEffect(serial, clock) {
         while (true) {
-            nowMs = System.currentTimeMillis()
+            nowMs = clock.nowMillis()
             delay(15_000L)
         }
     }
-    return remember(serial, lastReadingMs, revision, nowMs) {
-        val now = System.currentTimeMillis()
+    return remember(serial, lastReadingMs, revision, nowMs, clock) {
+        val now = nowMs
         val snapshot = if (serial.isBlank()) null else ManagedSensorRuntime.resolveUiSnapshot(serial, serial)
         if (snapshot == null ||
             !SensorReachPolicy.holdsOwnLink(snapshot.uiFamily, snapshot.readsOverBluetooth) ||

@@ -1,4 +1,8 @@
 # Incremental gate: baseline absorbs the inherited backlog; only NEW findings fail.
+#
+# DashboardViewModel growth brake: prefer new delegates (see DashboardAlertsBannerDelegate)
+# over adding more concerns to DashboardViewModel. Do not raise TooManyFunctions / baseline
+# the file further — new surface area belongs in a delegate.
 build:
   maxIssues: 0
 

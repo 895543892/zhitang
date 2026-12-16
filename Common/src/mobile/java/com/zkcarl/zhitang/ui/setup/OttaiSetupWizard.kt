@@ -1490,7 +1490,12 @@ fun OttaiSetupWizard(
                     }
                     LaunchedEffect(cloudId) {
                         val canonical = OttaiConstants.canonicalSensorId(cloudId)
-                        while (true) {
+                        // Bounded poll — open-ended while(true) used to hang forever when
+                        // materials never arrived and GATT never completed setup.
+                        val linked = SensorSetupFlow.pollUntil(
+                            timeoutMs = SensorSetupFlow.DEFAULT_LINK_TIMEOUT_MS,
+                            intervalMs = SensorSetupFlow.DEFAULT_POLL_MS,
+                        ) {
                             if (currentMaterials?.authKeys == null) {
                                 val fetched = withContext(Dispatchers.IO) {
                                     OttaiRegistry.loadMaterials(context, canonical)
@@ -1504,7 +1509,7 @@ fun OttaiSetupWizard(
                                     savedRefresh += 1
                                     showStatus("")
                                     openSensor()
-                                    break
+                                    return@pollUntil "materials"
                                 }
                             }
                             val manager = SensorBluetooth.gattcallbacks
@@ -1515,11 +1520,18 @@ fun OttaiSetupWizard(
                                     .takeIf { it.isNotBlank() }
                                     ?: context.getString(R.string.connecting_to_sensor_wait)
                                 if (manager.isSetupConnectionComplete()) {
-                                    step = OttaiSetupStep.SUCCESS
-                                    break
+                                    return@pollUntil "linked"
                                 }
                             }
-                            delay(500L)
+                            null
+                        }
+                        when (linked) {
+                            "linked" -> step = OttaiSetupStep.SUCCESS
+                            null -> {
+                                announce(context.getString(R.string.nobluetooth))
+                                step = OttaiSetupStep.SEARCH
+                            }
+                            else -> Unit // materials path restarted openSensor(); wait for next composition
                         }
                     }
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

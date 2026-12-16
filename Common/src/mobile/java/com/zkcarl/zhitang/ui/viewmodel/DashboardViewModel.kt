@@ -64,12 +64,11 @@ import com.zkcarl.zhitang.ui.SecondarySensorDisplay
 import com.zkcarl.zhitang.ui.GlucosePoint
 import com.zkcarl.zhitang.ui.util.inDisplayUnit
 import com.zkcarl.zhitang.data.journal.JournalRepository
-import com.zkcarl.zhitang.alerts.AlertRepository
-import com.zkcarl.zhitang.alerts.CustomAlertRepository
 import com.zkcarl.zhitang.drivers.ManagedSensorRuntime
 import com.zkcarl.zhitang.drivers.ManagedSensorStatusPolicy
 import com.zkcarl.zhitang.drivers.ManagedSensorUiFamily
 import com.zkcarl.zhitang.drivers.aidex.native.protocol.AiDexWearProfile
+import com.zkcarl.zhitang.rethrowIfFatal
 import com.zkcarl.zhitang.ui.util.resolveDashboardSensorStatus
 import kotlin.math.roundToInt
 
@@ -618,11 +617,9 @@ class DashboardViewModel(
     private val _highAlarmSoundMode = MutableStateFlow(0)
     val highAlarmSoundMode = _highAlarmSoundMode.asStateFlow()
 
-    private val _alertsSummary = MutableStateFlow("")
-    val alertsSummary = _alertsSummary.asStateFlow()
-
-    private val _alertsMasterEnabled = MutableStateFlow(false)
-    val alertsMasterEnabled = _alertsMasterEnabled.asStateFlow()
+    private val alertsBanner = DashboardAlertsBannerDelegate(onMasterChanged = { refreshData() })
+    val alertsSummary = alertsBanner.summary
+    val alertsMasterEnabled = alertsBanner.masterEnabled
 
     /** End of the running alarm quiet window, 0 when none: the dashboard's chip. */
     val quietWindowUntilMs: kotlinx.coroutines.flow.StateFlow<Long> =
@@ -988,14 +985,7 @@ class DashboardViewModel(
         _lowAlarmSoundMode.value = if (Natives.alarmhassound(0)) 1 else 0
         _highAlarmSoundMode.value = if (Natives.alarmhassound(1)) 1 else 0
 
-        val anyActive = AlertRepository.loadAllConfigs().any { it.enabled }
-            || CustomAlertRepository.getAll().any { it.enabled }
-        _alertsMasterEnabled.value = anyActive
-        _alertsSummary.value = if (anyActive) {
-            context.getString(com.zkcarl.zhitang.R.string.global_active)
-        } else {
-            context.getString(com.zkcarl.zhitang.R.string.global_all_alerts_disabled)
-        }
+        alertsBanner.refreshFromRepositories(context)
     }
 
     private fun refreshSensorSnapshot() {
@@ -1029,6 +1019,7 @@ class DashboardViewModel(
                 try {
                     Natives.getSensorStatusByName(sName).orEmpty()
                 } catch (t: Throwable) {
+                    rethrowIfFatal(t)
                     android.util.Log.e("DashboardVM", "getSensorStatusByName failed for '$sName'", t)
                     ""
                 }
@@ -1039,6 +1030,7 @@ class DashboardViewModel(
                 try {
                     Natives.getSensorUiSnapshot(sName)
                 } catch (t: Throwable) {
+                    rethrowIfFatal(t)
                     android.util.Log.e("DashboardVM", "getSensorUiSnapshot failed for '$sName'", t)
                     null
                 }
@@ -2027,27 +2019,7 @@ class DashboardViewModel(
     }
 
     fun setAlertsMasterEnabled(enabled: Boolean) {
-        val configs = AlertRepository.loadAllConfigs()
-        configs.forEach { config ->
-            if (config.enabled != enabled) {
-                AlertRepository.saveConfig(config.copy(enabled = enabled))
-            }
-        }
-
-        val customAlerts = CustomAlertRepository.getAll()
-        val updatedCustomAlerts = customAlerts.map { it.copy(enabled = enabled) }
-        if (updatedCustomAlerts != customAlerts) {
-            CustomAlertRepository.saveAll(updatedCustomAlerts)
-        }
-
-        _alertsMasterEnabled.value = enabled
-        val context = com.zkcarl.zhitang.Applic.app
-        _alertsSummary.value = if (enabled) {
-            context.getString(com.zkcarl.zhitang.R.string.global_active)
-        } else {
-            context.getString(com.zkcarl.zhitang.R.string.global_all_alerts_disabled)
-        }
-        refreshData()
+        alertsBanner.setMasterEnabled(enabled, com.zkcarl.zhitang.Applic.app)
     }
 
     fun setPredictiveSimulationNotificationChartEnabled(enabled: Boolean) {

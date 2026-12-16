@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import com.zkcarl.zhitang.R
+import com.zkcarl.zhitang.WallClock
 import com.zkcarl.zhitang.ui.symbols.Symbols
 
 /**
@@ -65,11 +66,14 @@ fun nextSensorReadingAgeDelay(nowMillis: Long, readingMillis: Long): Long {
 
 /** Live "5s" / "12m" text for [readingMillis], recomposing only when it changes. */
 @Composable
-fun rememberSensorReadingAgeText(readingMillis: Long): String {
-    var nowMillis by remember(readingMillis) { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(readingMillis) {
+fun rememberSensorReadingAgeText(
+    readingMillis: Long,
+    clock: WallClock = WallClock.SYSTEM,
+): String {
+    var nowMillis by remember(readingMillis) { mutableStateOf(clock.nowMillis()) }
+    LaunchedEffect(readingMillis, clock) {
         while (true) {
-            nowMillis = System.currentTimeMillis()
+            nowMillis = clock.nowMillis()
             delay(nextSensorReadingAgeDelay(nowMillis, readingMillis))
         }
     }

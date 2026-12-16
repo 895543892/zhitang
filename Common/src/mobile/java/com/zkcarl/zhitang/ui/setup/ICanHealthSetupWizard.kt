@@ -67,6 +67,38 @@ private enum class ICanHealthSetupStep {
     SUCCESS,
 }
 
+internal class ICanHealthSetupBrandHooks(
+    private val context: android.content.Context,
+    private val onboardingCode: String,
+    private val failureCopy: String,
+) : SensorSetupBrandHooks {
+    override suspend fun begin(): SensorSetupBeginResult {
+        return try {
+            ICanHealthRegistry.addSensor(
+                context,
+                displayName = null,
+                address = "",
+                null,
+                onboardingCode,
+                null,
+            )
+            SensorSetupBeginResult.Ready(sensorId = onboardingCode, label = onboardingCode)
+        } catch (t: Throwable) {
+            com.zkcarl.zhitang.rethrowIfFatal(t)
+            SensorSetupBeginResult.Failed(cause = t)
+        }
+    }
+
+    // iCan discovers BLE in the background after onboarding SN registration; there is no
+    // GATT session to await yet. Settle briefly so the connecting screen is visible.
+    override suspend fun awaitLink(sensorId: String): SensorSetupLinkResult {
+        SensorSetupFlow.settle()
+        return SensorSetupLinkResult.Linked
+    }
+
+    override fun describeFailure(result: SensorSetupLinkResult): String? = failureCopy
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ICanHealthSetupWizard(
@@ -78,11 +110,13 @@ fun ICanHealthSetupWizard(
     val ui = rememberWizardUiMetrics()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var currentStep by remember { mutableStateOf(ICanHealthSetupStep.ONBOARDING) }
+    val steps = remember { SensorSetupStepStack(ICanHealthSetupStep.ONBOARDING) }
+    var currentStep by remember { mutableStateOf(steps.current) }
     var lastOnboardingCode by remember { mutableStateOf("") }
     var selectedSensorLabel by remember { mutableStateOf("") }
     var showManualEntry by remember { mutableStateOf(false) }
     var pendingAttachCode by remember { mutableStateOf<String?>(null) }
+    var attachAttempt by remember { mutableStateOf(0) }
 
     fun normalizeOnboardingInput(raw: String): String =
         ICanHealthConstants.normalizeOnboardingDeviceSn(raw)
@@ -92,33 +126,52 @@ fun ICanHealthSetupWizard(
         return normalized.length in 8..13
     }
 
+    fun go(next: ICanHealthSetupStep) {
+        when (next) {
+            ICanHealthSetupStep.ONBOARDING -> steps.reset(next)
+            ICanHealthSetupStep.CONNECTING -> {
+                steps.reset(ICanHealthSetupStep.ONBOARDING)
+                steps.push(next)
+            }
+            ICanHealthSetupStep.SUCCESS -> steps.replace(next)
+        }
+        currentStep = steps.current
+    }
+
     fun startAttach(normalizedOnboardingCode: String) {
         val normalized = normalizeOnboardingInput(normalizedOnboardingCode)
         if (!canAttach(normalized)) {
             return
         }
         selectedSensorLabel = normalized
-        currentStep = ICanHealthSetupStep.CONNECTING
+        go(ICanHealthSetupStep.CONNECTING)
+        val attempt = ++attachAttempt
+        val hooks = ICanHealthSetupBrandHooks(
+            context = context,
+            onboardingCode = normalized,
+            failureCopy = context.getString(R.string.nobluetooth),
+        )
         scope.launch {
-            try {
-                ICanHealthRegistry.addSensor(
-                    context,
-                    displayName = null,
-                    address = "",
-                    null,
-                    normalized,
-                    null
-                )
-                kotlinx.coroutines.delay(2000)
-                currentStep = ICanHealthSetupStep.SUCCESS
-            } catch (t: Throwable) {
-                Log.e(tag, "Failed to add iCanHealth sensor: ${t.message}")
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.nobluetooth),
-                    Toast.LENGTH_LONG
-                ).show()
-                currentStep = ICanHealthSetupStep.ONBOARDING
+            val outcome = SensorSetupFlow.runAttach(
+                hooks = hooks,
+                attemptToken = attempt,
+                isCurrentAttempt = { it == attachAttempt },
+            )
+            if (attempt != attachAttempt) return@launch
+            when (outcome.phase) {
+                SensorSetupPhase.SUCCESS -> go(ICanHealthSetupStep.SUCCESS)
+                SensorSetupPhase.FAILED -> {
+                    Log.e(tag, "Failed to add iCanHealth sensor: ${outcome.failureMessage}")
+                    Toast.makeText(
+                        context,
+                        outcome.failureMessage ?: context.getString(R.string.nobluetooth),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    go(ICanHealthSetupStep.ONBOARDING)
+                }
+                SensorSetupPhase.DEGRADED,
+                SensorSetupPhase.INPUT,
+                SensorSetupPhase.CONNECTING -> go(ICanHealthSetupStep.ONBOARDING)
             }
         }
     }
@@ -159,8 +212,13 @@ fun ICanHealthSetupWizard(
     BackHandler {
         when {
             showManualEntry -> showManualEntry = false
-            currentStep == ICanHealthSetupStep.ONBOARDING -> onDismiss()
-            else -> currentStep = ICanHealthSetupStep.ONBOARDING
+            else -> {
+                val previous = steps.backOrNull()
+                if (previous == null) onDismiss() else {
+                    attachAttempt++
+                    currentStep = previous
+                }
+            }
         }
     }
 
