@@ -248,7 +248,8 @@ fun JournalScreen(
                 end = 16.dp,
                 top = if (showTitle) 16.dp else 8.dp,
                 // Tab route: clear the overlay bar. Inside AppScaffold the local is zeroed.
-                bottom = bottomContentPadding + chromeBottom
+                // Extra 72dp so the type filter / empty state can scroll clear of the FAB.
+                bottom = bottomContentPadding + chromeBottom + 72.dp
             )
         ) {
             if (showTitle) {
@@ -438,7 +439,7 @@ fun JournalScreen(
                     onValueChange = { journalSearch = it },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
+                        .padding(top = 8.dp, end = 72.dp),
                     singleLine = true,
                     placeholder = { Text(stringResource(R.string.journal_search_hint)) },
                     shape = RoundedCornerShape(AppRadii.control),
@@ -1492,14 +1493,18 @@ private fun JournalMetricCard(
                         )
                         Text(
                             text = value,
-                            style = if (compact) {
-                                MaterialTheme.typography.metricValue
-                            } else {
-                                MaterialTheme.typography.glucoseValue
-                            },
+                            // metricValue only — glucoseValue is the home hero size and
+                            // ellipsizes "0.0 U" / "0 分钟" into "0…" inside these tiles.
+                            style = MaterialTheme.typography.metricValue,
                             color = valueColor,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 13.sp,
+                                maxFontSize = 22.sp,
+                                stepSize = 0.5.sp
+                            )
                         )
                         if (detail.isNotBlank()) {
                             Text(
@@ -1574,7 +1579,10 @@ private fun JournalTypeFilter(
         label = { },
         icon = { it.journalActionIcon() },
         iconOnly = true,
-        modifier = Modifier.fillMaxWidth(),
+        // Leave a seat for the bottom-end FAB so the last type chip is not covered.
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(end = 72.dp),
         itemHeight = 44.dp,
         spacing = 3.dp,
         selectedContainerColorFor = { type ->

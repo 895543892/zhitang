@@ -193,6 +193,8 @@
 
     <string name="font_weight_label">Font weight</string>
 
+    <string name="font_weight_light">Light</string>
+
     <string name="regular">Regular</string>
 
     <string name="medium">Medium</string>

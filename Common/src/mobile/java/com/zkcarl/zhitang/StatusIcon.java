@@ -102,10 +102,12 @@ public class StatusIcon {
         // Use the smaller of the two scales (Auto-fit vs Max-cap)
         float scale = Math.min(Math.min(scaleW, scaleH), maxScale);
 
-        // Apply User Scale Preference (50% - 100%)
+        // Apply user scale preference (50%–125%); clamp so a stale 0% pref cannot hide the glyph.
         float userScale = mContext
                 .getSharedPreferences("com.zkcarl.zhitang_preferences", android.content.Context.MODE_PRIVATE)
                 .getFloat("notification_status_icon_scale", 1.0f);
+        if (userScale < 0.5f) userScale = 0.5f;
+        else if (userScale > 1.25f) userScale = 1.25f;
 
         float finalSize = testSize * scale * userScale;
         paint.setTextSize(finalSize);

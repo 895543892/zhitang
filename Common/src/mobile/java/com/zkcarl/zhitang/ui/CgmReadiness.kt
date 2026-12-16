@@ -621,7 +621,27 @@ private fun CgmReadinessSummaryCard(
                         Text(stringResource(labelRes))
                     }
                 }
-                OutlinedButton(onClick = onOpenReadiness, shapes = paperButtonShapes(), contentPadding = ButtonDefaults.ContentPadding) {
+                OutlinedButton(
+                    onClick = onOpenReadiness,
+                    shapes = paperButtonShapes(),
+                    contentPadding = ButtonDefaults.ContentPadding,
+                    // On elevated errorContainer the default outline washout makes 「检查」 hard to read.
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = if (elevated) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                    ),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = if (elevated) {
+                            MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.48f)
+                        } else {
+                            MaterialTheme.colorScheme.outline
+                        },
+                    ),
+                ) {
                     Text(stringResource(R.string.cgm_readiness_review_action))
                 }
             }

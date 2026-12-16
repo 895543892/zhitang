@@ -117,7 +117,9 @@ fun NotificationSettingsScreen(
     var widgetShowDelta by rememberSaveable { mutableStateOf(prefs.getBoolean(com.zkcarl.zhitang.DisplayDeltaSource.WIDGET_ENABLED, false)) }
     var iobCobRiskColored by rememberSaveable { mutableStateOf(prefs.getBoolean("notification_iob_cob_risk_colored", false)) }
     var iobRiskWithoutCob by rememberSaveable { mutableStateOf(prefs.getBoolean("notification_iob_risk_without_cob", false)) }
-    var statusIconScale by rememberSaveable { mutableFloatStateOf(prefs.getFloat("notification_status_icon_scale", 1.0f)) }
+    var statusIconScale by rememberSaveable {
+        mutableFloatStateOf(prefs.getFloat("notification_status_icon_scale", 1.0f).coerceIn(0.5f, 1.25f))
+    }
     fun save() {
         prefs.edit()
             .putFloat("notification_font_size", fontSize)
@@ -168,7 +170,7 @@ fun NotificationSettingsScreen(
                     searchAnchor = SettingsSearchAnchors.forRow(R.string.font_weight_label),
                     options = listOf(300, 400, 500),
                     labels = listOf(
-                        stringResource(R.string.theme_light),
+                        stringResource(R.string.font_weight_light),
                         stringResource(R.string.regular),
                         stringResource(R.string.medium)
                     ),
@@ -188,7 +190,8 @@ fun NotificationSettingsScreen(
                 valueText = stringResource(R.string.percentage_format, (statusIconScale * 100).roundToInt()),
                 value = statusIconScale,
                 onValueChange = { statusIconScale = it; save() },
-                range = 0f..1.25f
+                // StatusIcon applies this as a multiplier; 0 collapses the glyph, so floor at 50%.
+                range = 0.5f..1.25f
             )
         }
 
@@ -770,7 +773,7 @@ fun FloatingGlucoseSettingsScreen(
                 searchAnchor = SettingsSearchAnchors.forRow(R.string.font_weight_label),
                 options = listOf("LIGHT", "REGULAR", "MEDIUM"),
                 labels = listOf(
-                    stringResource(R.string.theme_light),
+                    stringResource(R.string.font_weight_light),
                     stringResource(R.string.regular),
                     stringResource(R.string.medium)
                 ),
@@ -887,7 +890,7 @@ fun AodSettingsScreen(navController: NavController) {
                 searchAnchor = SettingsSearchAnchors.forRow(R.string.font_weight_label),
                 options = listOf(300, 400, 500),
                 labels = listOf(
-                    stringResource(R.string.theme_light),
+                    stringResource(R.string.font_weight_light),
                     stringResource(R.string.regular),
                     stringResource(R.string.medium)
                 ),

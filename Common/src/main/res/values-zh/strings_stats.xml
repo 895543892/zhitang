@@ -197,6 +197,8 @@
 
     <string name="font_weight_label">字体粗细</string>
 
+    <string name="font_weight_light">细</string>
+
     <string name="regular">常规</string>
 
     <string name="medium">中等</string>
