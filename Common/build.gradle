@@ -553,6 +553,10 @@ dependencies {
     mobileImplementation libs.shizuku.api
     mobileImplementation libs.shizuku.provider
 
+    // Xiaomi Vela / Band interconnect (official demo AAR). Phone → band RPK messages.
+    // Provenance: interconnect_dev_test_demo.zip from Xiaomi CDN; see vela-band9pro/README.md.
+    mobileImplementation files('libs/xms-wearable-lib_1.4_release.aar')
+
     // Room Database for independent history storage
     mobileImplementation libs.androidx.room.runtime
     mobileImplementation libs.androidx.room.ktx

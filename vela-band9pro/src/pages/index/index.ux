@@ -7,7 +7,7 @@
     </div>
     <text class="unit">{{ unitLabel }}</text>
     <text class="meta">{{ metaLine }}</text>
-    <text class="hint" if="{{ showHint }}">等待手机推送</text>
+    <text class="hint" if="{{ showHint }}">等待手机</text>
   </div>
 </template>
 
@@ -20,17 +20,6 @@ import {
   normalizeReading
 } from '../../common/protocol'
 
-/** 无手机联调时的演示读数（装真机后会被推送覆盖） */
-var DEMO = {
-  type: 'glucose',
-  v: 1,
-  mgdl: 108,
-  unit: 'mmol',
-  trend: 'Flat',
-  ts: Date.now() - 90000,
-  sensor: 'demo'
-}
-
 export default {
   private: {
     valueText: '--',
@@ -42,7 +31,7 @@ export default {
   },
 
   onInit() {
-    this.applyModel(normalizeReading(DEMO, Date.now()))
+    this.applyModel(null)
     this.loadCached()
     this.bindInterconnect()
   },
@@ -82,14 +71,20 @@ export default {
     storage.get({
       key: STORAGE_KEY,
       success: function (data) {
-        if (!data) return
+        if (!data) {
+          self.applyModel(null)
+          return
+        }
         try {
           var parsed = typeof data === 'string' ? JSON.parse(data) : data
           var model = normalizeReading(parsed, Date.now())
-          if (model) self.applyModel(model)
+          self.applyModel(model)
         } catch (e) {
           console.warn('zhitang-band: bad cache', e)
         }
+      },
+      fail: function () {
+        self.applyModel(null)
       }
     })
   },

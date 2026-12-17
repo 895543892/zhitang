@@ -695,7 +695,11 @@ internal object SettingsSearchIndex {
 
         // Devices
         SettingsSearchEntry(R.string.watches, DEVICES, Symbols.Watch, P, route(SettingsRoutes.WATCH),
-            terms = listOf("Wear OS", "WearOS", "Garmin", "Kerfstok", "Watchdrip", "Gadgetbridge")),
+            terms = listOf("Wear OS", "WearOS", "Garmin", "Kerfstok", "Watchdrip", "Gadgetbridge", "Xiaomi", "手环", "Band")),
+        SettingsSearchEntry(R.string.xiaomi_band_push_title, WATCH, Symbols.Watch, P,
+            route(SettingsRoutes.WATCH),
+            terms = listOf("Xiaomi", "Mi Band", "手环", "Vela", "interconnect", "Band 9"),
+            anchor = row(R.string.xiaomi_band_push_title)),
         SettingsSearchEntry(R.string.watch_forwarding_title, WATCH, Symbols.SendFilled, P,
             route(SettingsRoutes.WATCH), terms = listOf("notification"), anchor = row(R.string.watch_forwarding_title)),
         SettingsSearchEntry(R.string.watch_forwarding_interval_title, WATCH, Symbols.TimerFilled, P,

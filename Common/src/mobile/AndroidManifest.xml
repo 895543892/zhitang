@@ -33,6 +33,12 @@
     <queries>
         <package android:name="com.garmin.android.apps.connectmobile" />
     </queries>
+    <!-- Xiaomi Mi Fitness / wearable bridge used by xms-wearable interconnect. -->
+    <queries>
+        <package android:name="com.mi.health" />
+        <package android:name="com.xiaomi.wearable" />
+        <package android:name="com.xiaomi.hm.health" />
+    </queries>
 
 
     <supports-screens

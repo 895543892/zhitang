@@ -189,6 +189,9 @@
 
     <string name="watch_transport_section">Transport</string>
 
+    <string name="xiaomi_band_push_title">Push to Xiaomi Band</string>
+    <string name="xiaomi_band_push_desc">Send the latest reading to the 知糖 Vela app on Band 9 Pro (via Mi Fitness interconnect). Default on.</string>
+
     <string name="watch_wearos_enable_desc">Enable Wear OS message transport</string>
 
     <string name="watch_gms_unavailable">Google Play Services unavailable</string>

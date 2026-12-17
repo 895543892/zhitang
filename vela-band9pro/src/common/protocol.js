@@ -1,8 +1,9 @@
 /**
  * 知糖手机 ↔ 小米手环 9 Pro 快应用 · 读数推送约定（v1）
  *
- * 通道：小米官方 interconnect（需手机端接入 xms-wearable SDK，
- *       且 RPK package 与手机 applicationId 一致：com.zkcarl.zhitang）
+ * 通道：小米官方 interconnect（手机端 xms-wearable SDK，
+ *       RPK package 与手机 applicationId 一致：com.zkcarl.zhitang；
+ *       且 APK / RPK 必须用同一套签名证书，否则 fingerprint verify 失败）
  *
  * 消息类型（JSON 字符串，UTF-8）：
  *
@@ -24,7 +25,7 @@
  * 手环端落盘 key：storage key = "zhitang.glucose.v1"（JSON）
  *
  * 侧载：用 AstroBox（或表盘自定义工具）安装 dist/*.debug.*.rpk；
- * 零售固件通常只接受 debug 包侧载。手机 companion 改动另开任务，本骨架不打包 APK。
+ * 零售固件通常只接受 debug 包侧载。手机端见知糖 APK「设置 → 手表 → 推送到小米手环」。
  */
 
 export var STORAGE_KEY = 'zhitang.glucose.v1'

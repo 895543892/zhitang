@@ -20,6 +20,8 @@ public class MobileVariantBootstrap implements VariantBootstrap {
         // Idempotent safety net; the real registration happens in onCreate.
         Specific.registerBridges();
         SuperGattCallback.doGadgetbridge = Natives.getgadgetbridge();
+        // Xiaomi Band 9 Pro Vela RPK: push latest glucose over xms-wearable interconnect.
+        com.zkcarl.zhitang.xiaomi.XiaomiBandGlucosePush.start(application);
         // Re-arm the nightly backup chain from process start, not only from the
         // settings screen: a chain that died stays dead until someone re-enqueues it.
         ScheduledBackupWorker.initialize(application);
