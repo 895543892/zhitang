@@ -25,7 +25,7 @@
 
 | 产物 | 路径 |
 |---|---|
-| 快应用（写 cgm.txt） | `../dist/com.zkcarl.zhitang.debug.0.1.3.rpk` |
+| 快应用（写 cgm.txt） | `../dist/com.zkcarl.zhitang.debug.0.1.4.rpk` |
 | Lua 表盘包 | `dist/zhitang-cgm.face`（本目录 `python tools/pack_face.py`） |
 | EasyFace 工程 | `easyface/`（用 EasyFace / 米坛工具打开 `ZhitangCgm.fprj`） |
 | 数据契约 | `FACE_DATA.md` |
@@ -33,7 +33,7 @@
 完整示例：
 
 ```
-C:\Users\Carl\Desktop\zhitang\vela-band9pro\dist\com.zkcarl.zhitang.debug.0.1.3.rpk
+C:\Users\Carl\Desktop\zhitang\vela-band9pro\dist\com.zkcarl.zhitang.debug.0.1.4.rpk
 C:\Users\Carl\Desktop\zhitang\vela-band9pro\watchface\dist\zhitang-cgm.face
 ```
 

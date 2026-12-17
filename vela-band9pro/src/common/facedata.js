@@ -55,21 +55,28 @@ function deltaText(pts, unit) {
 }
 
 /**
- * 把 pts（仅 mg/dL）均匀铺到 [endSec - span, endSec]，供表盘画点。
+ * 把 pts 写成表盘 points 字段。
+ * 有 ptimes（Unix 秒）时按真实时间；否则均匀铺到 [endSec - span, endSec]。
  * @returns {string} "t:mgdl,t:mgdl,..."
  */
-function pointsField(pts, endSec, spanS) {
+function pointsField(pts, endSec, spanS, ptimes) {
   if (!pts || !pts.length) return ''
   var span = spanS > 0 ? spanS : DEFAULT_SPAN_S
   var n = pts.length
+  var hasT = ptimes && ptimes.length === n
   var out = []
   for (var i = 0; i < n; i++) {
-    var t =
-      n === 1
-        ? endSec
-        : Math.round(endSec - span + (span * i) / (n - 1))
+    var t
+    if (hasT) {
+      t = Math.round(Number(ptimes[i]))
+    } else {
+      t =
+        n === 1
+          ? endSec
+          : Math.round(endSec - span + (span * i) / (n - 1))
+    }
     var v = Math.round(Number(pts[i]))
-    if (isFinite(v) && v > 0) out.push(t + ':' + v)
+    if (isFinite(t) && t > 0 && isFinite(v) && v > 0) out.push(t + ':' + v)
   }
   return out.join(',')
 }
@@ -99,6 +106,7 @@ export function toFaceData(payload) {
   var endSec = isFinite(tsMs) && tsMs > 0 ? Math.round(tsMs / 1000) : Math.round(Date.now() / 1000)
   var unit = raw.unit === 'mgdl' ? 'mgdl' : 'mmol'
   var pts = Array.isArray(raw.pts) ? raw.pts : [mgdl]
+  var ptimes = Array.isArray(raw.ptimes) ? raw.ptimes : null
   var lo = Number(raw.lo)
   var hi = Number(raw.hi)
   var fields = {
@@ -114,7 +122,7 @@ export function toFaceData(payload) {
     bat: -1,
     span: DEFAULT_SPAN_S,
     staleAfter: DEFAULT_STALE_AFTER_S,
-    points: pointsField(pts, endSec, DEFAULT_SPAN_S)
+    points: pointsField(pts, endSec, DEFAULT_SPAN_S, ptimes)
   }
   return (
     Object.keys(fields)

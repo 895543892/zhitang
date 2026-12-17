@@ -29,7 +29,9 @@ WatchDrip 快应用写 `info.json` 的目录习惯。
 | `bat` | 手机电量，未知 `-1` |
 | `span` | 曲线窗口秒数（默认 14400 = 4h） |
 | `staleAfter` | 超过该秒数标过期（默认 600） |
-| `points` | `time:mgdl` 逗号连接，从早到晚 |
+| `points` | `time:mgdl` 逗号连接，从早到晚（优先用推送 `ptimes`；否则均匀铺 `span`） |
+
+手机补推：`pts` + 可选 `ptimes`；分片 `glucose_hist` 由 RPK 按秒合并后再写本文件。
 
 写入实现：`vela-band9pro/src/common/facedata.js`。  
 读取实现：`watchface/lua/cgm_data.lua`。

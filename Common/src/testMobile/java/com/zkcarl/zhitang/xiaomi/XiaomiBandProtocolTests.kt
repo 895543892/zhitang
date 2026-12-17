@@ -43,6 +43,7 @@ class XiaomiBandProtocolTests {
         assertEquals("Ottai", o.getString("sensor"))
         assertEquals(3, o.getJSONArray("pts").length())
         assertEquals(108, o.getJSONArray("pts").getInt(2))
+        assertEquals(3, o.getJSONArray("ptimes").length())
         assertEquals(70, o.getInt("lo"))
         assertEquals(180, o.getInt("hi"))
     }
@@ -50,16 +51,73 @@ class XiaomiBandProtocolTests {
     @Test
     fun glucoseJson_nullWithoutReading() {
         assertNull(XiaomiBandProtocol.glucoseJsonFromSnapshot(GlucoseUiSnapshot.EMPTY))
+        assertTrue(XiaomiBandProtocol.framesFromSnapshot(GlucoseUiSnapshot.EMPTY).isEmpty())
     }
 
     @Test
     fun recentMgdlFromPoints_downsamplesAndKeepsNewest() {
         val points = (1..100).map { i ->
-            GlucosePoint(value = i.toFloat(), time = "", timestamp = i.toLong())
+            GlucosePoint(
+                value = i.toFloat(),
+                time = "",
+                timestamp = 1_700_000_000_000L + i * 60_000L,
+            )
         }
         val pts = XiaomiBandProtocol.recentMgdlFromPoints(points)
         assertEquals(XiaomiBandProtocol.MAX_RECENT_POINTS, pts.size)
         assertEquals(100, pts.last())
+        val timed = XiaomiBandProtocol.recentTimedFromPoints(points)
+        assertEquals(XiaomiBandProtocol.MAX_RECENT_POINTS, timed.size)
+        assertEquals(100, timed.last().mgdl)
+        assertTrue(timed.last().timeSec > timed.first().timeSec)
+    }
+
+    @Test
+    fun mergeTimed_keepsNewestOnSameSecond() {
+        val a = listOf(
+            XiaomiBandProtocol.TimedMgdl(100, 10),
+            XiaomiBandProtocol.TimedMgdl(110, 20),
+        )
+        val b = listOf(
+            XiaomiBandProtocol.TimedMgdl(105, 20),
+            XiaomiBandProtocol.TimedMgdl(120, 30),
+        )
+        val m = XiaomiBandProtocol.mergeTimed(a, b)
+        assertEquals(listOf(100, 105, 120), m.map { it.mgdl })
+        assertEquals(listOf(10L, 20L, 30L), m.map { it.timeSec })
+    }
+
+    @Test
+    fun framesFromSnapshot_singleWhenSmall() {
+        val snap = GlucoseUiSnapshot(
+            current = sampleCurrent(mgdl = 120, rate = 0f, time = 1_700_000_000_000L),
+            isMmol = true,
+            unitLabel = "mmol/L",
+            sensorName = "Ottai",
+            targetLow = 3.9f,
+            targetHigh = 10f,
+        )
+        val recent = (0 until 20).map { i ->
+            XiaomiBandProtocol.TimedMgdl(100 + i, 1_700_000_000L + i * 60L)
+        }
+        val frames = XiaomiBandProtocol.framesFromSnapshot(snap, recent)
+        assertEquals(1, frames.size)
+        val o = JSONObject(frames[0])
+        assertEquals("glucose", o.getString("type"))
+        assertEquals(20, o.getJSONArray("pts").length())
+        assertEquals(20, o.getJSONArray("ptimes").length())
+    }
+
+    @Test
+    fun histJson_type() {
+        val o = JSONObject(
+            XiaomiBandProtocol.histJson(
+                listOf(XiaomiBandProtocol.TimedMgdl(99, 50)),
+            ),
+        )
+        assertEquals("glucose_hist", o.getString("type"))
+        assertEquals(1, o.getJSONArray("pts").length())
+        assertEquals(50L, o.getJSONArray("ptimes").getLong(0))
     }
 
     @Test

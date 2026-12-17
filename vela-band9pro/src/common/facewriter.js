@@ -9,7 +9,7 @@
 import file from '@system.file'
 import storage from '@system.storage'
 
-import { STORAGE_KEY, isCompleteGlucoseMessage } from './protocol'
+import { STORAGE_KEY, isCompleteGlucoseMessage, mergeIncoming } from './protocol'
 import { FACE_DATA_URI, toFaceData } from './facedata'
 
 var conn = null
@@ -17,6 +17,8 @@ var listeners = []
 /** 半包拼包缓冲 */
 var msgBuf = ''
 var BUF_MAX = 8192
+/** 最近一次完整 glucose（供 glucose_hist 合并） */
+var lastGlucose = null
 
 export function onStored(cb) {
   if (typeof cb === 'function') listeners.push(cb)
@@ -167,6 +169,7 @@ function ingestChunks(text) {
 
 function commitRaw(raw) {
   if (raw.type === 'clear') {
+    lastGlucose = null
     persistStorage({ type: 'clear', v: 1 })
     writeFaceFile('', function () {
       notify(raw)
@@ -174,15 +177,32 @@ function commitRaw(raw) {
     return
   }
 
-  var faceText = toFaceData(raw)
+  var merged = mergeIncoming(lastGlucose, raw)
+  if (!merged) {
+    console.warn('zhitang-band: merge skip type=' + (raw && raw.type))
+    return
+  }
+  if (merged.type === 'clear') {
+    lastGlucose = null
+    persistStorage(merged)
+    writeFaceFile('', function () {
+      notify(merged)
+    })
+    return
+  }
+
+  var faceText = toFaceData(merged)
   // 无效 glucose（toFaceData 失败）不落盘、不刷 UI，保留上次完整读数
   if (!faceText) {
     console.warn('zhitang-band: face data reject, keep last')
     return
   }
-  persistStorage(raw)
+  lastGlucose = merged
+  persistStorage(merged)
+  var ptsN = merged.pts && merged.pts.length ? merged.pts.length : 0
+  console.info('zhitang-band: commit type=' + raw.type + ' pts=' + ptsN)
   writeFaceFile(faceText, function () {
-    notify(raw)
+    notify(merged)
   })
 }
 
@@ -222,9 +242,28 @@ export function storePayload(message) {
   }
 }
 
+function hydrateLastFromStorage() {
+  try {
+    storage.get({
+      key: STORAGE_KEY,
+      success: function (data) {
+        if (!data) return
+        try {
+          var raw = typeof data === 'string' ? JSON.parse(data) : data
+          if (raw && raw.type === 'glucose' && isCompleteGlucoseMessage(raw)) {
+            lastGlucose = raw
+            console.info('zhitang-band: hydrated last glucose for hist merge')
+          }
+        } catch (e) {}
+      }
+    })
+  } catch (e) {}
+}
+
 export function start() {
   if (conn) return
   msgBuf = ''
+  hydrateLastFromStorage()
   try {
     // 部分固件 default import 的 instance 收不到消息；与 band10-cgm 一样用 require
     conn = require('@system.interconnect').instance()
@@ -247,4 +286,5 @@ export function stop() {
   conn = null
   listeners.length = 0
   msgBuf = ''
+  lastGlucose = null
 }

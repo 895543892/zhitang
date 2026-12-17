@@ -983,7 +983,11 @@ private fun MainAppContent(
     }
 
     // Full mode lasts while the app is in use; a minute away and it is restricted again.
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { RestrictedMode.onAppForegrounded() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        RestrictedMode.onAppForegrounded()
+        // Xiaomi Band: catch up history / flush when returning to foreground.
+        com.zkcarl.zhitang.xiaomi.XiaomiBandGlucosePush.onAppForegrounded()
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { RestrictedMode.onAppBackgrounded() }
 
     // The one gate for every way a screen opens — tabs, dashboard links, notification taps.

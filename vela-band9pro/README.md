@@ -5,7 +5,7 @@
 1. **快应用 `.rpk`**：大号血糖 + 箭头 + 迷你曲线；并把读数写成 `cgm.txt`
 2. **Lua 主页表盘 `.face`**：抬腕主页直接看数值与近 4h 点阵（读上述文件）
 
-手机端知糖 APK 经 **xms-wearable interconnect** 推送（见 `protocol.js`），每次新读数会 `launchWearApp`，以便后台无法常驻的 RPK 能落盘。
+手机端知糖 APK 经 **xms-wearable interconnect** 推送（见 `protocol.js`）：新读数、心跳、回前台、运动健康重连都会 `launchWearApp` + 近 4h 历史，以便后台无法常驻的 RPK 能落盘并补齐曲线。
 
 ## 现状
 
@@ -13,7 +13,7 @@
 |---|---|
 | 快应用 | 血糖 + 趋势 + 近期迷你柱；等待手机时提示 |
 | 主页表盘 | [`watchface/`](watchface/)：band10-cgm 同款「RPK 写文件 / Lua 读文件」 |
-| 手机推送 | 设置 → 手表 → **推送到小米手环**；附带近 4h `pts` |
+| 手机推送 | 设置 → 手表 → **推送到小米手环**；近 4h `pts`/`ptimes`，失败重试 + 心跳补推 |
 | 签名 | **APK 与 RPK 同一套证书**；`scripts/sync-sign-from-keystore.ps1` |
 | 侧载 | **AstroBox**：先装 RPK，再装 `watchface/dist/zhitang-cgm.face` |
 
@@ -28,7 +28,7 @@ npm install
 npm run build
 ```
 
-产物：`vela-band9pro/dist/com.zkcarl.zhitang.debug.0.1.3.rpk`
+产物：`vela-band9pro/dist/com.zkcarl.zhitang.debug.0.1.4.rpk`
 
 ## 构建主页表盘
 
@@ -54,7 +54,7 @@ python tools/pack_face.py
 
 - 通道：`system.interconnect`（经小米运动健康）
 - RPK `package` = `com.zkcarl.zhitang`
-- 推送 JSON 含 `mgdl` / `unit` / `trend` / `ts` / `pts` / `lo` / `hi`
+- 推送 JSON 含 `mgdl` / `unit` / `trend` / `ts` / `pts` / 可选 `ptimes` / `lo` / `hi`；过长时附加 `glucose_hist` 分片由 RPK 合并
 - 落盘：`storage`（UI）+ `internal://files/cgm.txt`（表盘，见 `facedata.js` / `FACE_DATA.md`）
 
 ## 能否绕过「小米运动健康」蓝牙直传？

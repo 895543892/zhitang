@@ -18,12 +18,21 @@
  *   "arrow": "→",         // 可选，直接展示的箭头；缺省由 trend 映射
  *   "ts": 1734400000000,  // 可选，读数时间 epoch ms
  *   "sensor": "Ottai",    // 可选，短标签
- *   "pts": [95,98,...,120], // 可选，近期点（mg/dL 整数，时间从早到晚，最多约 48）
+ *   "pts": [95,98,...,120], // 可选，近期点（mg/dL 整数，时间从早到晚，最多约 72）
+ *   "ptimes": [t0,...,tn],  // 可选，与 pts 平行的 Unix 秒；缺省则表盘均匀铺 4h
  *   "lo": 70,             // 可选，目标下限 mg/dL（着色参考）
  *   "hi": 180             // 可选，目标上限 mg/dL
  * }
  *
- * 2) 清空 / 演示复位
+ * 2) 历史补片（重连 / 分片；与 glucose 合并写 cgm.txt；旧 RPK 忽略未知 type）
+ * {
+ *   "type": "glucose_hist",
+ *   "v": 1,
+ *   "pts": [95,98,...],
+ *   "ptimes": [t0,t1,...]  // 建议带上；无 ptimes 时按现有窗口尾部拼接
+ * }
+ *
+ * 3) 清空 / 演示复位
  * { "type": "clear", "v": 1 }
  *
  * 手环端落盘：
@@ -40,6 +49,7 @@
 export var STORAGE_KEY = 'zhitang.glucose.v1'
 export var PROTOCOL_VERSION = 1
 export var MAX_SPARK_BARS = 36
+export var MAX_STORED_PTS = 96
 
 export var TRENDS = {
   DoubleUp: '↑↑',
@@ -66,11 +76,18 @@ export function arrowFromTrend(trend) {
 export function isCompleteGlucoseMessage(raw) {
   if (!raw || typeof raw !== 'object') return false
   if (raw.type === 'clear') return true
+  if (raw.type === 'glucose_hist') {
+    if (raw.pts != null && !Array.isArray(raw.pts)) return false
+    if (raw.ptimes != null && !Array.isArray(raw.ptimes)) return false
+    if (!raw.pts || !raw.pts.length) return false
+    return true
+  }
   if (raw.type !== 'glucose') return false
   var mgdl = Number(raw.mgdl)
   if (!isFinite(mgdl) || mgdl <= 0) return false
   if (raw.unit != null && raw.unit !== 'mmol' && raw.unit !== 'mgdl') return false
   if (raw.pts != null && !Array.isArray(raw.pts)) return false
+  if (raw.ptimes != null && !Array.isArray(raw.ptimes)) return false
   if (raw.ts != null && !isFinite(Number(raw.ts))) return false
   return true
 }
@@ -118,6 +135,103 @@ function parsePts(raw) {
   return out
 }
 
+function parsePtimes(raw, ptsLen) {
+  if (!raw || !raw.ptimes || !raw.ptimes.length) return null
+  var out = []
+  for (var i = 0; i < raw.ptimes.length; i++) {
+    var n = Number(raw.ptimes[i])
+    if (!isFinite(n) || n <= 0) return null
+    out.push(Math.round(n))
+  }
+  if (ptsLen != null && out.length !== ptsLen) return null
+  return out
+}
+
+/**
+ * 按 Unix 秒合并两段 pts/ptimes；同秒后者覆盖。截断到 MAX_STORED_PTS。
+ * @returns {{ pts: number[], ptimes: number[] }}
+ */
+export function mergeTimedPts(basePts, baseTimes, addPts, addTimes) {
+  var map = {}
+  var order = []
+  function put(pts, times) {
+    if (!pts || !pts.length) return
+    var hasT = times && times.length === pts.length
+    var end = hasT
+      ? times[times.length - 1]
+      : Math.round(Date.now() / 1000)
+    var start = hasT ? times[0] : end - 4 * 60 * 60
+    for (var i = 0; i < pts.length; i++) {
+      var v = Math.round(Number(pts[i]))
+      if (!isFinite(v) || v <= 0) continue
+      var t = hasT
+        ? Math.round(Number(times[i]))
+        : pts.length === 1
+          ? end
+          : Math.round(start + ((end - start) * i) / (pts.length - 1))
+      if (!isFinite(t) || t <= 0) continue
+      if (map[t] == null) order.push(t)
+      map[t] = v
+    }
+  }
+  put(basePts, baseTimes)
+  put(addPts, addTimes)
+  order.sort(function (a, b) {
+    return a - b
+  })
+  if (order.length > MAX_STORED_PTS) {
+    order = order.slice(order.length - MAX_STORED_PTS)
+  }
+  var pts = []
+  var ptimes = []
+  for (var j = 0; j < order.length; j++) {
+    ptimes.push(order[j])
+    pts.push(map[order[j]])
+  }
+  return { pts: pts, ptimes: ptimes }
+}
+
+/**
+ * 把 glucose / glucose_hist 合进已存对象（向后兼容：无旧缓存则直接用新帧）。
+ * @returns {object|null} 可落盘的 glucose 对象；hist 且无底座时 null
+ */
+export function mergeIncoming(stored, incoming) {
+  if (!incoming) return null
+  if (incoming.type === 'clear') return { type: 'clear', v: 1 }
+  if (incoming.type === 'glucose_hist') {
+    if (!stored || stored.type !== 'glucose') return null
+    var addPts = parsePts(incoming)
+    if (!addPts.length) return null
+    var addTimes = parsePtimes(incoming, addPts.length)
+    var basePts = parsePts(stored)
+    var baseTimes = parsePtimes(stored, basePts.length)
+    var merged = mergeTimedPts(basePts, baseTimes, addPts, addTimes)
+    var out = {}
+    for (var k in stored) {
+      if (Object.prototype.hasOwnProperty.call(stored, k)) out[k] = stored[k]
+    }
+    out.type = 'glucose'
+    out.pts = merged.pts
+    out.ptimes = merged.ptimes
+    return out
+  }
+  if (incoming.type !== 'glucose') return null
+  // 主帧：手机已带近窗历史，直接替换（不与旧传感器点混）。
+  // 分片多包时随后的 glucose_hist 再 merge 进本帧。
+  var next = {}
+  for (var key in incoming) {
+    if (Object.prototype.hasOwnProperty.call(incoming, key)) next[key] = incoming[key]
+  }
+  var inPts = parsePts(incoming)
+  if (inPts.length) {
+    next.pts = inPts
+    var onlyTimes = parsePtimes(incoming, inPts.length)
+    if (onlyTimes) next.ptimes = onlyTimes
+    else delete next.ptimes
+  }
+  return next
+}
+
 /**
  * 把近期 mg/dL 点压成迷你柱高度（%），供手环 sparkline 使用。
  * @returns {{ bars: Array<{i:number,h:number}>, hasSpark: boolean }}
@@ -161,7 +275,7 @@ export function buildSparkBars(pts, loMgdl, hiMgdl) {
  */
 export function normalizeReading(raw, nowMs) {
   if (!isCompleteGlucoseMessage(raw)) return null
-  if (raw.type === 'clear') return null
+  if (raw.type === 'clear' || raw.type === 'glucose_hist') return null
   var unit = raw.unit === 'mgdl' ? 'mgdl' : 'mmol'
   var valueText = formatGlucoseValue(raw.mgdl, unit)
   if (!valueText) return null
