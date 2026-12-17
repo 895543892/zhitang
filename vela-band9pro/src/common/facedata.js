@@ -24,13 +24,17 @@ function clean(value) {
 
 function mgdlToMmolText(mgdl) {
   var n = Number(mgdl)
-  if (!isFinite(n)) return ''
-  return (Math.round((n / 18) * 10) / 10).toFixed(1)
+  if (!isFinite(n) || n <= 0) return ''
+  var text = (Math.round((n / 18) * 10) / 10).toFixed(1)
+  return /^\d+\.\d$/.test(text) ? text : ''
 }
 
 function valueText(raw) {
   if (!raw) return ''
-  if (raw.unit === 'mgdl') return String(Math.round(Number(raw.mgdl)))
+  if (raw.unit === 'mgdl') {
+    var i = Math.round(Number(raw.mgdl))
+    return isFinite(i) && i > 0 ? String(i) : ''
+  }
   return mgdlToMmolText(raw.mgdl)
 }
 
@@ -88,6 +92,9 @@ export function toFaceData(payload) {
   if (!raw || raw.type === 'clear') return null
   var mgdl = Math.round(Number(raw.mgdl))
   if (!isFinite(mgdl) || mgdl <= 0) return null
+  var val = valueText(raw)
+  // 主数字不完整则整帧丢弃，避免表盘/UI 出现「7.-」类残缺
+  if (!val) return null
   var tsMs = Number(raw.ts)
   var endSec = isFinite(tsMs) && tsMs > 0 ? Math.round(tsMs / 1000) : Math.round(Date.now() / 1000)
   var unit = raw.unit === 'mgdl' ? 'mgdl' : 'mmol'
@@ -98,7 +105,7 @@ export function toFaceData(payload) {
     v: FORMAT_VERSION,
     time: endSec,
     mgdl: mgdl,
-    val: valueText(raw),
+    val: val,
     delta: deltaText(pts, unit),
     trend: raw.trend || '',
     low: isFinite(lo) && lo > 0 ? Math.round(lo) : '',

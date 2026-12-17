@@ -3,15 +3,20 @@
  * 在 app.onCreate 里 start()：手机 launchWearApp 后立刻有消息，不必等页面 onInit。
  *
  * 参考：ChrisB85/band10-cgm band-app/src/common/receiver.js
+ *
+ * interconnect 可能半包/粘包：用缓冲拼完整 JSON 后再更新；不完整消息绝不落盘/刷 UI。
  */
 import file from '@system.file'
 import storage from '@system.storage'
 
-import { STORAGE_KEY } from './protocol'
+import { STORAGE_KEY, isCompleteGlucoseMessage } from './protocol'
 import { FACE_DATA_URI, toFaceData } from './facedata'
 
 var conn = null
 var listeners = []
+/** 半包拼包缓冲 */
+var msgBuf = ''
+var BUF_MAX = 8192
 
 export function onStored(cb) {
   if (typeof cb === 'function') listeners.push(cb)
@@ -68,21 +73,99 @@ function persistStorage(raw) {
   }
 }
 
-export function storePayload(message) {
-  var text = message
-  if (message && typeof message === 'object') {
-    text = message.data || message.message || message.body || ''
+function extractText(message) {
+  if (message == null) return ''
+  if (typeof message === 'string') return message
+  if (typeof message === 'object') {
+    var t = message.data || message.message || message.body || ''
+    if (typeof t === 'string') return t
+    if (t && typeof t === 'object') {
+      try {
+        return JSON.stringify(t)
+      } catch (e) {
+        return ''
+      }
+    }
   }
-  if (!text) return
-  var raw
-  try {
-    raw = typeof text === 'string' ? JSON.parse(text) : text
-  } catch (e) {
-    console.warn('zhitang-band: bad payload', e)
-    return
-  }
-  if (!raw) return
+  return String(message)
+}
 
+/**
+ * 从缓冲里切出一段完整 JSON 对象（按花括号深度，忽略字符串内括号）。
+ * @returns {{ raw: object, rest: string }|null} null = 仍不完整
+ */
+function takeOneJsonObject(buf) {
+  var start = buf.indexOf('{')
+  if (start < 0) return { raw: null, rest: '', skip: true }
+  if (start > 0) buf = buf.slice(start)
+
+  var depth = 0
+  var inStr = false
+  var esc = false
+  for (var i = 0; i < buf.length; i++) {
+    var c = buf.charAt(i)
+    if (inStr) {
+      if (esc) {
+        esc = false
+      } else if (c === '\\') {
+        esc = true
+      } else if (c === '"') {
+        inStr = false
+      }
+      continue
+    }
+    if (c === '"') {
+      inStr = true
+      continue
+    }
+    if (c === '{') depth++
+    else if (c === '}') {
+      depth--
+      if (depth === 0) {
+        var slice = buf.slice(0, i + 1)
+        var rest = buf.slice(i + 1)
+        try {
+          return { raw: JSON.parse(slice), rest: rest }
+        } catch (e) {
+          // 切出的不是合法 JSON：丢掉这段开头的 '{'，继续拼
+          return { raw: null, rest: buf.slice(1), skip: true }
+        }
+      }
+    }
+  }
+  return null
+}
+
+/**
+ * 吞入一段 interconnect 文本，返回已拼完整且通过校验的对象列表。
+ * 不完整则留在 msgBuf，不触发 UI。
+ */
+function ingestChunks(text) {
+  if (!text) return []
+  msgBuf += text
+  if (msgBuf.length > BUF_MAX) {
+    console.warn('zhitang-band: msg buffer overflow, reset')
+    var keepFrom = msgBuf.lastIndexOf('{')
+    msgBuf = keepFrom >= 0 ? msgBuf.slice(keepFrom) : ''
+  }
+
+  var out = []
+  while (msgBuf.length) {
+    var taken = takeOneJsonObject(msgBuf)
+    if (!taken) break
+    msgBuf = taken.rest || ''
+    if (taken.skip && !taken.raw) continue
+    if (!taken.raw) continue
+    if (!isCompleteGlucoseMessage(taken.raw)) {
+      console.warn('zhitang-band: incomplete glucose frame, skip')
+      continue
+    }
+    out.push(taken.raw)
+  }
+  return out
+}
+
+function commitRaw(raw) {
   if (raw.type === 'clear') {
     persistStorage({ type: 'clear', v: 1 })
     writeFaceFile('', function () {
@@ -92,18 +175,56 @@ export function storePayload(message) {
   }
 
   var faceText = toFaceData(raw)
+  // 无效 glucose（toFaceData 失败）不落盘、不刷 UI，保留上次完整读数
+  if (!faceText) {
+    console.warn('zhitang-band: face data reject, keep last')
+    return
+  }
   persistStorage(raw)
-  if (faceText) {
-    writeFaceFile(faceText, function () {
-      notify(raw)
-    })
-  } else {
+  writeFaceFile(faceText, function () {
     notify(raw)
+  })
+}
+
+export function storePayload(message) {
+  // 已是对象：单帧直通（测试/缓存回放）
+  if (message && typeof message === 'object' && !message.data && !message.message && !message.body) {
+    if (message.type) {
+      if (!isCompleteGlucoseMessage(message)) {
+        console.warn('zhitang-band: incomplete object payload, skip')
+        return
+      }
+      commitRaw(message)
+      return
+    }
+  }
+
+  var text = extractText(message)
+  if (!text) return
+
+  // 快路径：整包一次 parse 成功
+  try {
+    var one = JSON.parse(text)
+    if (isCompleteGlucoseMessage(one)) {
+      msgBuf = ''
+      commitRaw(one)
+      return
+    }
+    console.warn('zhitang-band: incomplete glucose frame, skip')
+    return
+  } catch (e) {
+    // 半包 / 粘包 → 缓冲拼装
+  }
+
+  var frames = ingestChunks(text)
+  for (var i = 0; i < frames.length; i++) {
+    commitRaw(frames[i])
   }
 }
 
 export function start() {
   if (conn) return
+  msgBuf = ''
   try {
     // 部分固件 default import 的 instance 收不到消息；与 band10-cgm 一样用 require
     conn = require('@system.interconnect').instance()
@@ -125,4 +246,5 @@ export function stop() {
   }
   conn = null
   listeners.length = 0
+  msgBuf = ''
 }

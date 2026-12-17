@@ -58,11 +58,45 @@ export function arrowFromTrend(trend) {
   return TRENDS[trend] || '·'
 }
 
-/** mg/dL → 一位小数 mmol/L（手环展示用，不做医疗舍入争议处理） */
-export function mgdlToMmol(mgdl) {
+/**
+ * 完整消息才允许更新 UI / 落盘。
+ * 半包、缺 mgdl、pts 类型错误等一律拒绝，避免中间态读数。
+ */
+export function isCompleteGlucoseMessage(raw) {
+  if (!raw || typeof raw !== 'object') return false
+  if (raw.type === 'clear') return true
+  if (raw.type !== 'glucose') return false
+  var mgdl = Number(raw.mgdl)
+  if (!isFinite(mgdl) || mgdl <= 0) return false
+  if (raw.unit != null && raw.unit !== 'mmol' && raw.unit !== 'mgdl') return false
+  if (raw.pts != null && !Array.isArray(raw.pts)) return false
+  if (raw.ts != null && !isFinite(Number(raw.ts))) return false
+  return true
+}
+
+/**
+ * 稳健主数字：mmol 固定一位小数；拒绝 NaN / 残缺串（如 "7."）。
+ * @returns {string|null}
+ */
+export function formatGlucoseValue(mgdl, unit) {
   var n = Number(mgdl)
-  if (!isFinite(n)) return '--'
-  return (Math.round((n / 18) * 10) / 10).toFixed(1)
+  if (!isFinite(n) || n <= 0) return null
+  if (unit === 'mgdl') {
+    var i = Math.round(n)
+    if (!isFinite(i) || i <= 0) return null
+    return String(i)
+  }
+  var mmol = Math.round((n / 18) * 10) / 10
+  if (!isFinite(mmol) || mmol <= 0) return null
+  var text = mmol.toFixed(1)
+  // 只接受完整一位小数，杜绝 "7." / "7.-" / "NaN"
+  if (!/^\d+\.\d$/.test(text)) return null
+  return text
+}
+
+/** mg/dL → 一位小数 mmol/L；无效时 '--'（兼容旧调用） */
+export function mgdlToMmol(mgdl) {
+  return formatGlucoseValue(mgdl, 'mmol') || '--'
 }
 
 export function formatAge(ts, nowMs) {
@@ -125,12 +159,14 @@ export function buildSparkBars(pts, loMgdl, hiMgdl) {
  * @returns {{ valueText: string, arrow: string, ageText: string, sensor: string, sparkBars: Array, hasSpark: boolean, raw: object }|null}
  */
 export function normalizeReading(raw, nowMs) {
-  if (!raw || raw.type === 'clear') return null
-  var mgdl = Number(raw.mgdl)
-  if (!isFinite(mgdl) || mgdl <= 0) return null
+  if (!isCompleteGlucoseMessage(raw)) return null
+  if (raw.type === 'clear') return null
   var unit = raw.unit === 'mgdl' ? 'mgdl' : 'mmol'
-  var valueText = unit === 'mgdl' ? String(Math.round(mgdl)) : mgdlToMmol(mgdl)
+  var valueText = formatGlucoseValue(raw.mgdl, unit)
+  if (!valueText) return null
   var arrow = raw.arrow || arrowFromTrend(raw.trend)
+  if (!arrow) arrow = '·'
+  var mgdl = Number(raw.mgdl)
   var pts = parsePts(raw)
   if (pts.length === 0) pts = [Math.round(mgdl)]
   var spark = buildSparkBars(pts, raw.lo, raw.hi)
