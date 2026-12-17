@@ -3,6 +3,7 @@ package com.zkcarl.zhitang.xiaomi
 import com.zkcarl.zhitang.CurrentDisplaySource
 import com.zkcarl.zhitang.data.GlucoseUiSnapshot
 import com.zkcarl.zhitang.ui.DisplayValues
+import com.zkcarl.zhitang.ui.GlucosePoint
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,8 +26,13 @@ class XiaomiBandProtocolTests {
             isMmol = true,
             unitLabel = "mmol/L",
             sensorName = "Ottai X1",
+            targetLow = 3.9f,
+            targetHigh = 10f,
         )
-        val json = XiaomiBandProtocol.glucoseJsonFromSnapshot(snap)!!
+        val json = XiaomiBandProtocol.glucoseJsonFromSnapshot(
+            snap,
+            recentMgdl = listOf(100, 104, 108),
+        )!!
         val o = JSONObject(json)
         assertEquals("glucose", o.getString("type"))
         assertEquals(108, o.getInt("mgdl"))
@@ -35,11 +41,25 @@ class XiaomiBandProtocolTests {
         assertTrue(o.getString("arrow").isNotEmpty())
         assertEquals(1_700_000_000_000L, o.getLong("ts"))
         assertEquals("Ottai", o.getString("sensor"))
+        assertEquals(3, o.getJSONArray("pts").length())
+        assertEquals(108, o.getJSONArray("pts").getInt(2))
+        assertEquals(70, o.getInt("lo"))
+        assertEquals(180, o.getInt("hi"))
     }
 
     @Test
     fun glucoseJson_nullWithoutReading() {
         assertNull(XiaomiBandProtocol.glucoseJsonFromSnapshot(GlucoseUiSnapshot.EMPTY))
+    }
+
+    @Test
+    fun recentMgdlFromPoints_downsamplesAndKeepsNewest() {
+        val points = (1..100).map { i ->
+            GlucosePoint(value = i.toFloat(), time = "", timestamp = i.toLong())
+        }
+        val pts = XiaomiBandProtocol.recentMgdlFromPoints(points)
+        assertEquals(XiaomiBandProtocol.MAX_RECENT_POINTS, pts.size)
+        assertEquals(100, pts.last())
     }
 
     @Test

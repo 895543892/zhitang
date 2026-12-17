@@ -16,7 +16,10 @@
  *   "trend": "Flat",      // 可选，见 TRENDS
  *   "arrow": "→",         // 可选，直接展示的箭头；缺省由 trend 映射
  *   "ts": 1734400000000,  // 可选，读数时间 epoch ms
- *   "sensor": "Ottai"     // 可选，短标签
+ *   "sensor": "Ottai",    // 可选，短标签
+ *   "pts": [95,98,...,120], // 可选，近期点（mg/dL 整数，时间从早到晚，最多约 48）
+ *   "lo": 70,             // 可选，目标下限 mg/dL（着色参考）
+ *   "hi": 180             // 可选，目标上限 mg/dL
  * }
  *
  * 2) 清空 / 演示复位
@@ -26,10 +29,14 @@
  *
  * 侧载：用 AstroBox（或表盘自定义工具）安装 dist/*.debug.*.rpk；
  * 零售固件通常只接受 debug 包侧载。手机端见知糖 APK「设置 → 手表 → 推送到小米手环」。
+ *
+ * 表盘限制：9 Pro 自定义表盘（.bin / wfDef）只能绑系统 dataSrc，无法接收 interconnect
+ * 第三方血糖；动态曲线做在本快应用内，建议把「知糖」置顶到应用列表第一位。
  */
 
 export var STORAGE_KEY = 'zhitang.glucose.v1'
 export var PROTOCOL_VERSION = 1
+export var MAX_SPARK_BARS = 36
 
 export var TRENDS = {
   DoubleUp: '↑↑',
@@ -64,9 +71,56 @@ export function formatAge(ts, nowMs) {
   return Math.floor(ageSec / 3600) + 'h'
 }
 
+function parsePts(raw) {
+  if (!raw || !raw.pts || !raw.pts.length) return []
+  var out = []
+  for (var i = 0; i < raw.pts.length; i++) {
+    var n = Number(raw.pts[i])
+    if (isFinite(n) && n > 0) out.push(Math.round(n))
+  }
+  return out
+}
+
+/**
+ * 把近期 mg/dL 点压成迷你柱高度（%），供手环 sparkline 使用。
+ * @returns {{ bars: Array<{i:number,h:number}>, hasSpark: boolean }}
+ */
+export function buildSparkBars(pts, loMgdl, hiMgdl) {
+  if (!pts || pts.length < 2) {
+    return { bars: [], hasSpark: false }
+  }
+  var list = pts
+  if (list.length > MAX_SPARK_BARS) {
+    var step = list.length / MAX_SPARK_BARS
+    var sampled = []
+    for (var s = 0; s < MAX_SPARK_BARS - 1; s++) {
+      sampled.push(list[Math.floor(s * step)])
+    }
+    sampled.push(list[list.length - 1])
+    list = sampled
+  }
+  var lo = isFinite(Number(loMgdl)) && Number(loMgdl) > 0 ? Number(loMgdl) : 70
+  var hi = isFinite(Number(hiMgdl)) && Number(hiMgdl) > lo ? Number(hiMgdl) : 180
+  var minV = Math.min.apply(null, list)
+  var maxV = Math.max.apply(null, list)
+  var pad = Math.max(8, Math.round((maxV - minV) * 0.15) || 8)
+  var yMin = Math.min(minV - pad, lo - 10)
+  var yMax = Math.max(maxV + pad, hi + 10)
+  if (yMax <= yMin) yMax = yMin + 40
+  var span = yMax - yMin
+  var bars = []
+  for (var i = 0; i < list.length; i++) {
+    var h = Math.round(((list[i] - yMin) / span) * 100)
+    if (h < 8) h = 8
+    if (h > 100) h = 100
+    bars.push({ i: i, h: h })
+  }
+  return { bars: bars, hasSpark: true }
+}
+
 /**
  * 规范化手机推送或 storage 里的对象 → UI 模型
- * @returns {{ valueText: string, arrow: string, ageText: string, sensor: string, raw: object }|null}
+ * @returns {{ valueText: string, arrow: string, ageText: string, sensor: string, sparkBars: Array, hasSpark: boolean, raw: object }|null}
  */
 export function normalizeReading(raw, nowMs) {
   if (!raw || raw.type === 'clear') return null
@@ -75,12 +129,17 @@ export function normalizeReading(raw, nowMs) {
   var unit = raw.unit === 'mgdl' ? 'mgdl' : 'mmol'
   var valueText = unit === 'mgdl' ? String(Math.round(mgdl)) : mgdlToMmol(mgdl)
   var arrow = raw.arrow || arrowFromTrend(raw.trend)
+  var pts = parsePts(raw)
+  if (pts.length === 0) pts = [Math.round(mgdl)]
+  var spark = buildSparkBars(pts, raw.lo, raw.hi)
   return {
     valueText: valueText,
     unitLabel: unit === 'mgdl' ? 'mg/dL' : 'mmol/L',
     arrow: arrow,
     ageText: formatAge(raw.ts, nowMs),
     sensor: raw.sensor ? String(raw.sensor) : '',
+    sparkBars: spark.bars,
+    hasSpark: spark.hasSpark,
     raw: raw
   }
 }
