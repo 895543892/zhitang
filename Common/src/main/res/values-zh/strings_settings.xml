@@ -21,9 +21,9 @@
 
     <string name="settings_unit_title">血糖单位</string>
 
-    <string name="settings_unit_mmol_option">mmol/L · 两位小数（5.55）</string>
+    <string name="settings_unit_mmol_option">mmol/L · 一位小数（5.6）</string>
 
-    <string name="settings_unit_mgdl_option">mg/dL · 一位小数（100.0）</string>
+    <string name="settings_unit_mgdl_option">mg/dL · 整数（100）</string>
 
     <string name="settings_mmol_decimals_title">mmol/L 小数位</string>
 

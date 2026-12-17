@@ -105,8 +105,8 @@ export function isCompleteGlucoseMessage(raw) {
 }
 
 /**
- * 稳健主数字：mmol 固定两位小数（如 7.20）；mg/dL 整数。
- * 拒绝 NaN / 残缺串（如 "7." / "7.2"）。
+ * 稳健主数字：mmol 固定一位小数（如 7.2）；mg/dL 整数。
+ * 拒绝 NaN / 残缺串（如 "7."）。
  * @returns {string|null}
  */
 export function formatGlucoseValue(mgdl, unit) {
@@ -117,15 +117,15 @@ export function formatGlucoseValue(mgdl, unit) {
     if (!isFinite(i) || i <= 0) return null
     return String(i)
   }
-  // 协议传 mgdl 整数；手环侧 /18 后 toFixed(2)
+  // 协议传 mgdl 整数；手环侧 /18 后 toFixed(1)
   var mmol = n / 18
   if (!isFinite(mmol) || mmol <= 0) return null
-  var text = mmol.toFixed(2)
-  if (!/^\d+\.\d{2}$/.test(text)) return null
+  var text = mmol.toFixed(1)
+  if (!/^\d+\.\d$/.test(text)) return null
   return text
 }
 
-/** mg/dL → 两位小数 mmol/L；无效时 '--'（兼容旧调用） */
+/** mg/dL → 一位小数 mmol/L；无效时 '--'（兼容旧调用） */
 export function mgdlToMmol(mgdl) {
   return formatGlucoseValue(mgdl, 'mmol') || '--'
 }

@@ -11,29 +11,29 @@ object GlucoseFormatter {
      * [com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_PROTOCOL] instead.
      *
      * Do not use 0.0555 (≈1/18.018): at 108 / 109.8 / 111.6 mg/dL it prints
-     * 5.99 / 6.09 / 6.19 while ÷18 prints 6.00 / 6.10 / 6.20.
+     * 6.0 / 6.1 / 6.2 while ÷18 prints the same at one decimal.
      */
     const val MGDL_PER_MMOL = com.zkcarl.zhitang.GlucoseUnits.MMOL_PER_MGDL_DISPLAY
 
     /** Inverse of [MGDL_PER_MMOL] (`1/18`). Kept for call sites that multiply. */
     const val MGDL_TO_MMOL = 1f / MGDL_PER_MMOL
 
-    /** mmol/L always shows two decimals (e.g. 5.55). Kept as a function for call-site stability. */
-    fun mmolDecimals(): Int = 2
+    /** mmol/L always shows one decimal (e.g. 5.6). Kept as a function for call-site stability. */
+    fun mmolDecimals(): Int = 1
 
-    /** mg/dL always shows one decimal (e.g. 100.0). */
-    fun mgdlDecimals(): Int = 1
+    /** mg/dL always shows as an integer (e.g. 100). */
+    fun mgdlDecimals(): Int = 0
 
     /**
      * Format a glucose value based on the unit type.
-     * mmol/L → two decimals (5.55)
-     * mg/dL → one decimal (100.0)
+     * mmol/L → one decimal (5.6)
+     * mg/dL → integer (100)
      */
     fun format(value: Float, isMmol: Boolean): String {
         return if (isMmol) {
-            String.format(Locale.getDefault(), "%.2f", value)
-        } else {
             String.format(Locale.getDefault(), "%.1f", value)
+        } else {
+            String.format(Locale.getDefault(), "%.0f", value)
         }
     }
 
@@ -58,21 +58,21 @@ object GlucoseFormatter {
     }
 
     /** Pattern for [String.format] when the value is already in mmol/L. */
-    fun mmolFormatPattern(): String = "%.2f"
+    fun mmolFormatPattern(): String = "%.1f"
 
     /** Pattern for [String.format] when the value is already in mg/dL. */
-    fun mgdlFormatPattern(): String = "%.1f"
+    fun mgdlFormatPattern(): String = "%.0f"
 
     /**
      * Format for CSV / outbound exchange (Always US Locale / Dot separator).
-     * Matches on-screen precision: mmol two decimals, mg/dL one.
+     * Matches on-screen precision: mmol one decimal, mg/dL integer.
      */
     fun formatCsv(value: Float, unit: String): String {
         val isMmol = isMmol(unit)
         return if (isMmol) {
-            String.format(Locale.US, "%.2f", value)
-        } else {
             String.format(Locale.US, "%.1f", value)
+        } else {
+            String.format(Locale.US, "%.0f", value)
         }
     }
 

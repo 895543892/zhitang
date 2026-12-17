@@ -32,7 +32,7 @@
 
 | 产物 | 路径 |
 |---|---|
-| 快应用（写 cgm.txt） | `../dist/com.zkcarl.zhitang.debug.0.1.6.rpk` |
+| 快应用（写 cgm.txt） | `../dist/com.zkcarl.zhitang.debug.0.1.7.rpk` |
 | Lua 表盘包 | `dist/zhitang-cgm.face`（本目录 `python tools/pack_face.py`） |
 | EasyFace 工程 | `easyface/`（用 EasyFace / 米坛工具打开 `ZhitangCgm.fprj`） |
 | 数据契约 | `FACE_DATA.md` |
@@ -40,7 +40,7 @@
 完整示例：
 
 ```
-C:\Users\Carl\Desktop\zhitang\vela-band9pro\dist\com.zkcarl.zhitang.debug.0.1.6.rpk
+C:\Users\Carl\Desktop\zhitang\vela-band9pro\dist\com.zkcarl.zhitang.debug.0.1.7.rpk
 C:\Users\Carl\Desktop\zhitang\vela-band9pro\watchface\dist\zhitang-cgm.face
 ```
 
@@ -72,7 +72,7 @@ python tools/pack_face.py
 |---|---|
 | 主页可见 | ✅ Lua 表盘 |
 | 曲线 | ✅ 近 4h 抽稀点（手机 `pts`）；非医疗级连续 CGM 图 |
-| 精度 | mmol **两位小数**（`val`/`delta`）；mg/dL 整数 |
+| 精度 | mmol **一位小数**（`val`/`delta`）；mg/dL 整数 |
 | 刷新 | 新读数 launch → 写盘 → 自动退出；表盘约 **10s** 读文件；心跳不弹窗 |
 | 副作用 | 新读数时短暂闪「知糖」（无法完全消除） |
 | 签名 | APK 与 RPK 必须同证书（见上级 README） |

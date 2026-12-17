@@ -21,7 +21,7 @@ WatchDrip 快应用写 `info.json` 的目录习惯。
 | `v` | 格式版本，`1` |
 | `time` | 最新读数 Unix 秒 |
 | `mgdl` | 最新读数 mg/dL（着色与曲线） |
-| `val` | 展示字符串（已按单位换算；mmol 两位小数如 `7.20`，mg/dL 整数） |
+| `val` | 展示字符串（已按单位换算；mmol 一位小数如 `7.2`，mg/dL 整数） |
 | `delta` | 相对上一点的变化，如 `+0.22`；未知可空 |
 | `trend` | `DoubleUp` / `SingleUp` / `FortyFiveUp` / `Flat` / `FortyFiveDown` / `SingleDown` / `DoubleDown` |
 | `low`, `high` | 目标范围 mg/dL |

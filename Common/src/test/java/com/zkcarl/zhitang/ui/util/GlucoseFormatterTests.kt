@@ -8,11 +8,11 @@ class GlucoseFormatterTests {
 
     @Test
     fun mgToMmolUsesDivideBy18Not0555() {
-        // Values that used to print as .x9 with ×0.0555 once mmol locked to 2dp.
-        assertEquals("6.00", GlucoseFormatter.formatFromMgDl(108f, isMmol = true))
-        assertEquals("6.10", GlucoseFormatter.formatFromMgDl(109.8f, isMmol = true))
-        assertEquals("6.11", GlucoseFormatter.formatFromMgDl(110f, isMmol = true))
-        assertEquals("6.20", GlucoseFormatter.formatFromMgDl(111.6f, isMmol = true))
+        // Values that used to print as .x9 with ×0.0555 once mmol locked to 1dp.
+        assertEquals("6.0", GlucoseFormatter.formatFromMgDl(108f, isMmol = true))
+        assertEquals("6.1", GlucoseFormatter.formatFromMgDl(109.8f, isMmol = true))
+        assertEquals("6.1", GlucoseFormatter.formatFromMgDl(110f, isMmol = true))
+        assertEquals("6.2", GlucoseFormatter.formatFromMgDl(111.6f, isMmol = true))
     }
 
     @Test
@@ -29,12 +29,12 @@ class GlucoseFormatterTests {
     }
 
     @Test
-    fun mmolFormatUsesTwoDecimalsInUsLocale() {
+    fun mmolFormatUsesOneDecimalAndMgdlIntegerInUsLocale() {
         val previous = Locale.getDefault()
         try {
             Locale.setDefault(Locale.US)
-            assertEquals("5.60", GlucoseFormatter.format(5.6f, isMmol = true))
-            assertEquals("100.0", GlucoseFormatter.format(100f, isMmol = false))
+            assertEquals("5.6", GlucoseFormatter.format(5.6f, isMmol = true))
+            assertEquals("100", GlucoseFormatter.format(100f, isMmol = false))
         } finally {
             Locale.setDefault(previous)
         }

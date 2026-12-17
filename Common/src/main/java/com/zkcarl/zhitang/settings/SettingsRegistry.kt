@@ -53,7 +53,7 @@ const val DEFAULT_BASAL_PROFILE = ""
 const val DEFAULT_BASAL_PD_CURVE = ""
 const val DEFAULT_BASAL_PD_PROFILE_ID = "aspart"
 const val DEFAULT_BASAL_NS_AUTO_FOLLOW = false
-const val DEFAULT_MMOL_DECIMALS = 2
+const val DEFAULT_MMOL_DECIMALS = 1
 
 /** Where a setting belongs and who may write it. */
 enum class SettingScope { PHONE, WATCH, MIRRORED }
@@ -247,7 +247,7 @@ object SettingsRegistry {
     )
     /**
      * Legacy mirrored key (was 1-or-2 mmol decimals). Display precision is now fixed by unit
-     * (mmol → 2, mg/dL → 1); kept so old backups / Wear sync still round-trip.
+     * (mmol → 1, mg/dL → 0); kept so old backups / Wear sync still round-trip.
      */
     val MMOL_DECIMALS = SettingDefinition(
         KEY_MMOL_DECIMALS, SettingType.INT, DEFAULT_MMOL_DECIMALS,

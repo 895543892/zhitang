@@ -25,8 +25,8 @@ function clean(value) {
 function mgdlToMmolText(mgdl) {
   var n = Number(mgdl)
   if (!isFinite(n) || n <= 0) return ''
-  var text = (n / 18).toFixed(2)
-  return /^\d+\.\d{2}$/.test(text) ? text : ''
+  var text = (n / 18).toFixed(1)
+  return /^\d+\.\d$/.test(text) ? text : ''
 }
 
 function valueText(raw) {
@@ -51,8 +51,8 @@ function deltaText(pts, unit) {
   }
   var dm = d / 18
   if (!isFinite(dm)) return ''
-  if (Math.abs(dm) < 0.005) return '0.00'
-  return (dm > 0 ? '+' : '') + dm.toFixed(2)
+  if (Math.abs(dm) < 0.05) return '0.0'
+  return (dm > 0 ? '+' : '') + dm.toFixed(1)
 }
 
 /**

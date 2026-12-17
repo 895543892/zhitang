@@ -25,7 +25,7 @@ object DisplayValueResolver {
         return if (isMmol) {
             String.format(
                 SPEECH_SAFE_LOCALE,
-                "%.2f",
+                "%.1f",
                 value,
             )
         } else {

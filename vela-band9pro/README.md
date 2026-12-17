@@ -50,7 +50,7 @@
 
 ## 显示精度
 
-- **mmol/L**：手环 UI 与 `cgm.txt` 的 `val` / `delta` 均为 **两位小数**（如 `7.20`；由 mg/dL÷18 后 `toFixed(2)`）
+- **mmol/L**：手环 UI 与 `cgm.txt` 的 `val` / `delta` 均为 **一位小数**（如 `7.2`；由 mg/dL÷18 后 `toFixed(1)`）
 - **mg/dL**：仍为整数
 
 ## 现状
@@ -74,7 +74,7 @@ npm install
 npm run build
 ```
 
-产物：`vela-band9pro/dist/com.zkcarl.zhitang.debug.0.1.6.rpk`
+产物：`vela-band9pro/dist/com.zkcarl.zhitang.debug.0.1.7.rpk`
 
 ## 构建主页表盘
 

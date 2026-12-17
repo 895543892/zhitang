@@ -562,11 +562,11 @@ object OutboundApi {
             .replace("{value}", reading.displayText)
             .replace("{unit}", reading.unit)
             .replace("{mgdl}", reading.mgdl.toString())
-            .replace("{mmol}", formatNumber(reading.mmol, 2))
+            .replace("{mmol}", formatNumber(reading.mmol, 1))
             .replace("{auto}", reading.autoDisplayText)
             .replace("{auto_value}", reading.autoDisplayText)
             .replace("{auto_mgdl}", if (reading.autoMgdl > 0) reading.autoMgdl.toString() else "")
-            .replace("{auto_mmol}", if (reading.autoMgdl > 0) formatNumber(reading.autoMmol, 2) else "")
+            .replace("{auto_mmol}", if (reading.autoMgdl > 0) formatNumber(reading.autoMmol, 1) else "")
             .replace("{raw}", reading.rawDisplayText)
             .replace("{raw_mgdl}", if (reading.rawGlucoseMgdl.isFinite() && reading.rawGlucoseMgdl > 0f) {
                 formatNumber(reading.rawGlucoseMgdl, 0)
@@ -1083,10 +1083,10 @@ class OutboundApiWorker(
                 .put("sensor_gen", reading.sensorGen)
                 .put("timestamp", reading.timeMillis)
                 .put("glucose_mgdl", reading.mgdl)
-                .put("glucose_mmol", OutboundApi.formatNumber(reading.mmol, 2).toDoubleOrNull())
+                .put("glucose_mmol", OutboundApi.formatNumber(reading.mmol, 1).toDoubleOrNull())
                 .put("auto_glucose_mgdl", reading.autoMgdl.takeIf { it > 0 })
                 .put("auto_glucose_mmol", if (reading.autoMgdl > 0) {
-                    OutboundApi.formatNumber(reading.autoMmol, 2).toDoubleOrNull()
+                    OutboundApi.formatNumber(reading.autoMmol, 1).toDoubleOrNull()
                 } else {
                     null
                 })
@@ -1096,7 +1096,7 @@ class OutboundApiWorker(
                 .put(
                     "raw_glucose_mmol",
                     if (reading.rawGlucoseMgdl.isFinite() && reading.rawGlucoseMgdl > 0f) {
-                        OutboundApi.formatNumber(reading.rawGlucoseMmol, 2).toDoubleOrNull()
+                        OutboundApi.formatNumber(reading.rawGlucoseMmol, 1).toDoubleOrNull()
                     } else {
                         null
                     }

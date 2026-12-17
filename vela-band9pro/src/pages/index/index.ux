@@ -66,8 +66,8 @@ export default {
       this._hasReading = false
       return
     }
-    // 拒绝残缺主数字（如 "7." / "7.2"）；mmol 两位、mg/dL 整数
-    if (!model.valueText || !/^\d+(\.\d{2})?$/.test(model.valueText)) {
+    // 拒绝残缺主数字（如 "7."）；mmol 一位、mg/dL 整数
+    if (!model.valueText || !/^\d+(\.\d)?$/.test(model.valueText)) {
       console.warn('zhitang-band: reject bad valueText', model.valueText)
       return
     }

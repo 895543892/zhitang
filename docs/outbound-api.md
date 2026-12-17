@@ -145,7 +145,7 @@ state at the moment of send.
 | `{value}`          | `displayText` — primary value formatted per `Applic.unit` |
 | `{unit}`           | `mg/dL` or `mmol/L`                                   |
 | `{mgdl}`           | Raw mg/dL integer                                     |
-| `{mmol}`           | mmol/L, 2 decimals                                    |
+| `{mmol}`           | mmol/L, 1 decimal                                     |
 | `{auto}` / `{auto_value}` | Raw auto-mode reading formatted per unit         |
 | `{auto_mgdl}` / `{auto_mmol}` | Numeric auto reading in the named unit        |
 | `{raw}`            | Raw sensor value, unconverted                         |

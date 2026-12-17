@@ -34,8 +34,8 @@ class DisplayValueResolverTests {
             unitLabel = "mmol/L"
         )
 
-        assertEquals("8,50", dv.primaryStr)
-        assertEquals("8,50 mmol/L", dv.fullFormatted)
+        assertEquals("8,5", dv.primaryStr)
+        assertEquals("8,5 mmol/L", dv.fullFormatted)
     }
 
     @Test
@@ -49,10 +49,10 @@ class DisplayValueResolverTests {
             calibratedValue = 7.4f
         )
 
-        assertEquals("7,40", dv.primaryStr)
-        assertEquals("8,50", dv.secondaryStr)
-        assertEquals("15,70", dv.tertiaryStr)
-        assertEquals("7,40 · 8,50 · 15,70 mmol/L", dv.fullFormatted)
+        assertEquals("7,4", dv.primaryStr)
+        assertEquals("8,5", dv.secondaryStr)
+        assertEquals("15,7", dv.tertiaryStr)
+        assertEquals("7,4 · 8,5 · 15,7 mmol/L", dv.fullFormatted)
     }
 
     @Test
@@ -65,7 +65,7 @@ class DisplayValueResolverTests {
             unitLabel = ""
         )
 
-        assertEquals("5,50", dv.fullFormatted)
+        assertEquals("5,5", dv.fullFormatted)
     }
 
     @Test
@@ -78,8 +78,8 @@ class DisplayValueResolverTests {
             calibratedValue = null
         )
 
-        assertEquals("8,50", dv.primaryStr)
-        assertEquals("15,70", dv.secondaryStr)
+        assertEquals("8,5", dv.primaryStr)
+        assertEquals("15,7", dv.secondaryStr)
     }
 
     @Test
@@ -97,11 +97,11 @@ class DisplayValueResolverTests {
     }
 
     @Test
-    fun formatForSpeech_mmolTwoDecimals_usesDotSeparator() {
-        assertEquals("15.70", DisplayValueResolver.formatForSpeech(15.7f, isMmol = true))
-        assertEquals("0.00", DisplayValueResolver.formatForSpeech(0.0f, isMmol = true))
-        assertEquals("5.00", DisplayValueResolver.formatForSpeech(5.0f, isMmol = true))
-        assertEquals("33.30", DisplayValueResolver.formatForSpeech(33.3f, isMmol = true))
+    fun formatForSpeech_mmolOneDecimal_usesDotSeparator() {
+        assertEquals("15.7", DisplayValueResolver.formatForSpeech(15.7f, isMmol = true))
+        assertEquals("0.0", DisplayValueResolver.formatForSpeech(0.0f, isMmol = true))
+        assertEquals("5.0", DisplayValueResolver.formatForSpeech(5.0f, isMmol = true))
+        assertEquals("33.3", DisplayValueResolver.formatForSpeech(33.3f, isMmol = true))
     }
 
     @Test
@@ -191,9 +191,9 @@ class DisplayValueResolverTests {
                     assertEquals(recorded, result.primaryValue, 0.001f)
                     assertEquals(auto, result.secondaryValue)
                     assertEquals(null, result.tertiaryValue)
-                    val expected = if (isMmol) "5,40 · 6,10" else "97 · 110"
+                    val expected = if (isMmol) "5,4 · 6,1" else "97 · 110"
                     assertEquals(expected, result.fullFormatted)
-                    assertEquals(if (isMmol) "6,10" else "110", result.secondaryStr)
+                    assertEquals(if (isMmol) "6,1" else "110", result.secondaryStr)
                 }
             }
         }

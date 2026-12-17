@@ -31,9 +31,9 @@ class CurrentDisplaySourceTests {
             )
 
             requireNotNull(snapshot)
-            assertEquals("3,40", snapshot.primaryStr)
-            assertEquals("1,20", snapshot.secondaryStr)
-            assertEquals("3.40", snapshot.speechPrimaryStr)
+            assertEquals("3,4", snapshot.primaryStr)
+            assertEquals("1,2", snapshot.secondaryStr)
+            assertEquals("3.4", snapshot.speechPrimaryStr)
         } finally {
             Locale.setDefault(originalLocale)
         }

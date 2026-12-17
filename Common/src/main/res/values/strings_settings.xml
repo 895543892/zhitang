@@ -365,9 +365,9 @@
 
     <string name="settings_unit_title">Glucose unit</string>
 
-    <string name="settings_unit_mmol_option">mmol/L · two decimals (5.55)</string>
+    <string name="settings_unit_mmol_option">mmol/L · one decimal (5.6)</string>
 
-    <string name="settings_unit_mgdl_option">mg/dL · one decimal (100.0)</string>
+    <string name="settings_unit_mgdl_option">mg/dL · integer (100)</string>
 
     <string name="settings_mmol_decimals_title">mmol/L decimals</string>
 

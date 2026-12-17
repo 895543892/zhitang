@@ -1,8 +1,8 @@
 v=1
 time=1734400800
 mgdl=120
-val=6.67
-delta=+0.22
+val=6.7
+delta=+0.2
 trend=FortyFiveUp
 low=70
 high=180
