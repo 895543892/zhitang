@@ -1,7 +1,8 @@
 /**
  * 知糖手机 ↔ 小米手环 9 Pro 快应用 · 读数推送约定（v1）
  *
- * 通道：小米官方 interconnect（手机端 xms-wearable SDK，
+ * 通道：小米官方 interconnect（手机端 xms-wearable SDK，经「小米运动健康」中继；
+ *       9 Pro RPK 无 system.bluetooth.ble，无法 BLE 直传绕过运动健康；
  *       RPK package 与手机 applicationId 一致：com.zkcarl.zhitang；
  *       且 APK / RPK 必须用同一套签名证书，否则 fingerprint verify 失败）
  *

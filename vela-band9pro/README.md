@@ -57,6 +57,20 @@ python tools/pack_face.py
 - 推送 JSON 含 `mgdl` / `unit` / `trend` / `ts` / `pts` / `lo` / `hi`
 - 落盘：`storage`（UI）+ `internal://files/cgm.txt`（表盘，见 `facedata.js` / `FACE_DATA.md`）
 
+## 能否绕过「小米运动健康」蓝牙直传？
+
+**不能。** 知糖 → 9 Pro RPK 没有可用的「自建 GATT / 写特征值」路径。
+
+| 路径 | 结论 |
+|---|---|
+| 知糖 APK 直连 BLE → RPK | ❌ RPK 侧官方 `system.bluetooth.ble` 在 **手环 9 / 9 Pro 不支持**；也无 `fetch`/`request` |
+| 官方 `xms-wearable` interconnect | ✅ 唯一官方通道；`connectedNodes` / 授权 / `sendMessage` 都走已配对的 **小米运动健康** 进程 |
+| AstroBox | 仅侧载 `.rpk`/`.face`；独占 GATT 时装包用，**不传血糖**，且与运动健康抢连 |
+| Gadgetbridge `SEND_WATCH_APP_MESSAGE` | ⚠️ 社区用私有 protobuf（RPK cmd 20）**替代**运动健康当主机（Band 10 有先例）；与运动健康互斥，不是「知糖直写特征值」 |
+| 假天气 / 仅通知 | 降级替代：无完整曲线；本仓库主路径不做假天气 |
+
+因此日常推送必须：**运动健康保持连接 + 知糖 xms-wearable**。侧载时再临时强停运动健康给 AstroBox。
+
 ## 参考
 
 - band10-cgm：https://codeberg.org/ChrisB85/band10-cgm
