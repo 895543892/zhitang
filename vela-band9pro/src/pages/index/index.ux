@@ -18,8 +18,8 @@
 
 <script>
 import storage from '@system.storage'
-import interconnect from '@system.interconnect'
 
+import { onStored } from '../../common/facewriter'
 import {
   STORAGE_KEY,
   normalizeReading
@@ -33,25 +33,20 @@ export default {
     metaLine: '',
     showHint: true,
     hasSpark: false,
-    sparkBars: [],
-    _conn: null
+    sparkBars: []
   },
 
   onInit() {
     this.applyModel(null)
     this.loadCached()
-    this.bindInterconnect()
+    var self = this
+    onStored(function (raw) {
+      self.applyFromRaw(raw)
+    })
   },
 
   onShow() {
     this.loadCached()
-  },
-
-  onDestroy() {
-    if (this._conn && this._conn.close) {
-      try { this._conn.close() } catch (e) {}
-    }
-    this._conn = null
   },
 
   applyModel(model) {
@@ -77,6 +72,15 @@ export default {
     this.sparkBars = model.sparkBars || []
   },
 
+  applyFromRaw(raw) {
+    if (!raw || raw.type === 'clear') {
+      this.applyModel(null)
+      return
+    }
+    var model = normalizeReading(raw, Date.now())
+    this.applyModel(model)
+  },
+
   loadCached() {
     var self = this
     storage.get({
@@ -88,8 +92,7 @@ export default {
         }
         try {
           var parsed = typeof data === 'string' ? JSON.parse(data) : data
-          var model = normalizeReading(parsed, Date.now())
-          self.applyModel(model)
+          self.applyFromRaw(parsed)
         } catch (e) {
           console.warn('zhitang-band: bad cache', e)
         }
@@ -98,50 +101,6 @@ export default {
         self.applyModel(null)
       }
     })
-  },
-
-  persist(raw) {
-    storage.set({
-      key: STORAGE_KEY,
-      value: JSON.stringify(raw)
-    })
-  },
-
-  handlePayload(text) {
-    if (!text) return
-    try {
-      var raw = typeof text === 'string' ? JSON.parse(text) : text
-      if (raw && raw.type === 'clear') {
-        this.persist({ type: 'clear', v: 1 })
-        this.applyModel(null)
-        return
-      }
-      var model = normalizeReading(raw, Date.now())
-      if (!model) return
-      this.persist(raw)
-      this.applyModel(model)
-    } catch (e) {
-      console.warn('zhitang-band: bad payload', e)
-    }
-  },
-
-  bindInterconnect() {
-    var self = this
-    try {
-      var conn = interconnect.instance()
-      this._conn = conn
-      conn.onmessage = function (data) {
-        // 各固件字段名略有差异：兼容 data / message / data.data
-        var text = data
-        if (data && typeof data === 'object') {
-          text = data.data || data.message || data.body || ''
-        }
-        self.handlePayload(text)
-      }
-      console.info('zhitang-band: interconnect bound')
-    } catch (e) {
-      console.warn('zhitang-band: interconnect unavailable', e)
-    }
   }
 }
 </script>

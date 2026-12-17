@@ -1,13 +1,18 @@
 <script>
 /**
- * 知糖手环端入口。真实读数由手机端经 interconnect 推送后写入 storage；
- * 本文件只做生命周期挂钩，UI 在 pages/index。
+ * 知糖手环端入口。
+ * interconnect 在 app 级绑定：手机 launchWearApp + sendMessage 时立刻落盘 cgm.txt，
+ * 不必等 pages/index 打开（Lua 主页表盘依赖此文件）。
  */
+import { start, stop } from './common/facewriter'
+
 export default {
   onCreate() {
     console.info('zhitang-band: app create')
+    start()
   },
   onDestroy() {
+    stop()
     console.info('zhitang-band: app destroy')
   }
 }

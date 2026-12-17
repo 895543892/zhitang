@@ -1,8 +1,8 @@
 {
   "name": "zhitang-band9pro",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
-  "description": "知糖 · 小米手环 9 Pro Vela 快应用（血糖推送 + 趋势箭头 + 近期曲线）",
+  "description": "知糖 · 小米手环 9 Pro Vela 快应用（血糖推送 + cgm.txt 供 Lua 主页表盘）",
   "engines": {
     "node": ">=18"
   },

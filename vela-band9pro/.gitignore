@@ -1,5 +1,7 @@
 node_modules/
 dist/
+!watchface/dist/
+!watchface/dist/**
 build/
 .idea/
 *.log

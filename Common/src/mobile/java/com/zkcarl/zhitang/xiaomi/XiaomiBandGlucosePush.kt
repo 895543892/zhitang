@@ -29,7 +29,6 @@ object XiaomiBandGlucosePush {
     private var collectJob: Job? = null
 
     @Volatile private var lastSentKey: String = ""
-    @Volatile private var launchOnce: Boolean = true
 
     @JvmStatic
     fun start(context: Context) {
@@ -40,7 +39,7 @@ object XiaomiBandGlucosePush {
             GlucoseUiSnapshotStore.snapshot
                 .distinctUntilChangedBy { contentKey(it) }
                 .collectLatest { snap ->
-                    pushSnapshot(snap, fromUserToggle = false)
+                    pushSnapshot(snap)
                 }
         }
         Log.i(LOG_ID, "started (enabled=${XiaomiBandPushSettings.isEnabled(app)})")
@@ -49,11 +48,10 @@ object XiaomiBandGlucosePush {
     /** Settings toggle turned on — rediscover node and push once, launching the band app. */
     fun onEnabled(context: Context) {
         XiaomiBandInterconnect.init(context.applicationContext)
-        launchOnce = true
         lastSentKey = ""
         scope.launch {
             GlucoseUiSnapshotStore.awaitRefresh()
-            pushSnapshot(GlucoseUiSnapshotStore.current(), fromUserToggle = true)
+            pushSnapshot(GlucoseUiSnapshotStore.current())
         }
     }
 
@@ -71,7 +69,7 @@ object XiaomiBandGlucosePush {
         ).joinToString("|")
     }
 
-    private suspend fun pushSnapshot(snap: GlucoseUiSnapshot, fromUserToggle: Boolean) {
+    private suspend fun pushSnapshot(snap: GlucoseUiSnapshot) {
         val ctx = Applic.app ?: return
         if (!XiaomiBandPushSettings.isEnabled(ctx)) return
         if (!XiaomiBandInterconnect.isReady()) {
@@ -80,12 +78,13 @@ object XiaomiBandGlucosePush {
         val recent = loadRecentMgdl(snap)
         val json = XiaomiBandProtocol.glucoseJsonFromSnapshot(snap, recent) ?: return
         val key = contentKey(snap)
-        if (!fromUserToggle && key == lastSentKey) return
+        if (key == lastSentKey) return
         lastSentKey = key
-        val launch = fromUserToggle || launchOnce
-        launchOnce = false
-        Log.i(LOG_ID, "push pts=${recent.size} ${json.take(140)}")
-        XiaomiBandInterconnect.sendJson(json, launchApp = launch)
+        // Always launchWearApp: 9 Pro RPK only runs in foreground; Lua home face
+        // reads /data/quickapp/files/com.zkcarl.zhitang/cgm.txt written by the RPK
+        // (band10-cgm / WatchDrip pattern). Skipping launch leaves the face stale.
+        Log.i(LOG_ID, "push launch=true pts=${recent.size} ${json.take(140)}")
+        XiaomiBandInterconnect.sendJson(json, launchApp = true)
     }
 
     private suspend fun loadRecentMgdl(snap: GlucoseUiSnapshot): List<Int> {

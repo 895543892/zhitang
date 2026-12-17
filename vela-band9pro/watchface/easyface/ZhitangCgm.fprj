@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  EasyFace / 米坛表盘自定义工具 工程入口（小米手环 9 Pro）。
+  用 EasyFace 打开本文件，目标机型选「小米手环 9 Pro」，编译/打包后侧载。
+  Lua 源在 app/lua/（与 ../lua 同步；改完请复制或跑 sync）。
+-->
+<FaceProject DeviceType="MiBand9Pro">
+  <ProjectName>ZhitangCgm</ProjectName>
+  <ScreenWidth>336</ScreenWidth>
+  <ScreenHeight>480</ScreenHeight>
+</FaceProject>

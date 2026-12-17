@@ -1,43 +1,85 @@
-# 表盘（血糖曲线）能力边界 · 小米手环 9 Pro
+# 知糖 · 小米手环 9 Pro 主页血糖表盘
 
-## 结论（先看这个）
+## 调研结论（别人怎么把血糖弄上表盘）
 
-**无法做「主页表盘上实时显示第三方推送的血糖曲线」。**
+| 方案 | 9 Pro 可行？ | 机制 | 主页？曲线？ |
+|---|---|---|---|
+| **band10-cgm**（ChrisB85） | **采用此路线**（同 OS 族） | 快应用写 `cgm.txt` → **Lua 表盘**每 ~10s `io.open` 读 | ✅ 主页 + 曲线 |
+| **WatchDrip+**（8 Pro / 9 / 10） | ❌ 作者明确不支持 9 Pro（「简化版」、Mi Fitness Mod 无 WatchDrip 表盘） | 改版 Mi Fitness 装 Watchdrip+ Lua 面 + 手机 SDK 唤醒快应用写 `info.json` | 仅非 Pro |
+| **CGMBand** | 仅快应用 | interconnect → RPK UI；FAQ 写「表盘做不到」——**未走共享文件** | 上滑应用，非主页 |
+| **Mi8WfBinTool + wfDef dataSrc** | 静态壳可以 | 二进制表盘只绑系统字段（时间/心率/天气…），**无第三方血糖 dataSrc** | ❌ 动态血糖 |
+| **Gadgetbridge / Juggluco 假天气** | 理论有限 | 把血糖塞进天气温度/图标 | 无完整曲线；9 Pro GB 支持度未知 |
+| **AstroBox 侧载** | ✅ 安装通道 | 装 `.rpk` / `.face` / `.bin`，本身不传血糖 | — |
 
-9 Pro 自定义表盘是资源包（`.bin`，解包后常见 `wfDef.json` + `images/`），控件只能绑定**系统内置 dataSrc**（时间、步数、心率等）。社区工具（如 Mi8WfBinTool，设备码 `n67` / `miwear.watch.n67`）支持的控件类型有限（指针 / 图片序列 / 数字 / 进度条），**没有 JS、不能跑 interconnect、不能读知糖推送的血糖**。
+**我们采用：CGMBand/知糖已有 interconnect 推送 + band10-cgm 的「RPK 写文件 / Lua 表盘读文件」。**  
+手机每次新读数 `launchWearApp` 短暂拉起知糖 RPK → 写入 `internal://files/cgm.txt` → 主页 Lua 表盘读取  
+`/data/quickapp/files/com.zkcarl.zhitang/cgm.txt`。
 
-同类开源（如 CGMBand）也明确：**血糖做在 Vela 快应用（`.rpk`）里，做不到表盘上。**
+参考源码：
 
-因此本仓库的「能上主页的最大能力」是：
+- https://codeberg.org/ChrisB85/band10-cgm （`FACE_DATA.md` / `facedata.js` / `cgm_data.lua`）
+- https://github.com/m0tral/MiWatchLuaWatchfaces （9 Pro Lua 示例）
+- WatchDrip 博客：9 Pro **不受支持**（[原文评论](https://bigdigital.home.blog/2024/11/28/xiaomi-89-support/)）
 
-| 能力 | 做法 |
+## 产物路径
+
+| 产物 | 路径 |
 |---|---|
-| 大号血糖 + 箭头 + 近期迷你曲线 | `../` 快应用 RPK（`dist/*.debug.*.rpk`） |
-| 抬腕少点一步 | 小米运动健康 → 设备 → 系统设置 → **应用顺序管理**，把「知糖」拖到第一位 |
-| 真·表盘主页 | 仅系统字段；第三方血糖不可行 |
+| 快应用（写 cgm.txt） | `../dist/com.zkcarl.zhitang.debug.0.1.3.rpk` |
+| Lua 表盘包 | `dist/zhitang-cgm.face`（本目录 `python tools/pack_face.py`） |
+| EasyFace 工程 | `easyface/`（用 EasyFace / 米坛工具打开 `ZhitangCgm.fprj`） |
+| 数据契约 | `FACE_DATA.md` |
 
-## 自定义表盘格式（调研摘要）
+完整示例：
+
+```
+C:\Users\Carl\Desktop\zhitang\vela-band9pro\dist\com.zkcarl.zhitang.debug.0.1.3.rpk
+C:\Users\Carl\Desktop\zhitang\vela-band9pro\watchface\dist\zhitang-cgm.face
+```
+
+## 构建表盘
+
+```bash
+cd vela-band9pro/watchface
+python tools/test_cgm_data.py
+pip install pillow   # 预览图可选
+python tools/pack_face.py
+# → dist/zhitang-cgm.face
+```
+
+若 `.face` 在某固件上安装失败，改用 **EasyFace** 打开 `easyface/ZhitangCgm.fprj`，目标机型选手环 9 Pro，再导出官方兼容包。
+
+## AstroBox 安装（主页可见）
+
+1. 手环已在「小米运动健康」配对；记下 AuthKey（或 AstroBox 账号同步）。
+2. 手环：设置 → **连接新手机**；建议强停「小米运动健康」避免 GATT 抢连。
+3. **先装快应用**：队列 → 资源类型 **快应用** → `../dist/*.debug.*.rpk`。
+4. **再装表盘**：设备页 → **表盘** → `+` → `watchface/dist/zhitang-cgm.face`（类型选表盘）。
+5. 退出配对，让手环连回小米运动健康；长按表盘选「知糖CGM …」。
+6. 手机知糖：设置 → 手表 → **推送到小米手环** 打开；出新血糖后会短暂拉起手环「知糖」以刷新 `cgm.txt`。
+7. 回到主页表盘：应看到数值、箭头、约 4h 点阵曲线（约每 10s 读盘）。
+
+## 能力与限制
 
 | 项 | 说明 |
 |---|---|
-| 产物 | 多为 `.bin`（8 Pro / 9 / 9 Pro 同属二进制 wf 系） |
-| 工具 | Mi8WfBinTool：`unpack` / `pack`，设备参数 `n67`（9 Pro） |
-| 结构 | `wfDef.json`（布局与控件）+ `images/`（PNG） |
-| AstroBox | 设备页 → **表盘** → `+` → 选本地 `.bin` → 安装 |
-| 米坛 | 「表盘自定义工具」等，流程类似侧载 |
+| 主页可见 | ✅ Lua 表盘 |
+| 曲线 | ✅ 近 4h 抽稀点（手机 `pts`）；非医疗级连续 CGM 图 |
+| 刷新 | 手机有新读数就推（并 launch RPK）；表盘约 **10s** 读一次文件 |
+| 副作用 | 每次推送会短暂打开「知糖」应用（与 WatchDrip/band10-cgm 相同） |
+| 签名 | APK 与 RPK 必须同证书（见上级 README） |
+| 风险 | 自定义 Lua 表盘属非官方 API；出错可能表盘异常，可用充电座快拔恢复 / 恢复出厂（见社区文档） |
+| 不做 | 假天气骗 dataSrc；WatchDrip+（9 Pro 无官方适配） |
 
-动态血糖曲线请用快应用，不要指望 `.bin` 表盘。
+## 目录
 
-## AstroBox 安装表盘（若你仍要装静态 / 社区表盘）
-
-1. 手环：设置 → 系统/我的设备 → **连接新手机**（临时配对态，勿点恢复出厂）。
-2. 打开 [AstroBox](https://astrobox.online/)（或 [AstroBox-NG](https://github.com/AstralSightStudios/AstroBox-NG)），填 AuthKey / 账号同步后连上 9 Pro。
-3. 设备页 → **表盘** 卡片 → `+` → 选本地 `.bin`（资源类型选表盘，不是快应用）。
-4. 安装完成后退出配对态，让手环重新连回「小米运动健康」。
-5. 手环长按表盘 → 选择刚装的表盘。
-
-> 安装**知糖血糖应用**请走快应用流程，见上级 [README.md](../README.md)，选 `*.rpk`，资源类型为「快应用」。
-
-## 本目录为何没有 `.bin`
-
-动态曲线依赖手机 interconnect 推送，表盘做不到；再打一个只能显示时钟的静态壳没有血糖价值。曲线与读数已放进 RPK 主界面。
+```
+watchface/
+  FACE_DATA.md          # cgm.txt 契约
+  lua/                  # 表盘源码（pack_face 输入）
+  easyface/             # EasyFace 工程副本
+  samples/cgm.txt       # 样例数据
+  tools/pack_face.py    # → dist/zhitang-cgm.face
+  tools/test_cgm_data.py
+  dist/                 # 构建产物（gitignore 可选提交）
+```

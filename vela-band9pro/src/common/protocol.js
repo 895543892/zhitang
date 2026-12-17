@@ -25,13 +25,15 @@
  * 2) 清空 / 演示复位
  * { "type": "clear", "v": 1 }
  *
- * 手环端落盘 key：storage key = "zhitang.glucose.v1"（JSON）
+ * 手环端落盘：
+ *   - storage key = "zhitang.glucose.v1"（JSON，快应用 UI）
+ *   - internal://files/cgm.txt（Lua 主页表盘；见 facedata.js / watchface/FACE_DATA.md）
  *
- * 侧载：用 AstroBox（或表盘自定义工具）安装 dist/*.debug.*.rpk；
- * 零售固件通常只接受 debug 包侧载。手机端见知糖 APK「设置 → 手表 → 推送到小米手环」。
+ * 侧载：AstroBox 安装 dist/*.debug.*.rpk，再装 watchface/dist/zhitang-cgm.face；
+ * 零售固件通常只接受 debug RPK。手机端「设置 → 手表 → 推送到小米手环」。
  *
- * 表盘限制：9 Pro 自定义表盘（.bin / wfDef）只能绑系统 dataSrc，无法接收 interconnect
- * 第三方血糖；动态曲线做在本快应用内，建议把「知糖」置顶到应用列表第一位。
+ * 主页表盘：走 band10-cgm 同款「RPK 写文件 / Lua 读文件」，不是 wfDef dataSrc。
+ * 二进制 wfDef 表盘仍无法绑第三方血糖。
  */
 
 export var STORAGE_KEY = 'zhitang.glucose.v1'
