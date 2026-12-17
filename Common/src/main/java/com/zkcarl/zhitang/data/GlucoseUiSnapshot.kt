@@ -73,6 +73,7 @@ object GlucoseUiSnapshotStore {
     @Volatile
     private var testOverride: GlucoseUiSnapshot? = null
 
+    @JvmStatic
     fun current(): GlucoseUiSnapshot {
         val existing = _snapshot.value
         if (existing.revision == 0L && testOverride == null) {
@@ -225,10 +226,19 @@ object GlucoseUiSnapshotStore {
     }
 
     private fun publishIfChanged(built: GlucoseUiSnapshot, forceRevision: Boolean = false) {
+        val shouldRedrawWidgets: Boolean
         synchronized(lock) {
             val prev = _snapshot.value
             if (!forceRevision && sameContent(prev, built)) return
+            // Reading / unit / rate land in [current] and [isMmol]; when those move,
+            // home-screen widgets must redraw after this snapshot is published —
+            // UiRefreshBus broadcasts before the async rebuild finishes, which left
+            // Glance holding the previous arrow for a full period.
+            shouldRedrawWidgets = prev.current != built.current || prev.isMmol != built.isMmol
             _snapshot.value = built.copy(revision = prev.revision + 1L)
+        }
+        if (shouldRedrawWidgets) {
+            runCatching { com.zkcarl.zhitang.GlucoseUpdateBroadcaster.sendNow() }
         }
     }
 

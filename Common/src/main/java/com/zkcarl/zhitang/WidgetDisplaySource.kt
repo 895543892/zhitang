@@ -3,6 +3,31 @@ package com.zkcarl.zhitang
 object WidgetDisplaySource {
     const val CHART_WINDOW_MS = 6L * 60L * 60L * 1000L
 
+    /**
+     * Prefer the coherent [GlucoseUiSnapshot] / CDS rate when it describes the same
+     * reading the widget frame is about to draw. The frame may have been resolved a
+     * beat earlier than the published snapshot (UiRefreshBus refreshes asynchronously);
+     * pinning the glyph to the snapshot rate keeps the launcher arrow on the same
+     * side of the flat dead zone as the hero and floating overlay.
+     */
+    @JvmStatic
+    fun mergeUiSnapshotRate(
+        frame: CurrentDisplaySource.Snapshot?,
+        uiCurrent: CurrentDisplaySource.Snapshot?,
+    ): CurrentDisplaySource.Snapshot? {
+        if (frame == null) return uiCurrent
+        if (uiCurrent == null) return frame
+        if (frame.timeMillis != uiCurrent.timeMillis) return frame
+        if (!SensorIdentity.matches(frame.sensorId, uiCurrent.sensorId) &&
+            !frame.sensorId.isNullOrBlank() &&
+            !uiCurrent.sensorId.isNullOrBlank()
+        ) {
+            return frame
+        }
+        val rate = uiCurrent.rate.takeIf { it.isFinite() } ?: return frame
+        return if (frame.rate == rate) frame else frame.copy(rate = rate)
+    }
+
     @JvmStatic
     fun resolveActiveSensorSerial(preferredSerial: String? = null): String? {
         return NotificationHistorySource.resolveSensorSerial(preferredSerial ?: SensorIdentity.resolveMainSensor())

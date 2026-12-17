@@ -159,9 +159,18 @@ static private void updateAppWidget(Context context, AppWidgetManager appWidgetM
 
 static private WidgetDisplaySource.Frame loadFrame() {
    final var prefs = Applic.app.getSharedPreferences("com.zkcarl.zhitang_preferences", Context.MODE_PRIVATE);
-   return WidgetDisplaySource.resolveWidgetFrame(glucosetimeout,
+   // Kick a coherent UI snapshot rebuild; merge its rate onto the frame so the
+   // legacy widget glyph matches the hero / floating overlay / Glance widget.
+   com.zkcarl.zhitang.data.GlucoseUiSnapshotStore.refresh();
+   final var frame = WidgetDisplaySource.resolveWidgetFrame(glucosetimeout,
          prefs.getBoolean(DisplayDeltaSource.WIDGET_ENABLED, false),
          prefs.getInt(DisplayDeltaSource.INTERVAL, GlucoseDelta.DEFAULT_INTERVAL_MINUTES));
+   final var uiCurrent = com.zkcarl.zhitang.data.GlucoseUiSnapshotStore.current().getCurrent();
+   final var merged = WidgetDisplaySource.mergeUiSnapshotRate(frame.getSnapshot(), uiCurrent);
+   if (merged == frame.getSnapshot()) {
+      return frame;
+   }
+   return new WidgetDisplaySource.Frame(merged, frame.getDeltaText());
 }
 
 static private void updateall(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {

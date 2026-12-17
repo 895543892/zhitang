@@ -204,4 +204,19 @@ class TrendConsumerPointListTests {
         assertEquals(TrendEngine.TrendState.Flat, dashboardResult.state)
         assertTrue("must stay inside the dead zone", kotlin.math.abs(notificationVelocity) <= 0.5f)
     }
+
+    @Test
+    fun widgetAndFloatingPreferTheSnapshotRateOverALocalRegression() {
+        // Same reading, coherent snapshot rate tip-up; a thinner local window would
+        // sit flat. Surfaces that pin to Snapshot.rate must follow the snapshot.
+        val snap = snapshot(newestTs, 133.1f).copy(rate = 1.2f)
+        val widget = WidgetDisplaySource.mergeUiSnapshotRate(
+            snap.copy(rate = 0.2f),
+            snap,
+        )
+        assertEquals(1.2f, widget?.rate ?: Float.NaN, 0f)
+        assertEquals(TrendEngine.TrendState.SingleUp, TrendEngine.stateFor(widget!!.rate))
+        // Floating / hero: stateFor(snapshot.rate) — not a second regression.
+        assertEquals(TrendEngine.TrendState.SingleUp, TrendEngine.stateFor(snap.rate))
+    }
 }

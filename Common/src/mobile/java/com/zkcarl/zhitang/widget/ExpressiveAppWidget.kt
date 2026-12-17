@@ -47,6 +47,7 @@ import com.zkcarl.zhitang.NotificationChartDrawer
 import com.zkcarl.zhitang.Notify
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.WidgetDisplaySource
+import com.zkcarl.zhitang.data.GlucoseUiSnapshotStore
 import com.zkcarl.zhitang.ui.util.GlucoseFormatter
 
 class ExpressiveAppWidget : GlanceAppWidget() {
@@ -62,13 +63,19 @@ class ExpressiveAppWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val initialTick = GlucoseUpdateBroadcaster.tick.value
+        val initialRevision = GlucoseUiSnapshotStore.snapshot.value.revision
         val initialState = withContext(Dispatchers.IO) { loadWidgetState(context) }
 
         provideContent {
             GlanceTheme {
                 val tick by GlucoseUpdateBroadcaster.tick.collectAsState()
-                val state by produceState(initialValue = initialState, key1 = tick) {
-                    if (tick != initialTick) {
+                val uiRevision by GlucoseUiSnapshotStore.snapshot.collectAsState()
+                val state by produceState(
+                    initialValue = initialState,
+                    key1 = tick,
+                    key2 = uiRevision.revision,
+                ) {
+                    if (tick != initialTick || uiRevision.revision != initialRevision) {
                         value = withContext(Dispatchers.IO) { loadWidgetState(context) }
                     }
                 }
@@ -79,7 +86,8 @@ class ExpressiveAppWidget : GlanceAppWidget() {
                     activeSensorSerial = state.activeSensorSerial,
                     viewMode = state.viewMode,
                     hasCalibration = state.hasCalibration,
-                    deltaText = state.deltaText
+                    deltaText = state.deltaText,
+                    arrowEpoch = state.arrowEpoch,
                 )
             }
         }
@@ -92,12 +100,16 @@ class ExpressiveAppWidget : GlanceAppWidget() {
         val activeSensorSerial: String?,
         val viewMode: Int,
         val hasCalibration: Boolean,
-        val deltaText: String
+        val deltaText: String,
+        /** Bumps whenever the arrow rate changes so Glance/OEM cannot keep a stale glyph. */
+        val arrowEpoch: Long,
     )
 
-    private fun loadWidgetState(context: Context): WidgetState {
-        // Same frame as the legacy GlucoseWidget: measured history drives both
-        // the arrow rate and Δ so they cannot disagree at a peak/turn.
+    private suspend fun loadWidgetState(context: Context): WidgetState {
+        // Wait for the coherent UI snapshot so the widget arrow uses the same rate
+        // the hero / floating overlay already show (UiRefreshBus refreshes this
+        // asynchronously — drawing from a parallel CDS load alone can lag a turn).
+        val uiSnap = GlucoseUiSnapshotStore.awaitRefresh()
         val prefs = context.getSharedPreferences("com.zkcarl.zhitang_preferences", Context.MODE_PRIVATE)
         val frame = WidgetDisplaySource.resolveWidgetFrame(
             Notify.glucosetimeout,
@@ -107,7 +119,7 @@ class ExpressiveAppWidget : GlanceAppWidget() {
                 com.zkcarl.zhitang.GlucoseDelta.DEFAULT_INTERVAL_MINUTES,
             ),
         )
-        val currentDisplay = frame.snapshot
+        val currentDisplay = WidgetDisplaySource.mergeUiSnapshotRate(frame.snapshot, uiSnap.current)
         val chartHistory = WidgetDisplaySource.resolveChartHistory(currentDisplay, WidgetDisplaySource.CHART_WINDOW_MS)
         val activeSensorSerial = currentDisplay?.sensorId ?: WidgetDisplaySource.resolveActiveSensorSerial()
         val resolvedDisplay = WidgetDisplaySource.resolveDisplaySnapshot(currentDisplay, chartHistory, activeSensorSerial)
@@ -117,16 +129,19 @@ class ExpressiveAppWidget : GlanceAppWidget() {
         if (dataState.isFresh) {
             GlucoseUpdateBroadcaster.armFreshnessDeadline(dataState.latestTimestampMillis)
         }
+        val shown = resolvedDisplay?.takeIf { dataState.isFresh }
+        val rateBits = shown?.rate?.takeIf { it.isFinite() }?.toRawBits()?.toLong() ?: 0L
         return WidgetState(
             // Same rule as the dashboard hero: a reading past glucosetimeout is not
             // shown as current, whether it came from the live source or from history.
-            currentDisplay = resolvedDisplay?.takeIf { dataState.isFresh },
+            currentDisplay = shown,
             history = chartHistory,
             dataState = dataState,
             activeSensorSerial = activeSensorSerial,
             viewMode = viewMode,
             hasCalibration = hasCalibration,
             deltaText = frame.deltaText,
+            arrowEpoch = (uiSnap.revision shl 32) xor rateBits,
         )
     }
 
@@ -138,7 +153,8 @@ class ExpressiveAppWidget : GlanceAppWidget() {
         activeSensorSerial: String?,
         viewMode: Int,
         hasCalibration: Boolean,
-        deltaText: String
+        deltaText: String,
+        arrowEpoch: Long,
     ) {
         val context = LocalContext.current
         val size = LocalSize.current
@@ -146,7 +162,7 @@ class ExpressiveAppWidget : GlanceAppWidget() {
             context.getSharedPreferences("com.zkcarl.zhitang_preferences", Context.MODE_PRIVATE)
         }
 
-        val isMmol = GlucoseFormatter.isMmolApp()
+        val isMmol = currentDisplay?.isMmol ?: GlucoseFormatter.isMmolApp()
         val fontSize = prefs.getFloat("notification_font_size", 1.0f)
         val fontWeight = prefs.getInt("notification_font_weight", 400)
         val useSystemFont = prefs.getInt("notification_font_family", 0) == 1
@@ -173,7 +189,9 @@ class ExpressiveAppWidget : GlanceAppWidget() {
             }
         }
 
-        val arrowBitmap = remember(rate, showArrow, arrowScale, glucoseColor, isMmol) {
+        // arrowEpoch is part of the key so OEM / Glance bitmap caches cannot keep an
+        // opposite glyph after the coherent UI snapshot revises the rate.
+        val arrowBitmap = remember(rate, showArrow, arrowScale, glucoseColor, isMmol, arrowEpoch) {
             if (showArrow && rate.isFinite()) {
                 NotificationChartDrawer.drawArrow(context, rate, isMmol, glucoseColor, arrowScale)
             } else {

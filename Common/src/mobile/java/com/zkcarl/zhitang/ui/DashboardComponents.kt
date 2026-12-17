@@ -238,21 +238,49 @@ fun DashboardCombinedHeader(
             history.filter { it.timestamp <= shownAt }
         }
     }
-    // Advanced Trend
-    val trendResult = remember(movementHistory, latestPoint, currentSnapshot) {
-        if (movementHistory.isNotEmpty()) {
-             // Map Kotlin UI points to Native Java points for shared TrendEngine
-             val nativeList = movementHistory.map { com.zkcarl.zhitang.GlucosePoint(it.timestamp, it.value, it.rawValue) }
-             // The canonical trend list (live-augmented, newest-anchored window) —
-             // the same points the notification and broadcast arrows regress over.
-             val trendPoints = com.zkcarl.zhitang.DisplayTrendSource.resolveTrendPoints(nativeList, currentSnapshot, null)
-             com.zkcarl.zhitang.logic.TrendEngine.calculateTrend(trendPoints, useRaw = (viewMode == 1 || viewMode == 3), isMmol = isMmol)
-        } else if (latestPoint != null) {
-            // Fallback
-             val nativeList = listOf(com.zkcarl.zhitang.GlucosePoint(latestPoint.timestamp, latestPoint.value, latestPoint.rawValue))
-             com.zkcarl.zhitang.logic.TrendEngine.calculateTrend(nativeList, useRaw = (viewMode == 1 || viewMode == 3), isMmol = isMmol)
+    // Advanced Trend: noise/confidence still come from the hero's measured window,
+    // but the glyph velocity must be the coherent GlucoseUiSnapshot / CDS rate so
+    // the hero, floating overlay, notification and home-screen widgets cannot
+    // disagree at the ±0.5 flat dead-zone edge.
+    val trendResult = remember(movementHistory, latestPoint, currentSnapshot, viewMode, isMmol) {
+        val fromHistory = when {
+            movementHistory.isNotEmpty() -> {
+                val nativeList = movementHistory.map {
+                    com.zkcarl.zhitang.GlucosePoint(it.timestamp, it.value, it.rawValue)
+                }
+                val trendPoints = com.zkcarl.zhitang.DisplayTrendSource.resolveTrendPoints(
+                    nativeList, currentSnapshot, null
+                )
+                com.zkcarl.zhitang.logic.TrendEngine.calculateTrend(
+                    trendPoints,
+                    useRaw = (viewMode == 1 || viewMode == 3),
+                    isMmol = isMmol,
+                )
+            }
+            latestPoint != null -> {
+                val nativeList = listOf(
+                    com.zkcarl.zhitang.GlucosePoint(
+                        latestPoint.timestamp, latestPoint.value, latestPoint.rawValue
+                    )
+                )
+                com.zkcarl.zhitang.logic.TrendEngine.calculateTrend(
+                    nativeList,
+                    useRaw = (viewMode == 1 || viewMode == 3),
+                    isMmol = isMmol,
+                )
+            }
+            else -> com.zkcarl.zhitang.logic.TrendEngine.TrendResult(
+                com.zkcarl.zhitang.logic.TrendEngine.TrendState.Unknown, 0f, 0f, 0f, 0f
+            )
+        }
+        val snapRate = currentSnapshot?.rate?.takeIf { it.isFinite() }
+        if (snapRate != null) {
+            fromHistory.copy(
+                state = com.zkcarl.zhitang.logic.TrendEngine.stateFor(snapRate),
+                velocity = snapRate,
+            )
         } else {
-            com.zkcarl.zhitang.logic.TrendEngine.TrendResult(com.zkcarl.zhitang.logic.TrendEngine.TrendState.Unknown, 0f, 0f, 0f, 0f)
+            fromHistory
         }
     }
     // Signed change over the selected interval — a raw

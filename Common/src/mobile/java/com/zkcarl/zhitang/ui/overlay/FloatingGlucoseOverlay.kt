@@ -74,6 +74,7 @@ import com.zkcarl.zhitang.data.calibration.CalibrationManager
 import com.zkcarl.zhitang.ui.getDisplayValues
 import com.zkcarl.zhitang.CurrentDisplaySource
 import com.zkcarl.zhitang.DisplayDataState
+import com.zkcarl.zhitang.DisplayTrendSource
 import com.zkcarl.zhitang.GlucoseValueTone
 import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.Notify
@@ -194,18 +195,30 @@ internal fun FloatingGlucoseOverlay(
     val viewMode = viewData.first
     val unitInt = viewData.second
     
-    // Same estimator, window and raw/smoothed choice as every other arrow; the
-    // overlay used to omit useRaw, so in raw view modes it regressed over the
-    // smoothed series and tilted differently from the hero it floats next to.
+    // Prefer the coherent CDS / GlucoseUiSnapshot rate (same number the hero and
+    // home-screen widgets rotate by). Only fall back to a local regression when
+    // the snapshot has no finite rate — and then use the same newest-anchored
+    // window every other arrow consumer uses, not the raw 6h Room list.
     val trendResult = remember(sensorHistory, viewMode, unitInt, currentSnapshot) {
-        if (sensorHistory.isNotEmpty()) {
+        val snapRate = currentSnapshot?.rate?.takeIf { it.isFinite() }
+        if (snapRate != null) {
+            TrendEngine.TrendResult(TrendEngine.stateFor(snapRate), snapRate, 0f, 1f, 0f)
+        } else if (sensorHistory.isNotEmpty()) {
+            val native = sensorHistory.map {
+                com.zkcarl.zhitang.GlucosePoint(it.timestamp, it.value, it.rawValue)
+            }
+            val trendPoints = DisplayTrendSource.resolveTrendPoints(
+                DisplayTrendSource.endingAtShown(native, currentSnapshot),
+                currentSnapshot,
+                currentSensorId,
+            )
             TrendEngine.calculateTrend(
-                sensorHistory,
+                trendPoints,
                 useRaw = (viewMode == 1 || viewMode == 3),
-                isMmol = (unitInt == 1)
+                isMmol = (unitInt == 1),
             )
         } else {
-            TrendEngine.TrendResult(TrendEngine.TrendState.Unknown, currentSnapshot?.rate ?: 0f, 0f, 0f, 0f)
+            TrendEngine.TrendResult(TrendEngine.TrendState.Unknown, 0f, 0f, 0f, 0f)
         }
     }
     

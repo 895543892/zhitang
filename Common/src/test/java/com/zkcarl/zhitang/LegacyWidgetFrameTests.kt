@@ -79,4 +79,21 @@ class LegacyWidgetFrameTests {
         assertEquals("+10", frame.deltaText)
         assertEquals(0f, shown.rate, 0f) // input stayed Ottai-flat; frame rewrote it
     }
+
+    @Test fun mergeUiSnapshotRatePinsTheGlyphToTheCoherentSnapshot() {
+        val frame = deltaSnapshot(at = now, auto = 110f).copy(rate = 0.2f) // inside flat dead zone
+        val ui = frame.copy(rate = 1.2f) // hero / floating show tip-up
+        val merged = WidgetDisplaySource.mergeUiSnapshotRate(frame, ui)
+        assertEquals(1.2f, merged?.rate ?: Float.NaN, 0f)
+        assertEquals(frame.timeMillis, merged?.timeMillis)
+        assertEquals(frame.primaryValue, merged?.primaryValue ?: Float.NaN, 0f)
+    }
+
+    @Test fun mergeUiSnapshotRateIgnoresADifferentReading() {
+        val frame = deltaSnapshot(at = now, auto = 110f).copy(rate = 0.2f)
+        val older = deltaSnapshot(at = now - 60_000L, auto = 100f).copy(rate = 2f)
+        assertSame(frame, WidgetDisplaySource.mergeUiSnapshotRate(frame, older))
+        assertSame(frame, WidgetDisplaySource.mergeUiSnapshotRate(frame, null))
+        assertEquals(older, WidgetDisplaySource.mergeUiSnapshotRate(null, older))
+    }
 }
