@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.idea/
+*.log
+sign/debug/*.pem
+sign/release/*.pem
+!sign/**/.gitkeep

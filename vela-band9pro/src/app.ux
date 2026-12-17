@@ -1,0 +1,14 @@
+<script>
+/**
+ * 知糖手环端入口。真实读数由手机端经 interconnect 推送后写入 storage；
+ * 本文件只做生命周期挂钩，UI 在 pages/index。
+ */
+export default {
+  onCreate() {
+    console.info('zhitang-band: app create')
+  },
+  onDestroy() {
+    console.info('zhitang-band: app destroy')
+  }
+}
+</script>

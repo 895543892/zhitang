@@ -1,0 +1,198 @@
+<template>
+  <div class="page">
+    <text class="brand">知糖</text>
+    <div class="reading-row">
+      <text class="value">{{ valueText }}</text>
+      <text class="arrow">{{ arrow }}</text>
+    </div>
+    <text class="unit">{{ unitLabel }}</text>
+    <text class="meta">{{ metaLine }}</text>
+    <text class="hint" if="{{ showHint }}">等待手机推送</text>
+  </div>
+</template>
+
+<script>
+import storage from '@system.storage'
+import interconnect from '@system.interconnect'
+
+import {
+  STORAGE_KEY,
+  normalizeReading
+} from '../../common/protocol'
+
+/** 无手机联调时的演示读数（装真机后会被推送覆盖） */
+var DEMO = {
+  type: 'glucose',
+  v: 1,
+  mgdl: 108,
+  unit: 'mmol',
+  trend: 'Flat',
+  ts: Date.now() - 90000,
+  sensor: 'demo'
+}
+
+export default {
+  private: {
+    valueText: '--',
+    arrow: '·',
+    unitLabel: 'mmol/L',
+    metaLine: '',
+    showHint: true,
+    _conn: null
+  },
+
+  onInit() {
+    this.applyModel(normalizeReading(DEMO, Date.now()))
+    this.loadCached()
+    this.bindInterconnect()
+  },
+
+  onShow() {
+    this.loadCached()
+  },
+
+  onDestroy() {
+    if (this._conn && this._conn.close) {
+      try { this._conn.close() } catch (e) {}
+    }
+    this._conn = null
+  },
+
+  applyModel(model) {
+    if (!model) {
+      this.valueText = '--'
+      this.arrow = '·'
+      this.unitLabel = 'mmol/L'
+      this.metaLine = ''
+      this.showHint = true
+      return
+    }
+    this.valueText = model.valueText
+    this.arrow = model.arrow
+    this.unitLabel = model.unitLabel
+    var parts = []
+    if (model.ageText) parts.push(model.ageText + ' 前')
+    if (model.sensor) parts.push(model.sensor)
+    this.metaLine = parts.join(' · ')
+    this.showHint = false
+  },
+
+  loadCached() {
+    var self = this
+    storage.get({
+      key: STORAGE_KEY,
+      success: function (data) {
+        if (!data) return
+        try {
+          var parsed = typeof data === 'string' ? JSON.parse(data) : data
+          var model = normalizeReading(parsed, Date.now())
+          if (model) self.applyModel(model)
+        } catch (e) {
+          console.warn('zhitang-band: bad cache', e)
+        }
+      }
+    })
+  },
+
+  persist(raw) {
+    storage.set({
+      key: STORAGE_KEY,
+      value: JSON.stringify(raw)
+    })
+  },
+
+  handlePayload(text) {
+    if (!text) return
+    try {
+      var raw = typeof text === 'string' ? JSON.parse(text) : text
+      if (raw && raw.type === 'clear') {
+        this.persist({ type: 'clear', v: 1 })
+        this.applyModel(null)
+        return
+      }
+      var model = normalizeReading(raw, Date.now())
+      if (!model) return
+      this.persist(raw)
+      this.applyModel(model)
+    } catch (e) {
+      console.warn('zhitang-band: bad payload', e)
+    }
+  },
+
+  bindInterconnect() {
+    var self = this
+    try {
+      var conn = interconnect.instance()
+      this._conn = conn
+      conn.onmessage = function (data) {
+        // 各固件字段名略有差异：兼容 data / message / data.data
+        var text = data
+        if (data && typeof data === 'object') {
+          text = data.data || data.message || data.body || ''
+        }
+        self.handlePayload(text)
+      }
+      console.info('zhitang-band: interconnect bound')
+    } catch (e) {
+      console.warn('zhitang-band: interconnect unavailable', e)
+    }
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: #0b1c22;
+  padding: 16px;
+}
+
+.brand {
+  font-size: 28px;
+  color: #5eead4;
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+
+.reading-row {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.value {
+  font-size: 96px;
+  color: #f8fafc;
+  font-weight: bold;
+  lines: 1;
+}
+
+.arrow {
+  font-size: 56px;
+  color: #94a3b8;
+  margin-left: 8px;
+  margin-bottom: 12px;
+}
+
+.unit {
+  font-size: 24px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.meta {
+  font-size: 22px;
+  color: #94a3b8;
+  margin-top: 16px;
+}
+
+.hint {
+  font-size: 20px;
+  color: #475569;
+  margin-top: 20px;
+}
+</style>
