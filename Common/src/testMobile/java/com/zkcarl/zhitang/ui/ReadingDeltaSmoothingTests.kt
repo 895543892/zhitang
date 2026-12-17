@@ -63,6 +63,49 @@ class ReadingDeltaSmoothingTests {
         }
     }
 
+    /** Causal live path and the recent-list series must share one transform. */
+    @Test
+    fun causalEvaluationSeriesMatchesTheLiveCausalTransform() {
+        val window = 5
+        val dashboard = buildSmoothedConsumerHistory(
+            spikeAtTheEdge, window, collapseChunks = false, causal = true, mgdlPerUnit = 1f
+        )
+        val currentDisplay = DataSmoothing.smoothNativePointsCausal(
+            spikeAtTheEdge.map { com.zkcarl.zhitang.GlucosePoint(it.timestamp, it.value, it.rawValue) },
+            window,
+            false,
+            1f
+        )
+
+        assertEquals(currentDisplay.size, dashboard.size)
+        dashboard.forEachIndexed { index, point ->
+            assertEquals(currentDisplay[index].timestamp, point.timestamp)
+            assertEquals(currentDisplay[index].value, point.value, 0.0001f)
+        }
+    }
+
+    /** With causal on, a past minute keeps its estimate after later samples arrive. */
+    @Test
+    fun causalEvaluationDoesNotRewriteAPastMinuteWhenLaterSamplesArrive() {
+        val early = spikeAtTheEdge
+        val edgeTimestamp = early.last().timestamp
+        val later = early + listOf(
+            GlucosePoint(value = 128f, time = "", timestamp = edgeTimestamp + minute),
+            GlucosePoint(value = 126f, time = "", timestamp = edgeTimestamp + 2 * minute),
+        )
+        val earlySeries = buildSmoothedConsumerHistory(
+            early, 5, collapseChunks = false, causal = true, mgdlPerUnit = 1f
+        )
+        val laterSeries = buildSmoothedConsumerHistory(
+            later, 5, collapseChunks = false, causal = true, mgdlPerUnit = 1f
+        )
+        assertEquals(
+            earlySeries.last { it.timestamp == edgeTimestamp }.value,
+            laterSeries.last { it.timestamp == edgeTimestamp }.value,
+            0f
+        )
+    }
+
     /** The setting has to actually arrive: a Δ that ignored it was the whole defect. */
     @Test
     fun theSmoothingSettingReachesTheDelta() {

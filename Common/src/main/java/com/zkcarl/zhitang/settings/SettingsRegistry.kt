@@ -38,7 +38,7 @@ const val DEFAULT_SMOOTHING_MINUTES = 0
 const val DEFAULT_SMOOTHING_GRAPH_ONLY = false
 const val DEFAULT_SMOOTHING_COLLAPSE_CHUNKS = false
 const val DEFAULT_SMOOTHING_EXCHANGE_OUTPUTS_ONLY = false
-const val DEFAULT_SMOOTHING_CAUSAL_LIVE = false
+const val DEFAULT_SMOOTHING_CAUSAL_LIVE = true
 /** Not chosen yet: the targets are derived from the graph-only / exchange-only pair. */
 const val DEFAULT_SMOOTHING_TARGETS = -1
 const val DEFAULT_PREDICTION_ENABLED = true

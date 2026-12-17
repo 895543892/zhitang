@@ -46,9 +46,10 @@ object DataSmoothing {
     fun isEnabled(context: Context): Boolean = getMinutes(context) > 0
 
     /**
-     * Whether the newest reading — the one shown as current and the one sent out — is estimated
-     * by [CausalGlucoseFilter] instead of the edge of the averaging window. Only the method
-     * changes: where smoothing applies is still decided by [targets].
+     * Whether the evaluation series — current value, recent-list rows, Δ, alerts and what is
+     * sent out — is estimated by [CausalGlucoseFilter] instead of the averaging window. Only the
+     * method changes: where smoothing applies is still decided by [targets]. The chart keeps the
+     * centred window either way.
      */
     @JvmStatic
     fun useCausalFilter(context: Context): Boolean =

@@ -332,6 +332,12 @@ fun DashboardScreen(
     )
     val visualCollapseMinutes = com.zkcarl.zhitang.DataSmoothing.graphCollapseMinutes(chartSmoothingMinutes, dataSmoothingTargets)
     val evaluationCollapseMinutes = com.zkcarl.zhitang.DataSmoothing.localCollapseMinutes(chartSmoothingMinutes, dataSmoothingTargets)
+    val dataSmoothingCausal by viewModel.dataSmoothingCausal.collectAsStateWithLifecycle()
+    val evaluationMgdlPerUnit = if (com.zkcarl.zhitang.ui.util.GlucoseFormatter.isMmol(unit)) {
+        com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_PER_MMOL
+    } else {
+        1f
+    }
     val previewWindowMode by viewModel.previewWindowMode.collectAsStateWithLifecycle()
     val journalEnabled by viewModel.journalEnabled.collectAsStateWithLifecycle()
     val journalEiobDisplayEnabled by viewModel.journalEiobDisplayEnabled.collectAsStateWithLifecycle()
@@ -590,19 +596,33 @@ fun DashboardScreen(
     val consumerHistory = remember(
         glucoseHistory,
         evaluationSmoothingMinutes,
-        evaluationCollapseMinutes
+        evaluationCollapseMinutes,
+        dataSmoothingCausal,
+        evaluationMgdlPerUnit,
     ) {
         buildSmoothedConsumerHistory(
             points = glucoseHistory,
             evaluationSmoothingMinutes = evaluationSmoothingMinutes,
-            evaluationCollapseMinutes = evaluationCollapseMinutes
+            evaluationCollapseMinutes = evaluationCollapseMinutes,
+            causal = dataSmoothingCausal,
+            mgdlPerUnit = evaluationMgdlPerUnit,
         )
     }
     // The peers' counterpart of [consumerHistory]: what the reading rows pair with the
     // main value and what each peer's forecast extends. The chart keeps the unsmoothed
     // [multiSensorDisplay] and applies its own window, as it does for the main line.
-    val consumerPeerDisplay = remember(multiSensorDisplay, evaluationSmoothingMinutes) {
-        buildSmoothedPeerReadings(multiSensorDisplay, evaluationSmoothingMinutes)
+    val consumerPeerDisplay = remember(
+        multiSensorDisplay,
+        evaluationSmoothingMinutes,
+        dataSmoothingCausal,
+        evaluationMgdlPerUnit,
+    ) {
+        buildSmoothedPeerReadings(
+            multiSensorDisplay,
+            evaluationSmoothingMinutes,
+            causal = dataSmoothingCausal,
+            mgdlPerUnit = evaluationMgdlPerUnit,
+        )
     }
     // Read off the current state, not off the far end of the forecast: the hint answers
     // "what does the value need right now", which is a question the last point of a curve

@@ -433,6 +433,8 @@ fun HistoryBrowseScreen(
     graphSmoothingMinutes: Int,
     /** The window the reading itself carries here; see DataSmoothing.localSmoothingMinutes. */
     evaluationSmoothingMinutes: Int,
+    /** Same switch [CurrentDisplaySource] uses for the live value; keeps rows from rewriting. */
+    evaluationCausal: Boolean = false,
     graphCollapseMinutes: Int,
     previewWindowMode: Int,
     calibrations: List<com.zkcarl.zhitang.data.calibration.CalibrationEntity>,
@@ -587,11 +589,18 @@ fun HistoryBrowseScreen(
     // than as it was stored — the same series the dashboard, the notification and the delta
     // alarms use. Built once per history alongside the index it feeds. Not thinned: the
     // rows list every stored reading, and each row's Δ must start from that row's own reading.
-    val evaluationHistory = remember(sortedHistory, evaluationSmoothingMinutes) {
+    val evaluationMgdlPerUnit = if (com.zkcarl.zhitang.ui.util.GlucoseFormatter.isMmol(unit)) {
+        com.zkcarl.zhitang.ui.util.GlucoseFormatter.MGDL_PER_MMOL
+    } else {
+        1f
+    }
+    val evaluationHistory = remember(sortedHistory, evaluationSmoothingMinutes, evaluationCausal, evaluationMgdlPerUnit) {
         buildSmoothedConsumerHistory(
             points = sortedHistory,
             evaluationSmoothingMinutes = evaluationSmoothingMinutes,
-            evaluationCollapseMinutes = 0
+            evaluationCollapseMinutes = 0,
+            causal = evaluationCausal,
+            mgdlPerUnit = evaluationMgdlPerUnit,
         )
     }
     val rowDeltaIndex = remember(showRowDelta, evaluationHistory) {

@@ -795,9 +795,9 @@
 
     <string name="data_smoothing_exchange_only_title">仅发送的读数</string>
 
-    <string name="data_smoothing_causal_title">当前值的卡尔曼滤波</string>
+    <string name="data_smoothing_causal_title">当前与最近读数的卡尔曼滤波</string>
 
-    <string name="data_smoothing_causal_desc">仅根据之前的读数估算最新读数，之后不会再变动。图表和 Nightscout 仍使用平滑窗口</string>
+    <string name="data_smoothing_causal_desc">仅根据之前的读数估算，使最近列表、Δ 与当前值在后续样本到达后不再改写同一分钟。图表和 Nightscout 仍使用居中平滑窗口</string>
 
     <string name="data_smoothing_collapse_title">减少读数</string>
 

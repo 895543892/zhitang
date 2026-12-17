@@ -214,6 +214,7 @@ private fun HistoryRoute(
         smoothingMinutes = chartSmoothingMinutes,
         targets = dataSmoothingTargets
     )
+    val dataSmoothingCausal by dashboardViewModel.dataSmoothingCausal.collectAsStateWithLifecycle()
     val visualCollapseMinutes = com.zkcarl.zhitang.DataSmoothing.graphCollapseMinutes(chartSmoothingMinutes, dataSmoothingTargets)
     val previewWindowMode by dashboardViewModel.previewWindowMode.collectAsStateWithLifecycle()
     val journalEnabled by dashboardViewModel.journalEnabled.collectAsStateWithLifecycle()
@@ -262,6 +263,7 @@ private fun HistoryRoute(
         targetHigh = targetHigh,
         graphSmoothingMinutes = visualSmoothingMinutes,
         evaluationSmoothingMinutes = evaluationSmoothingMinutes,
+        evaluationCausal = dataSmoothingCausal,
         graphCollapseMinutes = visualCollapseMinutes,
         previewWindowMode = previewWindowMode,
         calibrations = calibrations,

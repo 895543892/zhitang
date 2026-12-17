@@ -290,10 +290,10 @@ class DataSmoothingTests {
     }
 
     @Test
-    fun causalLiveSettingIsRegisteredMirroredAndOffByDefault() {
+    fun causalLiveSettingIsRegisteredMirroredAndOnByDefault() {
         val definition = com.zkcarl.zhitang.settings.SettingsRegistry.SMOOTHING_CAUSAL_LIVE
         assertEquals("dashboard_data_smoothing_causal_live", definition.key)
-        assertEquals(false, definition.defaultValue)
+        assertEquals(true, definition.defaultValue)
         assertTrue(com.zkcarl.zhitang.settings.SettingsRegistry.definitions.contains(definition))
     }
 

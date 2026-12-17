@@ -212,11 +212,17 @@ internal fun buildPredictionSeriesForChart(
  * the raw switches. Working them out here is what let this series and the one behind the
  * notification drift apart, and a caller that only has "how many minutes" cannot get the
  * answer wrong. 0 means the reading is used as measured.
+ *
+ * [causal] must match [CurrentDisplaySource]'s local path: when the live value is estimated
+ * from the past only, so is every row of this series — otherwise the newest list row and the
+ * hero disagree, and a minute that just left the edge is rewritten once later samples arrive.
  */
 internal fun buildSmoothedConsumerHistory(
     points: List<GlucosePoint>,
     evaluationSmoothingMinutes: Int,
-    collapseChunks: Boolean
+    collapseChunks: Boolean,
+    causal: Boolean = false,
+    mgdlPerUnit: Float = 1f,
 ): List<GlucosePoint> = buildSmoothedConsumerHistory(
     points,
     evaluationSmoothingMinutes,
@@ -224,14 +230,18 @@ internal fun buildSmoothedConsumerHistory(
         DataSmoothing.collapseIntervalMinutes(evaluationSmoothingMinutes)
     } else {
         0
-    }
+    },
+    causal = causal,
+    mgdlPerUnit = mgdlPerUnit,
 )
 
 /** As above, thinned to one reading per [evaluationCollapseMinutes] (0 = every reading), smoothed or not. */
 internal fun buildSmoothedConsumerHistory(
     points: List<GlucosePoint>,
     evaluationSmoothingMinutes: Int,
-    evaluationCollapseMinutes: Int
+    evaluationCollapseMinutes: Int,
+    causal: Boolean = false,
+    mgdlPerUnit: Float = 1f,
 ): List<GlucosePoint> {
     if (points.isEmpty()) {
         return points
@@ -248,11 +258,27 @@ internal fun buildSmoothedConsumerHistory(
     val processed = ArrayList<GlucosePoint>(source.size)
     GlucosePointSegments.split(source).forEach { segment ->
         val sourceByTimestamp = segment.associateBy { it.timestamp }
-        val smoothed = DataSmoothing.smoothNativePoints(
-            segment.map { com.zkcarl.zhitang.GlucosePoint(it.timestamp, it.value, it.rawValue) },
-            evaluationSmoothingMinutes,
-            evaluationCollapseMinutes
-        )
+        val native = segment.map { com.zkcarl.zhitang.GlucosePoint(it.timestamp, it.value, it.rawValue) }
+        val smoothed = if (causal && evaluationSmoothingMinutes > 0) {
+            DataSmoothing.smoothNativePointsCausal(
+                native,
+                evaluationSmoothingMinutes,
+                collapseChunks = false,
+                mgdlPerUnit = mgdlPerUnit,
+            ).let { filtered ->
+                if (evaluationCollapseMinutes > 0) {
+                    DataSmoothing.collapsePointsForDisplay(filtered, evaluationCollapseMinutes)
+                } else {
+                    filtered
+                }
+            }
+        } else {
+            DataSmoothing.smoothNativePoints(
+                native,
+                evaluationSmoothingMinutes,
+                evaluationCollapseMinutes,
+            )
+        }
 
         smoothed.forEach { point ->
             val source = sourceByTimestamp[point.timestamp]
@@ -291,11 +317,19 @@ internal fun buildSmoothedConsumerHistory(
  */
 internal fun buildSmoothedPeerReadings(
     display: MultiSensorDisplayData,
-    evaluationSmoothingMinutes: Int
+    evaluationSmoothingMinutes: Int,
+    causal: Boolean = false,
+    mgdlPerUnit: Float = 1f,
 ): MultiSensorDisplayData {
     if (display.isEmpty || evaluationSmoothingMinutes <= 0) return display
     return MultiSensorDisplay.mapSeriesPoints(display) { points ->
-        buildSmoothedConsumerHistory(points, evaluationSmoothingMinutes, evaluationCollapseMinutes = 0)
+        buildSmoothedConsumerHistory(
+            points,
+            evaluationSmoothingMinutes,
+            evaluationCollapseMinutes = 0,
+            causal = causal,
+            mgdlPerUnit = mgdlPerUnit,
+        )
     }
 }
 
