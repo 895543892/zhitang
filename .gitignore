@@ -48,6 +48,9 @@ lint/generated/
 # Local agent scratch reports
 .claude-scratch-*_report.md
 
+# aiot-toolkit temp project mirror (Windows)
+.temp_vela-band9pro/
+
 # Crash logs
 hs_err_pid*
 replay_pid*

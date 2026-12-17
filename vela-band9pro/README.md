@@ -18,11 +18,12 @@
 ```bash
 cd vela-band9pro
 npm install
-# 首次：放入 debug 签名（见 sign/README.md）
+# 首次会自动生成 debug 签名（也可用 npm run cert:debug；见 sign/README.md）
 npm run build
 ```
 
-产物示例：`dist/com.zkcarl.zhitang.debug.0.1.0.rpk`
+产物：`vela-band9pro/dist/com.zkcarl.zhitang.debug.0.1.0.rpk`  
+（完整路径示例：`C:\Users\…\zhitang\vela-band9pro\dist\com.zkcarl.zhitang.debug.0.1.0.rpk`）
 
 零售固件侧载一般只认 **debug** 包；`npm run release` 自签包常被拒。
 
