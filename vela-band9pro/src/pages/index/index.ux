@@ -19,7 +19,7 @@
 <script>
 import storage from '@system.storage'
 
-import { onStored } from '../../common/facewriter'
+import { onStored, requestSync } from '../../common/facewriter'
 import {
   STORAGE_KEY,
   normalizeReading
@@ -50,6 +50,8 @@ export default {
 
   onShow() {
     this.loadCached()
+    // 再次回到前台时补拉（app.onCreate 的 sync 可能早于手机监听就绪）
+    requestSync()
   },
 
   applyModel(model) {
@@ -64,8 +66,8 @@ export default {
       this._hasReading = false
       return
     }
-    // 拒绝残缺主数字（如 "7." / "7.-"），保留上一帧
-    if (!model.valueText || !/^\d+(\.\d)?$/.test(model.valueText)) {
+    // 拒绝残缺主数字（如 "7." / "7.2"）；mmol 两位、mg/dL 整数
+    if (!model.valueText || !/^\d+(\.\d{2})?$/.test(model.valueText)) {
       console.warn('zhitang-band: reject bad valueText', model.valueText)
       return
     }

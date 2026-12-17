@@ -35,6 +35,15 @@
  * 3) 清空 / 演示复位
  * { "type": "clear", "v": 1 }
  *
+ * 4) 手环 → 手机：手动打开 / 回前台时请求补推（旧 APK 可忽略）
+ * { "type": "sync", "v": 1 }
+ *
+ * 后台限制（已验证文档 + 社区）：
+ *   - Vela background 白名单仅 system.audio / request / geolocation，不含 interconnect
+ *   - 9 Pro RPK 关闭后收不到 sendMessage；无静默 launch API（launchWearApp 会弹前台）
+ *   - 手机默认只 sendMessage；需要可靠写 cgm.txt 时打开「推送时打开手环应用」
+ *   - 默认关 launch 时：打开手环「知糖」发 sync，手机再推；或用户保持 RPK 尚在进程时消息可达
+ *
  * 手环端落盘：
  *   - storage key = "zhitang.glucose.v1"（JSON，快应用 UI）
  *   - internal://files/cgm.txt（Lua 主页表盘；见 facedata.js / watchface/FACE_DATA.md）
@@ -93,7 +102,8 @@ export function isCompleteGlucoseMessage(raw) {
 }
 
 /**
- * 稳健主数字：mmol 固定一位小数；拒绝 NaN / 残缺串（如 "7."）。
+ * 稳健主数字：mmol 固定两位小数（如 7.20）；mg/dL 整数。
+ * 拒绝 NaN / 残缺串（如 "7." / "7.2"）。
  * @returns {string|null}
  */
 export function formatGlucoseValue(mgdl, unit) {
@@ -104,15 +114,15 @@ export function formatGlucoseValue(mgdl, unit) {
     if (!isFinite(i) || i <= 0) return null
     return String(i)
   }
-  var mmol = Math.round((n / 18) * 10) / 10
+  // 协议传 mgdl 整数；手环侧 /18 后 toFixed(2)
+  var mmol = n / 18
   if (!isFinite(mmol) || mmol <= 0) return null
-  var text = mmol.toFixed(1)
-  // 只接受完整一位小数，杜绝 "7." / "7.-" / "NaN"
-  if (!/^\d+\.\d$/.test(text)) return null
+  var text = mmol.toFixed(2)
+  if (!/^\d+\.\d{2}$/.test(text)) return null
   return text
 }
 
-/** mg/dL → 一位小数 mmol/L；无效时 '--'（兼容旧调用） */
+/** mg/dL → 两位小数 mmol/L；无效时 '--'（兼容旧调用） */
 export function mgdlToMmol(mgdl) {
   return formatGlucoseValue(mgdl, 'mmol') || '--'
 }

@@ -192,6 +192,8 @@
 
     <string name="xiaomi_band_push_title">推送到小米手环</string>
     <string name="xiaomi_band_push_desc">把最新血糖推到已安装的「知糖」手环快应用（经小米运动健康 interconnect）。默认开启。</string>
+    <string name="xiaomi_band_launch_title">推送时打开手环应用</string>
+    <string name="xiaomi_band_launch_desc">每次推送短暂拉起「知糖」写表盘文件。默认关闭（静默 sendMessage；RPK 关闭时需手动打开手环应用同步）。</string>
 
     <string name="watch_wearos_enable_desc">启用 Wear OS 消息传输</string>
 

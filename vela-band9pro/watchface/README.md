@@ -12,8 +12,9 @@
 | **AstroBox 侧载** | ✅ 安装通道 | 装 `.rpk` / `.face` / `.bin`，本身不传血糖 | — |
 
 **我们采用：CGMBand/知糖已有 interconnect 推送 + band10-cgm 的「RPK 写文件 / Lua 表盘读文件」。**  
-手机每次新读数 `launchWearApp` 短暂拉起知糖 RPK → 写入 `internal://files/cgm.txt` → 主页 Lua 表盘读取  
-`/data/quickapp/files/com.zkcarl.zhitang/cgm.txt`。
+手机 `sendMessage` → RPK 写 `internal://files/cgm.txt` → 主页 Lua 表盘读  
+`/data/quickapp/files/com.zkcarl.zhitang/cgm.txt`。  
+默认**不** `launchWearApp`（避免每次弹「知糖」）；需要自动落盘时再开手机设置「推送时打开手环应用」。详见上级 [README · 静默推送](../README.md)。
 
 参考源码：
 
@@ -25,7 +26,7 @@
 
 | 产物 | 路径 |
 |---|---|
-| 快应用（写 cgm.txt） | `../dist/com.zkcarl.zhitang.debug.0.1.4.rpk` |
+| 快应用（写 cgm.txt） | `../dist/com.zkcarl.zhitang.debug.0.1.5.rpk` |
 | Lua 表盘包 | `dist/zhitang-cgm.face`（本目录 `python tools/pack_face.py`） |
 | EasyFace 工程 | `easyface/`（用 EasyFace / 米坛工具打开 `ZhitangCgm.fprj`） |
 | 数据契约 | `FACE_DATA.md` |
@@ -33,7 +34,7 @@
 完整示例：
 
 ```
-C:\Users\Carl\Desktop\zhitang\vela-band9pro\dist\com.zkcarl.zhitang.debug.0.1.4.rpk
+C:\Users\Carl\Desktop\zhitang\vela-band9pro\dist\com.zkcarl.zhitang.debug.0.1.5.rpk
 C:\Users\Carl\Desktop\zhitang\vela-band9pro\watchface\dist\zhitang-cgm.face
 ```
 
@@ -56,8 +57,8 @@ python tools/pack_face.py
 3. **先装快应用**：队列 → 资源类型 **快应用** → `../dist/*.debug.*.rpk`。
 4. **再装表盘**：设备页 → **表盘** → `+` → `watchface/dist/zhitang-cgm.face`（类型选表盘）。
 5. 退出配对，让手环连回小米运动健康；长按表盘选「知糖CGM …」。
-6. 手机知糖：设置 → 手表 → **推送到小米手环** 打开；出新血糖后会短暂拉起手环「知糖」以刷新 `cgm.txt`。
-7. 回到主页表盘：应看到数值、箭头、约 4h 点阵曲线（约每 10s 读盘）。
+6. 手机知糖：设置 → 手表 → **推送到小米手环** 打开；「推送时打开手环应用」默认关。
+7. 打开手环「知糖」一次（sync 写盘），或打开 launch 开关让每次推送自动写盘；回主页约 10s 应看到数值 / 曲线。
 
 ## 能力与限制
 
@@ -65,8 +66,9 @@ python tools/pack_face.py
 |---|---|
 | 主页可见 | ✅ Lua 表盘 |
 | 曲线 | ✅ 近 4h 抽稀点（手机 `pts`）；非医疗级连续 CGM 图 |
-| 刷新 | 手机有新读数就推（并 launch RPK）；表盘约 **10s** 读一次文件 |
-| 副作用 | 每次推送会短暂打开「知糖」应用（与 WatchDrip/band10-cgm 相同） |
+| 精度 | mmol **两位小数**（`val`/`delta`）；mg/dL 整数 |
+| 刷新 | 手机推送；默认不 launch；表盘约 **10s** 读一次文件 |
+| 副作用 | 仅当打开「推送时打开手环应用」时才会短暂弹「知糖」 |
 | 签名 | APK 与 RPK 必须同证书（见上级 README） |
 | 风险 | 自定义 Lua 表盘属非官方 API；出错可能表盘异常，可用充电座快拔恢复 / 恢复出厂（见社区文档） |
 | 不做 | 假天气骗 dataSrc；WatchDrip+（9 Pro 无官方适配） |

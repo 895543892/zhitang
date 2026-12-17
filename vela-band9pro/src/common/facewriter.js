@@ -1,8 +1,12 @@
 /**
  * 手机 interconnect 推送 → storage（快应用 UI）+ cgm.txt（Lua 主页表盘）。
- * 在 app.onCreate 里 start()：手机 launchWearApp 后立刻有消息，不必等页面 onInit。
+ * 在 app.onCreate 里 start()：绑定 onmessage 后立刻 requestSync()，
+ * 即使用户手动打开（手机未 launchWearApp）也能拉到最新读数。
  *
- * 参考：ChrisB85/band10-cgm band-app/src/common/receiver.js
+ * 官方 background 白名单不含 system.interconnect：RPK 被杀后收不到消息，
+ * 无静默启动 API。手机默认只 sendMessage；需要可靠落盘再开「推送时打开手环应用」。
+ *
+ * 参考：ChrisB85/band10-cgm band-app/src/common/receiver.js；CGMBand sync 模式
  *
  * interconnect 可能半包/粘包：用缓冲拼完整 JSON 后再更新；不完整消息绝不落盘/刷 UI。
  */
@@ -260,6 +264,24 @@ function hydrateLastFromStorage() {
   } catch (e) {}
 }
 
+/** 向手机要一次最新读数（手动打开 / 冷启动时用；旧 APK 忽略未知上行）。 */
+export function requestSync() {
+  if (!conn || !conn.send) return
+  try {
+    conn.send({
+      data: JSON.stringify({ type: 'sync', v: 1 }),
+      success: function () {
+        console.info('zhitang-band: sync requested')
+      },
+      fail: function (data, code) {
+        console.warn('zhitang-band: sync fail ' + code)
+      }
+    })
+  } catch (e) {
+    console.warn('zhitang-band: sync threw', e)
+  }
+}
+
 export function start() {
   if (conn) return
   msgBuf = ''
@@ -271,6 +293,8 @@ export function start() {
       storePayload(res && res.data !== undefined ? res.data : res)
     }
     console.info('zhitang-band: facewriter interconnect bound')
+    // 应用已在前台：立刻要一次，覆盖「默认不 launch」时关闭期间漏掉的推送
+    requestSync()
   } catch (e) {
     console.warn('zhitang-band: interconnect unavailable', e)
     conn = null

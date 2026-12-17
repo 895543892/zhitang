@@ -118,6 +118,9 @@ fun WatchSettingsScreen(navController: NavController) {
 
     var gadgetBridgeEnabled by rememberSaveable { mutableStateOf(Natives.getgadgetbridge()) }
     var xiaomiBandPushEnabled by rememberSaveable { mutableStateOf(XiaomiBandPushSettings.isEnabled(context)) }
+    var xiaomiBandLaunchEnabled by rememberSaveable {
+        mutableStateOf(XiaomiBandPushSettings.isLaunchWearAppEnabled(context))
+    }
     var wearOsEnabled by rememberSaveable { mutableStateOf(WatchInterop.isWearOsEnabled()) }
     var kerfstokEnabled by rememberSaveable { mutableStateOf(Natives.getusegarmin()) }
     var forwardingMode by rememberSaveable { mutableIntStateOf(NotificationForwardingSettings.mode(context)) }
@@ -158,6 +161,7 @@ fun WatchSettingsScreen(navController: NavController) {
             listState,
             setOf(
                 SettingsSearchAnchors.forRow(R.string.xiaomi_band_push_title),
+                SettingsSearchAnchors.forRow(R.string.xiaomi_band_launch_title),
                 SettingsSearchAnchors.forRow(R.string.watch_forwarding_title),
                 SettingsSearchAnchors.forRow(R.string.watch_forwarding_interval_title),
             )
@@ -194,12 +198,26 @@ fun WatchSettingsScreen(navController: NavController) {
                         checked = xiaomiBandPushEnabled,
                         icon = Symbols.Watch,
                         iconTint = MaterialTheme.colorScheme.secondary,
-                        position = CardPosition.BOTTOM,
+                        position = if (xiaomiBandPushEnabled) CardPosition.MIDDLE else CardPosition.BOTTOM,
                         onCheckedChange = {
                             xiaomiBandPushEnabled = it
                             XiaomiBandPushSettings.setEnabled(context, it)
                         }
                     )
+                    if (xiaomiBandPushEnabled) {
+                        SettingsSwitchItem(
+                            title = stringResource(R.string.xiaomi_band_launch_title),
+                            subtitle = stringResource(R.string.xiaomi_band_launch_desc),
+                            checked = xiaomiBandLaunchEnabled,
+                            icon = Symbols.Watch,
+                            iconTint = MaterialTheme.colorScheme.secondary,
+                            position = CardPosition.BOTTOM,
+                            onCheckedChange = {
+                                xiaomiBandLaunchEnabled = it
+                                XiaomiBandPushSettings.setLaunchWearAppEnabled(context, it)
+                            }
+                        )
+                    }
                 }
             }
 

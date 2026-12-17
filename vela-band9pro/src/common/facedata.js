@@ -25,8 +25,8 @@ function clean(value) {
 function mgdlToMmolText(mgdl) {
   var n = Number(mgdl)
   if (!isFinite(n) || n <= 0) return ''
-  var text = (Math.round((n / 18) * 10) / 10).toFixed(1)
-  return /^\d+\.\d$/.test(text) ? text : ''
+  var text = (n / 18).toFixed(2)
+  return /^\d+\.\d{2}$/.test(text) ? text : ''
 }
 
 function valueText(raw) {
@@ -49,9 +49,10 @@ function deltaText(pts, unit) {
     if (di === 0) return '0'
     return (di > 0 ? '+' : '') + di
   }
-  var dm = Math.round((d / 18) * 10) / 10
-  if (dm === 0) return '0.0'
-  return (dm > 0 ? '+' : '') + dm.toFixed(1)
+  var dm = d / 18
+  if (!isFinite(dm)) return ''
+  if (Math.abs(dm) < 0.005) return '0.00'
+  return (dm > 0 ? '+' : '') + dm.toFixed(2)
 }
 
 /**

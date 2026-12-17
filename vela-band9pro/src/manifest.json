@@ -1,8 +1,8 @@
 {
   "package": "com.zkcarl.zhitang",
   "name": "知糖",
-  "versionName": "0.1.4",
-  "versionCode": 5,
+  "versionName": "0.1.5",
+  "versionCode": 6,
   "minPlatformVersion": 1200,
   "icon": "/common/logo.png",
   "deviceTypeList": ["watch"],

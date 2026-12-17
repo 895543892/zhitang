@@ -5,11 +5,13 @@ import com.xiaomi.xms.wearable.Wearable
 import com.xiaomi.xms.wearable.auth.AuthApi
 import com.xiaomi.xms.wearable.auth.Permission
 import com.xiaomi.xms.wearable.message.MessageApi
+import com.xiaomi.xms.wearable.message.OnMessageReceivedListener
 import com.xiaomi.xms.wearable.node.Node
 import com.xiaomi.xms.wearable.node.NodeApi
 import com.xiaomi.xms.wearable.service.OnServiceConnectionListener
 import com.xiaomi.xms.wearable.service.ServiceApi
 import com.zkcarl.zhitang.Log
+import org.json.JSONObject
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -21,6 +23,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * Package name + signing cert of the phone APK must match the band RPK or the
  * SDK fails with fingerprint / signature verify errors.
+ *
+ * Also listens for band → phone `{"type":"sync"}` so a manually opened RPK can
+ * pull the latest reading without phone-side `launchWearApp`.
  */
 object XiaomiBandInterconnect {
     private const val LOG_ID = "XiaomiBandIC"
@@ -32,6 +37,7 @@ object XiaomiBandInterconnect {
     @Volatile private var serviceApi: ServiceApi? = null
     @Volatile private var currentNode: Node? = null
     @Volatile private var sdkReady: Boolean = false
+    @Volatile private var listenerNodeId: String? = null
 
     private val connecting = AtomicBoolean(false)
     private val authRequested = AtomicBoolean(false)
@@ -43,24 +49,42 @@ object XiaomiBandInterconnect {
     /** Invoked when Mi Fitness bridge reconnects (node cache cleared → flush). */
     @Volatile var onBridgeReady: (() -> Unit)? = null
 
+    /** Invoked when the band RPK asks for a catch-up (`type=sync`). */
+    @Volatile var onBandSyncRequest: (() -> Unit)? = null
+
     private data class Pending(
         val frame: String,
         val launchApp: Boolean,
         val onResult: ((Boolean) -> Unit)?,
     )
 
+    private val bandMessageListener = OnMessageReceivedListener { _, data ->
+        try {
+            val text = String(data, StandardCharsets.UTF_8).trim()
+            if (text.isEmpty()) return@OnMessageReceivedListener
+            val type = JSONObject(text).optString("type")
+            if (type == "sync") {
+                Log.i(LOG_ID, "band sync request ${data.size}B")
+                onBandSyncRequest?.invoke()
+            } else {
+                Log.i(LOG_ID, "band message ignored type=$type")
+            }
+        } catch (th: Throwable) {
+            if (th is VirtualMachineError) throw th
+            Log.stack(LOG_ID, "band message parse failed", th)
+        }
+    }
+
     private val serviceListener = object : OnServiceConnectionListener {
         override fun onServiceConnected() {
             Log.i(LOG_ID, "Mi Fitness service connected")
-            currentNode = null
-            authRequested.set(false)
+            clearNodeState()
             onBridgeReady?.invoke()
         }
 
         override fun onServiceDisconnected() {
             Log.i(LOG_ID, "Mi Fitness service disconnected")
-            currentNode = null
-            authRequested.set(false)
+            clearNodeState()
         }
     }
 
@@ -106,7 +130,22 @@ object XiaomiBandInterconnect {
         if (currentNode != null) {
             Log.i(LOG_ID, "invalidate node ($reason)")
         }
+        clearNodeState()
+    }
+
+    private fun clearNodeState() {
+        val listened = listenerNodeId
+        listenerNodeId = null
         currentNode = null
+        authRequested.set(false)
+        val msgApi = messageApi
+        if (listened != null && msgApi != null) {
+            try {
+                msgApi.removeListener(listened)
+            } catch (th: Throwable) {
+                if (th is VirtualMachineError) throw th
+            }
+        }
     }
 
     /**
@@ -131,6 +170,7 @@ object XiaomiBandInterconnect {
         }
         val existing = currentNode
         if (existing != null) {
+            ensureBandMessageListener(existing)
             maybeAuthAndSend(existing, frame, launchApp, onResult)
             return
         }
@@ -155,6 +195,7 @@ object XiaomiBandInterconnect {
                     val node = nodes[0]
                     currentNode = node
                     Log.i(LOG_ID, "node ${node.name} / ${node.id}")
+                    ensureBandMessageListener(node)
                     if (pending != null) {
                         maybeAuthAndSend(node, pending.frame, pending.launchApp, pending.onResult)
                     }
@@ -218,6 +259,39 @@ object XiaomiBandInterconnect {
         }
     }
 
+    private fun ensureBandMessageListener(node: Node) {
+        val messageApi = messageApi ?: return
+        val already = listenerNodeId
+        if (already == node.id) return
+        if (already != null) {
+            try {
+                messageApi.removeListener(already)
+            } catch (th: Throwable) {
+                if (th is VirtualMachineError) throw th
+            }
+            listenerNodeId = null
+        }
+        try {
+            messageApi.addListener(node.id, bandMessageListener)
+                .addOnSuccessListener {
+                    listenerNodeId = node.id
+                    Log.i(LOG_ID, "band message listener ok")
+                }
+                .addOnFailureListener { e ->
+                    val msg = e.message.orEmpty()
+                    if (msg.contains("You have registered", ignoreCase = true)) {
+                        listenerNodeId = node.id
+                        Log.i(LOG_ID, "band message listener already registered")
+                    } else {
+                        Log.stack(LOG_ID, "addListener failed", e)
+                    }
+                }
+        } catch (th: Throwable) {
+            if (th is VirtualMachineError) throw th
+            Log.stack(LOG_ID, "addListener threw", th)
+        }
+    }
+
     private fun doSend(
         node: Node,
         frame: String,
@@ -229,6 +303,7 @@ object XiaomiBandInterconnect {
             onResult?.invoke(false)
             return
         }
+        ensureBandMessageListener(node)
         if (launchApp && nodeApi != null) {
             try {
                 nodeApi.launchWearApp(node.id, XiaomiBandProtocol.WEAR_ENTRY_ROUTE)
@@ -289,11 +364,11 @@ object XiaomiBandInterconnect {
     }
 
     fun release() {
-        currentNode = null
-        authRequested.set(false)
         connecting.set(false)
         pendingDuringDiscover = null
         onBridgeReady = null
+        onBandSyncRequest = null
+        clearNodeState()
         val api = serviceApi
         if (serviceListenerRegistered.compareAndSet(true, false) && api != null) {
             try {

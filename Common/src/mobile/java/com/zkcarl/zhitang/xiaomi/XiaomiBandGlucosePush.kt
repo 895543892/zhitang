@@ -50,10 +50,7 @@ object XiaomiBandGlucosePush {
     fun start(context: Context) {
         val app = context.applicationContext
         XiaomiBandInterconnect.init(app)
-        XiaomiBandInterconnect.onBridgeReady = {
-            Log.i(LOG_ID, "bridge ready → flush")
-            flush("reconnect")
-        }
+        bindInterconnectCallbacks()
         if (!started.compareAndSet(false, true)) return
         collectJob = scope.launch {
             GlucoseUiSnapshotStore.snapshot
@@ -74,16 +71,29 @@ object XiaomiBandGlucosePush {
                 )
             }
         }
-        Log.i(LOG_ID, "started (enabled=${XiaomiBandPushSettings.isEnabled(app)})")
+        Log.i(
+            LOG_ID,
+            "started (enabled=${XiaomiBandPushSettings.isEnabled(app)} " +
+                "launch=${XiaomiBandPushSettings.isLaunchWearAppEnabled(app)})",
+        )
     }
 
-    /** Settings toggle turned on — rediscover node and push once, launching the band app. */
-    fun onEnabled(context: Context) {
-        XiaomiBandInterconnect.init(context.applicationContext)
+    private fun bindInterconnectCallbacks() {
         XiaomiBandInterconnect.onBridgeReady = {
             Log.i(LOG_ID, "bridge ready → flush")
             flush("reconnect")
         }
+        // Band RPK opened by hand → sync request → push without needing launchWearApp.
+        XiaomiBandInterconnect.onBandSyncRequest = {
+            Log.i(LOG_ID, "band sync request → flush")
+            flush("band-sync")
+        }
+    }
+
+    /** Settings toggle turned on — rediscover node and push once (launch only if setting on). */
+    fun onEnabled(context: Context) {
+        XiaomiBandInterconnect.init(context.applicationContext)
+        bindInterconnectCallbacks()
         lastSentKey = ""
         retryAttempt.set(0)
         scope.launch {
@@ -159,14 +169,16 @@ object XiaomiBandGlucosePush {
             Log.i(LOG_ID, "skip empty frame reason=$reason")
             return
         }
+        val launch = XiaomiBandPushSettings.isLaunchWearAppEnabled()
         Log.i(
             LOG_ID,
-            "push reason=$reason launch=true frames=${frames.size} pts=${recent.size} " +
+            "push reason=$reason launch=$launch frames=${frames.size} pts=${recent.size} " +
                 "key=${key.take(48)} ${frames[0].take(120)}",
         )
         var allOk = true
         for ((index, frame) in frames.withIndex()) {
-            val ok = sendOne(frame, launchApp = index == 0)
+            // Launch at most once per multi-frame push (first frame only).
+            val ok = sendOne(frame, launchApp = launch && index == 0)
             if (!ok) {
                 allOk = false
                 Log.w(LOG_ID, "frame $index/${frames.size} failed reason=$reason")

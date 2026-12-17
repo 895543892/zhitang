@@ -5,7 +5,33 @@
 1. **快应用 `.rpk`**：大号血糖 + 箭头 + 迷你曲线；并把读数写成 `cgm.txt`
 2. **Lua 主页表盘 `.face`**：抬腕主页直接看数值与近 4h 点阵（读上述文件）
 
-手机端知糖 APK 经 **xms-wearable interconnect** 推送（见 `protocol.js`）：新读数、心跳、回前台、运动健康重连都会 `launchWearApp` + 近 4h 历史，以便后台无法常驻的 RPK 能落盘并补齐曲线。
+手机端知糖 APK 经 **xms-wearable interconnect** 推送（见 `protocol.js`）：新读数、心跳、回前台、运动健康重连、手环 `sync` 请求都会 `sendMessage` + 近 4h 历史。
+
+## 静默推送（默认不弹窗）
+
+| 结论 | 说明 |
+|---|---|
+| **不能真正后台常驻收消息** | 官方 [Background Running](https://iot.mi.com/vela/quickapp/en/guide/framework/other/background-running.html) 白名单只有 `system.audio` / `system.request` / `system.geolocation`，**不含** `system.interconnect` |
+| **无静默启动 API** | 手机侧只有 `launchWearApp`，会把「知糖」拉到前台（WatchDrip / band10-cgm 同款副作用） |
+| **社区印证** | CGMBand FAQ：9 Pro 仅前台可收；Gadgetbridge/band10-cgm 每条读数都要 launch |
+
+因此本仓库策略：
+
+1. **默认只 `sendMessage`，不 `launchWearApp`**（设置 → 手表 → **推送时打开手环应用** 默认关）
+2. RPK 在 `app.onCreate` / 页面 `onShow` 发 `{type:"sync"}`；手机监听后补推（用户手动打开「知糖」即可刷新 `cgm.txt`）
+3. 需要「每次新读数都自动落盘、可短暂弹窗」时，再打开上述开关
+
+### 验证（真机）
+
+1. 装本目录 `dist/*.debug.*.rpk` + `watchface/dist/zhitang-cgm.face`，手机开「推送到小米手环」，**关闭**「推送时打开手环应用」。
+2. 新血糖到达：手环**不应**弹出「知糖」；若 RPK 已退出，表盘可能暂不更新。
+3. 上手环打开「知糖」：应触发 sync → 手机推送 → UI / `cgm.txt` 更新；回表盘约 10s 内看到新值。
+4. 打开「推送时打开手环应用」：新读数会短暂拉起 RPK（与旧行为一致），表盘可持续自动刷新。
+
+## 显示精度
+
+- **mmol/L**：手环 UI 与 `cgm.txt` 的 `val` / `delta` 均为 **两位小数**（如 `7.20`；由 mg/dL÷18 后 `toFixed(2)`）
+- **mg/dL**：仍为整数
 
 ## 现状
 
@@ -13,7 +39,7 @@
 |---|---|
 | 快应用 | 血糖 + 趋势 + 近期迷你柱；等待手机时提示 |
 | 主页表盘 | [`watchface/`](watchface/)：band10-cgm 同款「RPK 写文件 / Lua 读文件」 |
-| 手机推送 | 设置 → 手表 → **推送到小米手环**；近 4h `pts`/`ptimes`，失败重试 + 心跳补推 |
+| 手机推送 | 设置 → 手表 → **推送到小米手环**；可选 **推送时打开手环应用** |
 | 签名 | **APK 与 RPK 同一套证书**；`scripts/sync-sign-from-keystore.ps1` |
 | 侧载 | **AstroBox**：先装 RPK，再装 `watchface/dist/zhitang-cgm.face` |
 
@@ -28,7 +54,7 @@ npm install
 npm run build
 ```
 
-产物：`vela-band9pro/dist/com.zkcarl.zhitang.debug.0.1.4.rpk`
+产物：`vela-band9pro/dist/com.zkcarl.zhitang.debug.0.1.5.rpk`
 
 ## 构建主页表盘
 
@@ -44,7 +70,7 @@ python tools/pack_face.py
 2. 安装 **快应用** `dist/*.debug.*.rpk`。
 3. 安装 **表盘** `watchface/dist/zhitang-cgm.face`。
 4. 手环选中「知糖CGM」表盘；手机打开「推送到小米手环」。
-5. 新血糖到达后，手环会短暂打开「知糖」写文件，回到表盘即可看到更新。
+5. 默认不弹窗：打开手环「知糖」一次以 sync 写 `cgm.txt`；或打开「推送时打开手环应用」让每次推送自动写盘。
 
 仅用快应用、不装表盘时：把「知糖」置顶到应用列表第一位亦可快速查看。
 
@@ -55,6 +81,7 @@ python tools/pack_face.py
 - 通道：`system.interconnect`（经小米运动健康）
 - RPK `package` = `com.zkcarl.zhitang`
 - 推送 JSON 含 `mgdl` / `unit` / `trend` / `ts` / `pts` / 可选 `ptimes` / `lo` / `hi`；过长时附加 `glucose_hist` 分片由 RPK 合并
+- 手环上行：`{type:"sync"}` 请求补推
 - 落盘：`storage`（UI）+ `internal://files/cgm.txt`（表盘，见 `facedata.js` / `FACE_DATA.md`）
 
 ## 能否绕过「小米运动健康」蓝牙直传？
@@ -78,3 +105,4 @@ python tools/pack_face.py
 - m0tral Lua 表盘示例：https://github.com/m0tral/MiWatchLuaWatchfaces
 - AstroBox：https://astrobox.online/ · https://github.com/AstralSightStudios/AstroBox-NG
 - Vela interconnect：https://iot.mi.com/vela/quickapp/en/features/network/interconnect.html
+- Vela background：https://iot.mi.com/vela/quickapp/en/guide/framework/other/background-running.html
