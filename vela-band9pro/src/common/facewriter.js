@@ -1,15 +1,17 @@
 /**
  * 手机 interconnect 推送 → storage（快应用 UI）+ cgm.txt（Lua 主页表盘）。
  * 在 app.onCreate 里 start()：绑定 onmessage 后立刻 requestSync()，
- * 即使用户手动打开（手机未 launchWearApp）也能拉到最新读数。
+ * 即使用户手动打开也能拉到最新读数。
  *
  * 官方 background 白名单不含 system.interconnect：RPK 被杀后收不到消息，
- * 无静默启动 API。手机默认只 sendMessage；需要可靠落盘再开「推送时打开手环应用」。
+ * 无静默启动 / 静默写盘 API。手机默认在新读数时 launchWearApp；本文件写盘后
+ * 短暂 delay 再 app.terminate()，尽快回到表盘（对齐 band10-cgm）。
  *
  * 参考：ChrisB85/band10-cgm band-app/src/common/receiver.js；CGMBand sync 模式
  *
  * interconnect 可能半包/粘包：用缓冲拼完整 JSON 后再更新；不完整消息绝不落盘/刷 UI。
  */
+import app from '@system.app'
 import file from '@system.file'
 import storage from '@system.storage'
 
@@ -23,6 +25,10 @@ var msgBuf = ''
 var BUF_MAX = 8192
 /** 最近一次完整 glucose（供 glucose_hist 合并） */
 var lastGlucose = null
+/** 仅当手机带 ephemeral（launch 刷表盘）时写盘后退出；手动打开不杀 */
+var pendingEphemeralExit = false
+var exitTimer = null
+var EXIT_AFTER_WRITE_MS = 1200
 
 export function onStored(cb) {
   if (typeof cb === 'function') listeners.push(cb)
@@ -35,6 +41,30 @@ function notify(raw) {
     } catch (e) {
       console.warn('zhitang-band: listener', e)
     }
+  }
+}
+
+function scheduleExitAfterFaceWrite() {
+  if (exitTimer) {
+    try {
+      clearTimeout(exitTimer)
+    } catch (e) {}
+    exitTimer = null
+  }
+  try {
+    exitTimer = setTimeout(function () {
+      exitTimer = null
+      try {
+        if (app && typeof app.terminate === 'function') {
+          console.info('zhitang-band: terminate after face write')
+          app.terminate()
+        }
+      } catch (e) {
+        console.warn('zhitang-band: terminate threw', e)
+      }
+    }, EXIT_AFTER_WRITE_MS)
+  } catch (e) {
+    console.warn('zhitang-band: schedule exit failed', e)
   }
 }
 
@@ -201,12 +231,14 @@ function commitRaw(raw) {
     console.warn('zhitang-band: face data reject, keep last')
     return
   }
+  if (raw && raw.ephemeral) pendingEphemeralExit = true
   lastGlucose = merged
   persistStorage(merged)
   var ptsN = merged.pts && merged.pts.length ? merged.pts.length : 0
   console.info('zhitang-band: commit type=' + raw.type + ' pts=' + ptsN)
   writeFaceFile(faceText, function () {
     notify(merged)
+    if (pendingEphemeralExit) scheduleExitAfterFaceWrite()
   })
 }
 
@@ -293,7 +325,7 @@ export function start() {
       storePayload(res && res.data !== undefined ? res.data : res)
     }
     console.info('zhitang-band: facewriter interconnect bound')
-    // 应用已在前台：立刻要一次，覆盖「默认不 launch」时关闭期间漏掉的推送
+    // 应用已在前台：立刻要一次（手动打开 / launch 冷启动都适用）
     requestSync()
   } catch (e) {
     console.warn('zhitang-band: interconnect unavailable', e)
@@ -302,6 +334,12 @@ export function start() {
 }
 
 export function stop() {
+  if (exitTimer) {
+    try {
+      clearTimeout(exitTimer)
+    } catch (e) {}
+    exitTimer = null
+  }
   if (conn && conn.close) {
     try {
       conn.close()
@@ -311,4 +349,5 @@ export function stop() {
   listeners.length = 0
   msgBuf = ''
   lastGlucose = null
+  pendingEphemeralExit = false
 }

@@ -38,11 +38,14 @@
  * 4) 手环 → 手机：手动打开 / 回前台时请求补推（旧 APK 可忽略）
  * { "type": "sync", "v": 1 }
  *
- * 后台限制（已验证文档 + 社区）：
+ * 后台限制（已验证文档 + 社区；无静默写盘）：
  *   - Vela background 白名单仅 system.audio / request / geolocation，不含 interconnect
- *   - 9 Pro RPK 关闭后收不到 sendMessage；无静默 launch API（launchWearApp 会弹前台）
- *   - 手机默认只 sendMessage；需要可靠写 cgm.txt 时打开「推送时打开手环应用」
- *   - 默认关 launch 时：打开手环「知糖」发 sync，手机再推；或用户保持 RPK 尚在进程时消息可达
+ *   - 9 Pro RPK 关闭后收不到 sendMessage；无静默 launch / 直写文件系统 API
+ *   - 手机经运动健康不能绕过 RPK 写 cgm.txt；Lua 表盘无 interconnect
+ *   - 社区（WatchDrip / band10-cgm / Gadgetbridge #7204）每条读数都要 launch RPK
+ *   - 手机默认开「推送时打开手环应用」：仅新读数 launch（心跳静默）；帧带 ephemeral=true
+ *     时 RPK 写盘后 terminate；手动打开 sync 无 ephemeral，不杀 UI
+ *   - 关掉 launch：打开手环「知糖」发 sync，或 RPK 尚在进程时 sendMessage 可达
  *
  * 手环端落盘：
  *   - storage key = "zhitang.glucose.v1"（JSON，快应用 UI）
@@ -52,7 +55,7 @@
  * 零售固件通常只接受 debug RPK。手机端「设置 → 手表 → 推送到小米手环」。
  *
  * 主页表盘：走 band10-cgm 同款「RPK 写文件 / Lua 读文件」，不是 wfDef dataSrc。
- * 二进制 wfDef 表盘仍无法绑第三方血糖。
+ * 二进制 wfDef 表盘仍无法绑第三方血糖；假天气可显示数值但无曲线（本仓库不做）。
  */
 
 export var STORAGE_KEY = 'zhitang.glucose.v1'

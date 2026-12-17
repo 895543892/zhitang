@@ -2,31 +2,37 @@
 
 ## 调研结论（别人怎么把血糖弄上表盘）
 
-| 方案 | 9 Pro 可行？ | 机制 | 主页？曲线？ |
-|---|---|---|---|
-| **band10-cgm**（ChrisB85） | **采用此路线**（同 OS 族） | 快应用写 `cgm.txt` → **Lua 表盘**每 ~10s `io.open` 读 | ✅ 主页 + 曲线 |
-| **WatchDrip+**（8 Pro / 9 / 10） | ❌ 作者明确不支持 9 Pro（「简化版」、Mi Fitness Mod 无 WatchDrip 表盘） | 改版 Mi Fitness 装 Watchdrip+ Lua 面 + 手机 SDK 唤醒快应用写 `info.json` | 仅非 Pro |
-| **CGMBand** | 仅快应用 | interconnect → RPK UI；FAQ 写「表盘做不到」——**未走共享文件** | 上滑应用，非主页 |
-| **Mi8WfBinTool + wfDef dataSrc** | 静态壳可以 | 二进制表盘只绑系统字段（时间/心率/天气…），**无第三方血糖 dataSrc** | ❌ 动态血糖 |
-| **Gadgetbridge / Juggluco 假天气** | 理论有限 | 把血糖塞进天气温度/图标 | 无完整曲线；9 Pro GB 支持度未知 |
-| **AstroBox 侧载** | ✅ 安装通道 | 装 `.rpk` / `.face` / `.bin`，本身不传血糖 | — |
+| 方案 | 9 Pro 可行？ | 机制 | 主页？曲线？ | 弹快应用？ |
+|---|---|---|---|---|
+| **band10-cgm**（ChrisB85） | **采用此路线**（同 OS 族） | 快应用写 `cgm.txt` → **Lua 表盘**每 ~10s `io.open` 读 | ✅ 主页 + 曲线 | ✅ 每条读数 launch |
+| **WatchDrip+**（8 Pro / 9 / 10） | ❌ 作者明确不支持 9 Pro | 改版 Mi Fitness + SDK 唤醒快应用写 `info.json` | 仅非 Pro | ✅ 会弹 |
+| **CGMBand** | 仅快应用 | interconnect → RPK UI；FAQ「表盘做不到」 | 上滑应用 | 打开才收 |
+| **Gadgetbridge cmd 20** | ⚠️ 实验 | 私有 protobuf launch→message；替运动健康 | 需自研面 | ✅ 仍 launch |
+| **Mi8WfBinTool + wfDef dataSrc** | 静态壳可以 | 只绑系统字段，**无第三方血糖 dataSrc** | ❌ 动态血糖 | — |
+| **假天气** | 理论有限 | 血糖塞进温度/图标 | 无完整曲线 | 通常不弹 RPK |
+| **AstroBox 侧载** | ✅ 安装通道 | 装包，本身不传血糖 | — | — |
+| **运动健康直写文件** | ❌ | 无公开写沙箱文件 API | — | — |
+| **Lua 直接收消息** | ❌ | 表盘无 interconnect | — | — |
+
+**结论：没有「只更新表盘数据文件、永不弹快应用」的可靠通道。**  
+自动刷表盘 = 短暂 launch RPK 写文件（本仓库默认；写完约 1.2s 自动退出）。
 
 **我们采用：CGMBand/知糖已有 interconnect 推送 + band10-cgm 的「RPK 写文件 / Lua 表盘读文件」。**  
-手机 `sendMessage` → RPK 写 `internal://files/cgm.txt` → 主页 Lua 表盘读  
-`/data/quickapp/files/com.zkcarl.zhitang/cgm.txt`。  
-默认**不** `launchWearApp`（避免每次弹「知糖」）；需要自动落盘时再开手机设置「推送时打开手环应用」。详见上级 [README · 静默推送](../README.md)。
+手机 `launchWearApp`（仅新读数）+ `sendMessage` → RPK 写 `internal://files/cgm.txt` → 主页 Lua 读  
+`/data/quickapp/files/com.zkcarl.zhitang/cgm.txt` → RPK `terminate` 回表盘。  
+详见上级 [README · 有没有静默办法](../README.md)。
 
 参考源码：
 
 - https://codeberg.org/ChrisB85/band10-cgm （`FACE_DATA.md` / `facedata.js` / `cgm_data.lua`）
 - https://github.com/m0tral/MiWatchLuaWatchfaces （9 Pro Lua 示例）
-- WatchDrip 博客：9 Pro **不受支持**（[原文评论](https://bigdigital.home.blog/2024/11/28/xiaomi-89-support/)）
+- WatchDrip 博客：9 Pro **不受支持**（[原文](https://bigdigital.home.blog/2024/11/28/xiaomi-89-support/)）
 
 ## 产物路径
 
 | 产物 | 路径 |
 |---|---|
-| 快应用（写 cgm.txt） | `../dist/com.zkcarl.zhitang.debug.0.1.5.rpk` |
+| 快应用（写 cgm.txt） | `../dist/com.zkcarl.zhitang.debug.0.1.6.rpk` |
 | Lua 表盘包 | `dist/zhitang-cgm.face`（本目录 `python tools/pack_face.py`） |
 | EasyFace 工程 | `easyface/`（用 EasyFace / 米坛工具打开 `ZhitangCgm.fprj`） |
 | 数据契约 | `FACE_DATA.md` |
@@ -34,7 +40,7 @@
 完整示例：
 
 ```
-C:\Users\Carl\Desktop\zhitang\vela-band9pro\dist\com.zkcarl.zhitang.debug.0.1.5.rpk
+C:\Users\Carl\Desktop\zhitang\vela-band9pro\dist\com.zkcarl.zhitang.debug.0.1.6.rpk
 C:\Users\Carl\Desktop\zhitang\vela-band9pro\watchface\dist\zhitang-cgm.face
 ```
 
@@ -57,8 +63,8 @@ python tools/pack_face.py
 3. **先装快应用**：队列 → 资源类型 **快应用** → `../dist/*.debug.*.rpk`。
 4. **再装表盘**：设备页 → **表盘** → `+` → `watchface/dist/zhitang-cgm.face`（类型选表盘）。
 5. 退出配对，让手环连回小米运动健康；长按表盘选「知糖CGM …」。
-6. 手机知糖：设置 → 手表 → **推送到小米手环** 打开；「推送时打开手环应用」默认关。
-7. 打开手环「知糖」一次（sync 写盘），或打开 launch 开关让每次推送自动写盘；回主页约 10s 应看到数值 / 曲线。
+6. 手机知糖：设置 → 手表 → **推送到小米手环**、**推送时打开手环应用**（默认均开）。
+7. 新读数短暂弹「知糖」写盘后回表盘；约 10s 应看到数值 / 曲线。
 
 ## 能力与限制
 
@@ -67,11 +73,11 @@ python tools/pack_face.py
 | 主页可见 | ✅ Lua 表盘 |
 | 曲线 | ✅ 近 4h 抽稀点（手机 `pts`）；非医疗级连续 CGM 图 |
 | 精度 | mmol **两位小数**（`val`/`delta`）；mg/dL 整数 |
-| 刷新 | 手机推送；默认不 launch；表盘约 **10s** 读一次文件 |
-| 副作用 | 仅当打开「推送时打开手环应用」时才会短暂弹「知糖」 |
+| 刷新 | 新读数 launch → 写盘 → 自动退出；表盘约 **10s** 读文件；心跳不弹窗 |
+| 副作用 | 新读数时短暂闪「知糖」（无法完全消除） |
 | 签名 | APK 与 RPK 必须同证书（见上级 README） |
 | 风险 | 自定义 Lua 表盘属非官方 API；出错可能表盘异常，可用充电座快拔恢复 / 恢复出厂（见社区文档） |
-| 不做 | 假天气骗 dataSrc；WatchDrip+（9 Pro 无官方适配） |
+| 不做 | 假天气骗 dataSrc；WatchDrip+（9 Pro 无官方适配）；静默直写（平台无能力） |
 
 ## 目录
 

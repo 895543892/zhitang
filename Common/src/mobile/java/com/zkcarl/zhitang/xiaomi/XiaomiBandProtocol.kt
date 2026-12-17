@@ -35,11 +35,15 @@ object XiaomiBandProtocol {
      * Build one or more frames: a primary `glucose` plus optional `glucose_hist`
      * shards when the timed history would blow [MAX_FRAME_CHARS].
      *
+     * @param ephemeral when true, mark the primary frame so the RPK can
+     *   `terminate` after writing `cgm.txt` (phone-launched face refresh).
+     *
      * Returns empty when there is no usable reading.
      */
     fun framesFromSnapshot(
         snapshot: GlucoseUiSnapshot,
         recent: List<TimedMgdl> = emptyList(),
+        ephemeral: Boolean = false,
     ): List<String> {
         val current = snapshot.current ?: return emptyList()
         val mgdl = current.sharedMgdl
@@ -61,6 +65,9 @@ object XiaomiBandProtocol {
             .put("sensor", sensor)
             .put("lo", loMgdl)
             .put("hi", hiMgdl)
+        if (ephemeral) {
+            primary.put("ephemeral", true)
+        }
 
         if (pts.isEmpty()) {
             return listOf(primary.toString())

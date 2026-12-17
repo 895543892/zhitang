@@ -1,12 +1,13 @@
 {
   "package": "com.zkcarl.zhitang",
   "name": "知糖",
-  "versionName": "0.1.5",
-  "versionCode": 6,
+  "versionName": "0.1.6",
+  "versionCode": 7,
   "minPlatformVersion": 1200,
   "icon": "/common/logo.png",
   "deviceTypeList": ["watch"],
   "features": [
+    { "name": "system.app" },
     { "name": "system.router" },
     { "name": "system.storage" },
     { "name": "system.file" },

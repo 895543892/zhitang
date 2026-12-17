@@ -164,12 +164,13 @@ object XiaomiBandGlucosePush {
 
     private suspend fun doPush(snap: GlucoseUiSnapshot, key: String, reason: String) {
         val recent = loadRecentTimed(snap)
-        val frames = XiaomiBandProtocol.framesFromSnapshot(snap, recent)
+        val launch = shouldLaunchForReason(reason)
+        // ephemeral → RPK terminates after writing cgm.txt (skip when user opened by hand).
+        val frames = XiaomiBandProtocol.framesFromSnapshot(snap, recent, ephemeral = launch)
         if (frames.isEmpty()) {
             Log.i(LOG_ID, "skip empty frame reason=$reason")
             return
         }
-        val launch = XiaomiBandPushSettings.isLaunchWearAppEnabled()
         Log.i(
             LOG_ID,
             "push reason=$reason launch=$launch frames=${frames.size} pts=${recent.size} " +
@@ -206,6 +207,19 @@ object XiaomiBandGlucosePush {
                 if (cont.isActive) cont.resume(ok)
             }
         }
+
+    /**
+     * Face-first launch policy: only wake the RPK when a new reading (or a
+     * catch-up that must land) needs `cgm.txt`. Heartbeat / reconnect /
+     * foreground stay silent so a 90s timer never flashes 知糖.
+     */
+    private fun shouldLaunchForReason(reason: String): Boolean {
+        if (!XiaomiBandPushSettings.isLaunchWearAppEnabled()) return false
+        return when (reason) {
+            "reading", "retry", "enabled", "launch-setting-on" -> true
+            else -> false // heartbeat, band-sync, reconnect, foreground, …
+        }
+    }
 
     private fun scheduleRetry(fromReason: String) {
         val attempt = retryAttempt.getAndIncrement()

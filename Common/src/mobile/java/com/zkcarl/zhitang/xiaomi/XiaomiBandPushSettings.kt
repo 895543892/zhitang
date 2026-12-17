@@ -9,10 +9,10 @@ import com.zkcarl.zhitang.Applic
  * (`com.zkcarl.zhitang`) through xms-wearable interconnect.
  *
  * - Push default **on**: new readings go out when Mi Fitness is paired.
- * - [isLaunchWearAppEnabled] default **off**: only `sendMessage`, no
- *   `launchWearApp` popup. Vela RPK has no interconnect background mode, so
- *   closed apps miss frames until the user opens 知糖 (band sends `sync`) or
- *   the user turns launch on.
+ * - [isLaunchWearAppEnabled] default **on**: Vela RPK has no interconnect
+ *   background mode and no silent file-write path, so auto face updates need
+ *   a brief `launchWearApp` (WatchDrip / band10-cgm). Turn off only if you
+ *   prefer silent `sendMessage` and will open 知糖 by hand to sync.
  */
 object XiaomiBandPushSettings {
     const val PREFS = "com.zkcarl.zhitang_preferences"
@@ -38,11 +38,14 @@ object XiaomiBandPushSettings {
         }
     }
 
-    /** When true, each push may briefly open the band RPK (WatchDrip-style). Default off. */
+    /**
+     * When true, new-reading pushes may briefly open the band RPK so it can
+     * write `cgm.txt` for the Lua face. Default **on** (face-first).
+     */
     @JvmStatic
     fun isLaunchWearAppEnabled(context: Context? = Applic.app): Boolean {
-        val ctx = context ?: return false
-        return prefs(ctx).getBoolean(KEY_LAUNCH_WEAR_APP, false)
+        val ctx = context ?: return true
+        return prefs(ctx).getBoolean(KEY_LAUNCH_WEAR_APP, true)
     }
 
     @JvmStatic

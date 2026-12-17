@@ -192,7 +192,7 @@
     <string name="xiaomi_band_push_title">Push to Xiaomi Band</string>
     <string name="xiaomi_band_push_desc">Send the latest reading to the 知糖 Vela app on Band 9 Pro (via Mi Fitness interconnect). Default on.</string>
     <string name="xiaomi_band_launch_title">Open band app on push</string>
-    <string name="xiaomi_band_launch_desc">Briefly launch 知糖 on the band so it can write the face file. Default off (silent sendMessage; open the band app manually to sync when it is closed).</string>
+    <string name="xiaomi_band_launch_desc">Briefly launch 知糖 on new readings so it can write the face file (heartbeat stays silent). Default on — Band 9 Pro has no silent write path; turn off only if you will open the band app by hand.</string>
 
     <string name="watch_wearos_enable_desc">Enable Wear OS message transport</string>
 

@@ -106,6 +106,10 @@ class XiaomiBandProtocolTests {
         assertEquals("glucose", o.getString("type"))
         assertEquals(20, o.getJSONArray("pts").length())
         assertEquals(20, o.getJSONArray("ptimes").length())
+        assertFalse(o.has("ephemeral"))
+
+        val launched = XiaomiBandProtocol.framesFromSnapshot(snap, recent, ephemeral = true)
+        assertTrue(JSONObject(launched[0]).optBoolean("ephemeral", false))
     }
 
     @Test
