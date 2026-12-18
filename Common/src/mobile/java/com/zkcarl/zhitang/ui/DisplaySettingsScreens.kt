@@ -61,6 +61,7 @@ import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.accessibility.AODOverlayService
 import com.zkcarl.zhitang.data.settings.FloatingSettingsRepository
 import com.zkcarl.zhitang.hyperos.HyperOsIslandCapability
+import com.zkcarl.zhitang.hyperos.HyperOsIslandPush
 import com.zkcarl.zhitang.hyperos.HyperOsIslandSettings
 import com.zkcarl.zhitang.service.FloatingGlucoseService
 import com.zkcarl.zhitang.ui.overlay.FloatingLayoutOrder
@@ -192,10 +193,12 @@ fun NotificationSettingsScreen(
             val islandStatus = when (islandCap.mode) {
                 HyperOsIslandCapability.Mode.DIRECT_FOCUS ->
                     stringResource(R.string.hyperos_island_status_direct)
+                HyperOsIslandCapability.Mode.AOSP_PROMOTED ->
+                    stringResource(R.string.hyperos_island_status_aosp)
                 HyperOsIslandCapability.Mode.SHIZUKU_BYPASS ->
                     stringResource(R.string.hyperos_island_status_shizuku)
                 HyperOsIslandCapability.Mode.NOTIFICATION_ONLY ->
-                    if (islandCap.supportsIsland && !islandCap.shizukuReady) {
+                    if (islandCap.cnRom && !islandCap.shizukuReady) {
                         stringResource(R.string.hyperos_island_status_need_shizuku)
                     } else {
                         stringResource(R.string.hyperos_island_status_unsupported)
@@ -209,25 +212,32 @@ fun NotificationSettingsScreen(
                     hyperOsIslandEnabled = enabled
                     HyperOsIslandSettings.setEnabled(context, enabled)
                     if (enabled) {
-                        val cap = HyperOsIslandCapability.current(context, force = true)
-                        val tip = when {
-                            cap.mode == HyperOsIslandCapability.Mode.DIRECT_FOCUS ->
-                                context.getString(R.string.hyperos_island_status_direct)
-                            cap.mode == HyperOsIslandCapability.Mode.SHIZUKU_BYPASS ->
-                                context.getString(R.string.hyperos_island_status_shizuku)
-                            cap.supportsIsland && !cap.shizukuReady ->
-                                context.getString(R.string.hyperos_island_status_need_shizuku)
-                            else ->
-                                context.getString(R.string.hyperos_island_help)
-                        }
+                        val tip = islandStatus + "\n" +
+                            HyperOsIslandCapability.diagnosticLine(context)
                         Toast.makeText(context, tip, Toast.LENGTH_LONG).show()
                     }
                 },
-                position = CardPosition.SINGLE,
+                position = if (hyperOsIslandEnabled) CardPosition.TOP else CardPosition.SINGLE,
                 icon = Symbols.NotificationsActiveFilled,
                 iconTint = MaterialTheme.colorScheme.secondary,
                 searchAnchor = SettingsSearchAnchors.HYPEROS_ISLAND,
             )
+            if (hyperOsIslandEnabled) {
+                SettingsItem(
+                    title = stringResource(R.string.hyperos_island_retry),
+                    subtitle = HyperOsIslandPush.lastStatus().ifBlank { islandStatus },
+                    icon = Symbols.Refresh,
+                    position = CardPosition.BOTTOM,
+                    onClick = {
+                        HyperOsIslandPush.forceRepublish(context)
+                        Toast.makeText(
+                            context,
+                            HyperOsIslandCapability.diagnosticLine(context),
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    },
+                )
+            }
         }
         SectionLabel(
             stringResource(R.string.typography),

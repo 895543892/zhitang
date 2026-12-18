@@ -196,14 +196,16 @@
     <string name="xiaomi_band_launch_desc">新读数时短暂拉起「知糖」写表盘文件（心跳不弹）。默认开启——9 Pro 无静默写盘；关掉则需手动打开手环应用同步。</string>
 
     <string name="hyperos_island_title">上岛（HyperOS）</string>
-    <string name="hyperos_island_desc">把最新血糖与趋势箭头显示在 HyperOS 超级岛 / 焦点通知——能力已内嵌知糖，无需再装 HyperBridge。需 HyperOS 3+；国行白名单机型可能还需授权 Shizuku。默认关闭——不影响悬浮窗、主通知与手环推送。</string>
-    <string name="hyperos_island_help">上岛已内嵌知糖。若国行机型只变成普通通知，请到 设置 → 系统增强（Shizuku）授权知糖，再重新打开上岛。详见 docs/hyperos-island.md。</string>
-    <string name="hyperos_island_status_direct">系统已允许知糖使用焦点通知，将直接上岛。</string>
-    <string name="hyperos_island_status_shizuku">国行焦点白名单限制中，将通过已授权的 Shizuku 旁路上岛。</string>
-    <string name="hyperos_island_status_need_shizuku">国行焦点白名单拦截中。请到 设置 → 系统增强（Shizuku）授权知糖后再开上岛。</string>
-    <string name="hyperos_island_status_unsupported">当前系统未暴露超级岛 / 焦点能力（或非 HyperOS 3+）。仍会发一条静默通知。</string>
+    <string name="hyperos_island_desc">把最新血糖与趋势箭头显示在超级岛——已内嵌知糖，无需 HyperBridge。HyperOS 4 走系统 promoted 短文本；国行建议同时开 Shizuku。默认关闭——不影响悬浮窗、主通知与手环推送。</string>
+    <string name="hyperos_island_help">国行请同时：①系统通知里打开知糖的「焦点通知/实时活动」②设置→系统增强授权 Shizuku ③再开上岛。未向小米申请 APP_ID 时官方 miui.focus.param 常被忽略，HyperOS 4 靠 shortCriticalText 上岛。</string>
+    <string name="hyperos_island_status_direct">国际版 Focus 路径：直写 miui.focus.param。</string>
+    <string name="hyperos_island_status_aosp">HyperOS promoted 路径（shortCriticalText），无需小米 APP_ID。</string>
+    <string name="hyperos_island_status_shizuku">国行 + Shizuku 已就绪：将用 XMSF 旁路后发通知。</string>
+    <string name="hyperos_island_status_need_shizuku">国行且未授权 Shizuku：请到系统增强授权，并在系统通知设置打开知糖的焦点通知/实时活动，再重开上岛。</string>
+    <string name="hyperos_island_status_unsupported">未探测到超级岛能力。仍会发静默通知。</string>
     <string name="hyperos_island_channel_name">上岛（HyperOS）</string>
-    <string name="hyperos_island_channel_desc">供 HyperOS 超级岛使用的静默持续读数通知</string>
+    <string name="hyperos_island_channel_desc">供 HyperOS 超级岛使用的血糖持续通知</string>
+    <string name="hyperos_island_retry">立即重试上岛</string>
 
     <string name="watch_wearos_enable_desc">启用 Wear OS 消息传输</string>
 

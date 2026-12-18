@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
@@ -26,24 +27,29 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Posts / updates a dedicated ongoing notification carrying the latest glucose
- * + arrow for HyperOS Super Island — **inside 知糖**, no HyperBridge app.
+ * Posts the latest glucose + arrow for HyperOS Super Island **inside 知糖**.
  *
- * Strategy (fail soft; never touch main glucose / alarm / floating / band):
- * 1. Always attach official `miui.focus.param` (Xiaomi island JSON).
- * 2. If [HyperOsIslandCapability] says DIRECT_FOCUS → plain notify.
- * 3. If SHIZUKU_BYPASS (typical CN allowlist) → [HyperOsIslandCnBypass] then notify.
- * 4. Otherwise quiet ongoing only (still useful as a glanceable shade row).
+ * CN HyperOS 3/4 reality:
+ * - Official `miui.focus.param` often needs Xiaomi APP_ID auth → ignored.
+ * - HyperOS 4 promotes AOSP ongoing + `shortCriticalText` into the island
+ *   without that auth (field-proven).
+ * - HyperBridge's Shizuku XMSF blip remains a secondary path for Focus extras.
+ *
+ * Never touches main glucose notify / floating overlay / band push.
  */
 object HyperOsIslandPush {
     private const val LOG_ID = "HyperOsIsland"
     const val NOTIFICATION_ID = 0x484F49 // 'HOI'
+    private const val LEGACY_CHANNEL_ID = "hyperos_island"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val postMutex = Mutex()
     private var collectJob: Job? = null
 
     @Volatile private var lastContentKey: String = ""
+    @Volatile private var lastStatus: String = ""
+
+    fun lastStatus(): String = lastStatus
 
     @JvmStatic
     fun start(context: Context) {
@@ -79,7 +85,17 @@ object HyperOsIslandPush {
 
     fun onDisabled(context: Context) {
         lastContentKey = ""
+        lastStatus = "disabled"
         cancel(context.applicationContext)
+    }
+
+    /** Settings / toast: force a fresh capability probe + republish. */
+    fun forceRepublish(context: Context) {
+        HyperOsIslandCapability.invalidate()
+        lastContentKey = ""
+        scope.launch {
+            publish(context.applicationContext, GlucoseUiSnapshotStore.awaitRefresh(), force = true)
+        }
     }
 
     private suspend fun publish(context: Context, snap: GlucoseUiSnapshot, force: Boolean) {
@@ -89,6 +105,7 @@ object HyperOsIslandPush {
         }
         val frame = HyperOsIslandPayload.fromSnapshot(snap)
         if (frame == null) {
+            lastStatus = "no-reading"
             Log.i(LOG_ID, "no reading — cancel island notification")
             cancel(context)
             return
@@ -98,15 +115,47 @@ object HyperOsIslandPush {
             val posted = postMutex.withLock { post(context, frame) }
             if (posted) {
                 lastContentKey = frame.contentKey
-                Log.i(LOG_ID, "posted ${frame.title} (${frame.unitLabel})")
+                Log.i(LOG_ID, "posted ${frame.title} status=$lastStatus")
             }
         } catch (t: Throwable) {
+            lastStatus = "error:${t.message}"
             Log.w(LOG_ID, "post failed: ${t.message}")
         }
     }
 
     private suspend fun post(context: Context, frame: HyperOsIslandPayload.Frame): Boolean {
         ensureChannel(context)
+        val notification = buildNotification(context, frame)
+        val cap = HyperOsIslandCapability.current(context, force = true)
+        return try {
+            when (cap.mode) {
+                HyperOsIslandCapability.Mode.SHIZUKU_BYPASS -> {
+                    val (_, gate) = HyperOsIslandCnBypass.withBypass(context) {
+                        // Cancel+notify like HyperBridge notifyWithCancel so SystemUI rebinds.
+                        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+                        delay(20)
+                        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+                    }
+                    lastStatus = "shizuku gate=${gate.detail} ${cap.mode} ${frame.title}"
+                    true
+                }
+                HyperOsIslandCapability.Mode.AOSP_PROMOTED,
+                HyperOsIslandCapability.Mode.DIRECT_FOCUS,
+                HyperOsIslandCapability.Mode.NOTIFICATION_ONLY,
+                -> {
+                    NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+                    lastStatus = "${cap.mode} ${frame.title}"
+                    true
+                }
+            }
+        } catch (t: SecurityException) {
+            lastStatus = "notify-denied:${t.message}"
+            Log.w(LOG_ID, "notify denied: ${t.message}")
+            false
+        }
+    }
+
+    private fun buildNotification(context: Context, frame: HyperOsIslandPayload.Frame): Notification {
         val open = PendingIntent.getActivity(
             context,
             0,
@@ -119,50 +168,56 @@ object HyperOsIslandPush {
             putString(HyperOsIslandPayload.EXTRA_ARROW, frame.arrow)
             putString(HyperOsIslandPayload.EXTRA_UNIT, frame.unitLabel)
             putString(HyperOsIslandPayload.FOCUS_PARAM, frame.focusParamJson)
+            // HyperOS 4 island reads this even when Focus APP_ID auth is missing.
+            putCharSequence(HyperOsIslandPayload.EXTRA_SHORT_CRITICAL_TEXT, frame.title)
         }
-        val notification = NotificationCompat.Builder(context, HyperOsIslandPayload.CHANNEL_ID)
+
+        val builder = NotificationCompat.Builder(context, HyperOsIslandPayload.CHANNEL_ID)
             .setSmallIcon(R.drawable.novalue)
             .setContentTitle(frame.title)
             .setContentText(frame.text)
-            .setSubText("知糖")
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setShowWhen(false)
-            .setLocalOnly(true)
             .addExtras(extras)
-            .build()
+
+        // API 36+ Live Update / promoted-ongoing hooks (HyperOS 4 Super Island).
+        applyPromotedOngoing(builder, frame.title)
+
+        val notification = builder.build()
         runCatching {
             notification.extras.putString(HyperOsIslandPayload.FOCUS_PARAM, frame.focusParamJson)
+            notification.extras.putCharSequence(
+                HyperOsIslandPayload.EXTRA_SHORT_CRITICAL_TEXT,
+                frame.title,
+            )
             notification.extras.putBoolean(HyperOsIslandPayload.EXTRA_MARKER, true)
         }
+        return notification
+    }
 
-        val cap = HyperOsIslandCapability.current(context)
-        return try {
-            when (cap.mode) {
-                HyperOsIslandCapability.Mode.DIRECT_FOCUS -> {
-                    NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
-                    true
-                }
-                HyperOsIslandCapability.Mode.SHIZUKU_BYPASS -> {
-                    HyperOsIslandCnBypass.withBypass(context) {
-                        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
-                    }
-                    true
-                }
-                HyperOsIslandCapability.Mode.NOTIFICATION_ONLY -> {
-                    // Still post: shade row + Focus extras for ROMs that accept them later.
-                    NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
-                    true
-                }
+    /**
+     * Prefer NotificationCompat methods when present; else reflect into the
+     * platform Builder that Compat wraps (compileSdk 37 / devices API 36+).
+     */
+    private fun applyPromotedOngoing(builder: NotificationCompat.Builder, shortText: String) {
+        if (Build.VERSION.SDK_INT < 36) return
+        runCatching {
+            val shortMethod = builder.javaClass.methods.firstOrNull {
+                it.name == "setShortCriticalText" && it.parameterCount == 1
             }
-        } catch (t: SecurityException) {
-            Log.w(LOG_ID, "notify denied (POST_NOTIFICATIONS?): ${t.message}")
-            false
+            shortMethod?.invoke(builder, shortText)
+            val promoted = builder.javaClass.methods.firstOrNull {
+                it.name == "setRequestPromotedOngoing" && it.parameterCount == 1
+            }
+            promoted?.invoke(builder, true)
+        }.onFailure {
+            Log.i(LOG_ID, "promoted API via extras only (${it.message})")
         }
     }
 
@@ -175,12 +230,13 @@ object HyperOsIslandPush {
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        val existing = manager.getNotificationChannel(HyperOsIslandPayload.CHANNEL_ID)
-        if (existing != null) return
+        // Drop the sticky LOW legacy channel so old installs don't keep a dead id around.
+        runCatching { manager.deleteNotificationChannel(LEGACY_CHANNEL_ID) }
+        if (manager.getNotificationChannel(HyperOsIslandPayload.CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             HyperOsIslandPayload.CHANNEL_ID,
             context.getString(R.string.hyperos_island_channel_name),
-            NotificationManager.IMPORTANCE_LOW,
+            NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
             description = context.getString(R.string.hyperos_island_channel_desc)
             setShowBadge(false)

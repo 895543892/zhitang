@@ -12,47 +12,53 @@ import rikka.shizuku.SystemServiceHelper
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * CN HyperOS Focus allowlist bypass — same idea as HyperBridge's Shizuku
- * workaround: briefly cut XMSF (`com.xiaomi.xmsf`) networking so MiPush cannot
- * reject a non-whitelisted Focus payload, post the notification, then restore.
+ * CN HyperOS Focus / MiPush auth bypass (HyperBridge-compatible):
+ * briefly deny networking for `com.xiaomi.xmsf` so Focus validation fails open,
+ * post the notification, then restore after SystemUI has ingested it.
  *
- * Uses Shizuku-wrapped Connectivity / NetworkManagement binders. Soft-fails
- * when Shizuku is missing or the OEM firewall API is absent.
+ * Timing matches HyperBridge [ShizukuManager.notifyInPlace]: ~50ms gate,
+ * ~1000ms restore. Soft-fails when Shizuku / firewall APIs are missing.
  */
 object HyperOsIslandCnBypass {
     private const val LOG_ID = "HyperOsIslandCn"
     private const val XMSF_PACKAGE = "com.xiaomi.xmsf"
-    /** Common OEM deny / standby firewall chain id used by HyperBridge. */
     private const val OEM_DENY_CHAIN = 9
     private const val RULE_ALLOW = 0
     private const val RULE_DENY = 2
+    private const val GATE_SETTLE_MS = 50L
+    private const val RESTORE_AFTER_MS = 1_000L
 
     private val mutex = Mutex()
     private val hooked = ConcurrentHashMap<String, Any>()
 
-    /**
-     * Run [block] while XMSF networking is denied (when Shizuku can do so).
-     * Always restores networking afterwards when the deny step succeeded.
-     */
-    suspend fun <T> withBypass(context: Context, block: suspend () -> T): T {
-        if (!ShizukuAccess.isReady()) return block()
+    data class GateResult(val gated: Boolean, val detail: String)
+
+    suspend fun <T> withBypass(context: Context, block: suspend () -> T): Pair<T, GateResult> {
+        if (!ShizukuAccess.isReady()) {
+            return block() to GateResult(false, "shizuku-not-ready")
+        }
         return mutex.withLock {
-            val uid = xmsfUid(context) ?: return@withLock block()
-            val gated = runCatching {
+            val uid = xmsfUid(context)
+            if (uid == null) {
+                return@withLock block() to GateResult(false, "xmsf-missing")
+            }
+            val gate = runCatching {
                 setUidNetworking(uid, enabled = false)
-                true
+                GateResult(true, "xmsf-uid=$uid-denied")
             }.getOrElse {
                 Log.w(LOG_ID, "XMSF gate failed: ${it.message}")
-                false
+                GateResult(false, "gate-fail:${it.message}")
             }
             try {
-                if (gated) delay(50)
-                block()
+                if (gate.gated) delay(GATE_SETTLE_MS)
+                val value = block()
+                value to gate
             } finally {
-                if (gated) {
-                    delay(200)
+                if (gate.gated) {
+                    delay(RESTORE_AFTER_MS)
                     runCatching { setUidNetworking(uid, enabled = true) }
                         .onFailure { Log.w(LOG_ID, "XMSF restore failed: ${it.message}") }
+                        .onSuccess { Log.i(LOG_ID, "XMSF networking restored uid=$uid") }
                 }
             }
         }
@@ -66,7 +72,6 @@ object HyperOsIslandCnBypass {
     private fun setUidNetworking(uid: Int, enabled: Boolean) {
         val rule = if (enabled) RULE_ALLOW else RULE_DENY
         val errors = ArrayList<String>(2)
-        // Prefer ConnectivityManager (HyperBridge primary path).
         runCatching {
             val cm = hookedService(
                 Context.CONNECTIVITY_SERVICE,

@@ -6,37 +6,36 @@ import com.zkcarl.zhitang.ui.util.GlucoseFormatter
 import org.json.JSONObject
 
 /**
- * Formats [GlucoseUiSnapshot] for HyperOS Island (`miui.focus.param`).
+ * Formats [GlucoseUiSnapshot] for HyperOS Island.
  *
  * Display rules match the rest of the app: mmol/L one decimal, mg/dL integer;
  * trend glyph from [ExchangeTrend] (↑ / ↗ / → / ↘ / ↓ …).
  */
 object HyperOsIslandPayload {
-    /** Stable channel id for the dedicated island notification. */
-    const val CHANNEL_ID = "hyperos_island"
+    /**
+     * v2 channel: IMPORTANCE_DEFAULT. v1 was LOW and OEM channel settings stick —
+     * bumping the id forces a fresh channel on upgrade.
+     */
+    const val CHANNEL_ID = "hyperos_island_v2"
     const val EXTRA_MARKER = "com.zkcarl.zhitang.island"
     const val EXTRA_VALUE = "com.zkcarl.zhitang.island.value"
     const val EXTRA_ARROW = "com.zkcarl.zhitang.island.arrow"
     const val EXTRA_UNIT = "com.zkcarl.zhitang.island.unit"
     const val FOCUS_PARAM = "miui.focus.param"
+    /** AOSP Live Update / promoted-ongoing short text (API 36+). */
+    const val EXTRA_SHORT_CRITICAL_TEXT = "android.shortCriticalText"
 
     data class Frame(
         val valueText: String,
         val arrow: String,
         val unitLabel: String,
-        /** Compact pill line: `6.0 →`. */
+        /** Compact pill line: `6.0 →` — also used as shortCriticalText. */
         val title: String,
-        /** Shade / expanded subtitle. */
         val text: String,
-        /** Xiaomi Focus / Super Island JSON for `miui.focus.param`. */
         val focusParamJson: String,
         val contentKey: String,
     )
 
-    /**
-     * Build a frame from the coherent UI snapshot. Returns null when there is
-     * no usable reading (caller should cancel / keep previous island).
-     */
     fun fromSnapshot(snapshot: GlucoseUiSnapshot): Frame? {
         val current = snapshot.current ?: return null
         if (current.sharedMgdl <= 0) return null
@@ -50,13 +49,12 @@ object HyperOsIslandPayload {
             if (snapshot.isMmol) "mmol/L" else "mg/dL"
         }
         val title = "$valueText $arrow"
-        val text = unit
         return Frame(
             valueText = valueText,
             arrow = arrow,
             unitLabel = unit,
             title = title,
-            text = text,
+            text = unit,
             focusParamJson = buildFocusParam(valueText, arrow, unit),
             contentKey = listOf(
                 valueText,
@@ -69,8 +67,8 @@ object HyperOsIslandPayload {
     }
 
     /**
-     * Minimal `param_v2` that HyperOS SystemUI (and HyperBridge RAW_PARAM_V2)
-     * understand: compact pill shows value+arrow; expanded card repeats them.
+     * Official-style `param_v2`. On unauthenticated CN builds SystemUI may ignore
+     * this; keep `filterWhenNoPermission=false` so the shade row still shows.
      */
     fun buildFocusParam(valueText: String, arrow: String, unitLabel: String): String {
         val pill = "$valueText $arrow"
@@ -102,9 +100,12 @@ object HyperOsIslandPayload {
             .put("subTitle", unitLabel)
         val param = JSONObject()
             .put("protocol", 1)
-            .put("business", "custom")
+            .put("business", "zhitang_glucose")
             .put("enableFloat", false)
+            .put("islandFirstFloat", false)
             .put("updatable", true)
+            .put("timeout", 720)
+            .put("filterWhenNoPermission", false)
             .put("ticker", pill)
             .put("aodTitle", pill)
             .put("param_island", island)
