@@ -4,7 +4,7 @@
 
 [versions]
 agp = "9.3.2"
-kotlin = "2.4.10"
+kotlin = "2.5.0"
 # Prefer stable Compose BOM unless an alpha-only API is required.
 # Material 3 Expressive (MaterialExpressiveTheme, motionScheme, …) still lives
 # on the alpha BOM; stable 2025.12.01 marks those APIs internal and breaks the UI.
