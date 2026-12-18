@@ -136,7 +136,12 @@ object HyperOsIslandPush {
                         delay(20)
                         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
                     }
-                    lastStatus = "shizuku gate=${gate.detail} ${cap.mode} ${frame.title}"
+                    lastStatus = if (gate.gated) {
+                        "ok gate=${gate.detail} ${frame.title}"
+                    } else {
+                        // Still posted (AOSP shortCriticalText / focus extras). Gate was best-effort.
+                        "posted-no-gate ${gate.detail} ${frame.title}"
+                    }
                     true
                 }
                 HyperOsIslandCapability.Mode.AOSP_PROMOTED,
@@ -162,17 +167,20 @@ object HyperOsIslandPush {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        // API 36+: use platform Builder so shortCriticalText / requestPromotedOngoing
+        // actually land (HyperOS 4 island reads these without Xiaomi APP_ID).
+        if (Build.VERSION.SDK_INT >= 36) {
+            return buildPromotedNotification(context, frame, open)
+        }
         val extras = Bundle().apply {
             putBoolean(HyperOsIslandPayload.EXTRA_MARKER, true)
             putString(HyperOsIslandPayload.EXTRA_VALUE, frame.valueText)
             putString(HyperOsIslandPayload.EXTRA_ARROW, frame.arrow)
             putString(HyperOsIslandPayload.EXTRA_UNIT, frame.unitLabel)
             putString(HyperOsIslandPayload.FOCUS_PARAM, frame.focusParamJson)
-            // HyperOS 4 island reads this even when Focus APP_ID auth is missing.
             putCharSequence(HyperOsIslandPayload.EXTRA_SHORT_CRITICAL_TEXT, frame.title)
         }
-
-        val builder = NotificationCompat.Builder(context, HyperOsIslandPayload.CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, HyperOsIslandPayload.CHANNEL_ID)
             .setSmallIcon(R.drawable.novalue)
             .setContentTitle(frame.title)
             .setContentText(frame.text)
@@ -185,40 +193,52 @@ object HyperOsIslandPush {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setShowWhen(false)
             .addExtras(extras)
-
-        // API 36+ Live Update / promoted-ongoing hooks (HyperOS 4 Super Island).
-        applyPromotedOngoing(builder, frame.title)
-
-        val notification = builder.build()
+            .build()
         runCatching {
             notification.extras.putString(HyperOsIslandPayload.FOCUS_PARAM, frame.focusParamJson)
-            notification.extras.putCharSequence(
-                HyperOsIslandPayload.EXTRA_SHORT_CRITICAL_TEXT,
-                frame.title,
-            )
-            notification.extras.putBoolean(HyperOsIslandPayload.EXTRA_MARKER, true)
         }
         return notification
     }
 
-    /**
-     * Prefer NotificationCompat methods when present; else reflect into the
-     * platform Builder that Compat wraps (compileSdk 37 / devices API 36+).
-     */
-    private fun applyPromotedOngoing(builder: NotificationCompat.Builder, shortText: String) {
-        if (Build.VERSION.SDK_INT < 36) return
+    @Suppress("NewApi")
+    private fun buildPromotedNotification(
+        context: Context,
+        frame: HyperOsIslandPayload.Frame,
+        open: PendingIntent,
+    ): Notification {
+        val builder = Notification.Builder(context, HyperOsIslandPayload.CHANNEL_ID)
+            .setSmallIcon(R.drawable.novalue)
+            .setContentTitle(frame.title)
+            .setContentText(frame.text)
+            .setContentIntent(open)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setShowWhen(false)
+            .setSound(null)
+            .setVibrate(null)
+        // Reflect so we still compile cleanly if an older stub is on the CI JDK.
+        val builderClass = builder::class.java
         runCatching {
-            val shortMethod = builder.javaClass.methods.firstOrNull {
-                it.name == "setShortCriticalText" && it.parameterCount == 1
-            }
-            shortMethod?.invoke(builder, shortText)
-            val promoted = builder.javaClass.methods.firstOrNull {
-                it.name == "setRequestPromotedOngoing" && it.parameterCount == 1
-            }
-            promoted?.invoke(builder, true)
-        }.onFailure {
-            Log.i(LOG_ID, "promoted API via extras only (${it.message})")
+            builderClass.getMethod("setShortCriticalText", CharSequence::class.java)
+                .invoke(builder, frame.title)
         }
+        runCatching {
+            builderClass.getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
+                .invoke(builder, java.lang.Boolean.TRUE)
+        }
+        val notification = builder.build()
+        notification.extras.putBoolean(HyperOsIslandPayload.EXTRA_MARKER, true)
+        notification.extras.putString(HyperOsIslandPayload.EXTRA_VALUE, frame.valueText)
+        notification.extras.putString(HyperOsIslandPayload.EXTRA_ARROW, frame.arrow)
+        notification.extras.putString(HyperOsIslandPayload.EXTRA_UNIT, frame.unitLabel)
+        notification.extras.putString(HyperOsIslandPayload.FOCUS_PARAM, frame.focusParamJson)
+        notification.extras.putCharSequence(
+            HyperOsIslandPayload.EXTRA_SHORT_CRITICAL_TEXT,
+            frame.title,
+        )
+        return notification
     }
 
     private fun cancel(context: Context) {
