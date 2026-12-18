@@ -6,13 +6,13 @@ import com.zkcarl.zhitang.ui.util.GlucoseFormatter
 import org.json.JSONObject
 
 /**
- * Formats [GlucoseUiSnapshot] for HyperOS Island / HyperBridge.
+ * Formats [GlucoseUiSnapshot] for HyperOS Island (`miui.focus.param`).
  *
  * Display rules match the rest of the app: mmol/L one decimal, mg/dL integer;
  * trend glyph from [ExchangeTrend] (↑ / ↗ / → / ↘ / ↓ …).
  */
 object HyperOsIslandPayload {
-    /** Stable channel id — also the HyperBridge translator `conditions.channel_id`. */
+    /** Stable channel id for the dedicated island notification. */
     const val CHANNEL_ID = "hyperos_island"
     const val EXTRA_MARKER = "com.zkcarl.zhitang.island"
     const val EXTRA_VALUE = "com.zkcarl.zhitang.island.value"

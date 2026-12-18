@@ -22,23 +22,25 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Posts / updates a dedicated ongoing notification carrying the latest glucose
- * + arrow for HyperOS Super Island.
+ * + arrow for HyperOS Super Island — **inside 知糖**, no HyperBridge app.
  *
- * Strategy (fail soft, never touch the main glucose / alarm / band paths):
- * 1. Always post a quiet ongoing notification HyperBridge can bridge.
- * 2. Attach `miui.focus.param` so ROMs that accept third-party Focus payloads
- *    can render natively without HyperBridge.
- * 3. Any exception cancels only this notification id — floating overlay,
- *    Notify.java, and Xiaomi band push keep running.
+ * Strategy (fail soft; never touch main glucose / alarm / floating / band):
+ * 1. Always attach official `miui.focus.param` (Xiaomi island JSON).
+ * 2. If [HyperOsIslandCapability] says DIRECT_FOCUS → plain notify.
+ * 3. If SHIZUKU_BYPASS (typical CN allowlist) → [HyperOsIslandCnBypass] then notify.
+ * 4. Otherwise quiet ongoing only (still useful as a glanceable shade row).
  */
 object HyperOsIslandPush {
     private const val LOG_ID = "HyperOsIsland"
     const val NOTIFICATION_ID = 0x484F49 // 'HOI'
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val postMutex = Mutex()
     private var collectJob: Job? = null
 
     @Volatile private var lastContentKey: String = ""
@@ -66,6 +68,7 @@ object HyperOsIslandPush {
 
     fun onEnabled(context: Context) {
         val app = context.applicationContext
+        HyperOsIslandCapability.invalidate()
         ensureChannel(app)
         lastContentKey = ""
         start(app)
@@ -79,7 +82,7 @@ object HyperOsIslandPush {
         cancel(context.applicationContext)
     }
 
-    private fun publish(context: Context, snap: GlucoseUiSnapshot, force: Boolean) {
+    private suspend fun publish(context: Context, snap: GlucoseUiSnapshot, force: Boolean) {
         if (!HyperOsIslandSettings.isEnabled(context)) {
             cancel(context)
             return
@@ -92,18 +95,17 @@ object HyperOsIslandPush {
         }
         if (!force && frame.contentKey == lastContentKey) return
         try {
-            val posted = post(context, frame)
+            val posted = postMutex.withLock { post(context, frame) }
             if (posted) {
                 lastContentKey = frame.contentKey
                 Log.i(LOG_ID, "posted ${frame.title} (${frame.unitLabel})")
             }
         } catch (t: Throwable) {
-            // Soft fail: leave previous island (if any); never propagate.
             Log.w(LOG_ID, "post failed: ${t.message}")
         }
     }
 
-    private fun post(context: Context, frame: HyperOsIslandPayload.Frame): Boolean {
+    private suspend fun post(context: Context, frame: HyperOsIslandPayload.Frame): Boolean {
         ensureChannel(context)
         val open = PendingIntent.getActivity(
             context,
@@ -116,7 +118,6 @@ object HyperOsIslandPush {
             putString(HyperOsIslandPayload.EXTRA_VALUE, frame.valueText)
             putString(HyperOsIslandPayload.EXTRA_ARROW, frame.arrow)
             putString(HyperOsIslandPayload.EXTRA_UNIT, frame.unitLabel)
-            // Best-effort native Focus contract (ignored on non-HyperOS / blocked ROMs).
             putString(HyperOsIslandPayload.FOCUS_PARAM, frame.focusParamJson)
         }
         val notification = NotificationCompat.Builder(context, HyperOsIslandPayload.CHANNEL_ID)
@@ -135,15 +136,30 @@ object HyperOsIslandPush {
             .setLocalOnly(true)
             .addExtras(extras)
             .build()
-        // Some HyperOS builds read extras only from the final Notification object.
         runCatching {
             notification.extras.putString(HyperOsIslandPayload.FOCUS_PARAM, frame.focusParamJson)
             notification.extras.putBoolean(HyperOsIslandPayload.EXTRA_MARKER, true)
         }
 
+        val cap = HyperOsIslandCapability.current(context)
         return try {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
-            true
+            when (cap.mode) {
+                HyperOsIslandCapability.Mode.DIRECT_FOCUS -> {
+                    NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+                    true
+                }
+                HyperOsIslandCapability.Mode.SHIZUKU_BYPASS -> {
+                    HyperOsIslandCnBypass.withBypass(context) {
+                        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+                    }
+                    true
+                }
+                HyperOsIslandCapability.Mode.NOTIFICATION_ONLY -> {
+                    // Still post: shade row + Focus extras for ROMs that accept them later.
+                    NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+                    true
+                }
+            }
         } catch (t: SecurityException) {
             Log.w(LOG_ID, "notify denied (POST_NOTIFICATIONS?): ${t.message}")
             false

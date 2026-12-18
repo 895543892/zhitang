@@ -60,6 +60,7 @@ import androidx.navigation.NavController
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.accessibility.AODOverlayService
 import com.zkcarl.zhitang.data.settings.FloatingSettingsRepository
+import com.zkcarl.zhitang.hyperos.HyperOsIslandCapability
 import com.zkcarl.zhitang.hyperos.HyperOsIslandSettings
 import com.zkcarl.zhitang.service.FloatingGlucoseService
 import com.zkcarl.zhitang.ui.overlay.FloatingLayoutOrder
@@ -185,19 +186,41 @@ fun NotificationSettingsScreen(
             verticalArrangement = settingsRowGroupArrangement(),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         ) {
+            val islandCap = remember(hyperOsIslandEnabled) {
+                HyperOsIslandCapability.current(context, force = true)
+            }
+            val islandStatus = when (islandCap.mode) {
+                HyperOsIslandCapability.Mode.DIRECT_FOCUS ->
+                    stringResource(R.string.hyperos_island_status_direct)
+                HyperOsIslandCapability.Mode.SHIZUKU_BYPASS ->
+                    stringResource(R.string.hyperos_island_status_shizuku)
+                HyperOsIslandCapability.Mode.NOTIFICATION_ONLY ->
+                    if (islandCap.supportsIsland && !islandCap.shizukuReady) {
+                        stringResource(R.string.hyperos_island_status_need_shizuku)
+                    } else {
+                        stringResource(R.string.hyperos_island_status_unsupported)
+                    }
+            }
             SettingsSwitchItem(
                 title = stringResource(R.string.hyperos_island_title),
-                subtitle = stringResource(R.string.hyperos_island_desc),
+                subtitle = stringResource(R.string.hyperos_island_desc) + "\n" + islandStatus,
                 checked = hyperOsIslandEnabled,
                 onCheckedChange = { enabled ->
                     hyperOsIslandEnabled = enabled
                     HyperOsIslandSettings.setEnabled(context, enabled)
                     if (enabled) {
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.hyperos_island_help),
-                            Toast.LENGTH_LONG,
-                        ).show()
+                        val cap = HyperOsIslandCapability.current(context, force = true)
+                        val tip = when {
+                            cap.mode == HyperOsIslandCapability.Mode.DIRECT_FOCUS ->
+                                context.getString(R.string.hyperos_island_status_direct)
+                            cap.mode == HyperOsIslandCapability.Mode.SHIZUKU_BYPASS ->
+                                context.getString(R.string.hyperos_island_status_shizuku)
+                            cap.supportsIsland && !cap.shizukuReady ->
+                                context.getString(R.string.hyperos_island_status_need_shizuku)
+                            else ->
+                                context.getString(R.string.hyperos_island_help)
+                        }
+                        Toast.makeText(context, tip, Toast.LENGTH_LONG).show()
                     }
                 },
                 position = CardPosition.SINGLE,

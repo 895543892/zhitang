@@ -6,10 +6,10 @@ import com.zkcarl.zhitang.Applic
 
 /**
  * Toggle for posting the latest glucose frame onto HyperOS Super Island /
- * Focus Notification (via [HyperOsIslandPush], optionally bridged by HyperBridge).
+ * Focus Notification via [HyperOsIslandPush] — built into 知糖, no HyperBridge.
  *
- * Default **off**: requires HyperOS 3+/4+ (and usually HyperBridge) — not every
- * Xiaomi ROM lets third-party packages write `miui.focus.param` directly.
+ * Default **off**. Global/EEA HyperOS 3+ often works directly; CN ROMs that
+ * whitelist Focus apps may need Shizuku authorized (settings → System enhancement).
  */
 object HyperOsIslandSettings {
     const val PREFS = "com.zkcarl.zhitang_preferences"

@@ -508,7 +508,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry(R.string.hyperos_island_title, DISPLAY + R.string.notification_settings_title,
             Symbols.NotificationsActiveFilled, S, route(SettingsRoutes.NOTIFICATION_DISPLAY),
             keywords = listOf(R.string.hyperos_island_desc, R.string.hyperos_island_help),
-            terms = listOf("HyperOS", "Island", "HyperBridge", "上岛", "超级岛", "灵动岛", "Focus"),
+            terms = listOf("HyperOS", "Island", "Shizuku", "上岛", "超级岛", "灵动岛", "Focus", "焦点"),
             anchor = SettingsSearchAnchors.HYPEROS_ISLAND),
         SettingsSearchEntry(R.string.show_trend_arrow, DISPLAY + R.string.notification_settings_title,
             Symbols.ClearAll, S, route(SettingsRoutes.NOTIFICATION_DISPLAY),

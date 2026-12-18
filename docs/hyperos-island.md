@@ -1,53 +1,48 @@
-# 知糖 · HyperOS 上岛（Super Island / Focus）
+# 知糖 · HyperOS 上岛（内嵌，无需 HyperBridge）
 
-把最新血糖与趋势箭头显示在小米 **HyperOS 超级岛 / 焦点通知**。数据源与主界面一致：[`GlucoseUiSnapshot`](../Common/src/main/java/com/zkcarl/zhitang/data/GlucoseUiSnapshot.kt)（mmol 一位小数 / mg/dL 整数 + `ExchangeTrend` 箭头）。
+把最新血糖与趋势箭头显示在小米 **HyperOS 超级岛 / 焦点通知**。能力已内嵌知糖，**不必再装 HyperBridge**。数据源与主界面一致：[`GlucoseUiSnapshot`](../Common/src/main/java/com/zkcarl/zhitang/data/GlucoseUiSnapshot.kt)（mmol 一位小数 / mg/dL 整数 + `ExchangeTrend` 箭头）。
 
-## HyperBridge 是什么
+## 原理（继承自 HyperBridge / 官方契约）
 
-[HyperBridge v0.6.0](https://github.com/D4vidDf/HyperBridge/releases/tag/v0_6_0) **不是** 小米官方 Island SDK，也不是 LSPosed 模块（默认无需 Root）。
+小米官方岛通知就是：普通 `Notification` + extras `miui.focus.param`（`param_v2` JSON）。见[小米开发者文档](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2131)。
 
-它是第三方 **通知桥**：
+HyperBridge 做的是「拦截别人的通知再自己发一条带 Focus extras 的通知」。知糖只发自己的血糖，因此直接走同一条写岛路径，不再依赖第二款 App。
 
-1. 用 **Notification Listener** 拦截其它 App 的状态栏通知；
-2. 翻译成小米私有契约（`miui.focus.param` / `param_v2` JSON、`miui.focus.pics` 等）；
-3. 由 HyperOS **SystemUI** 画成超级岛（HyperOS 4+）或焦点通知（HyperOS 3）。
+国行 HyperOS 常对第三方包做焦点白名单。HyperBridge 的做法是：Shizuku 短暂掐断 `com.xiaomi.xmsf`（MiPush）网络，让校验失败，再 `notify` 带 `miui.focus.param` 的通知。知糖用同一旁路（[`HyperOsIslandCnBypass`](../Common/src/mobile/java/com/zkcarl/zhitang/hyperos/HyperOsIslandCnBypass.kt)），仍只需授权已有的 Shizuku，不装 HyperBridge。
 
-可选能力：自定义翻译器（`.htrans`）、`RAW_PARAM_V2`、KWGT 风格微部件、国行 Live Update 引擎；国行部分机型可能还需 **Shizuku** 做系统 UI 旁路（见 HyperBridge 安装文档）。
+## 降级链
 
-知糖侧 **不依赖把 HyperBridge 编进 APK**；运行时由用户自行安装 HyperBridge，并把知糖加入其应用库。
+| 模式 | 条件 | 行为 |
+| --- | --- | --- |
+| `DIRECT_FOCUS` | HyperOS 3+ 且 `canShowFocus` | 直接 `notify` + `miui.focus.param` |
+| `SHIZUKU_BYPASS` | 支持岛但无白名单，且 Shizuku 已授权 | XMSF 旁路后 `notify` |
+| `NOTIFICATION_ONLY` | 非 HyperOS / 无岛能力 / 国行且无 Shizuku | 静默常驻通知（含 Focus extras，以备日后放行） |
 
-## 知糖怎么接
-
-| 路径 | 作用 |
-| --- | --- |
-| 专用静默通知 `hyperos_island` | 标题 `数值 箭头`，正文单位；独立 notification id，**不改** 主血糖通知 / 警报 / 悬浮窗 / 手环推送 |
-| `miui.focus.param` extras | 尽力直写 Focus 契约；部分 Global/EEA ROM 可直接上岛 |
-| `assets/hyperos/zhitang_glucose.htrans` | 给 HyperBridge 导入的翻译器；按 channel + extras 解析血糖 |
-
-开关默认 **关**。失败只取消本通道通知并打日志，不影响其它表面。
+探测项（均 try-catch）：`notification_focus_protocol`、`persist.sys.feature.island`、`content://miui.statusbar.notification.public` 的 `canShowFocus`、Shizuku 就绪。
 
 ## 用户怎么开
 
-1. **系统**：小米 / Redmi / POCO，**HyperOS 3.0 或 4.0**（Android 15+ 常见）。国行若 HyperBridge 向导提示旁路，按官方文档配置 Shizuku/Sui。
-2. **安装 HyperBridge**：[Play 商店](https://play.google.com/store/apps/details?id=com.d4viddf.hyperbridge) 或 [GitHub Release v0.6.0](https://github.com/D4vidDf/HyperBridge/releases/tag/v0_6_0)（`HyperBridge_v_0_6.apk`）。完成通知权限、通知读取、自启动与电池无限制等向导步骤。
-3. **知糖**：设置 → 显示 → **通知显示** → 打开 **上岛（HyperOS）**。
-4. **HyperBridge**：在应用库中启用 **知糖**；导入仓库内 `Common/src/mobile/assets/hyperos/zhitang_glucose.htrans`（或同目录 `translator.json`）。
-5. 有新读数后，状态栏附近应出现紧凑胶囊（如 `6.0 →`）。若只出现普通通知、不上岛：检查 HyperBridge 是否在跑、知糖是否在白名单、通知渠道「上岛（HyperOS）」是否未关。
+1. **系统**：小米 / Redmi / POCO，**HyperOS 3.0 或 4.0**。
+2. **知糖**：设置 → 显示 → **通知显示** → 打开 **上岛（HyperOS）**。
+3. **国行若不上岛**：设置 → **系统增强（Shizuku）** → 安装/启动 Shizuku 并授权知糖 → 再开一次上岛。  
+   Shizuku 是无线调试特权服务，不是第二个「岛」App；读数与其它功能从不依赖它。
+4. **不必**安装 HyperBridge、LSPosed、HyperIsland 模块（那些是可选社区方案，本功能不要求）。
 
-与「悬浮窗 → 动态孤岛模式」无关：后者是知糖自己的 overlay 贴挖孔，不是系统超级岛。
+与「悬浮窗 → 动态孤岛模式」无关：后者是知糖 overlay 贴挖孔。
 
 ## 限制
 
-- 非 HyperOS / 未装 HyperBridge：开关可开，但通常只有一条静默通知。
-- 系统对第三方 `miui.focus.param` 可能忽略；可靠路径是 HyperBridge 桥接。
+- 非 HyperOS：开关可开，通常只有静默通知。
+- 国行白名单 + 未授权 Shizuku：无法强制上岛（与 HyperBridge 相同物理限制）。
 - 岛位有限，通话 / 导航等会抢占。
-- LSPosed **不是** 本功能依赖；仅当你为其它模块需要时自行安装。
+- 失败只影响本通道 notification id，不影响悬浮窗、主血糖通知、警报、手环推送。
 
 ## 产物路径
 
 | 产物 | 路径 |
 | --- | --- |
-| 推送实现 | `Common/src/mobile/java/com/zkcarl/zhitang/hyperos/` |
-| 翻译器 | `Common/src/mobile/assets/hyperos/zhitang_glucose.htrans` |
+| 能力探测 / 旁路 / 推送 | `Common/src/mobile/java/com/zkcarl/zhitang/hyperos/` |
 | 本文档 | `docs/hyperos-island.md` |
-| 本地 Release APK（示例） | `Common/build/outputs/apk/fullRelease/Common-full-release.apk`（以实际 flavor 为准） |
+| 本地 Release APK（示例） | `Common/build/outputs/apk/mobile/release/zhitang-*.apk` |
+
+可选遗留：`assets/hyperos/zhitang_glucose.htrans` 仅在你仍想用 HyperBridge 时导入；**默认路径不再需要**。
