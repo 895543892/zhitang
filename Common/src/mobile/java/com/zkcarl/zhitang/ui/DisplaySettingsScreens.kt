@@ -74,9 +74,12 @@ import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsChoice
 import com.zkcarl.zhitang.ui.components.SettingsControlsCard
 import com.zkcarl.zhitang.ui.components.SettingsSlider
+import com.zkcarl.zhitang.ui.components.settingsSearchAnchor
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
 import kotlin.math.roundToInt
 import com.zkcarl.zhitang.ui.symbols.Symbols
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.zkcarl.zhitang.ui.theme.ShapesV3
 
 private val screenHorizontalPadding = 16.dp
 private val aodPositionOptions = listOf(
@@ -101,6 +104,10 @@ fun NotificationSettingsScreen(
     }
     val notificationChartEnabled by viewModel.notificationChartEnabled.collectAsStateWithLifecycle()
     val deltaIntervalMinutes by viewModel.deltaIntervalMinutes.collectAsStateWithLifecycle()
+    // Native default is on (dontshowalways=0); matches legacy Settings checkbox + existing users.
+    var ongoingGlucose by rememberSaveable {
+        mutableStateOf(com.zkcarl.zhitang.Natives.getshowalways())
+    }
 
     var fontSize by rememberSaveable { mutableFloatStateOf(prefs.getFloat("notification_font_size", 1.0f)) }
     var fontType by rememberSaveable { mutableIntStateOf(prefs.getInt("notification_font_family", 0)) }
@@ -147,6 +154,23 @@ fun NotificationSettingsScreen(
         title = stringResource(R.string.notification_settings_title)
     ) {
         val showFontWeight = android.os.Build.VERSION.SDK_INT >= 31
+        MasterSwitchCard(
+            title = stringResource(R.string.notification_ongoing_title),
+            subtitle = stringResource(R.string.notification_ongoing_summary),
+            checked = ongoingGlucose,
+            onCheckedChange = { enabled ->
+                ongoingGlucose = enabled
+                com.zkcarl.zhitang.Notify.glucosestatus(enabled)
+            },
+            icon = Symbols.NotificationsFilled,
+            modifier = Modifier
+                .padding(horizontal = screenHorizontalPadding)
+                .settingsSearchAnchor(
+                    SettingsSearchAnchors.NOTIFICATION_ONGOING,
+                    RoundedCornerShape(ShapesV3.card)
+                )
+        )
+        Spacer(Modifier.height(8.dp))
         SectionLabel(
             stringResource(R.string.typography),
             topPadding = 0.dp,

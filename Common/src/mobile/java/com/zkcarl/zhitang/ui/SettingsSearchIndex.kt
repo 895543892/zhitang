@@ -44,6 +44,7 @@ internal object SettingsSearchAnchors {
     const val DASHBOARD_DELTA = "display-colors/delta"
     const val READING_AGE = "display-colors/reading-age"
     const val PREVIEW_WINDOW = "display-colors/preview-window"
+    const val NOTIFICATION_ONGOING = "notification/ongoing"
     const val NOTIFICATION_ARROW = "notification/arrow"
     const val NOTIFICATION_CHART = "notification/chart"
     const val NOTIFICATION_DELTA = "notification/delta"
@@ -498,6 +499,11 @@ internal object SettingsSearchIndex {
             anchor = SettingsSearchAnchors.PREDICTION_ADAPTIVE),
         SettingsSearchEntry(R.string.notification_settings_title, DISPLAY, Symbols.ClearAll, S, route(SettingsRoutes.NOTIFICATION_DISPLAY),
             keywords = listOf(R.string.notification_settings_subtitle, R.string.typography)),
+        SettingsSearchEntry(R.string.notification_ongoing_title, DISPLAY + R.string.notification_settings_title,
+            Symbols.NotificationsFilled, S, route(SettingsRoutes.NOTIFICATION_DISPLAY),
+            keywords = listOf(R.string.notification_ongoing_summary, R.string.glucosestatusbar),
+            terms = listOf("persistent", "ongoing", "statusbar", "常驻", "通知栏"),
+            anchor = SettingsSearchAnchors.NOTIFICATION_ONGOING),
         SettingsSearchEntry(R.string.show_trend_arrow, DISPLAY + R.string.notification_settings_title,
             Symbols.ClearAll, S, route(SettingsRoutes.NOTIFICATION_DISPLAY),
             anchor = SettingsSearchAnchors.NOTIFICATION_ARROW),

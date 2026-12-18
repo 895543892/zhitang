@@ -1556,6 +1556,12 @@
 
     <string name="notification_settings_subtitle">Customize notification shade</string>
 
+    <string name="notification_ongoing_title">Persistent notification</string>
+
+    <string name="notification_ongoing_summary">Keep glucose in the notification shade. When off, readings are hidden; a minimal service notice may remain while a sensor connection needs the background service.</string>
+
+    <string name="notification_ongoing_service_only">Keeping the sensor connection in the background</string>
+
     <string name="notification_charts_section">Charts</string>
 
     <string name="notification_chart_pause_screen_off">Pause chart while screen is off</string>

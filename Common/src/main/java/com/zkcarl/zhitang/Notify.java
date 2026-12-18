@@ -1684,9 +1684,18 @@ public class Notify {
                             .value(), 0L);
             return;
         }
-        final String status = activeSensorSerial == null || activeSensorSerial.isEmpty()
-                ? app.getString(R.string.no_sensors_connected)
-                : resolveNotificationStatusText(activeSensorSerial, app.getString(R.string.loading_data));
+        // When the user turns off the persistent glucose shade but the foreground
+        // service still must stay alive (Bluetooth / backup host), show an explicit
+        // service notice instead of silently keeping a reading-looking notification.
+        final String status;
+        if (!shouldPresentForegroundGlucose()
+                && keeprunning.started && keeprunning.theservice != null) {
+            status = app.getString(R.string.notification_ongoing_service_only);
+        } else if (activeSensorSerial == null || activeSensorSerial.isEmpty()) {
+            status = app.getString(R.string.no_sensors_connected);
+        } else {
+            status = resolveNotificationStatusText(activeSensorSerial, app.getString(R.string.loading_data));
+        }
         final Notification statusNotification;
         try {
             statusNotification = makeRestoreStatusNotification(status == null || status.isEmpty()
@@ -5096,8 +5105,15 @@ public class Notify {
 
     Notification getforgroundnotification() {
         // Use custom layout even for initial notification to show Graph Grid
-        final String message = app
-                .getString(SensorBluetooth.blueone != null ? R.string.connectwithsensor : R.string.exchangedata);
+        final String message;
+        if (!isWearable && !shouldPresentForegroundGlucose()) {
+            // User opted out of the persistent glucose shade: keep a truthful FGS
+            // notice so Android does not kill the connected-device service silently.
+            message = app.getString(R.string.notification_ongoing_service_only);
+        } else {
+            message = app.getString(
+                    SensorBluetooth.blueone != null ? R.string.connectwithsensor : R.string.exchangedata);
+        }
 
         if (!isWearable) {
             // The no-reading surface is service status; restored or genuine readings
