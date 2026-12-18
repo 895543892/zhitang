@@ -1558,7 +1558,7 @@
 
     <string name="notification_ongoing_title">Persistent notification</string>
 
-    <string name="notification_ongoing_summary">Keep glucose in the notification shade. When off, readings are hidden; a minimal service notice may remain while a sensor connection needs the background service.</string>
+    <string name="notification_ongoing_summary">Keep glucose in the notification shade. When off, readings and the leftover sensor-connection notice are hidden. The sensor link stays up; hiding that notice on HyperOS CN needs Shizuku.</string>
 
     <string name="notification_ongoing_service_only">Keeping the sensor connection in the background</string>
 

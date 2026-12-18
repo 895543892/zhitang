@@ -196,16 +196,20 @@
     <string name="xiaomi_band_launch_desc">新读数时短暂拉起「知糖」写表盘文件（心跳不弹）。默认开启——9 Pro 无静默写盘；关掉则需手动打开手环应用同步。</string>
 
     <string name="hyperos_island_title">上岛（HyperOS）</string>
-    <string name="hyperos_island_desc">把最新血糖与趋势箭头显示在超级岛——已内嵌知糖，无需 HyperBridge。HyperOS 4 走系统 promoted 短文本；国行建议同时开 Shizuku。默认关闭——不影响悬浮窗、主通知与手环推送。</string>
-    <string name="hyperos_island_help">国行请同时：①系统通知里打开知糖的「焦点通知/实时活动」②设置→系统增强授权 Shizuku ③再开上岛。未向小米申请 APP_ID 时官方 miui.focus.param 常被忽略，HyperOS 4 靠 shortCriticalText 上岛。</string>
-    <string name="hyperos_island_status_direct">国际版 Focus 路径：直写 miui.focus.param。</string>
-    <string name="hyperos_island_status_aosp">HyperOS promoted 路径（shortCriticalText），无需小米 APP_ID。</string>
-    <string name="hyperos_island_status_shizuku">国行 + Shizuku 已就绪：将用 XMSF 旁路后发通知。</string>
-    <string name="hyperos_island_status_need_shizuku">国行且未授权 Shizuku：请到系统增强授权，并在系统通知设置打开知糖的焦点通知/实时活动，再重开上岛。</string>
-    <string name="hyperos_island_status_unsupported">未探测到超级岛能力。仍会发静默通知。</string>
+    <string name="hyperos_island_desc">把最新血糖和趋势显示在超级岛。收起时左侧血糖、右侧箭头，不显示图标和单位；展开后显示数值、单位和趋势。请先授权 Shizuku。默认关闭。</string>
+    <string name="hyperos_island_help">请打开：系统设置 → 通知 → 知糖 → 允许通知，并到系统增强授权 Shizuku。顶栏左侧「6.x →」是常驻状态图标，真正的超级岛是挖孔附近居中的胶囊。状态行应出现 FOCUS ok。</string>
+    <string name="hyperos_island_status_aosp">当前走焦点通知上岛。</string>
+    <string name="hyperos_island_status_aosp_blocked">上岛需要先授权 Shizuku。</string>
+    <string name="hyperos_island_status_shizuku">Shizuku 已就绪：应用发出焦点通知，并短暂断开小米服务联网。</string>
+    <string name="hyperos_island_status_need_shizuku">请到系统增强授权 Shizuku 后再开上岛。</string>
+    <string name="hyperos_island_status_unsupported">当前设备不是小米，超级岛不可用。</string>
     <string name="hyperos_island_channel_name">上岛（HyperOS）</string>
     <string name="hyperos_island_channel_desc">供 HyperOS 超级岛使用的血糖持续通知</string>
     <string name="hyperos_island_retry">立即重试上岛</string>
+    <string name="hyperos_island_open_promotion">开启实时活动</string>
+    <string name="hyperos_island_open_promotion_desc">跳到系统设置打开知糖的「实时活动 / Live Update」。不开则 canPost=false，promoted 上岛会被系统拒绝。</string>
+    <string name="hyperos_island_hide_shade">通知栏不显示常驻</string>
+    <string name="hyperos_island_hide_shade_desc">只保留超级岛，通知栏不出现这条常驻。岛面是左侧血糖、右侧箭头。请先授权 Shizuku。</string>
 
     <string name="watch_wearos_enable_desc">启用 Wear OS 消息传输</string>
 

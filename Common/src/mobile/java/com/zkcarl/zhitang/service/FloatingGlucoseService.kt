@@ -108,7 +108,7 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         super.onCreate()
         if (!com.zkcarl.zhitang.license.FeatureGate.allowFloatingGlucose()) {
             // Must promote before stopSelf when started via startForegroundService.
-            startForeground(81431, createForegroundNotification())
+            postForegroundNotification()
             stopSelf()
             return
         }
@@ -125,7 +125,7 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
 
         // Satisfy Foreground Service requirement immediately
-        startForeground(81431, createForegroundNotification())
+        postForegroundNotification()
         // That replaced whatever the glucose notification showed on the shared ID.
         com.zkcarl.zhitang.Notify.forgetPublishedOngoingContent()
     }
@@ -154,17 +154,31 @@ class FloatingGlucoseService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         val hideIcon = prefs.getBoolean("notification_hide_status_icon", false)
         val icon = if (hideIcon) com.zkcarl.zhitang.R.drawable.transparent_icon else com.zkcarl.zhitang.R.drawable.novalue
         
-        return builder.setOngoing(true)
+        val notification = builder.setOngoing(true)
             .setSmallIcon(icon)
             .setContentTitle(getString(com.zkcarl.zhitang.R.string.app_name))
             .setContentText("Service is running")
             .setCategory(android.app.Notification.CATEGORY_SERVICE)
             .build()
+        return com.zkcarl.zhitang.hyperos.HyperOsForegroundHide.decorate(this, notification)
+            ?: notification
+    }
+
+    private fun postForegroundNotification() {
+        val notification = createForegroundNotification()
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        com.zkcarl.zhitang.hyperos.HyperOsForegroundHide.publish(
+            this,
+            this,
+            manager,
+            81431,
+            notification,
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!com.zkcarl.zhitang.license.FeatureGate.allowFloatingGlucose()) {
-            startForeground(81431, createForegroundNotification())
+            postForegroundNotification()
             stopSelf()
             return START_NOT_STICKY
         }

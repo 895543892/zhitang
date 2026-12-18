@@ -1,38 +1,41 @@
 # 知糖 · HyperOS 上岛（内嵌）
 
-最新血糖 + 趋势箭头显示在超级岛。**不必装 HyperBridge**。
+最新血糖 + 趋势箭头显示在**超级岛**（挖孔附近居中胶囊）。**不必装 HyperBridge**。面向国行小米 / HyperOS，需要 Shizuku。
 
-## 国行为什么之前会失败
+## 关键：StatusIcon ≠ 超级岛
 
-1. **官方 `miui.focus.param` 要小米鉴权**（APP_ID / 签名 / 企业开通）。未开通时，即使 `canShowFocus=true`，SystemUI 也会**忽略** Focus extras，通知只出现在通知栏。  
-2. **旧通道 `IMPORTANCE_LOW`** 不利于被系统提升为岛。  
-3. **XMSF 旁路恢复太快**（应保持约 1s，与 HyperBridge 一致）。  
-4. HyperOS **4** 实测：不走小米鉴权时，岛吃的是 AOSP **promoted ongoing** 的 `smallIcon` + `shortCriticalText`。
+| 位置 | 是什么 |
+| --- | --- |
+| 状态栏**左侧**「6.x →」小字 | 常驻通知 / StatusIcon，不是岛 |
+| **居中**胶囊（图标 + 短文） | HyperOS 超级岛 |
 
-## 现在的路径
+## 上岛方式
 
-| 模式 | 条件 | 行为 |
-| --- | --- | --- |
-| `SHIZUKU_BYPASS` | 国行 + Shizuku 已授权 | 短暂掐 `com.xiaomi.xmsf` 网络 → cancel+notify（带 Focus extras + shortCriticalText） |
-| `AOSP_PROMOTED` | 小米 + API 36+ | 发 ongoing + `android.shortCriticalText`（HyperOS 4 岛上显示该短文） |
-| `DIRECT_FOCUS` | 非国行且 `canShowFocus` | 直写 `miui.focus.param` |
-| `NOTIFICATION_ONLY` | 其它 | 静默通知 |
+和「小米超级岛发光版」同一条路：
 
-通道 id：`hyperos_island_v2`（`IMPORTANCE_DEFAULT`）。
+1. 知糖自己用 `NotificationManager` 发出官方 Focus V3 通知（`miui.focus.param` + `miui.focus.pics`）
+2. 首次上岛时，Shizuku 执行：
+   - `cmd connectivity set-chain3-enabled true`
+   - `cmd connectivity set-package-networking-enabled false com.xiaomi.xmsf`
+3. 通知发出后等待 500ms，再恢复小米服务联网
+4. 之后的血糖更新只刷新同一条通知，不再掐网
 
-## 国行请按这个开
+不混 AOSP `shortCriticalText` / `requestPromotedOngoing`，也不附加自定义 `RemoteViews`。超级岛不再放血糖曲线。
 
-1. 知糖：设置 → 显示 → 通知显示 → **上岛** 打开。  
-2. **系统**：设置 → 通知与控制中心 → 知糖 → 允许通知，并打开 **焦点通知 / 实时活动**（名称因 HyperOS 版本略有差异）。  
-3. **Shizuku**：设置 → 系统增强 → 安装/启动并授权知糖（国行强烈建议）。  
-4. 回到上岛页点 **立即重试上岛**，看 Toast 里的 `mode=` / `gate=` 诊断。  
-5. 岛上文案应为短文本如 `6.0 →`（mmol 一位 / mgdl 整数）。
+## 岛面
 
-## 限制
+- 收起：左侧血糖读数，右侧箭头。不显示图标和单位
+- 展开：官方 `iconTextInfo`。主数字是血糖，下一行单位，再下一行是趋势、范围和读数时间。右侧是应用图标
+- 隐藏通知栏：`isShowNotification=false`
 
-- 未向小米申请 Focus APP_ID 时，大岛/小岛精细模板（`param_v2` 图文）在国行可能仍被忽略；HyperOS 4 摘要态靠 `shortCriticalText`。  
-- 通话/导航等会抢岛位。  
-- 失败不影响悬浮窗、主血糖通知、手环推送。
+通道 id：`hyperos_island_v4`（`IMPORTANCE_HIGH`）。
+
+## 请按这个开
+
+1. 系统增强里授权 Shizuku
+2. 知糖：设置 → 显示 → 通知显示 → **上岛** 打开
+3. 点 **立即重试上岛**，期望状态以 `FOCUS ok` 开头
+4. 看挖孔**居中**是否出现胶囊（不要只看左侧 StatusIcon）
 
 ## 代码
 

@@ -946,6 +946,7 @@ class NotificationStartupRestoreTests {
                             static final int notification_reading_just_now = 5;
                             static final int notification_reading_minutes_ago_plain = 6;
                             static final int notification_reading_hours_ago_plain = 7;
+                            static final int notification_ongoing_service_only = 8;
                         }
                         static class drawable { static final int novalue = 10; }
                     }
@@ -961,6 +962,7 @@ class NotificationStartupRestoreTests {
                             if (id == R.string.notification_reading_just_now) return "Just now";
                             if (id == R.string.notification_reading_minutes_ago_plain) return "min ago";
                             if (id == R.string.notification_reading_hours_ago_plain) return "h ago";
+                            if (id == R.string.notification_ongoing_service_only) return "Keeping sensor connection";
                             return "No new value since ";
                         }
                     }
@@ -1253,6 +1255,11 @@ class NotificationStartupRestoreTests {
                         s.startForeground(id, n);
                     }
                     Notification.Builder mkbuilder(String type) { return new Notification.Builder(app, type); }
+                    Notification decorateForegroundNotice(Notification n) { return n; }
+                    void postForegroundNotice(Service owner, Notification n) {
+                        if (owner != null) owner.startForeground(glucosenotificationid, n);
+                        else notificationManager.notify(glucosenotificationid, n);
+                    }
                     $region
                     public void fornotify(Notification notif) {
                         $fornotifyBody

@@ -1707,7 +1707,7 @@
 
     <string name="notification_ongoing_title">常驻通知</string>
 
-    <string name="notification_ongoing_summary">在通知栏持续显示血糖。关闭后不再显示读数；若正在连接传感器，系统仍可能保留一条后台服务通知，以免连接被中断。</string>
+    <string name="notification_ongoing_summary">在通知栏持续显示血糖。关闭后不再显示读数，也不再显示「正在后台保持传感器连接」。传感器仍在后台连接；国行隐藏保活通知需要 Shizuku。</string>
 
     <string name="notification_ongoing_service_only">正在后台保持传感器连接</string>
 

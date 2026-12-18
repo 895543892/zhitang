@@ -61,6 +61,7 @@ import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.accessibility.AODOverlayService
 import com.zkcarl.zhitang.data.settings.FloatingSettingsRepository
 import com.zkcarl.zhitang.hyperos.HyperOsIslandCapability
+import com.zkcarl.zhitang.hyperos.HyperOsIslandPromotion
 import com.zkcarl.zhitang.hyperos.HyperOsIslandPush
 import com.zkcarl.zhitang.hyperos.HyperOsIslandSettings
 import com.zkcarl.zhitang.service.FloatingGlucoseService
@@ -131,8 +132,17 @@ fun NotificationSettingsScreen(
     var statusIconScale by rememberSaveable {
         mutableFloatStateOf(prefs.getFloat("notification_status_icon_scale", 1.0f).coerceIn(0.5f, 1.25f))
     }
-    var hyperOsIslandEnabled by rememberSaveable {
+    var hyperOsIslandEnabled by remember {
         mutableStateOf(HyperOsIslandSettings.isEnabled(context))
+    }
+    var hyperOsIslandHideShade by remember {
+        mutableStateOf(HyperOsIslandSettings.hideShade(context))
+    }
+    val islandPushStatus by HyperOsIslandPush.statusFlow().collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        hyperOsIslandEnabled = HyperOsIslandSettings.isEnabled(context)
+        hyperOsIslandHideShade = HyperOsIslandSettings.hideShade(context)
+        if (hyperOsIslandEnabled) HyperOsIslandPush.forceRepublish(context)
     }
     fun save() {
         prefs.edit()
@@ -190,19 +200,14 @@ fun NotificationSettingsScreen(
             val islandCap = remember(hyperOsIslandEnabled) {
                 HyperOsIslandCapability.current(context, force = true)
             }
-            val islandStatus = when (islandCap.mode) {
-                HyperOsIslandCapability.Mode.DIRECT_FOCUS ->
-                    stringResource(R.string.hyperos_island_status_direct)
-                HyperOsIslandCapability.Mode.AOSP_PROMOTED ->
-                    stringResource(R.string.hyperos_island_status_aosp)
-                HyperOsIslandCapability.Mode.SHIZUKU_BYPASS ->
+            val needLiveUpdates = false
+            val islandStatus = when {
+                islandCap.mode == HyperOsIslandCapability.Mode.SHIZUKU_BYPASS ->
                     stringResource(R.string.hyperos_island_status_shizuku)
-                HyperOsIslandCapability.Mode.NOTIFICATION_ONLY ->
-                    if (islandCap.cnRom && !islandCap.shizukuReady) {
-                        stringResource(R.string.hyperos_island_status_need_shizuku)
-                    } else {
-                        stringResource(R.string.hyperos_island_status_unsupported)
-                    }
+                islandCap.xiaomiDevice && !islandCap.shizukuReady ->
+                    stringResource(R.string.hyperos_island_status_need_shizuku)
+                else ->
+                    stringResource(R.string.hyperos_island_status_unsupported)
             }
             SettingsSwitchItem(
                 title = stringResource(R.string.hyperos_island_title),
@@ -215,6 +220,9 @@ fun NotificationSettingsScreen(
                         val tip = islandStatus + "\n" +
                             HyperOsIslandCapability.diagnosticLine(context)
                         Toast.makeText(context, tip, Toast.LENGTH_LONG).show()
+                        if (needLiveUpdates) {
+                            HyperOsIslandPromotion.openPromotionSettings(context)
+                        }
                     }
                 },
                 position = if (hyperOsIslandEnabled) CardPosition.TOP else CardPosition.SINGLE,
@@ -223,18 +231,53 @@ fun NotificationSettingsScreen(
                 searchAnchor = SettingsSearchAnchors.HYPEROS_ISLAND,
             )
             if (hyperOsIslandEnabled) {
+                if (needLiveUpdates) {
+                    SettingsItem(
+                        title = stringResource(R.string.hyperos_island_open_promotion),
+                        subtitle = stringResource(R.string.hyperos_island_open_promotion_desc),
+                        icon = Symbols.Settings,
+                        position = CardPosition.MIDDLE,
+                        onClick = {
+                            val opened = HyperOsIslandPromotion.openPromotionSettings(context)
+                            val grant = HyperOsIslandPromotion.tryGrantViaShizuku(context)
+                            Toast.makeText(
+                                context,
+                                if (opened) "已打开系统设置 · $grant"
+                                else "无法打开设置 · $grant",
+                                Toast.LENGTH_LONG,
+                            ).show()
+                        },
+                    )
+                }
+                SettingsSwitchItem(
+                    title = stringResource(R.string.hyperos_island_hide_shade),
+                    subtitle = stringResource(R.string.hyperos_island_hide_shade_desc),
+                    checked = hyperOsIslandHideShade,
+                    onCheckedChange = { enabled ->
+                        hyperOsIslandHideShade = enabled
+                        HyperOsIslandSettings.setHideShade(context, enabled)
+                    },
+                    position = CardPosition.MIDDLE,
+                    icon = Symbols.VisibilityOffFilled,
+                )
                 SettingsItem(
                     title = stringResource(R.string.hyperos_island_retry),
-                    subtitle = HyperOsIslandPush.lastStatus().ifBlank { islandStatus },
+                    subtitle = islandPushStatus.ifBlank { islandStatus },
                     icon = Symbols.Refresh,
                     position = CardPosition.BOTTOM,
                     onClick = {
+                        HyperOsIslandCapability.invalidate()
+                        if (needLiveUpdates) {
+                            HyperOsIslandPromotion.tryGrantViaShizuku(context)
+                        }
                         HyperOsIslandPush.forceRepublish(context)
-                        Toast.makeText(
-                            context,
-                            HyperOsIslandCapability.diagnosticLine(context),
-                            Toast.LENGTH_LONG,
-                        ).show()
+                        // Publish runs on IO; delay toast so lastStatus is filled.
+                        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                            val tip = HyperOsIslandPush.lastStatus().ifBlank {
+                                HyperOsIslandCapability.diagnosticLine(context)
+                            }
+                            Toast.makeText(context, tip, Toast.LENGTH_LONG).show()
+                        }, 700)
                     },
                 )
             }

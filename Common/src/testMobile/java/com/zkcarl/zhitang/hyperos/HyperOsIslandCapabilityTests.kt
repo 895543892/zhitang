@@ -7,14 +7,12 @@ import org.junit.Test
 
 class HyperOsIslandCapabilityTests {
     @Test
-    fun cnRom_prefersShizukuBypassEvenWhenCanShowFocus() {
-        // Field reports: canShowFocus=true still ignores miui.focus.param without APP_ID.
+    fun xiaomi_withShizuku_usesFocusBypass() {
         val snap = HyperOsIslandCapability.Snapshot(
             xiaomiDevice = true,
-            cnRom = true,
             focusProtocol = 3,
             islandFeature = true,
-            canShowFocus = true,
+            canPostPromoted = true,
             shizukuReady = true,
             apiLevel = 36,
         )
@@ -22,56 +20,39 @@ class HyperOsIslandCapabilityTests {
     }
 
     @Test
-    fun cnRom_withoutShizuku_fallsToAospWhenApi36() {
+    fun xiaomi_withoutShizuku_doesNotUseAosp() {
         val snap = HyperOsIslandCapability.Snapshot(
             xiaomiDevice = true,
-            cnRom = true,
             focusProtocol = 3,
             islandFeature = true,
-            canShowFocus = false,
+            canPostPromoted = true,
             shizukuReady = false,
             apiLevel = 36,
         )
-        assertEquals(HyperOsIslandCapability.Mode.AOSP_PROMOTED, snap.mode)
+        assertEquals(HyperOsIslandCapability.Mode.NOTIFICATION_ONLY, snap.mode)
+        assertTrue(snap.aospPromotedReady)
     }
 
     @Test
-    fun global_directWhenCanShowFocus() {
+    fun preOs4_usesShizukuBypass() {
         val snap = HyperOsIslandCapability.Snapshot(
             xiaomiDevice = true,
-            cnRom = false,
             focusProtocol = 3,
             islandFeature = true,
-            canShowFocus = true,
-            shizukuReady = false,
-            apiLevel = 35,
+            canPostPromoted = false,
+            shizukuReady = true,
+            apiLevel = 34,
         )
-        assertEquals(HyperOsIslandCapability.Mode.DIRECT_FOCUS, snap.mode)
-    }
-
-    @Test
-    fun aospPromotedOnApi36Xiaomi() {
-        val snap = HyperOsIslandCapability.Snapshot(
-            xiaomiDevice = true,
-            cnRom = false,
-            focusProtocol = 3,
-            islandFeature = true,
-            canShowFocus = false,
-            shizukuReady = false,
-            apiLevel = 36,
-        )
-        assertTrue(snap.supportsAospIsland)
-        assertEquals(HyperOsIslandCapability.Mode.AOSP_PROMOTED, snap.mode)
+        assertEquals(HyperOsIslandCapability.Mode.SHIZUKU_BYPASS, snap.mode)
     }
 
     @Test
     fun nonXiaomi_notificationOnly() {
         val snap = HyperOsIslandCapability.Snapshot(
             xiaomiDevice = false,
-            cnRom = false,
             focusProtocol = 0,
             islandFeature = false,
-            canShowFocus = false,
+            canPostPromoted = false,
             shizukuReady = true,
             apiLevel = 36,
         )

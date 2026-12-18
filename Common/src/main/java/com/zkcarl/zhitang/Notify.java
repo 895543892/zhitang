@@ -1685,8 +1685,8 @@ public class Notify {
             return;
         }
         // When the user turns off the persistent glucose shade but the foreground
-        // service still must stay alive (Bluetooth / backup host), show an explicit
-        // service notice instead of silently keeping a reading-looking notification.
+        // service still must stay alive (Bluetooth / backup host), keep an FGS
+        // notice. HyperOS can hide that leftover row from the shade.
         final String status;
         if (!shouldPresentForegroundGlucose()
                 && keeprunning.started && keeprunning.theservice != null) {
@@ -1785,11 +1785,7 @@ public class Notify {
                 } else {
                     publishedContentFingerprint = 0L;
                     publishedInputsFingerprint = 0L;
-                    if (keeprunning.theservice != null) {
-                        keeprunning.theservice.startForeground(glucosenotificationid, notification);
-                    } else {
-                        notificationManager.notify(glucosenotificationid, notification);
-                    }
+                    postForegroundNotice(keeprunning.theservice, notification);
                     publishedContentFingerprint = fingerprint;
                     publishedContentOwner = capturedService;
                     recordPublishedInputsLocked(inputsFingerprint);
@@ -5107,8 +5103,9 @@ public class Notify {
         // Use custom layout even for initial notification to show Graph Grid
         final String message;
         if (!isWearable && !shouldPresentForegroundGlucose()) {
-            // User opted out of the persistent glucose shade: keep a truthful FGS
-            // notice so Android does not kill the connected-device service silently.
+            // User opted out of the persistent glucose shade: keep an FGS notice
+            // so Android does not kill the connected-device service silently.
+            // HyperOS may hide that notice from the shade.
             message = app.getString(R.string.notification_ongoing_service_only);
         } else {
             message = app.getString(
@@ -5760,11 +5757,7 @@ public class Notify {
         final Service owner = keeprunning.theservice;
         publishedContentFingerprint = 0L;
         publishedInputsFingerprint = 0L;
-        if (owner != null) {
-            owner.startForeground(glucosenotificationid, notification);
-        } else {
-            notificationManager.notify(glucosenotificationid, notification);
-        }
+        postForegroundNotice(owner, notification);
         publishedContentFingerprint = fingerprint;
         publishedContentOwner = owner;
         recordPublishedInputsLocked(inputsFingerprint);
@@ -5872,7 +5865,7 @@ public class Notify {
         }
         Notification not = builder.build();
         not.flags |= FLAG_ONGOING_EVENT;
-        return not;
+        return decorateForegroundNotice(not);
     }
 
     /**
@@ -6034,6 +6027,48 @@ public class Notify {
         }
     }
     // N1-STARTUP-REGION-END
+
+    /**
+     * Phone-only HyperOS helper. Wear has no hyperos classes, so this is
+     * reflective and a no-op when the helper is absent or 常驻通知 is on.
+     */
+    private Notification decorateForegroundNotice(Notification notification) {
+        if (isWearable || notification == null || shouldPresentForegroundGlucose()) {
+            return notification;
+        }
+        try {
+            final Class<?> helper = Class.forName("com.zkcarl.zhitang.hyperos.HyperOsForegroundHide");
+            final Object decorated = helper
+                    .getMethod("decorate", android.content.Context.class, Notification.class)
+                    .invoke(null, app, notification);
+            return decorated instanceof Notification ? (Notification) decorated : notification;
+        } catch (Throwable ignored) {
+            return notification;
+        }
+    }
+
+    private void postForegroundNotice(Service owner, Notification notification) {
+        if (!isWearable && !shouldPresentForegroundGlucose()) {
+            try {
+                final Class<?> helper = Class.forName("com.zkcarl.zhitang.hyperos.HyperOsForegroundHide");
+                helper.getMethod(
+                        "publish",
+                        android.content.Context.class,
+                        Service.class,
+                        NotificationManager.class,
+                        int.class,
+                        Notification.class)
+                        .invoke(null, app, owner, notificationManager, glucosenotificationid, notification);
+                return;
+            } catch (Throwable ignored) {
+            }
+        }
+        if (owner != null) {
+            owner.startForeground(glucosenotificationid, notification);
+        } else {
+            notificationManager.notify(glucosenotificationid, notification);
+        }
+    }
 
     static public void foregroundnot(Service service) {
         // Application app=service.getApplication();
