@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -59,6 +60,7 @@ import androidx.navigation.NavController
 import com.zkcarl.zhitang.R
 import com.zkcarl.zhitang.accessibility.AODOverlayService
 import com.zkcarl.zhitang.data.settings.FloatingSettingsRepository
+import com.zkcarl.zhitang.hyperos.HyperOsIslandSettings
 import com.zkcarl.zhitang.service.FloatingGlucoseService
 import com.zkcarl.zhitang.ui.overlay.FloatingLayoutOrder
 import com.zkcarl.zhitang.ui.overlay.rememberFloatingOverlayStyle
@@ -127,6 +129,9 @@ fun NotificationSettingsScreen(
     var statusIconScale by rememberSaveable {
         mutableFloatStateOf(prefs.getFloat("notification_status_icon_scale", 1.0f).coerceIn(0.5f, 1.25f))
     }
+    var hyperOsIslandEnabled by rememberSaveable {
+        mutableStateOf(HyperOsIslandSettings.isEnabled(context))
+    }
     fun save() {
         prefs.edit()
             .putFloat("notification_font_size", fontSize)
@@ -172,8 +177,37 @@ fun NotificationSettingsScreen(
         )
         Spacer(Modifier.height(8.dp))
         SectionLabel(
-            stringResource(R.string.typography),
+            stringResource(R.string.hyperos_island_title),
             topPadding = 0.dp,
+            modifier = Modifier.padding(horizontal = screenHorizontalPadding)
+        )
+        Column(
+            verticalArrangement = settingsRowGroupArrangement(),
+            modifier = Modifier.padding(horizontal = screenHorizontalPadding)
+        ) {
+            SettingsSwitchItem(
+                title = stringResource(R.string.hyperos_island_title),
+                subtitle = stringResource(R.string.hyperos_island_desc),
+                checked = hyperOsIslandEnabled,
+                onCheckedChange = { enabled ->
+                    hyperOsIslandEnabled = enabled
+                    HyperOsIslandSettings.setEnabled(context, enabled)
+                    if (enabled) {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.hyperos_island_help),
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                },
+                position = CardPosition.SINGLE,
+                icon = Symbols.NotificationsActiveFilled,
+                iconTint = MaterialTheme.colorScheme.secondary,
+                searchAnchor = SettingsSearchAnchors.HYPEROS_ISLAND,
+            )
+        }
+        SectionLabel(
+            stringResource(R.string.typography),
             modifier = Modifier.padding(horizontal = screenHorizontalPadding)
         )
         SettingsControlsCard(modifier = Modifier.padding(horizontal = screenHorizontalPadding)) {

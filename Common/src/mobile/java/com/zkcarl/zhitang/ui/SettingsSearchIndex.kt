@@ -45,6 +45,7 @@ internal object SettingsSearchAnchors {
     const val READING_AGE = "display-colors/reading-age"
     const val PREVIEW_WINDOW = "display-colors/preview-window"
     const val NOTIFICATION_ONGOING = "notification/ongoing"
+    const val HYPEROS_ISLAND = "notification/hyperos-island"
     const val NOTIFICATION_ARROW = "notification/arrow"
     const val NOTIFICATION_CHART = "notification/chart"
     const val NOTIFICATION_DELTA = "notification/delta"
@@ -504,6 +505,11 @@ internal object SettingsSearchIndex {
             keywords = listOf(R.string.notification_ongoing_summary, R.string.glucosestatusbar),
             terms = listOf("persistent", "ongoing", "statusbar", "常驻", "通知栏"),
             anchor = SettingsSearchAnchors.NOTIFICATION_ONGOING),
+        SettingsSearchEntry(R.string.hyperos_island_title, DISPLAY + R.string.notification_settings_title,
+            Symbols.NotificationsActiveFilled, S, route(SettingsRoutes.NOTIFICATION_DISPLAY),
+            keywords = listOf(R.string.hyperos_island_desc, R.string.hyperos_island_help),
+            terms = listOf("HyperOS", "Island", "HyperBridge", "上岛", "超级岛", "灵动岛", "Focus"),
+            anchor = SettingsSearchAnchors.HYPEROS_ISLAND),
         SettingsSearchEntry(R.string.show_trend_arrow, DISPLAY + R.string.notification_settings_title,
             Symbols.ClearAll, S, route(SettingsRoutes.NOTIFICATION_DISPLAY),
             anchor = SettingsSearchAnchors.NOTIFICATION_ARROW),

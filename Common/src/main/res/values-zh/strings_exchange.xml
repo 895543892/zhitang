@@ -195,6 +195,12 @@
     <string name="xiaomi_band_launch_title">推送时打开手环应用</string>
     <string name="xiaomi_band_launch_desc">新读数时短暂拉起「知糖」写表盘文件（心跳不弹）。默认开启——9 Pro 无静默写盘；关掉则需手动打开手环应用同步。</string>
 
+    <string name="hyperos_island_title">上岛（HyperOS）</string>
+    <string name="hyperos_island_desc">把最新血糖与趋势箭头显示在 HyperOS 超级岛 / 焦点通知。需要 HyperOS 3+（多数机型还需 HyperBridge）。默认关闭——不影响悬浮窗、主通知与手环推送。</string>
+    <string name="hyperos_island_help">若岛不出现，请安装 HyperBridge v0.6+，在 HyperBridge 中启用知糖，并导入 assets/hyperos/zhitang_glucose.htrans（或其中的 JSON）。详见 docs/hyperos-island.md。</string>
+    <string name="hyperos_island_channel_name">上岛（HyperOS）</string>
+    <string name="hyperos_island_channel_desc">供超级岛 / HyperBridge 使用的静默持续读数通知</string>
+
     <string name="watch_wearos_enable_desc">启用 Wear OS 消息传输</string>
 
     <string name="watch_gms_unavailable">Google Play 服务不可用</string>

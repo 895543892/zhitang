@@ -194,6 +194,12 @@
     <string name="xiaomi_band_launch_title">Open band app on push</string>
     <string name="xiaomi_band_launch_desc">Briefly launch 知糖 on new readings so it can write the face file (heartbeat stays silent). Default on — Band 9 Pro has no silent write path; turn off only if you will open the band app by hand.</string>
 
+    <string name="hyperos_island_title">HyperOS Island</string>
+    <string name="hyperos_island_desc">Show the latest glucose and trend arrow on HyperOS Super Island / Focus. Needs HyperOS 3+ (often HyperBridge). Default off — does not change floating overlay, main notification, or band push.</string>
+    <string name="hyperos_island_help">Install HyperBridge v0.6+ if the island does not appear. Enable 知糖 in HyperBridge, then import assets/hyperos/zhitang_glucose.htrans (or the JSON inside). See docs/hyperos-island.md.</string>
+    <string name="hyperos_island_channel_name">HyperOS Island</string>
+    <string name="hyperos_island_channel_desc">Quiet ongoing reading for Super Island / HyperBridge</string>
+
     <string name="watch_wearos_enable_desc">Enable Wear OS message transport</string>
 
     <string name="watch_gms_unavailable">Google Play Services unavailable</string>

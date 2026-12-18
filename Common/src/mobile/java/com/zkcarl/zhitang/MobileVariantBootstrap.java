@@ -22,6 +22,8 @@ public class MobileVariantBootstrap implements VariantBootstrap {
         SuperGattCallback.doGadgetbridge = Natives.getgadgetbridge();
         // Xiaomi Band 9 Pro Vela RPK: push latest glucose over xms-wearable interconnect.
         com.zkcarl.zhitang.xiaomi.XiaomiBandGlucosePush.start(application);
+        // HyperOS Super Island / Focus: optional dedicated quiet notification (+ miui.focus.param).
+        com.zkcarl.zhitang.hyperos.HyperOsIslandPush.start(application);
         // Re-arm the nightly backup chain from process start, not only from the
         // settings screen: a chain that died stays dead until someone re-enqueues it.
         ScheduledBackupWorker.initialize(application);
