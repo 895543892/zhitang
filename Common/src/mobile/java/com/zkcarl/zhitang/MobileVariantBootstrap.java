@@ -20,6 +20,10 @@ public class MobileVariantBootstrap implements VariantBootstrap {
         // Idempotent safety net; the real registration happens in onCreate.
         Specific.registerBridges();
         SuperGattCallback.doGadgetbridge = Natives.getgadgetbridge();
+        // Persistent glucose notification stays on; the settings switch was removed.
+        if (!Natives.getshowalways()) {
+            com.zkcarl.zhitang.Notify.glucosestatus(true);
+        }
         // Xiaomi Band 9 Pro Vela RPK: push latest glucose over xms-wearable interconnect.
         com.zkcarl.zhitang.xiaomi.XiaomiBandGlucosePush.start(application);
         // HyperOS Super Island / Focus: optional dedicated quiet notification (+ miui.focus.param).

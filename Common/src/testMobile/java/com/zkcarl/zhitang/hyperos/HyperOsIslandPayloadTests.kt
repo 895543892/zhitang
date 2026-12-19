@@ -4,9 +4,7 @@ import com.zkcarl.zhitang.CurrentDisplaySource
 import com.zkcarl.zhitang.ExchangeTrend
 import com.zkcarl.zhitang.data.GlucoseUiSnapshot
 import com.zkcarl.zhitang.ui.DisplayValues
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -83,48 +81,25 @@ class HyperOsIslandPayloadTests {
     }
 
     @Test
-    fun focusParam_hasParamV2IslandAreas() {
-        val json = HyperOsIslandPayload.buildFocusParam(
-            "6.0",
-            "→",
-            "mmol/L",
-            expandSub = "→ 平稳 · 范围内",
-            showInShade = false,
+    fun islandJson_putsValueLeftAndArrowRightWithoutLogo() {
+        val frame = HyperOsIslandPayload.fromSnapshot(
+            mmolSnapshot(rate = 0.2f),
+            locale = Locale.SIMPLIFIED_CHINESE,
+            nowMillis = 1_700_000_000_000L,
         )
-        val root = JSONObject(json)
-        assertTrue(root.has("param_v2"))
-        val param = root.getJSONObject("param_v2")
-        assertTrue(param.getBoolean("updatable"))
-        assertFalse(param.getBoolean("isShowNotification"))
-        assertFalse(param.getBoolean("islandFirstFloat"))
-        assertEquals("6.0 →", param.getString("ticker"))
-        assertEquals(HyperOsIslandPayload.PIC_GLUCOSE, param.getString("tickerPic"))
-        val island = param.getJSONObject("param_island")
-        assertEquals(2, island.getInt("islandProperty"))
-        assertEquals(
-            HyperOsIslandPayload.PIC_VALUE,
-            island.getJSONObject("smallIslandArea").getJSONObject("picInfo").getString("pic"),
-        )
-        val big = island.getJSONObject("bigIslandArea")
-        val bigLeft = big.getJSONObject("imageTextInfoLeft")
-        assertEquals(1, bigLeft.getInt("type"))
-        assertFalse(bigLeft.has("picInfo"))
-        assertEquals("6.0", bigLeft.getJSONObject("textInfo").getString("title"))
-        assertTrue(bigLeft.getJSONObject("textInfo").getBoolean("narrowFont"))
-        assertFalse(bigLeft.getJSONObject("textInfo").has("content"))
-        assertFalse(big.has("imageTextInfoRight"))
-        assertEquals("→", big.getJSONObject("textInfo").getString("title"))
-        assertFalse(big.getJSONObject("textInfo").has("content"))
-        val iconText = param.getJSONObject("iconTextInfo")
-        assertEquals("6.0", iconText.getString("title"))
-        assertEquals("mmol/L", iconText.getString("content"))
-        assertEquals("→ 平稳 · 范围内", iconText.getString("subContent"))
-        assertEquals(HyperOsIslandPayload.PIC_GLUCOSE, iconText.getJSONObject("animIconInfo").getString("src"))
-        val pic = param.getJSONObject("picInfo")
-        assertEquals(1, pic.getInt("type"))
-        assertEquals(HyperOsIslandPayload.PIC_GLUCOSE, pic.getString("pic"))
-        assertFalse(param.has("baseInfo"))
-        assertFalse(param.has("pic_chart"))
+        assertEquals("6.0 →", frame!!.title)
+        assertEquals("hyperos_island_v6", HyperOsIslandPayload.CHANNEL_ID)
+        val json = frame.focusParamJson
+        assertTrue(json.contains("\"title\":\"6.0\""))
+        assertTrue(json.contains("\"title\":\"→\""))
+        assertTrue(!json.contains("narrowFont"))
+        assertEquals("6.3", HyperOsIslandPayload.islandNumber("6,3"))
+        assertEquals("6.3", HyperOsIslandPayload.islandNumber("6:3"))
+        assertTrue(json.contains(HyperOsIslandPayload.PIC_VALUE))
+        assertTrue(!json.contains("pic_glucose"))
+        assertTrue(!json.contains("picInfo\",\"type\":3") && !json.contains("\"type\":3"))
+        assertTrue(json.contains("iconTextInfo"))
+        assertTrue(json.contains("平稳"))
     }
 
     private fun arrowForRate(rate: Float): String {

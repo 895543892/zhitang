@@ -10,7 +10,8 @@ import com.zkcarl.zhitang.shizuku.ShizukuAccess
 /**
  * Probe HyperOS Super Island capability on Xiaomi CN. Soft-fail everywhere.
  *
- * Island posting uses Focus V3 plus a Shizuku XMSF gate. Live Update is unused.
+ * Island posting uses the AOSP promoted ongoing path that HyperOS 4 keeps.
+ * Shizuku is optional and only gates Xiaomi service networking around the post.
  */
 object HyperOsIslandCapability {
     private const val LOG_ID = "HyperOsIslandCap"
@@ -40,7 +41,7 @@ object HyperOsIslandCapability {
         val mode: Mode
             get() = when {
                 !xiaomiDevice -> Mode.NOTIFICATION_ONLY
-                shizukuReady -> Mode.SHIZUKU_BYPASS
+                supportsAospIsland -> Mode.AOSP_PROMOTED
                 else -> Mode.NOTIFICATION_ONLY
             }
     }

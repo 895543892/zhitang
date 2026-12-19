@@ -7,7 +7,7 @@ import org.junit.Test
 
 class HyperOsIslandCapabilityTests {
     @Test
-    fun xiaomi_withShizuku_usesFocusBypass() {
+    fun xiaomi_api36_usesAospPromoted() {
         val snap = HyperOsIslandCapability.Snapshot(
             xiaomiDevice = true,
             focusProtocol = 3,
@@ -16,11 +16,12 @@ class HyperOsIslandCapabilityTests {
             shizukuReady = true,
             apiLevel = 36,
         )
-        assertEquals(HyperOsIslandCapability.Mode.SHIZUKU_BYPASS, snap.mode)
+        assertEquals(HyperOsIslandCapability.Mode.AOSP_PROMOTED, snap.mode)
+        assertTrue(snap.aospPromotedReady)
     }
 
     @Test
-    fun xiaomi_withoutShizuku_doesNotUseAosp() {
+    fun xiaomi_withoutShizuku_stillUsesAosp() {
         val snap = HyperOsIslandCapability.Snapshot(
             xiaomiDevice = true,
             focusProtocol = 3,
@@ -29,12 +30,12 @@ class HyperOsIslandCapabilityTests {
             shizukuReady = false,
             apiLevel = 36,
         )
-        assertEquals(HyperOsIslandCapability.Mode.NOTIFICATION_ONLY, snap.mode)
+        assertEquals(HyperOsIslandCapability.Mode.AOSP_PROMOTED, snap.mode)
         assertTrue(snap.aospPromotedReady)
     }
 
     @Test
-    fun preOs4_usesShizukuBypass() {
+    fun preOs4_doesNotUseAosp() {
         val snap = HyperOsIslandCapability.Snapshot(
             xiaomiDevice = true,
             focusProtocol = 3,
@@ -43,7 +44,8 @@ class HyperOsIslandCapabilityTests {
             shizukuReady = true,
             apiLevel = 34,
         )
-        assertEquals(HyperOsIslandCapability.Mode.SHIZUKU_BYPASS, snap.mode)
+        assertEquals(HyperOsIslandCapability.Mode.NOTIFICATION_ONLY, snap.mode)
+        assertFalse(snap.supportsAospIsland)
     }
 
     @Test

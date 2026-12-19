@@ -6,19 +6,14 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.zkcarl.zhitang.GlucoseRangeColors
 import com.zkcarl.zhitang.Log
 import com.zkcarl.zhitang.MainActivity
 import com.zkcarl.zhitang.R
@@ -28,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -37,22 +33,25 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Posts glucose onto HyperOS Super Island the same way the glow app does:
- * the app itself posts an official Focus V3 notification, and Shizuku only
- * cuts XMSF networking around the first post.
+ * Posts glucose onto HyperOS Super Island with the 1.2.110 engine.
  *
- * No AOSP shortCriticalText, no custom RemoteViews, no shell-posted notification.
- * Those paths either drop the island or replace the collapsed pill.
+ * Focus notifications carry the island JSON and never mix
+ * `requestPromotedOngoing` / `shortCriticalText`. The AOSP Live Update path
+ * stays as the fallback when Shizuku cannot gate Focus. No chart and no
+ * RemoteViews are attached.
  */
 object HyperOsIslandPush {
     private const val LOG_ID = "HyperOsIsland"
     const val NOTIFICATION_ID = 0x484F49 // 'HOI'
-    /** Leftover id from the removed island chart notification. */
     private const val LEGACY_CHART_ID = 0x484F43 // 'HOC'
     private val LEGACY_CHANNEL_IDS = arrayOf(
         "hyperos_island",
         "hyperos_island_v2",
         "hyperos_island_v3",
+        "hyperos_island_v4",
+        "hyperos_island_v5",
+        "hyperos_island_chart",
+        "hyperos_island_chart_v2",
     )
     private const val CHANNEL_ID = HyperOsIslandPayload.CHANNEL_ID
 
@@ -62,8 +61,8 @@ object HyperOsIslandPush {
 
     @Volatile private var lastContentKey: String = ""
     @Volatile private var lastStatus: String = ""
-    private val statusFlow = MutableStateFlow("")
     @Volatile private var postedOnce: Boolean = false
+    private val statusFlow = MutableStateFlow("")
 
     fun lastStatus(): String = lastStatus
 
@@ -78,7 +77,7 @@ object HyperOsIslandPush {
     fun start(context: Context) {
         val app = context.applicationContext
         ensureChannel(app)
-        clearLegacyChart(app)
+        clearLegacy(app)
         if (collectJob?.isActive == true) return
         collectJob = scope.launch {
             GlucoseUiSnapshotStore.snapshot
@@ -159,37 +158,60 @@ object HyperOsIslandPush {
         ensureChannel(context)
         val cap = HyperOsIslandCapability.current(context, force = true)
         val hideShade = HyperOsIslandSettings.hideShade(context)
-        clearLegacyChart(context)
+        val rebuild = force || !postedOnce
+        clearLegacy(context)
 
         if (!cap.xiaomiDevice) {
             setStatus("unsupported ${frame.title}")
             return false
         }
-        if (!cap.shizukuReady) {
-            setStatus("need-shizuku ${frame.title}")
-            Log.w(LOG_ID, "island needs Shizuku")
-            return false
-        }
+
+        // The requested left-number / right-arrow island is the Focus layout.
+        // 1.2.110 already used this Focus post for hide-shade; use it whenever
+        // Shizuku can gate, and keep the AOSP pill only as fallback.
+        val needFocus = cap.shizukuReady
 
         return try {
-            val notification = buildFocusNotification(context, frame)
-            val firstPost = force || !postedOnce
-            val gate = if (firstPost) {
-                val (_, result) = HyperOsIslandCnBypass.withBypass(context) {
-                    HyperOsIslandShellNotify.cancel(NOTIFICATION_ID)
-                    deliver(context, notification)
+            if (needFocus) {
+                val notification = buildFocusNotification(context, frame)
+                val (_, gate) = HyperOsIslandCnBypass.withBypass(context) {
+                    deliver(context, notification, rebuild)
                 }
-                result
+                setStatus(
+                    buildString {
+                        append(if (gate.gated) "FOCUS ok gate=${gate.detail}" else "FOCUS no-gate ${gate.detail}")
+                        append(if (hideShade) " shade=hide" else " shade=show")
+                        append(' ').append(frame.valueText).append(' ').append(frame.arrow)
+                    },
+                )
+                if (!gate.gated && cap.aospPromotedReady) {
+                    Log.w(LOG_ID, "Focus gate failed — restore AOSP pill")
+                    deliver(context, buildAospNotification(context, frame), rebuild = true)
+                    setStatus("AOSP-fallback need-gate shade=show ${frame.title}")
+                }
+                true
             } else {
-                deliver(context, notification)
-                HyperOsIslandCnBypass.GateResult(true, "update-skip-gate")
+                if (hideShade) {
+                    Log.w(LOG_ID, "hide-shade needs Shizuku — AOSP pill, shade visible")
+                }
+                if (!cap.aospPromotedReady) {
+                    setStatus("need-live-updates ${frame.title}")
+                    Log.w(LOG_ID, "promoted island blocked: canPost=false")
+                    return false
+                }
+                val aosp = buildAospNotification(context, frame)
+                deliver(context, aosp, rebuild)
+                setStatus(
+                    buildString {
+                        append("AOSP")
+                        if (hideShade) append(" need-shizuku-for-hide")
+                        append(" shade=show ")
+                        append(promoDiag(context, aosp))
+                        append(' ').append(frame.title)
+                    },
+                )
+                true
             }
-            setStatus(buildString {
-                append(if (gate.gated) "FOCUS ok gate=${gate.detail}" else "FOCUS no-gate ${gate.detail}")
-                append(if (hideShade) " shade=hide" else " shade=show")
-                append(" ").append(frame.title)
-            })
-            true
         } catch (t: SecurityException) {
             setStatus("notify-denied:${t.message}")
             Log.w(LOG_ID, "notify denied: ${t.message}")
@@ -197,8 +219,23 @@ object HyperOsIslandPush {
         }
     }
 
-    private fun deliver(context: Context, notification: Notification) {
-        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+    private suspend fun deliver(context: Context, notification: Notification, rebuild: Boolean) {
+        val nm = NotificationManagerCompat.from(context)
+        if (rebuild) {
+            nm.cancel(NOTIFICATION_ID)
+            delay(20)
+        }
+        nm.notify(NOTIFICATION_ID, notification)
+    }
+
+    private fun promoDiag(context: Context, notification: Notification): String {
+        if (Build.VERSION.SDK_INT < 36) return "api<36"
+        val nm = context.getSystemService(NotificationManager::class.java)
+        val canPost = runCatching { nm?.canPostPromotedNotifications() }.getOrNull()
+        val promotable = runCatching { notification.hasPromotableCharacteristics() }.getOrNull()
+        val short = runCatching { notification.shortCriticalText }.getOrNull()
+        val req = runCatching { notification.isRequestPromotedOngoing }.getOrNull()
+        return "canPost=$canPost promotable=$promotable req=$req short=${short ?: "-"}"
     }
 
     private fun openIntent(context: Context): PendingIntent =
@@ -209,47 +246,113 @@ object HyperOsIslandPush {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-    /** Official Focus notification. No promoted extras and no RemoteViews. */
+    /** Focus engine from 1.2.110: no promoted extras and no shortCriticalText. */
     private fun buildFocusNotification(
         context: Context,
         frame: HyperOsIslandPayload.Frame,
     ): Notification {
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.hyperos_island_icon)
-            .setContentTitle(frame.title)
-            .setContentText(frame.expandSub.ifBlank { frame.text })
+        if (Build.VERSION.SDK_INT < 36) {
+            return NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.novalue)
+                .setContentTitle(frame.expandTitle)
+                .setContentText(frame.expandSub.ifBlank { frame.unitLabel })
+                .setContentIntent(openIntent(context))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setGroup(HyperOsIslandPayload.GROUP_KEY)
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setShowWhen(false)
+                .addExtras(focusExtras(context, frame))
+                .build()
+        }
+        val builder = Notification.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.novalue)
+            .setContentTitle(frame.expandTitle)
+            .setContentText(frame.expandSub.ifBlank { frame.unitLabel })
             .setContentIntent(openIntent(context))
-            .setColor(rangeColor(context, frame))
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setGroup(HyperOsIslandPayload.GROUP_KEY)
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setShowWhen(false)
-            .addExtras(focusExtras(frame, context))
-        islandIconBitmap(context)?.let { builder.setLargeIcon(it) }
+        builder.addExtras(focusExtras(context, frame))
+        Log.i(LOG_ID, "built FOCUS (no promoted / no shortCriticalText) ${frame.title}")
+        return builder.build()
+    }
+
+    /** AOSP Live Update fallback from 1.2.110. Never attach Focus extras. */
+    private fun buildAospNotification(
+        context: Context,
+        frame: HyperOsIslandPayload.Frame,
+    ): Notification {
+        if (Build.VERSION.SDK_INT < 36) {
+            return NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.novalue)
+                .setContentTitle(frame.title)
+                .setContentText(frame.text)
+                .setContentIntent(openIntent(context))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setGroup(HyperOsIslandPayload.GROUP_KEY)
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setShowWhen(false)
+                .build()
+        }
+        val builder = Notification.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.novalue)
+            .setContentTitle(frame.title)
+            .setContentText(frame.text)
+            .setContentIntent(openIntent(context))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setGroup(HyperOsIslandPayload.GROUP_KEY)
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setShowWhen(false)
+        val builderClass = builder::class.java
+        runCatching {
+            builderClass.getMethod("setShortCriticalText", String::class.java)
+                .invoke(builder, frame.title)
+        }.onFailure {
+            Log.w(LOG_ID, "setShortCriticalText failed: ${it.message}")
+        }
+        runCatching {
+            builderClass.getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
+                .invoke(builder, true)
+        }.onFailure {
+            Log.w(LOG_ID, "setRequestPromotedOngoing failed: ${it.message}")
+        }
+        builder.addExtras(
+            Bundle().apply {
+                putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true)
+                putBoolean(HyperOsIslandPayload.EXTRA_MARKER, true)
+                putString(HyperOsIslandPayload.EXTRA_VALUE, frame.valueText)
+                putString(HyperOsIslandPayload.EXTRA_ARROW, frame.arrow)
+                putString(HyperOsIslandPayload.EXTRA_UNIT, frame.unitLabel)
+            },
+        )
         val notification = builder.build()
-        Log.i(LOG_ID, "built FOCUS V3 ${frame.title}")
+        Log.i(LOG_ID, "built AOSP short=${notification.shortCriticalText}")
         return notification
     }
 
     private fun focusExtras(
-        frame: HyperOsIslandPayload.Frame,
         context: Context,
+        frame: HyperOsIslandPayload.Frame,
     ): Bundle = Bundle().apply {
         putBoolean(HyperOsIslandPayload.EXTRA_MARKER, true)
         putString(HyperOsIslandPayload.EXTRA_VALUE, frame.valueText)
         putString(HyperOsIslandPayload.EXTRA_ARROW, frame.arrow)
         putString(HyperOsIslandPayload.EXTRA_UNIT, frame.unitLabel)
-        putBundle(HyperOsIslandPayload.FOCUS_PICS, focusPics(context, frame))
         putString(HyperOsIslandPayload.FOCUS_PARAM, frame.focusParamJson)
+        putBundle(HyperOsIslandPayload.FOCUS_PICS, focusPics(frame))
     }
 
-    private fun focusPics(context: Context, frame: HyperOsIslandPayload.Frame): Bundle =
+    private fun focusPics(frame: HyperOsIslandPayload.Frame): Bundle =
         Bundle().apply {
-            val icon = islandIcon(context)
-            putParcelable(HyperOsIslandPayload.PIC_GLUCOSE, icon)
             putParcelable(
                 HyperOsIslandPayload.PIC_VALUE,
                 Icon.createWithBitmap(valueBitmap(frame.valueText)),
@@ -268,63 +371,34 @@ object HyperOsIslandPush {
             textSize = if (valueText.length >= 4) 64f else 78f
         }
         val y = size / 2f - (paint.descent() + paint.ascent()) / 2f
-        canvas.drawText(valueText, size / 2f, y, paint)
+        val dot = valueText.indexOf('.')
+        if (dot <= 0 || dot == valueText.lastIndex) {
+            canvas.drawText(valueText, size / 2f, y, paint)
+            return bmp
+        }
+        // Draw the decimal as a baseline dot. Some island fonts turn '.' into ':'.
+        val left = valueText.substring(0, dot)
+        val right = valueText.substring(dot + 1)
+        val leftW = paint.measureText(left)
+        val rightW = paint.measureText(right)
+        val gap = paint.textSize * 0.18f
+        val radius = paint.textSize * 0.07f
+        val total = leftW + gap + radius * 2f + gap + rightW
+        var x = size / 2f - total / 2f
+        paint.textAlign = Paint.Align.LEFT
+        canvas.drawText(left, x, y, paint)
+        x += leftW + gap
+        canvas.drawCircle(x + radius, y - radius, radius, paint)
+        x += radius * 2f + gap
+        canvas.drawText(right, x, y, paint)
         return bmp
     }
 
-    private fun islandIcon(context: Context): Icon {
-        islandIconBitmap(context)?.let { return Icon.createWithBitmap(it) }
-        return Icon.createWithResource(context, R.drawable.hyperos_island_icon)
-    }
-
-    /** Circular app icon with a little inset, so the island slot stays tidy. */
-    private fun islandIconBitmap(context: Context): Bitmap? =
+    private fun clearLegacy(context: Context) {
         runCatching {
-            val drawable = context.packageManager.getApplicationIcon(context.packageName)
-            circularIcon(drawableToBitmap(drawable, 192), 192)
-        }.getOrNull()
-
-    private fun circularIcon(source: Bitmap, size: Int): Bitmap {
-        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(out)
-        val inset = size * 0.06f
-        val path = Path().apply {
-            addCircle(size / 2f, size / 2f, size / 2f - inset, Path.Direction.CW)
-        }
-        canvas.clipPath(path)
-        canvas.drawBitmap(source, 0f, 0f, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-        return out
-    }
-
-    private fun rangeColor(context: Context, frame: HyperOsIslandPayload.Frame): Int {
-        val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-        return GlucoseRangeColors.trafficColorForValue(
-            frame.displayValue,
-            frame.targetLow,
-            frame.targetHigh,
-            frame.veryLow,
-            frame.veryHigh,
-            night,
-            frame.isMmol,
-            0xFF2E7D6F.toInt(),
-        )
-    }
-
-    private fun drawableToBitmap(drawable: Drawable, size: Int): Bitmap {
-        if (drawable is BitmapDrawable && drawable.bitmap != null) {
-            return Bitmap.createScaledBitmap(drawable.bitmap, size, size, true)
-        }
-        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-        drawable.setBounds(0, 0, size, size)
-        drawable.draw(canvas)
-        return bmp
-    }
-
-    private fun clearLegacyChart(context: Context) {
-        runCatching {
-            NotificationManagerCompat.from(context).cancel(LEGACY_CHART_ID)
+            val nm = NotificationManagerCompat.from(context)
+            nm.cancel(LEGACY_CHART_ID)
+            HyperOsIslandShellNotify.cancel(NOTIFICATION_ID)
         }
     }
 
@@ -344,15 +418,20 @@ object HyperOsIslandPush {
         for (legacy in LEGACY_CHANNEL_IDS) {
             runCatching { manager.deleteNotificationChannel(legacy) }
         }
-        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+        val existing = manager.getNotificationChannel(CHANNEL_ID)
+        if (existing == null || existing.importance < NotificationManager.IMPORTANCE_DEFAULT) {
+            if (existing != null) {
+                runCatching { manager.deleteNotificationChannel(CHANNEL_ID) }
+            }
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 context.getString(R.string.hyperos_island_channel_name),
-                NotificationManager.IMPORTANCE_HIGH,
+                NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
                 description = context.getString(R.string.hyperos_island_channel_desc)
                 setShowBadge(false)
-                enableLights(true)
+                enableVibration(false)
+                setSound(null, null)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
             manager.createNotificationChannel(channel)

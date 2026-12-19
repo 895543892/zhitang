@@ -1354,10 +1354,9 @@ private    void mksettings(MainActivity context) {
             }
 
 //      var oldxdrip=getbutton(context,"send old"); oldxdrip.setOnClickListener(v-> com.zkcarl.zhitang.Natives.sendxdripold());
-      CheckBox glucosenotify=new CheckBox(context);
-        glucosenotify.setText(R.string.glucosestatusbar);
-        glucosenotify.setChecked(Natives.getshowalways()) ;
-        glucosenotify.setOnCheckedChangeListener( (buttonView,  isChecked) -> Notify.glucosestatus(isChecked) );
+      if (!Natives.getshowalways()) {
+          Notify.glucosestatus(true);
+      }
       var floatconfig=getbutton(context,R.string.floatglucose);
       View[] numdis;
 
@@ -1374,7 +1373,7 @@ private    void mksettings(MainActivity context) {
                 var floating = FloatingConfigScreenAccess.get();
                 if (floating != null) floating.show(context,thelayout[0]); });
 
-        View[] rowglu=new View[]{floatconfig,calibration,glucosenotify};
+        View[] rowglu=new View[]{floatconfig,calibration};
 //        View[] rowglu=new View[]{floatconfig,glucosenotify};
         views=new View[][]{row0, hasnfc?new View[]{nfcsound, globalscan,camera}:null,rowglu,new View[]{exchanges,numalarm,alarmbut},numdis, row9};
         }

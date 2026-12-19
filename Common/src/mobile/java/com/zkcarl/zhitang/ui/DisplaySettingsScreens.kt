@@ -79,12 +79,9 @@ import com.zkcarl.zhitang.ui.components.SettingsItem
 import com.zkcarl.zhitang.ui.components.SettingsChoice
 import com.zkcarl.zhitang.ui.components.SettingsControlsCard
 import com.zkcarl.zhitang.ui.components.SettingsSlider
-import com.zkcarl.zhitang.ui.components.settingsSearchAnchor
 import com.zkcarl.zhitang.ui.viewmodel.DashboardViewModel
 import kotlin.math.roundToInt
 import com.zkcarl.zhitang.ui.symbols.Symbols
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.zkcarl.zhitang.ui.theme.ShapesV3
 
 private val screenHorizontalPadding = 16.dp
 private val aodPositionOptions = listOf(
@@ -109,10 +106,6 @@ fun NotificationSettingsScreen(
     }
     val notificationChartEnabled by viewModel.notificationChartEnabled.collectAsStateWithLifecycle()
     val deltaIntervalMinutes by viewModel.deltaIntervalMinutes.collectAsStateWithLifecycle()
-    // Native default is on (dontshowalways=0); matches legacy Settings checkbox + existing users.
-    var ongoingGlucose by rememberSaveable {
-        mutableStateOf(com.zkcarl.zhitang.Natives.getshowalways())
-    }
 
     var fontSize by rememberSaveable { mutableFloatStateOf(prefs.getFloat("notification_font_size", 1.0f)) }
     var fontType by rememberSaveable { mutableIntStateOf(prefs.getInt("notification_font_family", 0)) }
@@ -138,8 +131,10 @@ fun NotificationSettingsScreen(
     var hyperOsIslandHideShade by remember {
         mutableStateOf(HyperOsIslandSettings.hideShade(context))
     }
-    val islandPushStatus by HyperOsIslandPush.statusFlow().collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (!com.zkcarl.zhitang.Natives.getshowalways()) {
+            com.zkcarl.zhitang.Notify.glucosestatus(true)
+        }
         hyperOsIslandEnabled = HyperOsIslandSettings.isEnabled(context)
         hyperOsIslandHideShade = HyperOsIslandSettings.hideShade(context)
         if (hyperOsIslandEnabled) HyperOsIslandPush.forceRepublish(context)
@@ -171,23 +166,6 @@ fun NotificationSettingsScreen(
         title = stringResource(R.string.notification_settings_title)
     ) {
         val showFontWeight = android.os.Build.VERSION.SDK_INT >= 31
-        MasterSwitchCard(
-            title = stringResource(R.string.notification_ongoing_title),
-            subtitle = stringResource(R.string.notification_ongoing_summary),
-            checked = ongoingGlucose,
-            onCheckedChange = { enabled ->
-                ongoingGlucose = enabled
-                com.zkcarl.zhitang.Notify.glucosestatus(enabled)
-            },
-            icon = Symbols.NotificationsFilled,
-            modifier = Modifier
-                .padding(horizontal = screenHorizontalPadding)
-                .settingsSearchAnchor(
-                    SettingsSearchAnchors.NOTIFICATION_ONGOING,
-                    RoundedCornerShape(ShapesV3.card)
-                )
-        )
-        Spacer(Modifier.height(8.dp))
         SectionLabel(
             stringResource(R.string.hyperos_island_title),
             topPadding = 0.dp,
@@ -200,29 +178,29 @@ fun NotificationSettingsScreen(
             val islandCap = remember(hyperOsIslandEnabled) {
                 HyperOsIslandCapability.current(context, force = true)
             }
-            val needLiveUpdates = false
-            val islandStatus = when {
-                islandCap.mode == HyperOsIslandCapability.Mode.SHIZUKU_BYPASS ->
-                    stringResource(R.string.hyperos_island_status_shizuku)
-                islandCap.xiaomiDevice && !islandCap.shizukuReady ->
-                    stringResource(R.string.hyperos_island_status_need_shizuku)
-                else ->
+            val needLiveUpdates = islandCap.xiaomiDevice && !islandCap.shizukuReady && !islandCap.canPostPromoted
+            val islandHint = when {
+                !islandCap.xiaomiDevice ->
                     stringResource(R.string.hyperos_island_status_unsupported)
+                needLiveUpdates ->
+                    stringResource(R.string.hyperos_island_status_aosp_blocked)
+                !islandCap.shizukuReady ->
+                    stringResource(R.string.hyperos_island_status_aosp)
+                else ->
+                    stringResource(R.string.hyperos_island_desc)
             }
+            val retryDone = stringResource(R.string.hyperos_island_retry_done)
+            val retryFailed = stringResource(R.string.hyperos_island_retry_failed)
+            val settingsFailed = stringResource(R.string.hyperos_island_settings_failed)
             SettingsSwitchItem(
                 title = stringResource(R.string.hyperos_island_title),
-                subtitle = stringResource(R.string.hyperos_island_desc) + "\n" + islandStatus,
+                subtitle = islandHint,
                 checked = hyperOsIslandEnabled,
                 onCheckedChange = { enabled ->
                     hyperOsIslandEnabled = enabled
                     HyperOsIslandSettings.setEnabled(context, enabled)
-                    if (enabled) {
-                        val tip = islandStatus + "\n" +
-                            HyperOsIslandCapability.diagnosticLine(context)
-                        Toast.makeText(context, tip, Toast.LENGTH_LONG).show()
-                        if (needLiveUpdates) {
-                            HyperOsIslandPromotion.openPromotionSettings(context)
-                        }
+                    if (enabled && needLiveUpdates) {
+                        HyperOsIslandPromotion.openPromotionSettings(context)
                     }
                 },
                 position = if (hyperOsIslandEnabled) CardPosition.TOP else CardPosition.SINGLE,
@@ -239,13 +217,10 @@ fun NotificationSettingsScreen(
                         position = CardPosition.MIDDLE,
                         onClick = {
                             val opened = HyperOsIslandPromotion.openPromotionSettings(context)
-                            val grant = HyperOsIslandPromotion.tryGrantViaShizuku(context)
-                            Toast.makeText(
-                                context,
-                                if (opened) "已打开系统设置 · $grant"
-                                else "无法打开设置 · $grant",
-                                Toast.LENGTH_LONG,
-                            ).show()
+                            HyperOsIslandPromotion.tryGrantViaShizuku(context)
+                            if (!opened) {
+                                Toast.makeText(context, settingsFailed, Toast.LENGTH_SHORT).show()
+                            }
                         },
                     )
                 }
@@ -262,7 +237,7 @@ fun NotificationSettingsScreen(
                 )
                 SettingsItem(
                     title = stringResource(R.string.hyperos_island_retry),
-                    subtitle = islandPushStatus.ifBlank { islandStatus },
+                    subtitle = stringResource(R.string.hyperos_island_retry_desc),
                     icon = Symbols.Refresh,
                     position = CardPosition.BOTTOM,
                     onClick = {
@@ -271,12 +246,14 @@ fun NotificationSettingsScreen(
                             HyperOsIslandPromotion.tryGrantViaShizuku(context)
                         }
                         HyperOsIslandPush.forceRepublish(context)
-                        // Publish runs on IO; delay toast so lastStatus is filled.
                         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                            val tip = HyperOsIslandPush.lastStatus().ifBlank {
-                                HyperOsIslandCapability.diagnosticLine(context)
-                            }
-                            Toast.makeText(context, tip, Toast.LENGTH_LONG).show()
+                            val status = HyperOsIslandPush.lastStatus()
+                            val ok = status.startsWith("FOCUS ok") || status.startsWith("AOSP")
+                            Toast.makeText(
+                                context,
+                                if (ok) retryDone else retryFailed,
+                                Toast.LENGTH_SHORT,
+                            ).show()
                         }, 700)
                     },
                 )

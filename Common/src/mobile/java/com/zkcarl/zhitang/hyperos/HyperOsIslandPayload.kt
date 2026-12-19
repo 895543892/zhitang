@@ -11,36 +11,31 @@ import java.util.Locale
 /**
  * Formats [GlucoseUiSnapshot] for HyperOS Island.
  *
- * Display rules match the rest of the app: mmol/L one decimal, mg/dL integer;
- * trend glyph from [ExchangeTrend] (↑ / ↗ / → / ↘ / ↓ …).
- *
- * Focus JSON follows official Super Island V3:
- * collapsed island is text only, glucose on the left and the arrow on the right;
- * expand uses iconTextInfo plus a small icon.
+ * Collapsed island stays narrow: glucose digits on the left, trend arrow on the
+ * right, no app logo. Expand card shows the value, unit, and trend line.
  */
 object HyperOsIslandPayload {
     /**
-     * v4 channel: IMPORTANCE_HIGH, same importance as the glow app island channel.
-     * Bumped so old installs drop quieter channels that never reached the island.
+     * Fresh channel so installs coming from later Focus experiments drop a
+     * sticky HIGH / silent channel. Importance stays DEFAULT, same as 1.2.110.
      */
-    const val CHANNEL_ID = "hyperos_island_v4"
+    const val CHANNEL_ID = "hyperos_island_v6"
     const val EXTRA_MARKER = "com.zkcarl.zhitang.island"
     const val EXTRA_VALUE = "com.zkcarl.zhitang.island.value"
     const val EXTRA_ARROW = "com.zkcarl.zhitang.island.arrow"
     const val EXTRA_UNIT = "com.zkcarl.zhitang.island.unit"
     const val FOCUS_PARAM = "miui.focus.param"
     const val FOCUS_PICS = "miui.focus.pics"
-    /** Icon key referenced by param_v2 pic fields. */
+    /** Icon key kept for the foreground-service hide path. */
     const val PIC_GLUCOSE = "miui.focus.pic_glucose"
-    /** Small-island picture of the glucose digits, used instead of the app logo. */
+    /** Digit picture for the small island, so that slot does not fall back to the app logo. */
     const val PIC_VALUE = "miui.focus.pic_value"
-    /** Own group so API 36+ does not silent-group with floating FGS. */
     const val GROUP_KEY = "com.zkcarl.zhitang.hyperos_island"
+    const val EXTRA_SHORT_CRITICAL_TEXT = "android.shortCriticalText"
 
     data class Frame(
         val valueText: String,
         val arrow: String,
-        val rate: Float,
         val unitLabel: String,
         /** Compact pill line: `6.0 →`. */
         val title: String,
@@ -66,9 +61,11 @@ object HyperOsIslandPayload {
     ): Frame? {
         val current = snapshot.current ?: return null
         if (current.sharedMgdl <= 0) return null
-        val valueText = current.primaryStr.ifBlank {
-            GlucoseFormatter.format(current.primaryValue, snapshot.isMmol)
-        }
+        val valueText = islandNumber(
+            current.primaryStr.ifBlank {
+                GlucoseFormatter.format(current.primaryValue, snapshot.isMmol)
+            },
+        )
         if (valueText.isBlank() || valueText == "---") return null
         val trend = ExchangeTrend.resolve(current.sensorId, current.timeMillis, current.rate)
         val arrow = trend.arrow.ifBlank { "→" }
@@ -88,7 +85,6 @@ object HyperOsIslandPayload {
         return Frame(
             valueText = valueText,
             arrow = arrow,
-            rate = current.rate,
             unitLabel = unit,
             title = title,
             text = unit,
@@ -105,13 +101,11 @@ object HyperOsIslandPayload {
             contentKey = listOf(
                 valueText,
                 arrow,
-                current.rate,
                 unit,
                 current.timeMillis,
                 snapshot.isMmol,
                 showInShade,
                 expandSub,
-                snapshot.revision,
             ).joinToString("|"),
             displayValue = current.primaryValue,
             targetLow = snapshot.targetLow,
@@ -123,9 +117,8 @@ object HyperOsIslandPayload {
     }
 
     /**
-     * Official Focus V3 `param_v2`.
-     * Collapsed island: glucose left of the camera, arrow on the right. No logo, no unit.
-     * Expand: official iconTextInfo with the value, unit, and trend line.
+     * Official `param_v2` from the 1.2.110 Focus island, with the logo removed.
+     * Left area is the glucose number, right area is the arrow.
      * [showInShade]=false → `isShowNotification:false`.
      */
     fun buildFocusParam(
@@ -140,13 +133,24 @@ object HyperOsIslandPayload {
             .put("type", 1)
             .put("pic", PIC_VALUE)
         val island = JSONObject()
-            .put("islandProperty", 2)
+            .put("islandProperty", 1)
+            .put("islandTimeout", 12 * 60 * 60)
             .put("dismissIsland", false)
+            .put("smallIslandArea", JSONObject().put("picInfo", valuePic))
             .put(
-                "smallIslandArea",
-                JSONObject().put("picInfo", valuePic),
+                "bigIslandArea",
+                JSONObject()
+                    .put(
+                        "imageTextInfoLeft",
+                        JSONObject()
+                            .put("type", 1)
+                            .put(
+                                "textInfo",
+                                JSONObject().put("title", valueText),
+                            ),
+                    )
+                    .put("textInfo", JSONObject().put("title", arrow)),
             )
-            .put("bigIslandArea", bigIslandArea(valueText, arrow))
         val iconText = JSONObject()
             .put("title", valueText)
             .put("content", unitLabel)
@@ -154,30 +158,27 @@ object HyperOsIslandPayload {
                 "animIconInfo",
                 JSONObject()
                     .put("type", 0)
-                    .put("src", PIC_GLUCOSE),
+                    .put("src", PIC_VALUE),
             )
         if (expandSub.isNotBlank()) {
             iconText.put("subContent", expandSub)
         }
         val param = JSONObject()
+            .put("protocol", 1)
             .put("business", "zhitang_glucose")
             .put("enableFloat", false)
             .put("islandFirstFloat", false)
             .put("updatable", true)
+            .put("reopen", "reopen")
             .put("isShowNotification", showInShade)
+            .put("timeout", 720)
+            .put("filterWhenNoPermission", false)
             .put("ticker", pill)
-            .put("tickerPic", PIC_GLUCOSE)
+            .put("tickerPic", PIC_VALUE)
             .put("aodTitle", pill)
-            .put("aodPic", PIC_GLUCOSE)
+            .put("aodPic", PIC_VALUE)
             .put("param_island", island)
             .put("iconTextInfo", iconText)
-            .put(
-                "picInfo",
-                JSONObject()
-                    .put("type", 1)
-                    .put("pic", PIC_GLUCOSE)
-                    .put("picDark", PIC_GLUCOSE),
-            )
         return JSONObject().put("param_v2", param).toString()
     }
 
@@ -236,34 +237,20 @@ object HyperOsIslandPayload {
         }
     }
 
+    /** Island text must keep an ASCII decimal point. Narrow island fonts draw '.' as ':'. */
+    fun islandNumber(raw: String): String =
+        raw.trim()
+            .replace(',', '.')
+            .replace('，', '.')
+            .replace('．', '.')
+            .replace(':', '.')
+            .replace('：', '.')
+
     private fun readingAge(readingMillis: Long, locale: Locale, nowMillis: Long): String? {
         if (readingMillis <= 0L) return null
         val zh = locale.language.startsWith("zh")
         val age = nowMillis - readingMillis
         if (age in 0 until 60_000L) return if (zh) "刚刚" else "Just now"
         return DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(Date(readingMillis))
-    }
-
-    /**
-     * Narrow big island: A area is the glucose digits, B area is the arrow.
-     * Official 图文组件1 allows the large text without an icon.
-     */
-    private fun bigIslandArea(valueText: String, arrow: String): JSONObject {
-        return JSONObject()
-            .put(
-                "imageTextInfoLeft",
-                JSONObject()
-                    .put("type", 1)
-                    .put(
-                        "textInfo",
-                        JSONObject()
-                            .put("title", valueText)
-                            .put("narrowFont", true),
-                    ),
-            )
-            .put(
-                "textInfo",
-                JSONObject().put("title", arrow),
-            )
     }
 }

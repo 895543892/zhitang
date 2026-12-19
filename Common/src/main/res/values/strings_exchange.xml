@@ -194,21 +194,25 @@
     <string name="xiaomi_band_launch_title">Open band app on push</string>
     <string name="xiaomi_band_launch_desc">Briefly launch 知糖 on new readings so it can write the face file (heartbeat stays silent). Default on — Band 9 Pro has no silent write path; turn off only if you will open the band app by hand.</string>
 
-    <string name="hyperos_island_title">HyperOS Island</string>
-    <string name="hyperos_island_desc">Show the latest glucose and trend on Super Island. Collapsed: glucose on the left, arrow on the right, no icon and no unit. Expanded: value, unit, and trend. Authorize Shizuku first. Default off.</string>
-    <string name="hyperos_island_help">Allow notifications for 知糖 and authorize Shizuku. The left status-bar \"6.x →\" glyph is the ongoing StatusIcon; Super Island is the centered punch-hole capsule. Status should start with FOCUS ok.</string>
-    <string name="hyperos_island_status_aosp">Island uses the Focus notification path.</string>
-    <string name="hyperos_island_status_aosp_blocked">Authorize Shizuku before turning Island on.</string>
-    <string name="hyperos_island_status_shizuku">Shizuku ready: the app posts a Focus notification and briefly gates Xiaomi service networking.</string>
-    <string name="hyperos_island_status_need_shizuku">Authorize Shizuku, then turn Island on again.</string>
-    <string name="hyperos_island_status_unsupported">This device is not Xiaomi, so Super Island is unavailable.</string>
-    <string name="hyperos_island_channel_name">HyperOS Island</string>
-    <string name="hyperos_island_channel_desc">Ongoing glucose for HyperOS Super Island</string>
-    <string name="hyperos_island_retry">Retry island now</string>
-    <string name="hyperos_island_open_promotion">Enable Live Updates</string>
-    <string name="hyperos_island_open_promotion_desc">Opens system settings for 知糖 Live Updates. If off, canPost=false and promoted island is blocked.</string>
-    <string name="hyperos_island_hide_shade">Hide from notification shade</string>
-    <string name="hyperos_island_hide_shade_desc">Keep Super Island and hide this ongoing row from the shade. The island shows glucose on the left and the arrow on the right. Authorize Shizuku first.</string>
+    <string name="hyperos_island_title">Super Island</string>
+    <string name="hyperos_island_desc">Show the latest glucose at the top</string>
+    <string name="hyperos_island_help">Show the latest glucose at the top</string>
+    <string name="hyperos_island_status_aosp">Authorize Shizuku for the full display</string>
+    <string name="hyperos_island_status_aosp_blocked">Turn on Live Updates to show it</string>
+    <string name="hyperos_island_status_shizuku">Show the latest glucose at the top</string>
+    <string name="hyperos_island_status_need_shizuku">Authorize Shizuku to show it</string>
+    <string name="hyperos_island_status_unsupported">Not supported on this phone</string>
+    <string name="hyperos_island_channel_name">Super Island</string>
+    <string name="hyperos_island_channel_desc">Latest glucose on Super Island</string>
+    <string name="hyperos_island_retry">Update now</string>
+    <string name="hyperos_island_retry_desc">Sync the current reading to Super Island</string>
+    <string name="hyperos_island_retry_done">Updated</string>
+    <string name="hyperos_island_retry_failed">Could not show it right now</string>
+    <string name="hyperos_island_settings_failed">Could not open settings</string>
+    <string name="hyperos_island_open_promotion">Turn on Live Updates</string>
+    <string name="hyperos_island_open_promotion_desc">Allow 知糖 to appear on Super Island</string>
+    <string name="hyperos_island_hide_shade">Hide shade reading</string>
+    <string name="hyperos_island_hide_shade_desc">Show glucose only on Super Island</string>
 
     <string name="watch_wearos_enable_desc">Enable Wear OS message transport</string>
 
