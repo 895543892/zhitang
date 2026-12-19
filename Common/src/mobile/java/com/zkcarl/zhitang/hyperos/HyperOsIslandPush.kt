@@ -40,7 +40,8 @@ import kotlinx.coroutines.sync.withLock
  * stays as the fallback when Shizuku cannot gate Focus. No chart and no
  * RemoteViews are attached.
  */
-object HyperOsIslandPush {
+class HyperOsIslandPush private constructor() {
+    companion object {
     private const val LOG_ID = "HyperOsIsland"
     const val NOTIFICATION_ID = 0x484F49 // 'HOI'
     private const val LEGACY_CHART_ID = 0x484F43 // 'HOC'
@@ -436,5 +437,6 @@ object HyperOsIslandPush {
             }
             manager.createNotificationChannel(channel)
         }
+    }
     }
 }

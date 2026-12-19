@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Bundle
 import com.zkcarl.zhitang.Applic
+import com.zkcarl.zhitang.ForegroundNoticeHide
 import com.zkcarl.zhitang.Log
 import com.zkcarl.zhitang.Natives
 import com.zkcarl.zhitang.shizuku.ShizukuAccess
@@ -20,7 +21,7 @@ import java.util.concurrent.Executors
  * removed from the shade with Focus `isShowNotification=false` +
  * `dismissIsland=true`, gated by the same Shizuku XMSF bypass as island hide-shade.
  */
-object HyperOsForegroundHide {
+object HyperOsForegroundHide : ForegroundNoticeHide {
     private const val LOG_ID = "HyperOsFgsHide"
     private const val PIC = HyperOsIslandPayload.PIC_GLUCOSE
     private val hideExecutor = Executors.newSingleThreadExecutor { r ->
@@ -38,8 +39,7 @@ object HyperOsForegroundHide {
         }
     }
 
-    @JvmStatic
-    fun decorate(context: Context?, notification: Notification?): Notification? {
+    override fun decorate(context: Context?, notification: Notification?): Notification? {
         if (notification == null || context == null || !shouldHide()) return notification
         return try {
             val builder = Notification.Builder.recoverBuilder(context, notification)
@@ -51,8 +51,7 @@ object HyperOsForegroundHide {
         }
     }
 
-    @JvmStatic
-    fun publish(
+    override fun publish(
         context: Context?,
         service: Service?,
         manager: NotificationManager?,

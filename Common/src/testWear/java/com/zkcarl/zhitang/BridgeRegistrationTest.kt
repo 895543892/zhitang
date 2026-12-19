@@ -37,5 +37,6 @@ class BridgeRegistrationTest {
         // The watch draws forecasts but never records them.
         assertFalse("PredictionAnalysisAccess", PredictionAnalysisAccess.isRegistered())
         assertFalse("ForecastProjectionAccess", ForecastProjectionAccess.isRegistered())
+        assertFalse("ForegroundNotices", ForegroundNotices.isRegistered())
     }
 }

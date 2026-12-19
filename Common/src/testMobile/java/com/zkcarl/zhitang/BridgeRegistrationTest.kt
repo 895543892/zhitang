@@ -4,6 +4,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Guards that `Specific.registerBridges()` really registers every shared bridge
@@ -13,8 +16,17 @@ import org.junit.Test
  * It has happened: merging #421 dropped the mobile `ComposeHostAccess` line, so
  * the Compose UI fell back to the legacy View UI. Every rebase of a Q1 batch
  * edits exactly this method, so the check is worth its cost.
+ *
+ * `registerBridges()` initializes stores from `Applic.app`, so the harness needs
+ * a real Application. Native startup stays off.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = BridgeRegistrationTest.TestApplication::class)
 class BridgeRegistrationTest {
+    class TestApplication : Applic() {
+        override fun onCreate() { /* No native initialization in the JVM harness. */ }
+    }
+
     @Test
     fun mobileSpecificRegistersEverySharedBridge() {
         Specific.registerBridges()
@@ -29,6 +41,7 @@ class BridgeRegistrationTest {
         assertTrue("ComposeHostAccess", com.zkcarl.zhitang.ui.ComposeHostAccess.isRegistered())
         assertTrue("JournalSnapshotAccess", JournalSnapshotAccess.isRegistered())
         assertTrue("NotificationPredictionAccess", NotificationPredictionAccess.isRegistered())
+        assertTrue("ForegroundNotices", ForegroundNotices.isRegistered())
         assertTrue("PredictionAnalysisAccess", PredictionAnalysisAccess.isRegistered())
         assertTrue("GlucoseUncertaintyAccess", GlucoseUncertaintyAccess.isRegistered())
         assertTrue("CalibrationProfileAccess", CalibrationProfileAccess.isRegistered())

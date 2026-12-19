@@ -31,6 +31,10 @@ const val KEY_MMOL_DECIMALS = "glucose_mmol_decimals"
 const val KEY_SENSOR_SELECTION = "dashboard_multi_sensor_selection_order"
 const val KEY_SENSOR_COLORS = "sensor_color_overrides_argb"
 const val KEY_SENSOR_DISPLAY_NAMES = "sensor_display_names"
+const val KEY_HYPEROS_ISLAND_ENABLED = "hyperos_island_enabled"
+const val KEY_HYPEROS_ISLAND_HIDE_SHADE = "hyperos_island_hide_shade"
+const val KEY_XIAOMI_BAND_PUSH_ENABLED = "xiaomi_band_push_enabled"
+const val KEY_XIAOMI_BAND_LAUNCH_WEAR_APP = "xiaomi_band_launch_wear_app"
 
 // The defaults, declared once (plan §2.4). Before this, prediction-horizon 120 lived in four files
 // and carb-absorption 35 in five, all agreeing only by hand.
@@ -54,6 +58,10 @@ const val DEFAULT_BASAL_PD_CURVE = ""
 const val DEFAULT_BASAL_PD_PROFILE_ID = "aspart"
 const val DEFAULT_BASAL_NS_AUTO_FOLLOW = false
 const val DEFAULT_MMOL_DECIMALS = 1
+const val DEFAULT_HYPEROS_ISLAND_ENABLED = false
+const val DEFAULT_HYPEROS_ISLAND_HIDE_SHADE = false
+const val DEFAULT_XIAOMI_BAND_PUSH_ENABLED = true
+const val DEFAULT_XIAOMI_BAND_LAUNCH_WEAR_APP = true
 
 /** Where a setting belongs and who may write it. */
 enum class SettingScope { PHONE, WATCH, MIRRORED }
@@ -271,6 +279,24 @@ object SettingsRegistry {
         com.zkcarl.zhitang.DisplayDeltaSource.INTERVAL, SettingType.INT, com.zkcarl.zhitang.GlucoseDelta.DEFAULT_INTERVAL_MINUTES,
         SettingScope.MIRRORED, SettingBackup.INCLUDED, minValue = 1f, maxValue = 5f,
     )
+    /** HyperOS Super Island. Phone only: the watch has no island surface. */
+    val HYPEROS_ISLAND_ENABLED = SettingDefinition(
+        KEY_HYPEROS_ISLAND_ENABLED, SettingType.BOOL, DEFAULT_HYPEROS_ISLAND_ENABLED,
+        SettingScope.PHONE, SettingBackup.INCLUDED,
+    )
+    val HYPEROS_ISLAND_HIDE_SHADE = SettingDefinition(
+        KEY_HYPEROS_ISLAND_HIDE_SHADE, SettingType.BOOL, DEFAULT_HYPEROS_ISLAND_HIDE_SHADE,
+        SettingScope.PHONE, SettingBackup.INCLUDED,
+    )
+    /** Xiaomi band interconnect. Phone only. */
+    val XIAOMI_BAND_PUSH_ENABLED = SettingDefinition(
+        KEY_XIAOMI_BAND_PUSH_ENABLED, SettingType.BOOL, DEFAULT_XIAOMI_BAND_PUSH_ENABLED,
+        SettingScope.PHONE, SettingBackup.INCLUDED,
+    )
+    val XIAOMI_BAND_LAUNCH_WEAR_APP = SettingDefinition(
+        KEY_XIAOMI_BAND_LAUNCH_WEAR_APP, SettingType.BOOL, DEFAULT_XIAOMI_BAND_LAUNCH_WEAR_APP,
+        SettingScope.PHONE, SettingBackup.INCLUDED,
+    )
 
     val definitions: List<SettingDefinition> = listOf(
         DELTA_INTERVAL_MINUTES,
@@ -296,6 +322,10 @@ object SettingsRegistry {
         SENSOR_SELECTION,
         SENSOR_COLORS,
         SENSOR_DISPLAY_NAMES,
+        HYPEROS_ISLAND_ENABLED,
+        HYPEROS_ISLAND_HIDE_SHADE,
+        XIAOMI_BAND_PUSH_ENABLED,
+        XIAOMI_BAND_LAUNCH_WEAR_APP,
     )
 
     /**

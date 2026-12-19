@@ -62,6 +62,10 @@ class SettingsRegistryTests {
                 KEY_PREDICTION_INSULIN_SENSITIVITY,
                 KEY_PREDICTION_CARB_ABSORPTION,
                 KEY_PREDICTION_HORIZON,
+                KEY_BASAL_PROFILE,
+                KEY_BASAL_PD_CURVE,
+                KEY_BASAL_PD_PROFILE_ID,
+                KEY_MMOL_DECIMALS,
                 KEY_SENSOR_SELECTION,
                 KEY_SENSOR_COLORS,
                 KEY_SENSOR_DISPLAY_NAMES,
@@ -145,6 +149,12 @@ class SettingsRegistryTests {
         assertEquals(KEY_SENSOR_SELECTION, SettingsRegistry.SENSOR_SELECTION.key)
         assertEquals(KEY_SENSOR_COLORS, SettingsRegistry.SENSOR_COLORS.key)
         assertEquals(KEY_SENSOR_DISPLAY_NAMES, SettingsRegistry.SENSOR_DISPLAY_NAMES.key)
+        assertEquals(KEY_HYPEROS_ISLAND_ENABLED, SettingsRegistry.HYPEROS_ISLAND_ENABLED.key)
+        assertEquals(KEY_HYPEROS_ISLAND_HIDE_SHADE, SettingsRegistry.HYPEROS_ISLAND_HIDE_SHADE.key)
+        assertEquals(KEY_XIAOMI_BAND_PUSH_ENABLED, SettingsRegistry.XIAOMI_BAND_PUSH_ENABLED.key)
+        assertEquals(KEY_XIAOMI_BAND_LAUNCH_WEAR_APP, SettingsRegistry.XIAOMI_BAND_LAUNCH_WEAR_APP.key)
+        assertEquals(SettingScope.PHONE, SettingsRegistry.HYPEROS_ISLAND_ENABLED.scope)
+        assertEquals(SettingScope.PHONE, SettingsRegistry.XIAOMI_BAND_PUSH_ENABLED.scope)
     }
 
     @Test

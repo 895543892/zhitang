@@ -132,9 +132,7 @@ fun NotificationSettingsScreen(
         mutableStateOf(HyperOsIslandSettings.hideShade(context))
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (!com.zkcarl.zhitang.Natives.getshowalways()) {
-            com.zkcarl.zhitang.Notify.glucosestatus(true)
-        }
+        com.zkcarl.zhitang.Notify.restorePersistentGlucoseNotification()
         hyperOsIslandEnabled = HyperOsIslandSettings.isEnabled(context)
         hyperOsIslandHideShade = HyperOsIslandSettings.hideShade(context)
         if (hyperOsIslandEnabled) HyperOsIslandPush.forceRepublish(context)

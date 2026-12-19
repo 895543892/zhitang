@@ -13,7 +13,8 @@ import com.zkcarl.zhitang.shizuku.ShizukuShell
  * Opens the system Live Update / 实时活动 page for 知糖, and optionally tries
  * Shizuku appops to allow [POST_PROMOTED_NOTIFICATIONS].
  */
-object HyperOsIslandPromotion {
+class HyperOsIslandPromotion private constructor() {
+    companion object {
     private const val LOG_ID = "HyperOsIslandPromo"
     private const val ACTION_PROMOTION =
         "android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS"
@@ -77,5 +78,6 @@ object HyperOsIslandPromotion {
         HyperOsIslandCapability.invalidate()
         val canPost = HyperOsIslandCapability.canPostPromoted(context)
         return if (ok) "appops-ok canPost=$canPost" else "appops-fail canPost=$canPost"
+    }
     }
 }

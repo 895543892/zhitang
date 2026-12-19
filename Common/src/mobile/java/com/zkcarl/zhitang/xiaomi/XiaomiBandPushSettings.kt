@@ -3,6 +3,9 @@ package com.zkcarl.zhitang.xiaomi
 import android.content.Context
 import android.content.SharedPreferences
 import com.zkcarl.zhitang.Applic
+import com.zkcarl.zhitang.settings.KEY_XIAOMI_BAND_LAUNCH_WEAR_APP
+import com.zkcarl.zhitang.settings.KEY_XIAOMI_BAND_PUSH_ENABLED
+import com.zkcarl.zhitang.settings.SettingsRegistry
 
 /**
  * Toggles for pushing the latest glucose frame to a Xiaomi Vela band RPK
@@ -14,10 +17,11 @@ import com.zkcarl.zhitang.Applic
  *   a brief `launchWearApp` (WatchDrip / band10-cgm). Turn off only if you
  *   prefer silent `sendMessage` and will open 知糖 by hand to sync.
  */
-object XiaomiBandPushSettings {
-    const val PREFS = "com.zkcarl.zhitang_preferences"
-    const val KEY_ENABLED = "xiaomi_band_push_enabled"
-    const val KEY_LAUNCH_WEAR_APP = "xiaomi_band_launch_wear_app"
+class XiaomiBandPushSettings private constructor() {
+    companion object {
+    const val PREFS = SettingsRegistry.FILE
+    const val KEY_ENABLED = KEY_XIAOMI_BAND_PUSH_ENABLED
+    const val KEY_LAUNCH_WEAR_APP = KEY_XIAOMI_BAND_LAUNCH_WEAR_APP
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -25,7 +29,7 @@ object XiaomiBandPushSettings {
     @JvmStatic
     fun isEnabled(context: Context? = Applic.app): Boolean {
         val ctx = context ?: return true
-        return prefs(ctx).getBoolean(KEY_ENABLED, true)
+        return SettingsRegistry.XIAOMI_BAND_PUSH_ENABLED.readBool(ctx)
     }
 
     @JvmStatic
@@ -45,7 +49,7 @@ object XiaomiBandPushSettings {
     @JvmStatic
     fun isLaunchWearAppEnabled(context: Context? = Applic.app): Boolean {
         val ctx = context ?: return true
-        return prefs(ctx).getBoolean(KEY_LAUNCH_WEAR_APP, true)
+        return SettingsRegistry.XIAOMI_BAND_LAUNCH_WEAR_APP.readBool(ctx)
     }
 
     @JvmStatic
@@ -55,5 +59,6 @@ object XiaomiBandPushSettings {
             // One catch-up with launch so cgm.txt refreshes immediately.
             XiaomiBandGlucosePush.flush("launch-setting-on")
         }
+    }
     }
 }

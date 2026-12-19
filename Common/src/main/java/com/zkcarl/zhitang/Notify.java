@@ -40,7 +40,6 @@ import android.content.BroadcastReceiver;
 import android.content.IntentFilter;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.Bitmap; // Added Import
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -124,7 +123,6 @@ public class Notify {
     public static String pureglucoseformat = null;
     static public String unitlabel = "mg/dL";
 
-    // public static int unit=0;
     static void mkunitstr(Context cont, int unit) {
         Applic.unit = unit;
         // One rule with the unit: mmol/L → two decimals, mg/dL → one.
@@ -452,22 +450,7 @@ public class Notify {
         });
     }
 
-    // static AudioAttributes notification_audio=(android.os.Build.VERSION.SDK_INT
-    // >= 21)?new
-    // AudioAttributes.Builder().setUsage(isWearable?USAGE_UNKNOWN:USAGE_NOTIFICATION)
-    // .build():null;
-    // static AudioAttributes notification_audio=(android.os.Build.VERSION.SDK_INT
-    // >= 21)?new AudioAttributes.Builder().setUsage( USAGE_ASSISTANCE_SONIFICATION)
-    // .build():null;
-    // static AudioAttributes notification_audio=(android.os.Build.VERSION.SDK_INT
-    // >= 21)?new AudioAttributes.Builder().setUsage(USAGE_NOTIFICATION)
-    // .build():null;
-
     static AudioAttributes notification_audio;
-    // static AudioAttributes notification_audio=(android.os.Build.VERSION.SDK_INT
-    // >= 21)?new AudioAttributes.Builder().setUsage(isWearable?
-    // USAGE_ASSISTANCE_SONIFICATION: AudioAttributes.USAGE_NOTIFICATION)
-    // .build():null;
     static AudioFocusRequest audiofocusrequest;
 
     /** Preview the same configured phone stream as actual alert playback. */
@@ -635,7 +618,6 @@ public class Notify {
     public static final String CHANNEL_SIGNAL_RESTORED = "SIGNAL_RESTORED";
     public static final String CHANNEL_MISSED_READING = "MISSED_READING";
     public static final String CHANNEL_SENSOR_EXPIRY = "SENSOR_EXPIRY";
-    // private static final String LOSSALARM = "LossofSensorAlarm";
     private static String GLUCOSENOTIFICATION = "glucoseNotification";
 
     private static String alertChannelForKind(int kind) {
@@ -783,8 +765,6 @@ public class Notify {
         }
     }
 
-    // channel.setShowBadge(false);
-    // channel.setShowBadge(false);
     boolean lowglucose(notGlucose strgl, float gl, float rate, boolean alarm) {
         String msg = Applic.getContext().getString(R.string.alert_low) + " " + format(usedlocale, glucoseformat, gl);
         return arrowglucosealarm(0, gl, msg, strgl, alertChannelForKind(0), alarm);
@@ -1016,7 +996,6 @@ public class Notify {
 
     NotificationManager notificationManager;
 
-    // private static boolean isalarm=false;
     private static Runnable runstopalarm = null;
     private static ScheduledFuture<?> stopschedule = null;
     private static final long RETRY_RESHOW_GAP_MS = 10_000L;
@@ -2562,7 +2541,6 @@ public class Notify {
             onenot.stopvibratealarm();
         }
     }
-    // static int alarmnr=0;
 
     /**
      * Quiet window: a silenced alarm has stayed active past the breakthrough time.
@@ -5450,34 +5428,6 @@ public class Notify {
             }
         }
     }
-    // static final long glucosetimeout=1000*60*3;
-
-    /*
-     * @SuppressWarnings("deprecation")
-     * void oldnotification(long time) {
-     * String message= Applic.app.getString(R.string.nonewvalue)+
-     * timef.format(time);
-     * {if(doLog) {Log.i(LOG_ID,"oldnotification "+message);};};
-     * var GluNotBuilder=mkbuilder(GLUCOSENOTIFICATION);
-     * if (Build.VERSION.SDK_INT < 31) {
-     * GluNotBuilder.setStyle(new Notification.DecoratedCustomViewStyle());
-     * }
-     * GluNotBuilder.setContentTitle(message).setSmallIcon(R.drawable.novalue).
-     * setPriority(Notification.PRIORITY_DEFAULT);
-     * if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-     * GluNotBuilder.setVisibility(VISIBILITY_PUBLIC);
-     * }
-     * if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-     * GluNotBuilder.setTimeoutAfter(glucosetimeout);
-     * }
-     * // RemoteViews remoteViews= new
-     * RemoteViews(Applic.app.getPackageName(),R.layout.smallnotification);
-     * // GluNotBuilder.setContent(remoteViews);
-     * Notification notif= GluNotBuilder.build();
-     * fornotify(notif);
-     * {if(doLog) {Log.i(LOG_ID,"end oldnotification");};};
-     * }
-     */
     void oldnotification(long time) {
         placelargenotification(R.drawable.novalue, staleReadingStatus(time), GLUCOSENOTIFICATION, true);
     }
@@ -6028,39 +5978,35 @@ public class Notify {
     }
     // N1-STARTUP-REGION-END
 
+    /** Re-assert the persistent glucose notification after settings resume. */
+    static public void restorePersistentGlucoseNotification() {
+        if (!isWearable && !Natives.getshowalways()) {
+            glucosestatus(true);
+        }
+    }
+
     /**
-     * Phone-only HyperOS helper. Wear has no hyperos classes, so this is
-     * reflective and a no-op when the helper is absent or 常驻通知 is on.
+     * Phone-only HyperOS helper. The watch registers nothing, so absence keeps
+     * the notification as built. Skip when 常驻通知 is on.
      */
     private Notification decorateForegroundNotice(Notification notification) {
         if (isWearable || notification == null || shouldPresentForegroundGlucose()) {
             return notification;
         }
-        try {
-            final Class<?> helper = Class.forName("com.zkcarl.zhitang.hyperos.HyperOsForegroundHide");
-            final Object decorated = helper
-                    .getMethod("decorate", android.content.Context.class, Notification.class)
-                    .invoke(null, app, notification);
-            return decorated instanceof Notification ? (Notification) decorated : notification;
-        } catch (Throwable ignored) {
+        final ForegroundNoticeHide helper = ForegroundNotices.get();
+        if (helper == null) {
             return notification;
         }
+        final Notification decorated = helper.decorate(app, notification);
+        return decorated != null ? decorated : notification;
     }
 
     private void postForegroundNotice(Service owner, Notification notification) {
         if (!isWearable && !shouldPresentForegroundGlucose()) {
-            try {
-                final Class<?> helper = Class.forName("com.zkcarl.zhitang.hyperos.HyperOsForegroundHide");
-                helper.getMethod(
-                        "publish",
-                        android.content.Context.class,
-                        Service.class,
-                        NotificationManager.class,
-                        int.class,
-                        Notification.class)
-                        .invoke(null, app, owner, notificationManager, glucosenotificationid, notification);
+            final ForegroundNoticeHide helper = ForegroundNotices.get();
+            if (helper != null) {
+                helper.publish(app, owner, notificationManager, glucosenotificationid, notification);
                 return;
-            } catch (Throwable ignored) {
             }
         }
         if (owner != null) {

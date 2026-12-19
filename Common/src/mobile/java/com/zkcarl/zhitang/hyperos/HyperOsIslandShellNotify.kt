@@ -11,7 +11,8 @@ import rikka.shizuku.SystemServiceHelper
  * Clears a leftover Super Island notification that an earlier build posted as
  * `com.android.shell`. Current posts come from the app itself.
  */
-object HyperOsIslandShellNotify {
+class HyperOsIslandShellNotify private constructor() {
+    companion object {
     private const val LOG_ID = "HyperOsIslandShell"
     private const val SHELL_PACKAGE = "com.android.shell"
 
@@ -61,5 +62,6 @@ object HyperOsIslandShellNotify {
     private fun rootMessage(error: Throwable): String {
         val root = generateSequence(error) { it.cause }.last()
         return root.message ?: root.javaClass.simpleName
+    }
     }
 }

@@ -92,6 +92,8 @@
 #   ui.AlarmActivity stays.
 #   Pinned by SpecificCompositionRootTests.theShimDeclaresOnlyRegisterBridges, because
 #   BridgeRegistrationTest covers what the shim registers and not what the class declares.
+#   com.zkcarl.zhitang.SiGattCallback: the phone and watch copies were byte-identical and
+#   only used shared main types, so the class moved to src/main.
 #   com.zkcarl.zhitang.GlucoseDraw, PhotoScan, QRmake, StatusIcon: already compiled as
 #   phone/watch pairs (phone copy in src/mobileSi or src/mobileSiGoogle, watch copy in
 #   src/wear or src/wearSi). NoDuplicateFqnTest only walks src/mobile and src/wear, so
@@ -101,7 +103,6 @@ com.zkcarl.zhitang.GlucoseDraw
 com.zkcarl.zhitang.Meal
 com.zkcarl.zhitang.PhotoScan
 com.zkcarl.zhitang.QRmake
-com.zkcarl.zhitang.SiGattCallback
 com.zkcarl.zhitang.Specific
 com.zkcarl.zhitang.StatusIcon
 com.zkcarl.zhitang.ui.AlarmActivity

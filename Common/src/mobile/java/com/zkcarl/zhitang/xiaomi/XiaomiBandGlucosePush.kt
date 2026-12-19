@@ -26,7 +26,8 @@ import kotlin.coroutines.resume
  * Triggers: new reading, settings enable, app foreground, Mi Fitness reconnect,
  * heartbeat, and failed-send retry/backoff.
  */
-object XiaomiBandGlucosePush {
+class XiaomiBandGlucosePush private constructor() {
+    companion object {
     private const val LOG_ID = "XiaomiBandPush"
     private const val RECENT_WINDOW_MS = 4L * 60 * 60 * 1000
     /** Heartbeat so a quiet sensor / failed push still refreshes the face. */
@@ -248,5 +249,6 @@ object XiaomiBandGlucosePush {
             Log.w(LOG_ID, "recent history unavailable: ${e.message}")
             emptyList()
         }
+    }
     }
 }

@@ -27,7 +27,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Also listens for band → phone `{"type":"sync"}` so a manually opened RPK can
  * pull the latest reading without phone-side `launchWearApp`.
  */
-object XiaomiBandInterconnect {
+class XiaomiBandInterconnect private constructor() {
+    companion object {
     private const val LOG_ID = "XiaomiBandIC"
 
     @Volatile private var appContext: Context? = null
@@ -377,5 +378,6 @@ object XiaomiBandInterconnect {
                 if (th is VirtualMachineError) throw th
             }
         }
+    }
     }
 }

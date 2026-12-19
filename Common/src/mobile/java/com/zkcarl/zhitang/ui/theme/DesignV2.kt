@@ -53,144 +53,150 @@ val LocalAppStyleCurrent: AppStyle
 // Palette — deep ink / luminous stone + sapphire (not purple, not terracotta)
 // -----------------------------------------------------------------------------
 
-object AppTokensV2 {
-    // Dark — gallery ink
-    val bgDark = Color(0xFF07080C)
-    val surface1Dark = Color(0xFF0E1016)
-    val surface2Dark = Color(0xFF161A24)
-    val overlayDark = Color(0xFF1E2433)
-    val glassDark = Color(0xCC161A24)
-    val hairlineDark = Color(0x28FFFFFF)
-    val textPrimaryDark = Color(0xFFF5F7FB)
-    val textSecondaryDark = Color(0xFFA7B0C0)
-    val textTertiaryDark = Color(0xFF6F788A)
-    val accentDark = Color(0xFF7AA2FF)
-    val onAccentDark = Color(0xFF061018)
-    val accentWashDark = Color(0xFF152038)
-    val accentFillLight = Color(0xFF2F6BFF)
+class AppTokensV2 private constructor() {
+    companion object {
+        // Dark — gallery ink
+        val bgDark = Color(0xFF07080C)
+        val surface1Dark = Color(0xFF0E1016)
+        val surface2Dark = Color(0xFF161A24)
+        val overlayDark = Color(0xFF1E2433)
+        val glassDark = Color(0xCC161A24)
+        val hairlineDark = Color(0x28FFFFFF)
+        val textPrimaryDark = Color(0xFFF5F7FB)
+        val textSecondaryDark = Color(0xFFA7B0C0)
+        val textTertiaryDark = Color(0xFF6F788A)
+        val accentDark = Color(0xFF7AA2FF)
+        val onAccentDark = Color(0xFF061018)
+        val accentWashDark = Color(0xFF152038)
+        val accentFillLight = Color(0xFF2F6BFF)
 
-    // Light — cool luminous stone (not cream)
-    val bgLight = Color(0xFFEEF1F6)
-    val surface1Light = Color(0xFFFAFBFD)
-    val surface2Light = Color(0xFFE4E9F2)
-    val overlayLight = Color(0xFFFFFFFF)
-    val glassLight = Color(0xB8F7F9FC)
-    val hairlineLight = Color(0x1A0A1220)
-    val textPrimaryLight = Color(0xFF0C1018)
-    val textSecondaryLight = Color(0xFF4E5668)
-    val textTertiaryLight = Color(0xFF7A8496)
-    val accentLight = Color(0xFF1A4DE0)
-    val onAccentLight = Color(0xFFFFFFFF)
-    val accentWashLight = Color(0xFFE4ECFF)
+        // Light — cool luminous stone (not cream)
+        val bgLight = Color(0xFFEEF1F6)
+        val surface1Light = Color(0xFFFAFBFD)
+        val surface2Light = Color(0xFFE4E9F2)
+        val overlayLight = Color(0xFFFFFFFF)
+        val glassLight = Color(0xB8F7F9FC)
+        val hairlineLight = Color(0x1A0A1220)
+        val textPrimaryLight = Color(0xFF0C1018)
+        val textSecondaryLight = Color(0xFF4E5668)
+        val textTertiaryLight = Color(0xFF7A8496)
+        val accentLight = Color(0xFF1A4DE0)
+        val onAccentLight = Color(0xFFFFFFFF)
+        val accentWashLight = Color(0xFFE4ECFF)
 
-    // Soft luxury tertiary (teal success chrome — not glucose digits)
-    val luxTeal = Color(0xFF1FA887)
-    val luxTealDark = Color(0xFF3DDBB0)
-    val luxTealWash = Color(0xFFE3F6F0)
-    val luxTealWashDark = Color(0xFF0F2A24)
+        // Soft luxury tertiary (teal success chrome — not glucose digits)
+        val luxTeal = Color(0xFF1FA887)
+        val luxTealDark = Color(0xFF3DDBB0)
+        val luxTealWash = Color(0xFFE3F6F0)
+        val luxTealWashDark = Color(0xFF0F2A24)
 
-    // Clinical status (digits / alerts only)
-    val statusLow = Color(0xFF3E63DD)
-    val statusLowDark = Color(0xFF7B96F0)
-    val statusHigh = Color(0xFFE5484D)
-    val statusHighDark = Color(0xFFFF7A7E)
-    val statusTarget = Color(0xFF1FA887)
-    val statusTargetDark = Color(0xFF3DDBB0)
+        // Clinical status (digits / alerts only)
+        val statusLow = Color(0xFF3E63DD)
+        val statusLowDark = Color(0xFF7B96F0)
+        val statusHigh = Color(0xFFE5484D)
+        val statusHighDark = Color(0xFFFF7A7E)
+        val statusTarget = Color(0xFF1FA887)
+        val statusTargetDark = Color(0xFF3DDBB0)
 
-    val scrimSheet = Color(0x66000000)
-    val scrimSheetLight = Color(0x330A1220)
+        val scrimSheet = Color(0x66000000)
+        val scrimSheetLight = Color(0x330A1220)
+    }
 }
 
-object StatusColorsV2 {
-    val low: Color get() = AppTokensV2.statusLow
-    val high: Color get() = AppTokensV2.statusHigh
-    val target: Color get() = AppTokensV2.statusTarget
+class StatusColorsV2 private constructor() {
+    companion object {
+        val low: Color get() = AppTokensV2.statusLow
+        val high: Color get() = AppTokensV2.statusHigh
+        val target: Color get() = AppTokensV2.statusTarget
+    }
 }
 
 // -----------------------------------------------------------------------------
 // ColorScheme — richer ladder so glass / paper can stack
 // -----------------------------------------------------------------------------
 
-object ColorSchemeV2 {
-    val dark: ColorScheme = darkColorScheme(
-        primary = AppTokensV2.accentDark,
-        onPrimary = AppTokensV2.onAccentDark,
-        primaryContainer = AppTokensV2.accentWashDark,
-        onPrimaryContainer = AppTokensV2.accentDark,
-        inversePrimary = AppTokensV2.accentFillLight,
-        secondary = AppTokensV2.textSecondaryDark,
-        onSecondary = AppTokensV2.bgDark,
-        secondaryContainer = AppTokensV2.surface2Dark,
-        onSecondaryContainer = AppTokensV2.textPrimaryDark,
-        tertiary = AppTokensV2.luxTealDark,
-        onTertiary = AppTokensV2.onAccentDark,
-        tertiaryContainer = AppTokensV2.luxTealWashDark,
-        onTertiaryContainer = AppTokensV2.luxTealDark,
-        background = AppTokensV2.bgDark,
-        onBackground = AppTokensV2.textPrimaryDark,
-        surface = AppTokensV2.bgDark,
-        onSurface = AppTokensV2.textPrimaryDark,
-        surfaceVariant = AppTokensV2.surface2Dark,
-        onSurfaceVariant = AppTokensV2.textSecondaryDark,
-        surfaceTint = Color.Transparent,
-        inverseSurface = AppTokensV2.textPrimaryDark,
-        inverseOnSurface = AppTokensV2.bgDark,
-        error = AppTokensV2.statusHighDark,
-        onError = AppTokensV2.onAccentDark,
-        errorContainer = Color(0xFF3A1C20),
-        onErrorContainer = AppTokensV2.statusHighDark,
-        outline = AppTokensV2.hairlineDark,
-        outlineVariant = Color(0x14FFFFFF),
-        scrim = Color(0xFF000000),
-        surfaceBright = AppTokensV2.overlayDark,
-        surfaceDim = AppTokensV2.bgDark,
-        surfaceContainerLowest = AppTokensV2.surface1Dark,
-        surfaceContainerLow = AppTokensV2.surface1Dark,
-        surfaceContainer = AppTokensV2.surface2Dark,
-        surfaceContainerHigh = AppTokensV2.overlayDark,
-        surfaceContainerHighest = Color(0xFF262C3C),
-    )
+class ColorSchemeV2 private constructor() {
+    companion object {
+        val dark: ColorScheme = darkColorScheme(
+            primary = AppTokensV2.accentDark,
+            onPrimary = AppTokensV2.onAccentDark,
+            primaryContainer = AppTokensV2.accentWashDark,
+            onPrimaryContainer = AppTokensV2.accentDark,
+            inversePrimary = AppTokensV2.accentFillLight,
+            secondary = AppTokensV2.textSecondaryDark,
+            onSecondary = AppTokensV2.bgDark,
+            secondaryContainer = AppTokensV2.surface2Dark,
+            onSecondaryContainer = AppTokensV2.textPrimaryDark,
+            tertiary = AppTokensV2.luxTealDark,
+            onTertiary = AppTokensV2.onAccentDark,
+            tertiaryContainer = AppTokensV2.luxTealWashDark,
+            onTertiaryContainer = AppTokensV2.luxTealDark,
+            background = AppTokensV2.bgDark,
+            onBackground = AppTokensV2.textPrimaryDark,
+            surface = AppTokensV2.bgDark,
+            onSurface = AppTokensV2.textPrimaryDark,
+            surfaceVariant = AppTokensV2.surface2Dark,
+            onSurfaceVariant = AppTokensV2.textSecondaryDark,
+            surfaceTint = Color.Transparent,
+            inverseSurface = AppTokensV2.textPrimaryDark,
+            inverseOnSurface = AppTokensV2.bgDark,
+            error = AppTokensV2.statusHighDark,
+            onError = AppTokensV2.onAccentDark,
+            errorContainer = Color(0xFF3A1C20),
+            onErrorContainer = AppTokensV2.statusHighDark,
+            outline = AppTokensV2.hairlineDark,
+            outlineVariant = Color(0x14FFFFFF),
+            scrim = Color(0xFF000000),
+            surfaceBright = AppTokensV2.overlayDark,
+            surfaceDim = AppTokensV2.bgDark,
+            surfaceContainerLowest = AppTokensV2.surface1Dark,
+            surfaceContainerLow = AppTokensV2.surface1Dark,
+            surfaceContainer = AppTokensV2.surface2Dark,
+            surfaceContainerHigh = AppTokensV2.overlayDark,
+            surfaceContainerHighest = Color(0xFF262C3C),
+        )
 
-    val light: ColorScheme = lightColorScheme(
-        primary = AppTokensV2.accentFillLight,
-        onPrimary = AppTokensV2.onAccentLight,
-        primaryContainer = AppTokensV2.accentWashLight,
-        onPrimaryContainer = AppTokensV2.accentLight,
-        inversePrimary = AppTokensV2.accentDark,
-        secondary = AppTokensV2.textSecondaryLight,
-        onSecondary = AppTokensV2.bgLight,
-        secondaryContainer = AppTokensV2.surface2Light,
-        onSecondaryContainer = AppTokensV2.textPrimaryLight,
-        tertiary = AppTokensV2.luxTeal,
-        onTertiary = Color(0xFFFFFFFF),
-        tertiaryContainer = AppTokensV2.luxTealWash,
-        onTertiaryContainer = Color(0xFF0A3D32),
-        background = AppTokensV2.bgLight,
-        onBackground = AppTokensV2.textPrimaryLight,
-        surface = AppTokensV2.bgLight,
-        onSurface = AppTokensV2.textPrimaryLight,
-        surfaceVariant = AppTokensV2.surface2Light,
-        onSurfaceVariant = AppTokensV2.textSecondaryLight,
-        surfaceTint = Color.Transparent,
-        inverseSurface = AppTokensV2.textPrimaryLight,
-        inverseOnSurface = AppTokensV2.bgLight,
-        error = AppTokensV2.statusHigh,
-        onError = Color(0xFFFFFFFF),
-        errorContainer = Color(0xFFFFEBEE),
-        onErrorContainer = Color(0xFF5C1A1E),
-        outline = AppTokensV2.hairlineLight,
-        outlineVariant = Color(0x140A1220),
-        scrim = Color(0xFF000000),
-        surfaceBright = AppTokensV2.surface1Light,
-        surfaceDim = AppTokensV2.surface2Light,
-        surfaceContainerLowest = AppTokensV2.overlayLight,
-        surfaceContainerLow = AppTokensV2.surface1Light,
-        surfaceContainer = AppTokensV2.surface1Light,
-        surfaceContainerHigh = AppTokensV2.surface2Light,
-        surfaceContainerHighest = Color(0xFFD8DEEA),
-    )
+        val light: ColorScheme = lightColorScheme(
+            primary = AppTokensV2.accentFillLight,
+            onPrimary = AppTokensV2.onAccentLight,
+            primaryContainer = AppTokensV2.accentWashLight,
+            onPrimaryContainer = AppTokensV2.accentLight,
+            inversePrimary = AppTokensV2.accentDark,
+            secondary = AppTokensV2.textSecondaryLight,
+            onSecondary = AppTokensV2.bgLight,
+            secondaryContainer = AppTokensV2.surface2Light,
+            onSecondaryContainer = AppTokensV2.textPrimaryLight,
+            tertiary = AppTokensV2.luxTeal,
+            onTertiary = Color(0xFFFFFFFF),
+            tertiaryContainer = AppTokensV2.luxTealWash,
+            onTertiaryContainer = Color(0xFF0A3D32),
+            background = AppTokensV2.bgLight,
+            onBackground = AppTokensV2.textPrimaryLight,
+            surface = AppTokensV2.bgLight,
+            onSurface = AppTokensV2.textPrimaryLight,
+            surfaceVariant = AppTokensV2.surface2Light,
+            onSurfaceVariant = AppTokensV2.textSecondaryLight,
+            surfaceTint = Color.Transparent,
+            inverseSurface = AppTokensV2.textPrimaryLight,
+            inverseOnSurface = AppTokensV2.bgLight,
+            error = AppTokensV2.statusHigh,
+            onError = Color(0xFFFFFFFF),
+            errorContainer = Color(0xFFFFEBEE),
+            onErrorContainer = Color(0xFF5C1A1E),
+            outline = AppTokensV2.hairlineLight,
+            outlineVariant = Color(0x140A1220),
+            scrim = Color(0xFF000000),
+            surfaceBright = AppTokensV2.surface1Light,
+            surfaceDim = AppTokensV2.surface2Light,
+            surfaceContainerLowest = AppTokensV2.overlayLight,
+            surfaceContainerLow = AppTokensV2.surface1Light,
+            surfaceContainer = AppTokensV2.surface1Light,
+            surfaceContainerHigh = AppTokensV2.surface2Light,
+            surfaceContainerHighest = Color(0xFFD8DEEA),
+        )
 
-    fun scheme(darkTheme: Boolean): ColorScheme = if (darkTheme) dark else light
+        fun scheme(darkTheme: Boolean): ColorScheme = if (darkTheme) dark else light
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -222,132 +228,144 @@ private fun interV2(opsz: Float): FontFamily = try {
 private val InterDisplayV2 = interV2(36f)
 private val InterTextV2 = interV2(18f)
 
-object TypographyV2 {
-    /** Home glucose hero only. */
-    val heroGlucose: TextStyle = TextStyle(
-        fontFamily = InterDisplayV2,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 64.sp,
-        lineHeight = (64f * 1.05f).sp,
-        letterSpacing = (-1.6).sp,
-        fontFeatureSettings = TabularFiguresV2,
-    )
+class TypographyV2 private constructor() {
+    companion object {
+        /** Home glucose hero only. */
+        val heroGlucose: TextStyle = TextStyle(
+            fontFamily = InterDisplayV2,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 64.sp,
+            lineHeight = (64f * 1.05f).sp,
+            letterSpacing = (-1.6).sp,
+            fontFeatureSettings = TabularFiguresV2,
+        )
 
-    val display: TextStyle = TextStyle(
-        fontFamily = InterDisplayV2,
-        fontWeight = FontWeight.Medium,
-        fontSize = 36.sp,
-        lineHeight = (36f * 1.12f).sp,
-        letterSpacing = (-0.6).sp,
-        fontFeatureSettings = TabularFiguresV2,
-    )
+        val display: TextStyle = TextStyle(
+            fontFamily = InterDisplayV2,
+            fontWeight = FontWeight.Medium,
+            fontSize = 36.sp,
+            lineHeight = (36f * 1.12f).sp,
+            letterSpacing = (-0.6).sp,
+            fontFeatureSettings = TabularFiguresV2,
+        )
 
-    val title: TextStyle = TextStyle(
-        fontFamily = AppUiFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 20.sp,
-        lineHeight = (20f * 1.28f).sp,
-        letterSpacing = 0.sp,
-    )
+        val title: TextStyle = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 20.sp,
+            lineHeight = (20f * 1.28f).sp,
+            letterSpacing = 0.sp,
+        )
 
-    val body: TextStyle = TextStyle(
-        fontFamily = AppUiFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = (15f * 1.48f).sp,
-        letterSpacing = 0.sp,
-    )
+        val body: TextStyle = TextStyle(
+            fontFamily = AppUiFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 15.sp,
+            lineHeight = (15f * 1.48f).sp,
+            letterSpacing = 0.sp,
+        )
 
-    val caption: TextStyle = TextStyle(
-        fontFamily = InterTextV2,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = (12f * 1.35f).sp,
-        letterSpacing = (12f * 0.04f).sp,
-        fontFeatureSettings = TabularFiguresV2,
-    )
+        val caption: TextStyle = TextStyle(
+            fontFamily = InterTextV2,
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            lineHeight = (12f * 1.35f).sp,
+            letterSpacing = (12f * 0.04f).sp,
+            fontFeatureSettings = TabularFiguresV2,
+        )
 
-    val material: Typography = Typography(
-        displayLarge = heroGlucose,
-        displayMedium = display,
-        displaySmall = display.copy(fontSize = 28.sp, lineHeight = (28f * 1.14f).sp),
-        headlineLarge = title.copy(fontSize = 24.sp, lineHeight = (24f * 1.25f).sp),
-        headlineMedium = title,
-        headlineSmall = title.copy(fontSize = 18.sp, lineHeight = (18f * 1.28f).sp),
-        titleLarge = title,
-        titleMedium = body.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
-        titleSmall = body.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = (14f * 1.35f).sp),
-        bodyLarge = body.copy(fontSize = 16.sp, lineHeight = (16f * 1.48f).sp),
-        bodyMedium = body,
-        bodySmall = caption.copy(letterSpacing = 0.sp, fontFamily = AppUiFontFamily, fontWeight = FontWeight.Normal),
-        labelLarge = body.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp),
-        labelMedium = caption.copy(letterSpacing = (12f * 0.02f).sp),
-        labelSmall = caption,
-    )
+        val material: Typography = Typography(
+            displayLarge = heroGlucose,
+            displayMedium = display,
+            displaySmall = display.copy(fontSize = 28.sp, lineHeight = (28f * 1.14f).sp),
+            headlineLarge = title.copy(fontSize = 24.sp, lineHeight = (24f * 1.25f).sp),
+            headlineMedium = title,
+            headlineSmall = title.copy(fontSize = 18.sp, lineHeight = (18f * 1.28f).sp),
+            titleLarge = title,
+            titleMedium = body.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
+            titleSmall = body.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = (14f * 1.35f).sp),
+            bodyLarge = body.copy(fontSize = 16.sp, lineHeight = (16f * 1.48f).sp),
+            bodyMedium = body,
+            bodySmall = caption.copy(letterSpacing = 0.sp, fontFamily = AppUiFontFamily, fontWeight = FontWeight.Normal),
+            labelLarge = body.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp),
+            labelMedium = caption.copy(letterSpacing = (12f * 0.02f).sp),
+            labelSmall = caption,
+        )
+    }
 }
 
 // -----------------------------------------------------------------------------
 // Shapes — softer premium radii (still not pills)
 // -----------------------------------------------------------------------------
 
-object ShapesV2 {
-    val control = 12.dp
-    val card = 20.dp
-    val sheet = 32.dp
+class ShapesV2 private constructor() {
+    companion object {
+        val control = 12.dp
+        val card = 20.dp
+        val sheet = 32.dp
 
-    val controlShape = RoundedCornerShape(control)
-    val cardShape = RoundedCornerShape(card)
-    val sheetShape = RoundedCornerShape(sheet)
+        val controlShape = RoundedCornerShape(control)
+        val cardShape = RoundedCornerShape(card)
+        val sheetShape = RoundedCornerShape(sheet)
 
-    val material: Shapes = Shapes(
-        extraSmall = controlShape,
-        small = controlShape,
-        medium = cardShape,
-        large = cardShape,
-        extraLarge = sheetShape,
-    )
+        val material: Shapes = Shapes(
+            extraSmall = controlShape,
+            small = controlShape,
+            medium = cardShape,
+            large = cardShape,
+            extraLarge = sheetShape,
+        )
+    }
 }
 
-object SpaceV2 {
-    val xs = 4.dp
-    val sm = 8.dp
-    val gutter = 20.dp
-    val section = 36.dp
+class SpaceV2 private constructor() {
+    companion object {
+        val xs = 4.dp
+        val sm = 8.dp
+        val gutter = 20.dp
+        val section = 36.dp
 
-    val page = gutter
-    val row = sm
-    val tile = sm
+        val page = gutter
+        val row = sm
+        val tile = sm
+    }
 }
 
-object ElevationV2 {
-    val none: Dp = 0.dp
-    /** Soft paper lift — reads as depth without Material mud. */
-    val card: Dp = 2.dp
-    val sheet: Dp = 12.dp
+class ElevationV2 private constructor() {
+    companion object {
+        val none: Dp = 0.dp
+        /** Soft paper lift — reads as depth without Material mud. */
+        val card: Dp = 2.dp
+        val sheet: Dp = 12.dp
+    }
 }
 
-object MotionV2 {
-    val enterMs = 240
-    val layoutMs = 300
-    val pressMs = 70
-    val heroDigitMs = 420
-    val chartCrossfadeMs = 280
+class MotionV2 private constructor() {
+    companion object {
+        val enterMs = 240
+        val layoutMs = 300
+        val pressMs = 70
+        val heroDigitMs = 420
+        val chartCrossfadeMs = 280
 
-    val easing = FastOutSlowInEasing
+        val easing = FastOutSlowInEasing
 
-    fun <T> enter() = tween<T>(durationMillis = enterMs, easing = easing)
-    fun <T> layout() = tween<T>(durationMillis = layoutMs, easing = easing)
-    fun <T> press() = tween<T>(durationMillis = pressMs, easing = easing)
-    fun <T> heroDigit() = tween<T>(durationMillis = heroDigitMs, easing = easing)
-    fun <T> chartCrossfade() = tween<T>(durationMillis = chartCrossfadeMs, easing = easing)
+        fun <T> enter() = tween<T>(durationMillis = enterMs, easing = easing)
+        fun <T> layout() = tween<T>(durationMillis = layoutMs, easing = easing)
+        fun <T> press() = tween<T>(durationMillis = pressMs, easing = easing)
+        fun <T> heroDigit() = tween<T>(durationMillis = heroDigitMs, easing = easing)
+        fun <T> chartCrossfade() = tween<T>(durationMillis = chartCrossfadeMs, easing = easing)
+    }
 }
 
-object ChartV2 {
-    val lineWidth = 1.75.dp
-    val gridAlpha = 0.07f
-    val fillTopAlpha = 0.12f
-    val fillBottomAlpha = 0f
-    val tooltipRadius = 14.dp
+class ChartV2 private constructor() {
+    companion object {
+        val lineWidth = 1.75.dp
+        val gridAlpha = 0.07f
+        val fillTopAlpha = 0.12f
+        val fillBottomAlpha = 0f
+        val tooltipRadius = 14.dp
+    }
 }
 
 /**

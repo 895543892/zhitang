@@ -59,7 +59,7 @@ further down: several items describe prerequisites that were already built, and 
 | §4 category R, reached by reflection | **done** | `ComposeHostKt` is gone, `ComposeHostAccess` replaced it |
 | §4 category W, the watch should get the feature | **not started** -- this is Q3 | -- |
 | §5 Room migration harness | **built** | migrations run to 30; `HistoryDatabase.isCompatibleAtStartup` gates startup |
-| §6 Q1 registration seams instead of reflection | **done** | `Class.forName` in `src/main` is 1, and it is the exclusion §6 Q1 names: `Log.java:197` |
+| §6 Q1 registration seams instead of reflection | **done** | `Class.forName` in `src/main` is 1, and it is the exclusion §6 Q1 names: `Log.java`. HyperOS foreground hide is registered from the phone `Specific`, not looked up by name. |
 | §6 Q2 typed phone-watch protocol | **done; §6 reworded to say how the version is carried** | #490, #491, #494; see below |
 | §6 Q3 D1 watch features | **in progress; the decisions are made** | #498 and #500 settled; #501 (shared IOB/COB maths), #511/#512 (the watch journal outbox, #502) and #514 (Nightscout glucose identity) merged |
 | §6 Q4 category S duplicates | **done, allow-list ends at three by decision** | #469, #472, #473, #477, #481; the floor is set in #475 |
@@ -92,7 +92,7 @@ Every PR number cited above is merged unless it is listed here.
 Q2's two lessons and its stated starting point are **already in the code**, and the code cites Q2
 by name where it did them. This section is stale about all of it.
 
-- **The settings-registry pilot is done.** `SettingsRegistry` holds 13 definitions,
+- **The settings-registry pilot is done.** `SettingsRegistry` holds the mirrored display/prediction keys plus phone-only island and band toggles,
   `SettingScope.MIRRORED` marks the mirrored ones, and `WearPrefsSync` is generated from
   `[mirrored]` rather than keeping its own list -- which is what this section asks for. #467 is
   merged as well ("refuse a payload you cannot read, and pin the three version policies").

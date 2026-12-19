@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.zkcarl.zhitang.Applic
 import com.zkcarl.zhitang.Notify
+import com.zkcarl.zhitang.settings.KEY_HYPEROS_ISLAND_ENABLED
+import com.zkcarl.zhitang.settings.KEY_HYPEROS_ISLAND_HIDE_SHADE
+import com.zkcarl.zhitang.settings.SettingsRegistry
 
 /**
  * Toggle for posting the latest glucose frame onto HyperOS Super Island /
@@ -12,11 +15,12 @@ import com.zkcarl.zhitang.Notify
  * Default **off**. Hide-shade / Focus bypass needs Shizuku authorized
  * (settings → System enhancement).
  */
-object HyperOsIslandSettings {
-    const val PREFS = "com.zkcarl.zhitang_preferences"
-    const val KEY_ENABLED = "hyperos_island_enabled"
+class HyperOsIslandSettings private constructor() {
+    companion object {
+    const val PREFS = SettingsRegistry.FILE
+    const val KEY_ENABLED = KEY_HYPEROS_ISLAND_ENABLED
     /** Hide the island notification from the shade (Focus `isShowNotification=false`). */
-    const val KEY_HIDE_SHADE = "hyperos_island_hide_shade"
+    const val KEY_HIDE_SHADE = KEY_HYPEROS_ISLAND_HIDE_SHADE
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -24,7 +28,7 @@ object HyperOsIslandSettings {
     @JvmStatic
     fun isEnabled(context: Context? = Applic.app): Boolean {
         val ctx = context ?: return false
-        return prefs(ctx).getBoolean(KEY_ENABLED, false)
+        return SettingsRegistry.HYPEROS_ISLAND_ENABLED.readBool(ctx)
     }
 
     @JvmStatic
@@ -42,12 +46,13 @@ object HyperOsIslandSettings {
     @JvmStatic
     fun hideShade(context: Context? = Applic.app): Boolean {
         val ctx = context ?: return false
-        return prefs(ctx).getBoolean(KEY_HIDE_SHADE, false)
+        return SettingsRegistry.HYPEROS_ISLAND_HIDE_SHADE.readBool(ctx)
     }
 
     @JvmStatic
     fun setHideShade(context: Context, hide: Boolean) {
         prefs(context).edit().putBoolean(KEY_HIDE_SHADE, hide).commit()
         if (isEnabled(context)) HyperOsIslandPush.forceRepublish(context)
+    }
     }
 }

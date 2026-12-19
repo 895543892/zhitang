@@ -30,6 +30,7 @@ public class Specific {
 		com.zkcarl.zhitang.ui.ComposeHostAccess.register(com.zkcarl.zhitang.ui.MobileComposeHost.INSTANCE);
 		JournalSnapshotAccess.register(com.zkcarl.zhitang.OutboundApiJournalSnapshot.INSTANCE);
 		NotificationPredictionAccess.register(com.zkcarl.zhitang.NotificationPredictionOverlay.INSTANCE);
+		ForegroundNotices.register(com.zkcarl.zhitang.hyperos.HyperOsForegroundHide.INSTANCE);
 		PredictionAnalysisAccess.register(com.zkcarl.zhitang.data.prediction.analysis.PredictionRecorder.INSTANCE);
 		GlucoseUncertaintyAccess.register(com.zkcarl.zhitang.data.GlucoseUncertaintyStore.INSTANCE);
 		CalibrationProfileAccess.register(com.zkcarl.zhitang.data.calibration.MobileCalibrationProfileBridge.INSTANCE);
